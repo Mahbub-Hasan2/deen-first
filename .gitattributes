@@ -3,3 +3,6 @@
 *.jar binary
 *.png binary
 *.ttf binary
+
+# Bundled content must stay byte-for-byte identical (checksums). Never convert line endings.
+content/assets/** -text

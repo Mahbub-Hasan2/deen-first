@@ -39,6 +39,9 @@ android {
         create("play") { dimension = "store" }
     }
 
+    // Verbatim Quran content (see content/README.md) is packaged as app assets.
+    sourceSets.getByName("main").assets.directories.add(rootProject.file("content/assets").path)
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17

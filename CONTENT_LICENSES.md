@@ -5,7 +5,7 @@ The GPL licence covers the **code only**. The content below is bundled with the 
 | Content | Source | Terms (summary) |
 |---|---|---|
 | Quran Arabic text (Uthmani, v1.1) | [Tanzil Project](https://tanzil.net) | Verbatim copies may be redistributed; **changing the text is not allowed**; Tanzil must be credited with a link to tanzil.net; the copyright notice must be kept in all copies. |
-| Quran metadata (pages, juz, hizb, sajda) | [Tanzil Project](https://tanzil.net/docs/quran_metadata) | Credited to Tanzil. No separate licence is published. |
+| Quran metadata (pages, juz, hizb, sajda) | [Tanzil Project](https://tanzil.net/docs/quran_metadata) | Creative Commons Attribution (`license="cc-by"` in the file), (C) 2008-2009 Tanzil.info |
 | English translation: Saheeh International (`en.sahih`) | [Tanzil translations](https://tanzil.net/trans/) | **Non-commercial use only**. Any other use requires permission from the translator or publisher. |
 | Bengali translation: Muhiuddin Khan (`bn.bengali`) | [Tanzil translations](https://tanzil.net/trans/) | **Non-commercial use only**. Any other use requires permission from the translator or publisher. |
 | Arabic font: Amiri Quran | The Amiri Project | SIL Open Font License 1.1 |
@@ -17,4 +17,4 @@ Deen First uses the translations under Tanzil's **non-commercial** terms because
 ## Integrity
 The Quran text and translations are stored byte-for-byte as published. The build checks them with SHA-256 checksums, so no letter can change by accident.
 
-Content is added in development phase 3; this file will list exact versions and checksums then.
+Exact files, versions and SHA-256 checksums: see [content/README.md](content/README.md) and [content/SHA256SUMS](content/SHA256SUMS).
