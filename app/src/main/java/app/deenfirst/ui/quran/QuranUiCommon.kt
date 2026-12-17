@@ -26,6 +26,10 @@ import java.text.NumberFormat
 /** Amiri Quran (SIL OFL 1.1) for all Quranic Arabic text. */
 val QuranFont = FontFamily(Font(R.font.amiri_quran))
 
+/** True when the app UI is in Arabic: show Arabic sura names instead of transliterations. */
+@Composable
+fun isArabicUi(): Boolean = LocalConfiguration.current.locales[0].language == "ar"
+
 /** Numbers in the UI language's own digits (e.g. Bengali ১২৩). */
 @Composable
 fun localNumber(n: Int): String {

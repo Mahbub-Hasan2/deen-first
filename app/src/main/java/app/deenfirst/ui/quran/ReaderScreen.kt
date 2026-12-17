@@ -3,6 +3,7 @@ package app.deenfirst.ui.quran
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -95,7 +96,12 @@ private fun Reader(data: QuranData, prefs: ReaderPrefs, startIndex: Int, onBack:
     val scope = rememberCoroutineScope()
     val model = remember(data) { ReaderRows(data) }
     val listState = rememberSaveable(saver = LazyListState.Saver) {
-        LazyListState(firstVisibleItemIndex = model.rowOfAyah[startIndex.coerceIn(0, data.index.total - 1)])
+        run {
+            val start = startIndex.coerceIn(0, data.index.total - 1)
+            val row = model.rowOfAyah[start]
+            // Opening a sura at its first ayah shows its header card too.
+            LazyListState(firstVisibleItemIndex = if (data.index.ayaOf(start) == 1) row - 1 else row)
+        }
     }
     var showSettings by remember { mutableStateOf(false) }
 
@@ -115,12 +121,14 @@ private fun Reader(data: QuranData, prefs: ReaderPrefs, startIndex: Int, onBack:
     }
 
     Scaffold(
+        contentWindowInsets = WindowInsets(0),
         topBar = {
             val s = data.index.suraOf(currentAyah)
             TopAppBar(
+                windowInsets = WindowInsets(0),
                 title = {
                     Column {
-                        Text(s.transliteratedName, style = MaterialTheme.typography.titleMedium)
+                        Text(if (isArabicUi()) s.name else s.transliteratedName, style = MaterialTheme.typography.titleMedium)
                         Text(
                             stringResource(R.string.quran_page_n, localNumber(data.index.pageOf(currentAyah))) + " · " +
                                 stringResource(R.string.quran_juz_n, localNumber(data.index.juzOf(currentAyah))),

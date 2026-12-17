@@ -52,7 +52,7 @@ private fun QuranHome(data: QuranData, settings: ReaderSettings, onOpen: (Int) -
             Text(
                 if (last >= 0) stringResource(
                     R.string.quran_continue,
-                    index.suraOf(last).transliteratedName,
+                    index.suraOf(last).let { if (isArabicUi()) it.name else it.transliteratedName },
                     localNumber(index.ayaOf(last)),
                 ) else stringResource(R.string.quran_start),
             )
@@ -66,12 +66,13 @@ private fun QuranHome(data: QuranData, settings: ReaderSettings, onOpen: (Int) -
         when (tab) {
             0 -> LazyColumn {
                 items(index.suras, key = { it.index }) { s ->
+                    val ar = isArabicUi()
                     ListRow(
                         number = localNumber(s.index),
-                        title = s.transliteratedName,
-                        subtitle = s.englishName + " · " + stringResource(R.string.quran_sura_ayahs, localNumber(s.ayas)) +
+                        title = if (ar) s.name else s.transliteratedName,
+                        subtitle = (if (ar) "" else s.englishName + " · ") + stringResource(R.string.quran_sura_ayahs, localNumber(s.ayas)) +
                             " · " + stringResource(if (s.type == "Meccan") R.string.quran_meccan else R.string.quran_medinan),
-                        arabic = s.name,
+                        arabic = if (ar) "" else s.name,
                         onClick = { onOpen(s.start) },
                     )
                 }
@@ -118,7 +119,9 @@ private fun ListRow(number: String, title: String, subtitle: String, arabic: Str
             Text(title, style = MaterialTheme.typography.titleMedium)
             Text(subtitle, style = MaterialTheme.typography.bodySmall)
         }
-        Text(arabic, fontFamily = QuranFont, fontSize = 20.sp, maxLines = 1)
+        if (arabic.isNotEmpty()) {
+            Text(arabic, Modifier.padding(start = 12.dp), fontFamily = QuranFont, fontSize = 20.sp, maxLines = 1)
+        }
     }
     HorizontalDivider()
 }
