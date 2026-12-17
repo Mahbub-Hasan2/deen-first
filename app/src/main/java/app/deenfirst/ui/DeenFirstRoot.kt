@@ -23,8 +23,12 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import app.deenfirst.DeenFirstApp
 import app.deenfirst.R
-import app.deenfirst.data.SettingsRepository
+import app.deenfirst.ui.quran.QuranHomeScreen
+import app.deenfirst.ui.quran.ReaderScreen
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
 import app.deenfirst.data.ThemeMode
 import app.deenfirst.ui.screens.AboutScreen
 import app.deenfirst.ui.screens.PlaceholderScreen
@@ -39,10 +43,12 @@ private enum class Tab(val route: String, @StringRes val label: Int, @DrawableRe
 
 private const val ROUTE_SETTINGS = "settings"
 private const val ROUTE_ABOUT = "about"
+private const val ROUTE_READER = "reader"
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun DeenFirstRoot(settings: SettingsRepository, themeMode: ThemeMode) {
+fun DeenFirstRoot(app: DeenFirstApp, themeMode: ThemeMode) {
+    val settings = app.settings
     val nav = rememberNavController()
     val backStack by nav.currentBackStackEntryAsState()
     val current = backStack?.destination
@@ -84,8 +90,22 @@ fun DeenFirstRoot(settings: SettingsRepository, themeMode: ThemeMode) {
         },
     ) { padding ->
         NavHost(nav, startDestination = Tab.TODAY.route, modifier = Modifier.padding(padding)) {
-            Tab.entries.forEach { tab ->
+            Tab.entries.filter { it != Tab.QURAN }.forEach { tab ->
                 composable(tab.route) { PlaceholderScreen(stringResource(tab.placeholder)) }
+            }
+            composable(Tab.QURAN.route) {
+                QuranHomeScreen(app.quran, app.readerPrefs) { index -> nav.navigate("$ROUTE_READER/$index") }
+            }
+            composable(
+                "$ROUTE_READER/{index}",
+                arguments = listOf(navArgument("index") { type = NavType.IntType }),
+            ) { entry ->
+                ReaderScreen(
+                    repo = app.quran,
+                    prefs = app.readerPrefs,
+                    startIndex = entry.arguments?.getInt("index") ?: 0,
+                    onBack = { nav.popBackStack() },
+                )
             }
             composable(ROUTE_SETTINGS) {
                 SettingsScreen(

@@ -33,4 +33,27 @@
     <string name="about_privacy">Your data stays on your phone. This app has no internet permission.</string>
     <string name="about_no_email_app">No email app found</string>
     <string name="about_no_browser">No browser found</string>
+
+    <string name="quran_continue">Continue: %1$s, ayah %2$s</string>
+    <string name="quran_start">Start reading</string>
+    <string name="quran_tab_suras">Suras</string>
+    <string name="quran_tab_juz">Juz</string>
+    <string name="quran_tab_bookmarks">Bookmarks</string>
+    <string name="quran_no_bookmarks">No bookmarks yet. Tap the bookmark icon next to an ayah.</string>
+    <string name="quran_sura_ayahs">%1$s ayahs</string>
+    <string name="quran_meccan">Meccan</string>
+    <string name="quran_medinan">Medinan</string>
+    <string name="quran_juz_n">Juz %1$s</string>
+    <string name="quran_page_n">Page %1$s</string>
+    <string name="quran_loading">Loading the Quran…</string>
+    <string name="quran_error">The Quran files could not be verified. Please reinstall the app.</string>
+    <string name="reader_settings">Reading settings</string>
+    <string name="reader_arabic_size">Arabic text size</string>
+    <string name="reader_show_bn">Bengali translation (Muhiuddin Khan)</string>
+    <string name="reader_show_en">English translation (Saheeh International)</string>
+    <string name="reader_bookmark_add">Add bookmark</string>
+    <string name="reader_bookmark_remove">Remove bookmark</string>
+    <string name="about_sources">Content sources</string>
+    <string name="about_sources_text">Quran text and metadata: Tanzil Project (tanzil.net); metadata under CC BY. Translations from Tanzil, used for non-commercial purposes: Saheeh International (English), Muhiuddin Khan (Bengali). Arabic font: Amiri Quran, SIL Open Font License 1.1.</string>
+    <string name="about_tanzil_link">Visit tanzil.net</string>
 </resources>

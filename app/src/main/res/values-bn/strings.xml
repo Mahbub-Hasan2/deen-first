@@ -30,4 +30,27 @@
     <string name="about_privacy">আপনার ডেটা শুধু আপনার ফোনে থাকে। এই অ্যাপের ইন্টারনেট অনুমতি নেই।</string>
     <string name="about_no_email_app">কোনো ইমেইল অ্যাপ পাওয়া যায়নি</string>
     <string name="about_no_browser">কোনো ব্রাউজার পাওয়া যায়নি</string>
+
+    <string name="quran_continue">চালিয়ে যান: %1$s, আয়াত %2$s</string>
+    <string name="quran_start">পড়া শুরু করুন</string>
+    <string name="quran_tab_suras">সূরা</string>
+    <string name="quran_tab_juz">পারা</string>
+    <string name="quran_tab_bookmarks">বুকমার্ক</string>
+    <string name="quran_no_bookmarks">এখনো কোনো বুকমার্ক নেই। আয়াতের পাশের বুকমার্ক চিহ্নে ট্যাপ করুন।</string>
+    <string name="quran_sura_ayahs">%1$s আয়াত</string>
+    <string name="quran_meccan">মাক্কী</string>
+    <string name="quran_medinan">মাদানী</string>
+    <string name="quran_juz_n">পারা %1$s</string>
+    <string name="quran_page_n">পৃষ্ঠা %1$s</string>
+    <string name="quran_loading">কুরআন লোড হচ্ছে…</string>
+    <string name="quran_error">কুরআনের ফাইল যাচাই করা যায়নি। অনুগ্রহ করে অ্যাপটি আবার ইনস্টল করুন।</string>
+    <string name="reader_settings">পড়ার সেটিংস</string>
+    <string name="reader_arabic_size">আরবি লেখার আকার</string>
+    <string name="reader_show_bn">বাংলা অনুবাদ (মুহিউদ্দীন খান)</string>
+    <string name="reader_show_en">ইংরেজি অনুবাদ (Saheeh International)</string>
+    <string name="reader_bookmark_add">বুকমার্ক করুন</string>
+    <string name="reader_bookmark_remove">বুকমার্ক সরান</string>
+    <string name="about_sources">কন্টেন্টের উৎস</string>
+    <string name="about_sources_text">কুরআনের টেক্সট ও মেটাডেটা: Tanzil Project (tanzil.net); মেটাডেটা CC BY লাইসেন্সে। অনুবাদ Tanzil থেকে, অবাণিজ্যিক উদ্দেশ্যে ব্যবহৃত: Saheeh International (ইংরেজি), মুহিউদ্দীন খান (বাংলা)। আরবি ফন্ট: Amiri Quran, SIL Open Font License 1.1।</string>
+    <string name="about_tanzil_link">tanzil.net দেখুন</string>
 </resources>

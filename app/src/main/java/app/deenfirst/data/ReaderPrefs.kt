@@ -1,0 +1,64 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package app.deenfirst.data
+
+import android.content.Context
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.floatPreferencesKey
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
+import androidx.datastore.preferences.preferencesDataStore
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+
+data class ReaderSettings(
+    /** Global ayah index (0..6235) where the reader was last; -1 = never opened. */
+    val lastIndex: Int = -1,
+    val bookmarks: Set<Int> = emptySet(),
+    val arabicSizeSp: Float = DEFAULT_ARABIC_SP,
+    val showEnglish: Boolean = false,
+    val showBengali: Boolean = true,
+) {
+    companion object {
+        const val DEFAULT_ARABIC_SP = 26f
+        const val MIN_ARABIC_SP = 18f
+        const val MAX_ARABIC_SP = 44f
+    }
+}
+
+private val Context.readerStore: DataStore<Preferences> by preferencesDataStore(name = "reader")
+
+/** Reading position, bookmarks and reader display options. Stored only on the device. */
+class ReaderPrefs(private val context: Context) {
+    private val lastKey = intPreferencesKey("last_index")
+    private val bookmarksKey = stringSetPreferencesKey("bookmarks")
+    private val sizeKey = floatPreferencesKey("arabic_size_sp")
+    private val enKey = booleanPreferencesKey("show_en")
+    private val bnKey = booleanPreferencesKey("show_bn")
+
+    val settings: Flow<ReaderSettings> = context.readerStore.data.map { p ->
+        ReaderSettings(
+            lastIndex = p[lastKey] ?: -1,
+            bookmarks = p[bookmarksKey].orEmpty().mapNotNull { it.toIntOrNull() }.toSet(),
+            arabicSizeSp = p[sizeKey] ?: ReaderSettings.DEFAULT_ARABIC_SP,
+            showEnglish = p[enKey] ?: false,
+            showBengali = p[bnKey] ?: true,
+        )
+    }
+
+    suspend fun setLastIndex(index: Int) = context.readerStore.edit { it[lastKey] = index }
+
+    suspend fun toggleBookmark(index: Int) = context.readerStore.edit { p ->
+        val cur = p[bookmarksKey].orEmpty()
+        p[bookmarksKey] = if (index.toString() in cur) cur - index.toString() else cur + index.toString()
+    }
+
+    suspend fun setArabicSize(sp: Float) = context.readerStore.edit {
+        it[sizeKey] = sp.coerceIn(ReaderSettings.MIN_ARABIC_SP, ReaderSettings.MAX_ARABIC_SP)
+    }
+
+    suspend fun setShowEnglish(v: Boolean) = context.readerStore.edit { it[enKey] = v }
+    suspend fun setShowBengali(v: Boolean) = context.readerStore.edit { it[bnKey] = v }
+}

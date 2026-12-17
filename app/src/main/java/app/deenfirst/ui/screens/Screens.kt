@@ -145,6 +145,13 @@ fun AboutScreen(onBack: () -> Unit) {
             catch (_: ActivityNotFoundException) { Toast.makeText(context, noBrowser, Toast.LENGTH_SHORT).show() }
         }) { Text(AppInfo.WEBSITE_URL) }
 
+        SectionTitle(stringResource(R.string.about_sources))
+        Text(stringResource(R.string.about_sources_text), style = MaterialTheme.typography.bodyMedium)
+        TextButton(onClick = {
+            try { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://tanzil.net"))) }
+            catch (_: ActivityNotFoundException) { Toast.makeText(context, noBrowser, Toast.LENGTH_SHORT).show() }
+        }) { Text(stringResource(R.string.about_tanzil_link)) }
+
         HorizontalDivider(Modifier.padding(vertical = 8.dp))
         Text(stringResource(R.string.about_license), style = MaterialTheme.typography.bodyMedium)
         Text(stringResource(R.string.about_privacy), style = MaterialTheme.typography.bodyMedium)

@@ -31,4 +31,27 @@
     <string name="about_privacy">بياناتك تبقى على هاتفك فقط. هذا التطبيق لا يملك إذن الإنترنت.</string>
     <string name="about_no_email_app">لم يُعثر على تطبيق بريد</string>
     <string name="about_no_browser">لم يُعثر على متصفح</string>
+
+    <string name="quran_continue">تابع: %1$s، الآية %2$s</string>
+    <string name="quran_start">ابدأ القراءة</string>
+    <string name="quran_tab_suras">السور</string>
+    <string name="quran_tab_juz">الأجزاء</string>
+    <string name="quran_tab_bookmarks">العلامات</string>
+    <string name="quran_no_bookmarks">لا توجد علامات بعد. اضغط على رمز العلامة بجانب الآية.</string>
+    <string name="quran_sura_ayahs">%1$s آية</string>
+    <string name="quran_meccan">مكية</string>
+    <string name="quran_medinan">مدنية</string>
+    <string name="quran_juz_n">الجزء %1$s</string>
+    <string name="quran_page_n">الصفحة %1$s</string>
+    <string name="quran_loading">جارٍ تحميل القرآن…</string>
+    <string name="quran_error">تعذّر التحقق من ملفات القرآن. يُرجى إعادة تثبيت التطبيق.</string>
+    <string name="reader_settings">إعدادات القراءة</string>
+    <string name="reader_arabic_size">حجم الخط العربي</string>
+    <string name="reader_show_bn">الترجمة البنغالية (محي الدين خان)</string>
+    <string name="reader_show_en">الترجمة الإنجليزية (صحيح إنترناشونال)</string>
+    <string name="reader_bookmark_add">إضافة علامة</string>
+    <string name="reader_bookmark_remove">إزالة العلامة</string>
+    <string name="about_sources">مصادر المحتوى</string>
+    <string name="about_sources_text">نص القرآن والبيانات الوصفية: مشروع تنزيل (tanzil.net)؛ البيانات الوصفية بترخيص CC BY. الترجمات من تنزيل، مستخدمة لأغراض غير تجارية: صحيح إنترناشونال (الإنجليزية)، محي الدين خان (البنغالية). الخط العربي: Amiri Quran، رخصة SIL للخطوط المفتوحة 1.1.</string>
+    <string name="about_tanzil_link">زيارة tanzil.net</string>
 </resources>

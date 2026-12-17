@@ -1,0 +1,261 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package app.deenfirst.ui.quran
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.Card
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Slider
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.deenfirst.R
+import app.deenfirst.content.QuranData
+import app.deenfirst.content.QuranRepository
+import app.deenfirst.content.Translation
+import app.deenfirst.content.ayahMarker
+import app.deenfirst.data.ReaderPrefs
+import app.deenfirst.data.ReaderSettings
+import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.launch
+
+/** A row of the continuous reader: a sura header or one ayah. */
+private sealed interface Row {
+    data class SuraHeader(val sura: Int) : Row
+    data class Ayah(val index: Int) : Row
+}
+
+private class ReaderRows(data: QuranData) {
+    val rows: List<Row>
+    /** Row position of each global ayah index. */
+    val rowOfAyah: IntArray
+
+    init {
+        val out = ArrayList<Row>(data.index.total + data.index.suras.size)
+        val pos = IntArray(data.index.total)
+        for (s in data.index.suras) {
+            out += Row.SuraHeader(s.index)
+            for (a in 0 until s.ayas) {
+                pos[s.start + a] = out.size
+                out += Row.Ayah(s.start + a)
+            }
+        }
+        rows = out
+        rowOfAyah = pos
+    }
+}
+
+@Composable
+fun ReaderScreen(repo: QuranRepository, prefs: ReaderPrefs, startIndex: Int, onBack: () -> Unit) {
+    val state = rememberQuran(repo)
+    WithQuran(state) { data -> Reader(data, prefs, startIndex, onBack) }
+}
+
+@OptIn(ExperimentalMaterial3Api::class, FlowPreview::class)
+@Composable
+private fun Reader(data: QuranData, prefs: ReaderPrefs, startIndex: Int, onBack: () -> Unit) {
+    val settings by prefs.settings.collectAsStateWithLifecycle(initialValue = ReaderSettings())
+    val scope = rememberCoroutineScope()
+    val model = remember(data) { ReaderRows(data) }
+    val listState = rememberSaveable(saver = LazyListState.Saver) {
+        LazyListState(firstVisibleItemIndex = model.rowOfAyah[startIndex.coerceIn(0, data.index.total - 1)])
+    }
+    var showSettings by remember { mutableStateOf(false) }
+
+    // The ayah at the top of the screen = current reading position.
+    val currentAyah by remember {
+        derivedStateOf {
+            val first = listState.firstVisibleItemIndex
+            when (val r = model.rows.getOrNull(first)) {
+                is Row.Ayah -> r.index
+                is Row.SuraHeader -> data.index.suras[r.sura - 1].start
+                null -> 0
+            }
+        }
+    }
+    LaunchedEffect(Unit) {
+        snapshotFlow { currentAyah }.distinctUntilChanged().debounce(800).collect { prefs.setLastIndex(it) }
+    }
+
+    Scaffold(
+        topBar = {
+            val s = data.index.suraOf(currentAyah)
+            TopAppBar(
+                title = {
+                    Column {
+                        Text(s.transliteratedName, style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            stringResource(R.string.quran_page_n, localNumber(data.index.pageOf(currentAyah))) + " · " +
+                                stringResource(R.string.quran_juz_n, localNumber(data.index.juzOf(currentAyah))),
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                    }
+                },
+                navigationIcon = { TextButton(onClick = onBack) { Text(stringResource(R.string.back)) } },
+                actions = {
+                    IconButton(onClick = { showSettings = !showSettings }) {
+                        Icon(painterResource(R.drawable.ic_settings), contentDescription = stringResource(R.string.reader_settings))
+                    }
+                },
+            )
+        },
+    ) { padding ->
+        Column(Modifier.padding(padding).fillMaxSize()) {
+            AnimatedVisibility(showSettings) {
+                ReaderSettingsPanel(settings, prefs, scope)
+            }
+            LazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
+                items(model.rows.size, key = { pos -> when (val r = model.rows[pos]) { is Row.SuraHeader -> "s${r.sura}"; is Row.Ayah -> "a${r.index}" } }) { pos ->
+                    when (val r = model.rows[pos]) {
+                        is Row.SuraHeader -> SuraHeader(data, r.sura)
+                        is Row.Ayah -> AyahItem(
+                            data = data,
+                            index = r.index,
+                            settings = settings,
+                            bookmarked = r.index in settings.bookmarks,
+                            onToggleBookmark = { scope.launch { prefs.toggleBookmark(r.index) } },
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ReaderSettingsPanel(settings: ReaderSettings, prefs: ReaderPrefs, scope: kotlinx.coroutines.CoroutineScope) {
+    Card(Modifier.fillMaxWidth().padding(12.dp)) {
+        Column(Modifier.padding(16.dp)) {
+            Text(stringResource(R.string.reader_arabic_size), style = MaterialTheme.typography.titleSmall)
+            Slider(
+                value = settings.arabicSizeSp,
+                onValueChange = { v -> scope.launch { prefs.setArabicSize(v) } },
+                valueRange = ReaderSettings.MIN_ARABIC_SP..ReaderSettings.MAX_ARABIC_SP,
+            )
+            ToggleRow(stringResource(R.string.reader_show_bn), settings.showBengali) {
+                scope.launch { prefs.setShowBengali(it) }
+            }
+            ToggleRow(stringResource(R.string.reader_show_en), settings.showEnglish) {
+                scope.launch { prefs.setShowEnglish(it) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ToggleRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+        Switch(checked = checked, onCheckedChange = onChange)
+    }
+}
+
+@Composable
+private fun SuraHeader(data: QuranData, sura: Int) {
+    val s = data.index.suras[sura - 1]
+    Card(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)) {
+        Column(Modifier.fillMaxWidth().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(s.name, fontFamily = QuranFont, fontSize = 30.sp)
+            Text("${localNumber(s.index)}. ${s.transliteratedName} · ${s.englishName}", style = MaterialTheme.typography.titleSmall)
+            Text(
+                stringResource(R.string.quran_sura_ayahs, localNumber(s.ayas)) + " · " +
+                    stringResource(if (s.type == "Meccan") R.string.quran_meccan else R.string.quran_medinan),
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
+    }
+}
+
+@Composable
+private fun AyahItem(
+    data: QuranData,
+    index: Int,
+    settings: ReaderSettings,
+    bookmarked: Boolean,
+    onToggleBookmark: () -> Unit,
+) {
+    val q = data.index
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (q.isPageStart(index) && index != 0) {
+            Text(
+                "— " + stringResource(R.string.quran_page_n, localNumber(q.pageOf(index))) + " —",
+                Modifier.fillMaxWidth(),
+                textAlign = TextAlign.Center,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.primary,
+            )
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                "${localNumber(q.suraOf(index).index)}:${localNumber(q.ayaOf(index))}",
+                Modifier.weight(1f),
+                style = MaterialTheme.typography.labelMedium,
+            )
+            IconButton(onClick = onToggleBookmark) {
+                Icon(
+                    painterResource(if (bookmarked) R.drawable.ic_bookmark else R.drawable.ic_bookmark_border),
+                    contentDescription = stringResource(if (bookmarked) R.string.reader_bookmark_remove else R.string.reader_bookmark_add),
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+            }
+        }
+        // The Quran is always right-to-left, whatever the app language.
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+            Text(
+                data.arabic[index] + " " + ayahMarker(q.ayaOf(index)),
+                Modifier.fillMaxWidth(),
+                fontFamily = QuranFont,
+                fontSize = settings.arabicSizeSp.sp,
+                lineHeight = (settings.arabicSizeSp * 1.9f).sp,
+                textAlign = TextAlign.Start,
+            )
+        }
+        // Bengali and English are left-to-right even when the app itself is in Arabic.
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+            if (settings.showBengali) {
+                Text(data.translations.getValue(Translation.BN_BENGALI)[index], Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodyLarge)
+            }
+            if (settings.showEnglish) {
+                Text(data.translations.getValue(Translation.EN_SAHIH)[index], Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodyLarge)
+            }
+        }
+    }
+    HorizontalDivider()
+}

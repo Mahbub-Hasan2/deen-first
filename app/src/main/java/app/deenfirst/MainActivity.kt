@@ -20,7 +20,7 @@ class MainActivity : AppCompatActivity() {
         setContent {
             val themeMode by settings.themeMode.collectAsStateWithLifecycle(initialValue = ThemeMode.SYSTEM)
             DeenFirstTheme(themeMode = themeMode) {
-                DeenFirstRoot(settings = settings, themeMode = themeMode)
+                DeenFirstRoot(app = application as DeenFirstApp, themeMode = themeMode)
             }
         }
     }
