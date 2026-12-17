@@ -3,8 +3,10 @@ package app.deenfirst
 
 import android.app.Application
 import app.deenfirst.content.QuranRepository
+import app.deenfirst.data.GoalRepository
 import app.deenfirst.data.ReaderPrefs
 import app.deenfirst.data.SettingsRepository
+import app.deenfirst.data.db.UserDatabase
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -15,6 +17,8 @@ class DeenFirstApp : Application() {
     val settings: SettingsRepository by lazy { SettingsRepository(this) }
     val quran: QuranRepository by lazy { QuranRepository(this) }
     val readerPrefs: ReaderPrefs by lazy { ReaderPrefs(this) }
+    val db: UserDatabase by lazy { UserDatabase.create(this) }
+    val goals: GoalRepository by lazy { GoalRepository(this, db) }
 
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 

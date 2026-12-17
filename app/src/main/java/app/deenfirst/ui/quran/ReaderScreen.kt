@@ -29,6 +29,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -45,12 +46,14 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import app.deenfirst.R
 import app.deenfirst.content.QuranData
 import app.deenfirst.content.QuranRepository
 import app.deenfirst.content.Translation
 import app.deenfirst.content.ayahMarker
 import app.deenfirst.data.ReaderPrefs
+import app.deenfirst.data.GoalRepository
 import app.deenfirst.data.ReaderSettings
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.debounce
@@ -84,14 +87,14 @@ private class ReaderRows(data: QuranData) {
 }
 
 @Composable
-fun ReaderScreen(repo: QuranRepository, prefs: ReaderPrefs, startIndex: Int, onBack: () -> Unit) {
+fun ReaderScreen(repo: QuranRepository, prefs: ReaderPrefs, goals: GoalRepository, startIndex: Int, onBack: () -> Unit) {
     val state = rememberQuran(repo)
-    WithQuran(state) { data -> Reader(data, prefs, startIndex, onBack) }
+    WithQuran(state) { data -> Reader(data, prefs, goals, startIndex, onBack) }
 }
 
 @OptIn(ExperimentalMaterial3Api::class, FlowPreview::class)
 @Composable
-private fun Reader(data: QuranData, prefs: ReaderPrefs, startIndex: Int, onBack: () -> Unit) {
+private fun Reader(data: QuranData, prefs: ReaderPrefs, goals: GoalRepository, startIndex: Int, onBack: () -> Unit) {
     val settings by prefs.settings.collectAsStateWithLifecycle(initialValue = ReaderSettings())
     val scope = rememberCoroutineScope()
     val model = remember(data) { ReaderRows(data) }
@@ -119,6 +122,7 @@ private fun Reader(data: QuranData, prefs: ReaderPrefs, startIndex: Int, onBack:
     LaunchedEffect(Unit) {
         snapshotFlow { currentAyah }.distinctUntilChanged().debounce(800).collect { prefs.setLastIndex(it) }
     }
+    ReadingTracker(listState, model.rows, goals)
 
     Scaffold(
         contentWindowInsets = WindowInsets(0),
@@ -266,4 +270,58 @@ private fun AyahItem(
         }
     }
     HorizontalDivider()
+}
+
+/**
+ * Counts reading honestly-but-simply (PRD 3.1, C47):
+ * - an ayah counts as seen after it has been on screen (mostly visible) for 3 seconds in total;
+ * - reading minutes count only while the reader is in front, the screen is on, and the user
+ *   scrolled or touched within the last 5 minutes.
+ * The app still cannot know whether the user truly read; this is a gentle measure, not a judgement.
+ */
+@Composable
+private fun ReadingTracker(listState: LazyListState, rows: List<Row>, goals: GoalRepository) {
+    val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
+    var lastInteraction by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(listState) {
+        snapshotFlow { listState.firstVisibleItemIndex to listState.firstVisibleItemScrollOffset }
+            .collect { lastInteraction = System.currentTimeMillis() }
+    }
+    LaunchedEffect(listState) {
+        lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.RESUMED) {
+            val dwell = HashMap<Int, Int>()
+            val pending = HashSet<Int>()
+            val done = HashSet<Int>()
+            var pendingSeconds = 0
+            var tick = 0
+            try {
+                while (true) {
+                    kotlinx.coroutines.delay(1000)
+                    val info = listState.layoutInfo
+                    val viewport = info.viewportEndOffset - info.viewportStartOffset
+                    info.visibleItemsInfo.forEach { item ->
+                        val r = rows.getOrNull(item.index) as? Row.Ayah ?: return@forEach
+                        val top = maxOf(item.offset, info.viewportStartOffset)
+                        val bottom = minOf(item.offset + item.size, info.viewportEndOffset)
+                        val visible = (bottom - top).coerceAtLeast(0)
+                        if (visible >= item.size * 0.9 || visible >= viewport * 0.5) {
+                            val d = (dwell[r.index] ?: 0) + 1
+                            dwell[r.index] = d
+                            if (d >= 3 && done.add(r.index)) pending.add(r.index)
+                        }
+                    }
+                    if (System.currentTimeMillis() - lastInteraction <= 5 * 60_000) pendingSeconds++
+                    if (++tick % 5 == 0) {
+                        goals.markAyahsRead(pending.toList()); pending.clear()
+                        goals.addReadingSeconds(pendingSeconds); pendingSeconds = 0
+                    }
+                }
+            } finally {
+                kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
+                    goals.markAyahsRead(pending.toList())
+                    goals.addReadingSeconds(pendingSeconds)
+                }
+            }
+        }
+    }
 }

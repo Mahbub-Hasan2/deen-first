@@ -27,6 +27,8 @@ import app.deenfirst.DeenFirstApp
 import app.deenfirst.R
 import app.deenfirst.ui.quran.QuranHomeScreen
 import app.deenfirst.ui.quran.ReaderScreen
+import app.deenfirst.ui.today.TodayScreen
+import app.deenfirst.ui.amal.AmalScreen
 import androidx.navigation.NavType
 import androidx.navigation.navArgument
 import app.deenfirst.data.ThemeMode
@@ -90,9 +92,17 @@ fun DeenFirstRoot(app: DeenFirstApp, themeMode: ThemeMode) {
         },
     ) { padding ->
         NavHost(nav, startDestination = Tab.TODAY.route, modifier = Modifier.padding(padding)) {
-            Tab.entries.filter { it != Tab.QURAN }.forEach { tab ->
-                composable(tab.route) { PlaceholderScreen(stringResource(tab.placeholder)) }
+            composable(Tab.TODAY.route) {
+                TodayScreen(
+                    goals = app.goals,
+                    quran = app.quran,
+                    readerPrefs = app.readerPrefs,
+                    onRead = { index -> nav.navigate("$ROUTE_READER/$index") },
+                    onOpenAmal = { nav.navigate(Tab.AMAL.route) },
+                )
             }
+            composable(Tab.AMAL.route) { AmalScreen(app.goals) }
+            composable(Tab.PROGRESS.route) { PlaceholderScreen(stringResource(Tab.PROGRESS.placeholder)) }
             composable(Tab.QURAN.route) {
                 QuranHomeScreen(app.quran, app.readerPrefs) { index -> nav.navigate("$ROUTE_READER/$index") }
             }
@@ -103,6 +113,7 @@ fun DeenFirstRoot(app: DeenFirstApp, themeMode: ThemeMode) {
                 ReaderScreen(
                     repo = app.quran,
                     prefs = app.readerPrefs,
+                    goals = app.goals,
                     startIndex = entry.arguments?.getInt("index") ?: 0,
                     onBack = { nav.popBackStack() },
                 )
