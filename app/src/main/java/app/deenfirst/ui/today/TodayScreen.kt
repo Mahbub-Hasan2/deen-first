@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -154,7 +153,11 @@ private fun QuranGoalCard(goal: QuranGoal, progress: GoalProgress?, isLock: Bool
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.today_quran_title), Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
-                if (isLock) AssistChip(onClick = {}, label = { Text(stringResource(R.string.amal_lock_badge)) })
+                if (isLock) Text(
+                    stringResource(R.string.amal_lock_badge),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                )
             }
             if (progress != null) {
                 Text(stringResource(R.string.today_progress, localNumber(progress.done.coerceAtMost(progress.target)), localNumber(progress.target), unitText(goal.unit)))
