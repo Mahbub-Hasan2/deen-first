@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Arabic: first draft, needs review by a native speaker before release. -->
+<resources>
+    <string name="tagline">دينك قبل شاشتك</string>
+
+    <string name="tab_today">اليوم</string>
+    <string name="tab_quran">القرآن</string>
+    <string name="tab_amal">الأعمال</string>
+    <string name="tab_progress">التقدّم</string>
+    <string name="settings">الإعدادات</string>
+    <string name="back">رجوع</string>
+
+    <string name="today_placeholder">ستظهر أهداف اليوم هنا.</string>
+    <string name="quran_placeholder">قارئ القرآن قادم قريبًا.</string>
+    <string name="amal_placeholder">ستظهر قائمة أعمالك هنا.</string>
+    <string name="progress_placeholder">سيظهر تقدّمك هنا.</string>
+
+    <string name="settings_language">اللغة</string>
+    <string name="settings_language_system">لغة الهاتف</string>
+    <string name="settings_theme">المظهر</string>
+    <string name="theme_system">حسب الهاتف</string>
+    <string name="theme_light">فاتح</string>
+    <string name="theme_dark">داكن</string>
+    <string name="settings_about">حول Deen First</string>
+
+    <string name="about_creator_label">من إعداد</string>
+    <string name="about_contact">التواصل</string>
+    <string name="about_website">الموقع</string>
+    <string name="about_version">الإصدار %1$s</string>
+    <string name="about_license">مجاني بالكامل ومفتوح المصدر (GPL-3.0-or-later). بلا إعلانات ولا حسابات ولا تتبّع.</string>
+    <string name="about_privacy">بياناتك تبقى على هاتفك فقط. هذا التطبيق لا يملك إذن الإنترنت.</string>
+    <string name="about_no_email_app">لم يُعثر على تطبيق بريد</string>
+    <string name="about_no_browser">لم يُعثر على متصفح</string>
+</resources>

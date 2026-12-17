@@ -1,0 +1,20 @@
+# Content licences
+
+The GPL licence covers the **code only**. The content below is bundled with the app under its own terms and is kept in the `content/` folder. It is **not** relicensed under the GPL.
+
+| Content | Source | Terms (summary) |
+|---|---|---|
+| Quran Arabic text (Uthmani, v1.1) | [Tanzil Project](https://tanzil.net) | Verbatim copies may be redistributed; **changing the text is not allowed**; Tanzil must be credited with a link to tanzil.net; the copyright notice must be kept in all copies. |
+| Quran metadata (pages, juz, hizb, sajda) | [Tanzil Project](https://tanzil.net/docs/quran_metadata) | Credited to Tanzil. No separate licence is published. |
+| English translation: Saheeh International (`en.sahih`) | [Tanzil translations](https://tanzil.net/trans/) | **Non-commercial use only**. Any other use requires permission from the translator or publisher. |
+| Bengali translation: Muhiuddin Khan (`bn.bengali`) | [Tanzil translations](https://tanzil.net/trans/) | **Non-commercial use only**. Any other use requires permission from the translator or publisher. |
+| Arabic font: Amiri Quran | The Amiri Project | SIL Open Font License 1.1 |
+| Prayer-time calculation: Adhan | Batoul Apps | MIT licence |
+
+## Important for forks
+Deen First uses the translations under Tanzil's **non-commercial** terms because the app is free, with no ads and no payments. If you build a commercial product from this code, you must get your own permission from the translators or publishers, or use different content.
+
+## Integrity
+The Quran text and translations are stored byte-for-byte as published. The build checks them with SHA-256 checksums, so no letter can change by accident.
+
+Content is added in development phase 3; this file will list exact versions and checksums then.

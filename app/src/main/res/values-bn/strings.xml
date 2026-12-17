@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tagline">আপনার স্ক্রিনের আগে আপনার দ্বীন</string>
+
+    <string name="tab_today">আজ</string>
+    <string name="tab_quran">কুরআন</string>
+    <string name="tab_amal">আমল</string>
+    <string name="tab_progress">অগ্রগতি</string>
+    <string name="settings">সেটিংস</string>
+    <string name="back">ফিরে যান</string>
+
+    <string name="today_placeholder">আজকের লক্ষ্যগুলো এখানে দেখা যাবে।</string>
+    <string name="quran_placeholder">কুরআন রিডার শিগগিরই আসছে।</string>
+    <string name="amal_placeholder">আপনার আমলের তালিকা এখানে দেখা যাবে।</string>
+    <string name="progress_placeholder">আপনার অগ্রগতি এখানে দেখা যাবে।</string>
+
+    <string name="settings_language">ভাষা</string>
+    <string name="settings_language_system">ফোনের ভাষা</string>
+    <string name="settings_theme">থিম</string>
+    <string name="theme_system">ফোনের মতো</string>
+    <string name="theme_light">লাইট</string>
+    <string name="theme_dark">ডার্ক</string>
+    <string name="settings_about">Deen First সম্পর্কে</string>
+
+    <string name="about_creator_label">নির্মাতা</string>
+    <string name="about_contact">যোগাযোগ</string>
+    <string name="about_website">ওয়েবসাইট</string>
+    <string name="about_version">সংস্করণ %1$s</string>
+    <string name="about_license">সম্পূর্ণ ফ্রি ও ওপেন সোর্স (GPL-3.0-or-later)। কোনো বিজ্ঞাপন, অ্যাকাউন্ট বা ট্র্যাকিং নেই।</string>
+    <string name="about_privacy">আপনার ডেটা শুধু আপনার ফোনে থাকে। এই অ্যাপের ইন্টারনেট অনুমতি নেই।</string>
+    <string name="about_no_email_app">কোনো ইমেইল অ্যাপ পাওয়া যায়নি</string>
+    <string name="about_no_browser">কোনো ব্রাউজার পাওয়া যায়নি</string>
+</resources>
