@@ -30,5 +30,5 @@
             </gradient>
         </aapt:attr>
     </path>
-    <path android:pathData="M149.75,107A25.65,25.65 0,1 0,166.76,145.34A21.6,21.6 0,1 1,149.75,107Z" android:fillColor="#07454C" />
+    <path android:pathData="M149.75,107A25.65,25.65 0,1 0,166.76,145.34A21.6,21.6 0,1 1,149.75,107Z" android:fillColor="#06332A" />
 </vector>

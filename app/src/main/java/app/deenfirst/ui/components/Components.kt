@@ -257,7 +257,8 @@ fun FormSheet(
 /** How much of a goal is done; a tick when it is. The words beside it always say the same. */
 @Composable
 fun Ring(fraction: Float, done: Boolean, modifier: Modifier = Modifier) {
-    val shown by animateFloatAsState(fraction.coerceIn(0f, 1f), tween(350), label = "ring")
+    // The round ends of the line would close the ring just before the goal; a small gap says that something is left.
+    val shown by animateFloatAsState(if (done) 1f else fraction.coerceIn(0f, 0.95f), tween(350), label = "ring")
     val c = MaterialTheme.colorScheme
     // A small spring at the moment a goal is reached, and only then.
     val full by animateFloatAsState(if (done) 1f else 0f, spring(dampingRatio = 0.5f, stiffness = 380f), label = "done")
@@ -286,12 +287,37 @@ fun GoalLine(
     Row(modifier.fillMaxWidth().heightIn(min = 68.dp).padding(horizontal = Space.inside, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         Ring(fraction, done)
         Column(Modifier.weight(1f).padding(horizontal = 16.dp), tight()) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(title, Modifier.weight(1f, fill = false), style = MaterialTheme.typography.titleMedium)
-                if (lock) Icon(painterResource(R.drawable.ic_lock), stringResource(R.string.amal_lock_badge), Modifier.padding(start = 6.dp).size(16.dp), tint = quiet)
-            }
+            NameWithLock(title, lock)
             if (text != null) Text(text, style = MaterialTheme.typography.bodyMedium, color = quiet)
             if (note != null) Text(note, style = MaterialTheme.typography.bodySmall, color = quiet)
+        }
+        action()
+    }
+}
+
+/** A small lock beside a name says that this goal opens the chosen apps. */
+@Composable
+fun NameWithLock(name: String, lock: Boolean) = Row(verticalAlignment = Alignment.CenterVertically) {
+    Text(name, Modifier.weight(1f, fill = false), style = MaterialTheme.typography.titleMedium)
+    if (lock) {
+        Icon(
+            painterResource(R.drawable.ic_lock), stringResource(R.string.amal_lock_badge), Modifier.padding(start = 6.dp).size(16.dp),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+/** A goal that is reached: smaller and quieter than what is still open, and it asks for nothing. */
+@Composable
+fun DoneLine(title: String, text: String?, modifier: Modifier = Modifier, action: @Composable () -> Unit = {}) {
+    val c = MaterialTheme.colorScheme
+    Row(modifier.fillMaxWidth().heightIn(min = 52.dp).padding(start = 26.dp, end = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(28.dp).background(c.secondaryContainer, CircleShape), contentAlignment = Alignment.Center) {
+            Icon(painterResource(R.drawable.ic_check), null, Modifier.size(18.dp), tint = c.primary)
+        }
+        Column(Modifier.weight(1f).padding(horizontal = 14.dp), tight()) {
+            Text(title, style = MaterialTheme.typography.bodyLarge)
+            if (text != null) Text(text, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
         }
         action()
     }

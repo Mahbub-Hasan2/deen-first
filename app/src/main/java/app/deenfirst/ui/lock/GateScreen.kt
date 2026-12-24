@@ -117,7 +117,7 @@ fun GateScreen(
                     items.isEmpty() -> 0f
                     else -> items.sumOf { it.progress.fraction.toDouble() }.toFloat() / items.size
                 }
-                Door(level, Modifier.size(84.dp, 116.dp), frame = Palette.Aqua, light = Palette.Glow, line = 3.dp)
+                Door(level, Modifier.size(84.dp, 116.dp), frame = Palette.Mint, light = Palette.Glow, line = 3.dp)
                 Text(
                     when {
                         done -> stringResource(R.string.gate_done)
@@ -174,7 +174,7 @@ private fun PauseScreen(appName: String, reason: OpenReason?, onReason: (OpenRea
                 verticalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterVertically),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Door(light.value, Modifier.size(116.dp, 160.dp), frame = Palette.Aqua, light = Palette.Glow, line = 3.dp)
+                Door(light.value, Modifier.size(116.dp, 160.dp), frame = Palette.Mint, light = Palette.Glow, line = 3.dp)
                 Text(
                     stringResource(R.string.pause_title, appName), Modifier.padding(vertical = 12.dp).semantics { heading() },
                     style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center,

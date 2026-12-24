@@ -200,7 +200,7 @@
     <string name="choose_date">Choose a date</string>
     <string name="days_n">%1$s days</string>
     <string name="every_day">Every day</string>
-    <string name="today_confirm">I read with intention</string>
+    <string name="today_confirm">I read with intention (optional)</string>
     <string name="today_lock_card">Deen before screen: turn on the app lock</string>
     <string name="welcome_back">Welcome back</string>
     <string name="welcome_back_text">It is good to see you again. You can continue from where you stopped.</string>
@@ -419,7 +419,6 @@
     <string name="method_russia">Russia</string>
     <string name="method_france">France (12°)</string>
 
-    <string name="today_count">%1$s of %2$s goals for today are done</string>
     <string name="counter_of">%1$s of %2$s</string>
     <string name="amal_yours">Your Amal</string>
     <string name="amal_empty">Add what you would like to do every day. The goals are your own.</string>
@@ -463,4 +462,11 @@
     <string name="settings_lock_on">On, chosen apps: %1$s</string>
     <string name="settings_reading">Letters and translations</string>
     <string name="settings_reading_text">How the Quran looks when you read</string>
+
+    <string name="today_next_prayer">Next prayer</string>
+    <string name="today_done_of">%1$s of %2$s done</string>
+    <string name="today_finished">Done</string>
+    <string name="today_read_more">Read more</string>
+    <string name="today_goal_done">%1$s: done for today</string>
+    <string name="today_quran_place">%1$s, ayah %2$s</string>
 </resources>

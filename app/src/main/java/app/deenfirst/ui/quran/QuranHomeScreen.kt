@@ -122,7 +122,7 @@ private fun ContinuePanel(index: QuranIndex, last: Int, onOpen: () -> Unit) {
                     )
                 } else Text(stringResource(R.string.quran_start), style = MaterialTheme.typography.titleLarge)
             }
-            Icon(painterResource(R.drawable.ic_quran_fill), null, Modifier.padding(start = 12.dp).size(32.dp), tint = Palette.Aqua)
+            Icon(painterResource(R.drawable.ic_quran_fill), null, Modifier.padding(start = 12.dp).size(32.dp), tint = Palette.Mint)
         }
     }
 }

@@ -27,4 +27,16 @@ class DayPartTest {
         assertEquals(DayPart.NIGHT, DayPart.at(2))
         assertEquals(DayPart.DAY, DayPart.at(12))
     }
+
+    @Test
+    fun theDayWalksFromFajrToIshaInEqualSteps() {
+        val at = listOf(100L, 200, 400, 500, 600).map(java.time.Instant::ofEpochSecond)
+        fun way(second: Long) = DayPart.wayOf(java.time.Instant.ofEpochSecond(second), at)
+        assertEquals(0f, way(50), 0f)
+        assertEquals(0f, way(100), 0f)
+        assertEquals(0.375f, way(300), 1e-4f)
+        assertEquals(0.5f, way(400), 1e-4f)
+        assertEquals(1f, way(600), 0f)
+        assertEquals(1f, way(900), 0f)
+    }
 }

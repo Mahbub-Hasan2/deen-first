@@ -66,7 +66,7 @@ class ColorContrastTest {
         mapOf(
             "control edge" to (c.outline to c.surfaceContainerLow),
             "bar" to (c.primary to c.surfaceContainerHighest),
-            "door frame" to (Palette.Aqua to c.primaryContainer),
+            "door frame" to (Palette.Mint to c.primaryContainer),
         )
     }
 }

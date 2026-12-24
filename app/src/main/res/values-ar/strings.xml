@@ -198,7 +198,7 @@
     <string name="choose_date">اختر تاريخًا</string>
     <string name="days_n">%1$s يومًا</string>
     <string name="every_day">كل يوم</string>
-    <string name="today_confirm">قرأتُ كما نويت</string>
+    <string name="today_confirm">قرأتُ كما نويت (اختياري)</string>
     <string name="today_lock_card">الدين قبل الشاشة: فعّل قفل التطبيقات</string>
     <string name="welcome_back">أهلًا بعودتك</string>
     <string name="welcome_back_text">سعداء برؤيتك من جديد. يمكنك المتابعة من حيث توقفت.</string>
@@ -417,7 +417,6 @@
     <string name="method_russia">روسيا</string>
     <string name="method_france">فرنسا (١٢°)</string>
 
-    <string name="today_count">اكتمل %1$s من %2$s من أهداف اليوم</string>
     <string name="counter_of">%1$s من %2$s</string>
     <string name="amal_yours">أعمالك</string>
     <string name="amal_empty">أضف ما تود فعله كل يوم. الأهداف من اختيارك.</string>
@@ -461,4 +460,11 @@
     <string name="settings_lock_on">مفعّل، التطبيقات المختارة: %1$s</string>
     <string name="settings_reading">حجم الخط والترجمات</string>
     <string name="settings_reading_text">كيف يظهر القرآن أثناء القراءة</string>
+
+    <string name="today_next_prayer">الصلاة القادمة</string>
+    <string name="today_done_of">تم %1$s من %2$s</string>
+    <string name="today_finished">تم</string>
+    <string name="today_read_more">تابع القراءة</string>
+    <string name="today_goal_done">تم اليوم: %1$s</string>
+    <string name="today_quran_place">%1$s، الآية %2$s</string>
 </resources>

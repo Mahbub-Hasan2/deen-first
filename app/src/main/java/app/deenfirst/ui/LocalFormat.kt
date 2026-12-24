@@ -7,6 +7,7 @@ import android.text.format.DateFormat
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
@@ -21,6 +22,14 @@ fun localTime(time: LocalTime): String {
     val locale = LocalConfiguration.current.locales[0]
     if (locale.language == "bn") return remember(locale) { bengaliClock(locale) }.format(Date(time.toSecondOfDay() * 1000L))
     return time.format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale).withDecimalStyle(DecimalStyle.of(locale)))
+}
+
+/** Only hour and minute, where the name beside it already says which part of the day it is. */
+@Composable
+fun shortTime(time: LocalTime): String {
+    val locale = LocalConfiguration.current.locales[0]
+    val pattern = if (DateFormat.is24HourFormat(LocalContext.current)) "H:mm" else "h:mm"
+    return time.format(DateTimeFormatter.ofPattern(pattern, locale).withDecimalStyle(DecimalStyle.of(locale)))
 }
 
 /** The names of the parts of the day come from Android itself (Unicode CLDR). */

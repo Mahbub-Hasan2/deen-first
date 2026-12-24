@@ -20,6 +20,15 @@ enum class DayPart {
             }
         }
 
+        /** How far the day has come on its way from the first of [times] (0) to the last (1), with equal steps between them. */
+        fun wayOf(now: Instant, times: List<Instant>): Float {
+            val passed = times.indexOfLast { it <= now }
+            if (passed < 0) return 0f
+            if (passed == times.lastIndex) return 1f
+            val step = (now.epochSecond - times[passed].epochSecond).toFloat() / (times[passed + 1].epochSecond - times[passed].epochSecond)
+            return (passed + step) / times.lastIndex
+        }
+
         /** Without a place there are no prayer times, so only the clock decides. */
         fun at(hour: Int): DayPart = when (hour) {
             5, 6 -> DAWN

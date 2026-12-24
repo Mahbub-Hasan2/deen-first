@@ -8,16 +8,16 @@ import androidx.compose.ui.graphics.Color
 import app.deenfirst.domain.DayPart
 
 /**
- * Deep water, teal and mist, with a little date-brown for what waits.
+ * Emerald Serenity: emerald and mist, a warm light for what is done, and a little date-brown for what waits.
  * There is no red anywhere, also not for errors: a missed day is not a failure (PRD 7, C11).
  * Every text pair is checked for WCAG AA in ColorContrastTest.
  */
 internal object Palette {
-    val Deep = Color(0xFF0F3A47)
-    val Teal = Color(0xFF0B6B64)
-    val Aqua = Color(0xFF8ED3C7)
-    val Mist = Color(0xFFF3F7F7)
-    val Ink = Color(0xFF12242B)
+    val Deep = Color(0xFF0B3B2E)
+    val Emerald = Color(0xFF0A6B4F)
+    val Mint = Color(0xFF8FD9BC)
+    val Mist = Color(0xFFF4F7F3)
+    val Ink = Color(0xFF13251E)
     val Date = Color(0xFF7A5420)
     /** The light in the door. */
     val Glow = Color(0xFFFFE7B3)
@@ -26,7 +26,7 @@ internal object Palette {
 
 /** One colour for each kind of setting, so that it is found without reading. White icons are readable on all of them. */
 internal object Badge {
-    val Quran = Color(0xFF0B6B64)
+    val Quran = Color(0xFF0A6B4F)
     val Lock = Color(0xFF2B5FA8)
     val Reminders = Color(0xFFA85E00)
     val Prayer = Color(0xFF5A54A6)
@@ -38,23 +38,23 @@ internal object Badge {
 
 /** The sky above Today: from the top of the screen to the horizon. White letters are readable on both. */
 internal fun skyOf(part: DayPart): Pair<Color, Color> = when (part) {
-    DayPart.NIGHT -> Color(0xFF0A1B2E) to Color(0xFF1C4A60)
-    DayPart.DAWN -> Color(0xFF22406B) to Color(0xFF7A6587)
-    DayPart.DAY -> Color(0xFF0F5C7C) to Color(0xFF24786F)
-    DayPart.AFTERNOON -> Color(0xFF1F5A6E) to Color(0xFF82652F)
-    DayPart.DUSK -> Color(0xFF28305E) to Color(0xFF86586A)
+    DayPart.NIGHT -> Color(0xFF06221B) to Color(0xFF0F4A39)
+    DayPart.DAWN -> Color(0xFF0D3B3A) to Color(0xFF4F6B57)
+    DayPart.DAY -> Color(0xFF0A4F3C) to Color(0xFF117353)
+    DayPart.AFTERNOON -> Color(0xFF0E4E3B) to Color(0xFF3E6E45)
+    DayPart.DUSK -> Color(0xFF0B3A35) to Color(0xFF5B5D45)
 }
 
 internal val LightColors: ColorScheme = lightColorScheme(
-    primary = Palette.Teal,
+    primary = Palette.Emerald,
     onPrimary = Color.White,
     primaryContainer = Palette.Deep,
-    onPrimaryContainer = Color(0xFFEDF6F7),
-    inversePrimary = Palette.Aqua,
-    secondary = Color(0xFF45636A),
+    onPrimaryContainer = Color(0xFFEDF7F3),
+    inversePrimary = Palette.Mint,
+    secondary = Color(0xFF466959),
     onSecondary = Color.White,
-    secondaryContainer = Color(0xFFDCEDEC),
-    onSecondaryContainer = Color(0xFF0D3A40),
+    secondaryContainer = Color(0xFFDDECE5),
+    onSecondaryContainer = Color(0xFF0F3E2D),
     tertiary = Palette.Date,
     onTertiary = Color.White,
     tertiaryContainer = Color(0xFFF3E8D3),
@@ -67,33 +67,33 @@ internal val LightColors: ColorScheme = lightColorScheme(
     onBackground = Palette.Ink,
     surface = Palette.Mist,
     onSurface = Palette.Ink,
-    surfaceVariant = Color(0xFFE3EBEB),
-    onSurfaceVariant = Color(0xFF50626A),
-    surfaceTint = Palette.Teal,
+    surfaceVariant = Color(0xFFE3EBE7),
+    onSurfaceVariant = Color(0xFF51695E),
+    surfaceTint = Palette.Emerald,
     surfaceBright = Color.White,
-    surfaceDim = Color(0xFFD8E1E2),
+    surfaceDim = Color(0xFFD8E2DD),
     surfaceContainerLowest = Color.White,
     surfaceContainerLow = Color.White,
-    surfaceContainer = Color(0xFFFAFCFC),
+    surfaceContainer = Color(0xFFFAFCFB),
     surfaceContainerHigh = Color(0xFFFFFFFF),
-    surfaceContainerHighest = Color(0xFFE3EBEB),
-    inverseSurface = Color(0xFF21343B),
-    inverseOnSurface = Color(0xFFECF2F3),
-    outline = Color(0xFF70838A),
-    outlineVariant = Color(0xFFDAE3E4),
-    scrim = Color(0xFF081217),
+    surfaceContainerHighest = Color(0xFFE3EBE7),
+    inverseSurface = Color(0xFF223A2F),
+    inverseOnSurface = Color(0xFFECF3F0),
+    outline = Color(0xFF71897E),
+    outlineVariant = Color(0xFFDAE4DF),
+    scrim = Color(0xFF091611),
 )
 
 internal val DarkColors: ColorScheme = darkColorScheme(
-    primary = Palette.Aqua,
-    onPrimary = Color(0xFF06302F),
-    primaryContainer = Color(0xFF164450),
-    onPrimaryContainer = Color(0xFFE2F1F3),
-    inversePrimary = Palette.Teal,
-    secondary = Color(0xFFB0CAD0),
-    onSecondary = Color(0xFF1A333A),
-    secondaryContainer = Color(0xFF1F3E46),
-    onSecondaryContainer = Color(0xFFD5E9EC),
+    primary = Palette.Mint,
+    onPrimary = Color(0xFF082E20),
+    primaryContainer = Color(0xFF184E3A),
+    onPrimaryContainer = Color(0xFFE3F2ED),
+    inversePrimary = Palette.Emerald,
+    secondary = Color(0xFFB1CFC1),
+    onSecondary = Color(0xFF1B392E),
+    secondaryContainer = Color(0xFF214437),
+    onSecondaryContainer = Color(0xFFD6EBE3),
     tertiary = Color(0xFFE2C391),
     onTertiary = Color(0xFF3D290C),
     tertiaryContainer = Color(0xFF45351B),
@@ -102,33 +102,33 @@ internal val DarkColors: ColorScheme = darkColorScheme(
     onError = Color(0xFF3D290C),
     errorContainer = Color(0xFF45351B),
     onErrorContainer = Color(0xFFF1DFC0),
-    background = Color(0xFF0C171C),
-    onBackground = Color(0xFFE1E9EB),
-    surface = Color(0xFF0C171C),
-    onSurface = Color(0xFFE1E9EB),
-    surfaceVariant = Color(0xFF263A42),
-    onSurfaceVariant = Color(0xFFA5B8BE),
-    surfaceTint = Palette.Aqua,
-    surfaceBright = Color(0xFF283F48),
-    surfaceDim = Color(0xFF081115),
-    surfaceContainerLowest = Color(0xFF081115),
-    surfaceContainerLow = Color(0xFF142329),
-    surfaceContainer = Color(0xFF112026),
-    surfaceContainerHigh = Color(0xFF1A2D34),
-    surfaceContainerHighest = Color(0xFF263A42),
-    inverseSurface = Color(0xFFE1E9EB),
-    inverseOnSurface = Color(0xFF18262C),
-    outline = Color(0xFF7D9299),
-    outlineVariant = Color(0xFF263B43),
+    background = Color(0xFF0D1B16),
+    onBackground = Color(0xFFE1EBE6),
+    surface = Color(0xFF0D1B16),
+    onSurface = Color(0xFFE1EBE6),
+    surfaceVariant = Color(0xFF274135),
+    onSurfaceVariant = Color(0xFFA6BDB2),
+    surfaceTint = Palette.Mint,
+    surfaceBright = Color(0xFF294739),
+    surfaceDim = Color(0xFF091410),
+    surfaceContainerLowest = Color(0xFF091410),
+    surfaceContainerLow = Color(0xFF15281F),
+    surfaceContainer = Color(0xFF12251E),
+    surfaceContainerHigh = Color(0xFF1B3328),
+    surfaceContainerHighest = Color(0xFF274135),
+    inverseSurface = Color(0xFFE1EBE6),
+    inverseOnSurface = Color(0xFF192B23),
+    outline = Color(0xFF7E988C),
+    outlineVariant = Color(0xFF274235),
     scrim = Color.Black,
 )
 
 /** The lock screen: the same deep green by day and by night, so that it is known at a glance. */
 internal val GateColors: ColorScheme = DarkColors.copy(
-    background = Palette.Deep, surface = Palette.Deep, onSurface = Color(0xFFEDF6F7), onBackground = Color(0xFFEDF6F7),
-    onSurfaceVariant = Color(0xFFB9D0D6), surfaceContainerLow = Color(0xFF194A58), surfaceContainerHighest = Color(0xFF2A5D6B),
-    outlineVariant = Color(0xFF56808B), outline = Color(0xFF8AB0B8),
-    secondaryContainer = Color(0xFF255663), onSecondaryContainer = Color(0xFFDFF0F3),
+    background = Palette.Deep, surface = Palette.Deep, onSurface = Color(0xFFEDF7F3), onBackground = Color(0xFFEDF7F3),
+    onSurfaceVariant = Color(0xFFBAD5C8), surfaceContainerLow = Color(0xFF1C5540), surfaceContainerHighest = Color(0xFF2D6852),
+    outlineVariant = Color(0xFF588972), outline = Color(0xFF8CB6A2),
+    secondaryContainer = Color(0xFF27614C), onSecondaryContainer = Color(0xFFE0F2EB),
 )
 
 internal val SepiaColors: ColorScheme = LightColors.copy(
@@ -140,6 +140,6 @@ internal val SepiaColors: ColorScheme = LightColors.copy(
 )
 
 internal val NightColors: ColorScheme = DarkColors.copy(
-    background = Color.Black, surface = Color.Black, onBackground = Color(0xFFCFD6D8), onSurface = Color(0xFFCFD6D8),
-    surfaceContainerLow = Color(0xFF0F1719), surfaceContainer = Color(0xFF0F1719), outlineVariant = Color(0xFF1F2D32),
+    background = Color.Black, surface = Color.Black, onBackground = Color(0xFFCFD8D4), onSurface = Color(0xFFCFD8D4),
+    surfaceContainerLow = Color(0xFF0F1914), surfaceContainer = Color(0xFF0F1914), outlineVariant = Color(0xFF203129),
 )

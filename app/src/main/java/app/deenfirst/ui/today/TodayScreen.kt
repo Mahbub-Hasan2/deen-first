@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.deenfirst.ui.today
 
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.VisibilityThreshold
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -21,6 +24,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
@@ -36,15 +40,20 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.deenfirst.DeenFirstApp
@@ -63,18 +72,26 @@ import app.deenfirst.domain.PlanUnit
 import app.deenfirst.domain.QuranGoal
 import app.deenfirst.ui.PendingCard
 import app.deenfirst.ui.amal.labelText
+import app.deenfirst.ui.components.Bar
+import app.deenfirst.ui.components.DoneLine
+import app.deenfirst.ui.components.Door
 import app.deenfirst.ui.components.GoalLine
 import app.deenfirst.ui.components.LineItem
 import app.deenfirst.ui.components.MainButton
+import app.deenfirst.ui.components.NameWithLock
 import app.deenfirst.ui.components.Notice
 import app.deenfirst.ui.components.RowLine
-import app.deenfirst.ui.components.SideButton
 import app.deenfirst.ui.hijriText
 import app.deenfirst.ui.localDate
+import app.deenfirst.ui.quran.LoadState
+import app.deenfirst.ui.quran.isArabicUi
 import app.deenfirst.ui.quran.localNumber
+import app.deenfirst.ui.quran.rememberQuran
 import app.deenfirst.ui.rememberRuleChange
+import app.deenfirst.ui.theme.Palette
 import app.deenfirst.ui.theme.Space
 import app.deenfirst.ui.theme.skyOf
+import app.deenfirst.ui.theme.tight
 import java.time.LocalDate
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -114,7 +131,7 @@ fun TodayScreen(app: DeenFirstApp, links: TodayLinks) {
     val status by remember(day) { app.lockStatus.on(day) }.collectAsStateWithLifecycle(null)
     val amalDone by remember(day) { app.lockStatus.allAmalDone(day) }.collectAsStateWithLifecycle(false)
     val amal by goals.activeAmal.collectAsStateWithLifecycle(emptyList())
-    val logs by remember(day) { goals.amalLogs(day) }.collectAsStateWithLifecycle(emptyMap())
+    val logs by remember(day) { goals.amalLogs(day) }.collectAsStateWithLifecycle(null)
     val paused by remember(day) { goals.pausedOn(day) }.collectAsStateWithLifecycle(emptySet())
     val makeUps by remember(day) { app.lockLog.makeUps(day) }.collectAsStateWithLifecycle(emptyList())
     val confirmed by goals.confirmedDays.collectAsStateWithLifecycle(emptySet())
@@ -123,6 +140,7 @@ fun TodayScreen(app: DeenFirstApp, links: TodayLinks) {
     val lock by app.lockPrefs.settings.collectAsStateWithLifecycle(null)
     val offset by app.settings.hijriOffset.collectAsStateWithLifecycle(0)
     var editGoal by remember { mutableStateOf(false) }
+    val quran = (rememberQuran(app.quran) as? LoadState.Ready)?.data?.index
     val read = { links.read(reader.lastIndex.coerceAtLeast(0)) }
 
     val quranPaused = GoalRepository.QURAN in paused
@@ -137,7 +155,7 @@ fun TodayScreen(app: DeenFirstApp, links: TodayLinks) {
         if (!quranPaused) quranProgress?.let { add(it) }
         plan?.takeIf { it.plan.serious && !it.today.restDay }?.let { add(it.today.progress) }
         makeUps.forEach { add(GoalProgress(it.done, it.target)) }
-        amal.filter { it.id !in paused }.forEach { add(GoalProgress(logs[it.id] ?: 0, it.dailyTarget)) }
+        amal.filter { it.id !in paused }.forEach { add(GoalProgress(logs?.get(it.id) ?: 0, it.dailyTarget)) }
     }
 
     val part = rememberDayPart(prayer)
@@ -145,63 +163,79 @@ fun TodayScreen(app: DeenFirstApp, links: TodayLinks) {
     val moved by remember { derivedStateOf { list.canScrollBackward } }
     val counted = parts.count { it.complete }
     val date = LocalDate.parse(day)
-    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surfaceContainerLow) {
-        Box {
-            LazyColumn(Modifier.fillMaxSize(), list, horizontalAlignment = Alignment.CenterHorizontally) {
-                item { Sky(part, date, Hijri.of(date, offset)?.let { hijriText(it) }, prayer, links.prayer, links.settings) }
-                item {
-                    Column(Modifier.widthIn(max = Space.maxWidth).padding(top = 14.dp, bottom = 4.dp)) {
-                        Row(Modifier.padding(horizontal = Space.inside), verticalAlignment = Alignment.CenterVertically) {
-                            Text(
-                                stringResource(if (allDone) R.string.today_done_all else R.string.today_goals),
-                                Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.titleLarge,
-                            )
-                            if (!allDone && parts.isNotEmpty()) {
-                                val said = stringResource(R.string.today_count, localNumber(counted), localNumber(parts.size))
-                                Text(
-                                    localNumber(counted) + "/" + localNumber(parts.size), Modifier.padding(start = 12.dp).semantics { contentDescription = said },
-                                    style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary,
-                                )
-                            }
-                        }
-                        if (!allDone && lockActive && lockItems.isNotEmpty()) {
-                            Row(Modifier.padding(horizontal = Space.inside), verticalAlignment = Alignment.CenterVertically) {
-                                Icon(painterResource(R.drawable.ic_lock), null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                                Text(
-                                    stringResource(if (status?.complete == true) R.string.today_lock_done else R.string.today_lock_first),
-                                    Modifier.padding(start = 6.dp), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                        }
+    val quranTitle = stringResource(R.string.today_quran_title)
+    val khatmTitle = stringResource(R.string.khatm_title)
+
+    // One list, in the user's own order. What is done moves to its own part below.
+    val lines = buildList {
+        add(
+            Line("quran", quranTitle, quranProgress?.complete == true && !quranPaused, quranPaused) { m ->
+                val place = reader.lastIndex.takeIf { it >= 0 }?.let { at ->
+                    quran?.let { q ->
+                        val sura = q.suraOf(at)
+                        stringResource(R.string.today_quran_place, if (isArabicUi()) sura.name else sura.transliteratedName, localNumber(q.ayaOf(at)))
                     }
                 }
-                item {
+                QuranGoalView(goal, quranProgress, quranIsLock && lockActive, quranPaused, day in confirmed, place, m, read) { scope.launch { goals.setConfirmed(day, it) } }
+            },
+        )
+        plan?.let { p -> add(Line("khatm", khatmTitle, p.today.progress.complete && !p.today.restDay, p.today.restDay) { m -> PlanLine(p, lockActive, m, links.plan) }) }
+        makeUps.forEach { u ->
+            add(Line("m${u.id}", u.name, u.done >= u.target, false) { mod ->
+                CountLine(app, u.name, stringResource(R.string.make_up_label), false, false, u.kind, u.done, u.target, mod, { links.makeUp(u.id) }) {
+                    scope.launch { app.lockLog.addToMakeUp(u.id, it) }
+                }
+            })
+        }
+        amal.forEach { a ->
+            val count = logs?.get(a.id) ?: 0
+            add(Line("a${a.id}", a.name, count >= a.dailyTarget && a.id !in paused, a.id in paused) { mod ->
+                CountLine(app, a.name, if (a.label == AmalLabel.PERSONAL) null else labelText(a.label), a.lockTarget && lockActive, a.id in paused, a.kind, count, a.dailyTarget, mod, { links.counter(a.id) }) {
+                    scope.launch { goals.addToAmal(a, it, day) }
+                }
+            })
+        }
+    }
+    val finished = lines.filter { it.done }
+    val ready = quranProgress != null && status != null && logs != null
+    // Everything is read from the phone first; what was already done is not news, and nothing slides into place.
+    var settled by remember(day) { mutableStateOf(false) }
+    LaunchedEffect(day, ready) { if (ready) { delay(600); settled = true } }
+    val news = rememberNews(day, finished, settled)
+    val shown = if (ready) lines else emptyList()
+    // Only a goal that is reached moves, down to the others that are done.
+    val move = if (settled) spring(stiffness = Spring.StiffnessMediumLow, visibilityThreshold = IntOffset.VisibilityThreshold) else null
+
+    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+        Box {
+            LazyColumn(Modifier.fillMaxSize(), list, horizontalAlignment = Alignment.CenterHorizontally) {
+                item(key = "sky") { Sky(part, date, Hijri.of(date, offset)?.let { hijriText(it) }, prayer, links.prayer, links.settings) }
+                item(key = "day") {
+                    DayProgress(allDone, counted, parts.size, news, if (!lockActive || lockItems.isEmpty()) null else status?.complete == true)
+                }
+                item(key = "notices") {
                     Column(Modifier.widthIn(max = Space.maxWidth).padding(horizontal = Space.edge), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         WelcomeBackCard(app, day, read)
                         PendingCard(app, setOf(ChangeKind.QURAN_GOAL, ChangeKind.AMAL, ChangeKind.PAUSE, ChangeKind.KHATM))
                     }
                 }
-                item {
-                    Column(Modifier.widthIn(max = Space.maxWidth)) {
-                        QuranLine(goal, quranProgress, quranIsLock && lockActive, quranPaused, day in confirmed, read) { scope.launch { goals.setConfirmed(day, it) } }
-                        plan?.let { PlanLine(it, lockActive, links.plan) }
+                items(shown.filter { !it.done && !it.resting }, key = { it.key }) { it.view(Modifier.animateItem(null, move, null).widthIn(max = Space.maxWidth)) }
+                if (ready && finished.isNotEmpty()) {
+                    item(key = "finished") {
+                        Text(
+                            stringResource(R.string.today_finished),
+                            Modifier.animateItem(null, move, null).widthIn(max = Space.maxWidth).fillMaxWidth().padding(horizontal = 24.dp).padding(top = 18.dp, bottom = 2.dp).semantics { heading() },
+                            style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
+                    items(finished, key = { it.key }) { it.view(Modifier.animateItem(null, move, null).widthIn(max = Space.maxWidth)) }
                 }
-                items(makeUps, key = { "m${it.id}" }) { m ->
-                    CountLine(app, m.name, stringResource(R.string.make_up_label), false, false, m.kind, m.done, m.target, { links.makeUp(m.id) }) {
-                        scope.launch { app.lockLog.addToMakeUp(m.id, it) }
-                    }
-                }
-                items(amal, key = { it.id }) { a ->
-                    CountLine(app, a.name, if (a.label == AmalLabel.PERSONAL) null else labelText(a.label), a.lockTarget && lockActive, a.id in paused, a.kind, logs[a.id] ?: 0, a.dailyTarget, { links.counter(a.id) }) {
-                        scope.launch { goals.addToAmal(a, it, day) }
-                    }
-                }
-                item {
-                    Column(Modifier.widthIn(max = Space.maxWidth).padding(bottom = Space.between)) {
+                items(shown.filter { it.resting }, key = { it.key }) { it.view(Modifier.animateItem(null, move, null).widthIn(max = Space.maxWidth)) }
+                item(key = "more") {
+                    Column(Modifier.widthIn(max = Space.maxWidth).padding(top = 12.dp, bottom = Space.between)) {
                         RowLine()
-                        if (amal.isEmpty()) LineItem(stringResource(R.string.amal_add), icon = R.drawable.ic_add, onClick = links.amal)
                         LineItem(stringResource(R.string.today_edit_goal), icon = R.drawable.ic_edit, onClick = { editGoal = true })
+                        if (amal.isEmpty()) LineItem(stringResource(R.string.amal_add), icon = R.drawable.ic_add, onClick = links.amal)
                         if (lock != null && !lockActive) {
                             LineItem(stringResource(R.string.today_lock_card), icon = R.drawable.ic_lock, onClick = links.lock)
                         }
@@ -250,43 +284,118 @@ fun planUnitText(unit: PlanUnit): String = stringResource(if (unit == PlanUnit.A
 private fun progressText(p: GoalProgress, unit: String): String =
     stringResource(R.string.today_progress, localNumber(p.done.coerceAtMost(p.target)), localNumber(p.target), unit)
 
-/** Reading comes first: it has the only filled button of the screen. */
+/** One goal of today. [resting] goals are paused or have their day off. */
+private class Line(val key: String, val name: String, val done: Boolean, val resting: Boolean, val view: @Composable (Modifier) -> Unit)
+
+/** The name of a goal for a few seconds after it was reached, also when it was reached on another page. */
 @Composable
-private fun QuranLine(goal: QuranGoal, progress: GoalProgress?, isLock: Boolean, paused: Boolean, confirmed: Boolean, onRead: () -> Unit, onConfirm: (Boolean) -> Unit) {
-    val done = progress?.complete == true
-    GoalLine(
-        stringResource(R.string.today_quran_title),
-        if (paused) stringResource(R.string.paused) else progress?.let { progressText(it, unitText(goal.unit)) },
-        progress?.fraction ?: 0f, done, lock = isLock,
-    ) {
-        // Once the goal is reached, reading on is welcome but no longer the loudest thing here.
-        if (done) SideButton(stringResource(R.string.today_read_now), onRead) else MainButton(stringResource(R.string.today_read_now), onRead)
+private fun rememberNews(day: String, finished: List<Line>, settled: Boolean): String? {
+    var known by rememberSaveable(day) { mutableStateOf<List<String>?>(null) }
+    var news by remember(day) { mutableStateOf<String?>(null) }
+    val keys = finished.map { it.key }
+    LaunchedEffect(settled, keys) {
+        if (!settled) return@LaunchedEffect
+        val new = known?.let { old -> finished.lastOrNull { it.key !in old } }
+        known = ArrayList(keys)
+        if (new != null) news = new.name
     }
-    if (done) {
-        Row(
-            Modifier.fillMaxWidth().toggleable(confirmed, role = Role.Checkbox, onValueChange = onConfirm).heightIn(min = 48.dp).padding(start = 76.dp, end = Space.inside),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(stringResource(R.string.today_confirm), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-            Checkbox(checked = confirmed, onCheckedChange = null, Modifier.padding(start = 12.dp, end = 12.dp))
+    LaunchedEffect(news) { if (news != null) { delay(6_000); news = null } }
+    return news
+}
+
+/** The door fills with light as the day's goals are done; the words beside it say the same. */
+@Composable
+private fun DayProgress(allDone: Boolean, done: Int, all: Int, news: String?, lockDone: Boolean?) {
+    val c = MaterialTheme.colorScheme
+    Row(
+        Modifier.widthIn(max = Space.maxWidth).fillMaxWidth().padding(horizontal = 24.dp).padding(top = 22.dp, bottom = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f).padding(end = 16.dp), tight()) {
+            Text(
+                stringResource(if (allDone) R.string.today_done_all else R.string.today_goals),
+                Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge,
+            )
+            if (!allDone && all > 0) {
+                Text(
+                    news?.let { stringResource(R.string.today_goal_done, it) } ?: stringResource(R.string.today_done_of, localNumber(done), localNumber(all)),
+                    Modifier.semantics { liveRegion = LiveRegionMode.Polite }, style = MaterialTheme.typography.titleMedium, color = c.primary,
+                )
+            }
+            if (lockDone != null && !allDone) {
+                Text(
+                    stringResource(if (lockDone) R.string.today_lock_done else R.string.today_lock_first),
+                    style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant,
+                )
+            }
+        }
+        Door(if (allDone) 1f else if (all == 0) 0f else done.toFloat() / all, Modifier.size(50.dp, 68.dp), light = Palette.Gold, line = 2.dp)
+    }
+}
+
+/** Reading comes first: until it is done it is the one panel of the page, with its only filled button. */
+@Composable
+private fun QuranGoalView(
+    goal: QuranGoal, progress: GoalProgress?, isLock: Boolean, paused: Boolean, confirmed: Boolean, place: String?,
+    modifier: Modifier, onRead: () -> Unit, onConfirm: (Boolean) -> Unit,
+) {
+    val title = stringResource(R.string.today_quran_title)
+    val amount = progress?.let { progressText(it, unitText(goal.unit)) }
+    if (progress?.complete == true && !paused) {
+        Column(modifier) {
+            DoneLine(title, amount) { TextButton(onRead, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.today_read_more)) } }
+            Row(
+                Modifier.fillMaxWidth().toggleable(confirmed, role = Role.Checkbox, onValueChange = onConfirm).heightIn(min = 48.dp).padding(start = 68.dp, end = 24.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(stringResource(R.string.today_confirm), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Checkbox(checked = confirmed, onCheckedChange = null, Modifier.padding(horizontal = 12.dp))
+            }
+        }
+        return
+    }
+    if (paused) {
+        GoalLine(title, stringResource(R.string.paused), 0f, false, modifier, lock = isLock) { TextButton(onRead, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.today_read_more)) } }
+        return
+    }
+    Surface(modifier.fillMaxWidth().padding(horizontal = Space.edge, vertical = 6.dp), shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerLow) {
+        Column(Modifier.padding(horizontal = Space.inside, vertical = 14.dp), Arrangement.spacedBy(10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(painterResource(R.drawable.ic_quran_fill), null, Modifier.size(28.dp), tint = MaterialTheme.colorScheme.primary)
+                Column(Modifier.weight(1f).padding(start = 14.dp), tight()) {
+                    NameWithLock(title, isLock)
+                    if (amount != null) Text(amount, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            if ((progress?.done ?: 0) > 0) Bar(progress?.fraction ?: 0f, height = 6.dp)
+            Button(onRead, Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = tight()) {
+                    Text(stringResource(R.string.today_read_now), textAlign = TextAlign.Center)
+                    if (place != null) Text(place, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
+                }
+            }
         }
     }
 }
 
 /** Today's share of the Khatm plan. */
 @Composable
-private fun PlanLine(p: ActivePlan, lockActive: Boolean, onOpen: () -> Unit) {
+private fun PlanLine(p: ActivePlan, lockActive: Boolean, modifier: Modifier, onOpen: () -> Unit) {
     val t = p.today.progress
     val rest = p.today.restDay
-    GoalLine(
-        stringResource(R.string.khatm_title),
-        if (rest) stringResource(R.string.plan_rest_today) else progressText(t, planUnitText(p.plan.unit)),
-        if (rest) 0f else t.fraction, !rest && t.complete, Modifier.clickable(role = Role.Button, onClick = onOpen), lock = p.plan.serious && lockActive,
+    val title = stringResource(R.string.khatm_title)
+    val open = modifier.clickable(role = Role.Button, onClick = onOpen)
+    val text = if (rest) stringResource(R.string.plan_rest_today) else progressText(t, planUnitText(p.plan.unit))
+    val forward = @Composable { Icon(painterResource(R.drawable.ic_forward), null, Modifier.padding(end = 4.dp).size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant) }
+    if (!rest && t.complete) DoneLine(title, text, open, forward)
+    else GoalLine(
+        title, text, if (rest) 0f else t.fraction, false, open, lock = p.plan.serious && lockActive,
         note = listOfNotNull(
             if (p.today.behind > 0) stringResource(R.string.plan_behind, localNumber(p.today.behind), planUnitText(p.plan.unit)) else null,
             p.today.suggested?.let { stringResource(R.string.plan_suggested, localDate(it)) },
         ).joinToString("\n").ifEmpty { null },
-    ) { Icon(painterResource(R.drawable.ic_forward), null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant) }
+        action = forward,
+    )
 }
 
 /** Behind schedule: said plainly, with what the plan already does about it. Never changes the date (C23). */
@@ -299,26 +408,21 @@ fun PlanNotes(p: ActivePlan) {
     p.today.suggested?.let { Text(stringResource(R.string.plan_suggested, localDate(it)), style = MaterialTheme.typography.bodyMedium) }
 }
 
-/** An Amal or a make-up commitment. A counter opens in full screen when its row is tapped; there it can also count back. */
+/** An Amal or a make-up commitment. A counter opens in full screen when its row is tapped; there it can also count on and back. */
 @Composable
 private fun CountLine(
     app: DeenFirstApp, name: String, note: String?, lock: Boolean, paused: Boolean, kind: AmalKind, count: Int, target: Int,
-    onOpen: () -> Unit, onChange: (Int) -> Unit,
+    modifier: Modifier, onOpen: () -> Unit, onChange: (Int) -> Unit,
 ) {
     val done = count >= target
     val feel = rememberCountHaptics(app, target)
-    val open = if (kind == AmalKind.COUNTER) Modifier.clickable(onClickLabel = stringResource(R.string.counter_open), onClick = onOpen)
-    else Modifier.toggleable(done, role = Role.Checkbox) { onChange(if (it) 1 else -1) }
-    GoalLine(
-        name,
-        when {
-            paused -> stringResource(R.string.paused)
-            kind == AmalKind.COUNTER -> stringResource(R.string.counter_of, localNumber(count), localNumber(target))
-            else -> null
-        },
-        GoalProgress(count, target).fraction, done, open.widthIn(max = Space.maxWidth), note = note, lock = lock,
-    ) {
-        if (kind == AmalKind.COUNTER) FilledTonalIconButton(onClick = { onChange(1); feel(count + 1) }, Modifier.size(48.dp)) {
+    val counter = kind == AmalKind.COUNTER
+    val open = if (counter) modifier.clickable(onClickLabel = stringResource(R.string.counter_open), onClick = onOpen)
+    else modifier.toggleable(done, role = Role.Checkbox) { onChange(if (it) 1 else -1); if (it) feel(target) }
+    val amount = if (counter) stringResource(R.string.counter_of, localNumber(count), localNumber(target)) else null
+    if (done && !paused) DoneLine(name, amount ?: note, open)
+    else GoalLine(name, if (paused) stringResource(R.string.paused) else amount, GoalProgress(count, target).fraction, false, open, note = note, lock = lock) {
+        if (counter) FilledTonalIconButton(onClick = { onChange(1); feel(count + 1) }, Modifier.size(48.dp)) {
             val addOne = stringResource(R.string.amal_add_one)
             Text("+" + localNumber(1), Modifier.semantics { contentDescription = addOne }, style = MaterialTheme.typography.titleMedium)
         }

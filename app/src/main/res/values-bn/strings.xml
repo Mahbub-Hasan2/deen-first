@@ -197,7 +197,7 @@
     <string name="choose_date">তারিখ বাছুন</string>
     <string name="days_n">%1$s দিন</string>
     <string name="every_day">প্রতিদিন</string>
-    <string name="today_confirm">আমি নিয়ত অনুযায়ী পড়েছি</string>
+    <string name="today_confirm">আমি নিয়ত অনুযায়ী পড়েছি (ঐচ্ছিক)</string>
     <string name="today_lock_card">স্ক্রিনের আগে দ্বীন: অ্যাপ লক চালু করুন</string>
     <string name="welcome_back">আবার স্বাগতম</string>
     <string name="welcome_back_text">আপনাকে আবার পেয়ে ভালো লাগছে। যেখানে থেমেছিলেন, সেখান থেকেই চালিয়ে যেতে পারেন।</string>
@@ -416,7 +416,6 @@
     <string name="method_russia">রাশিয়া</string>
     <string name="method_france">ফ্রান্স (১২°)</string>
 
-    <string name="today_count">আজকের %2$sটি লক্ষ্যের মধ্যে %1$sটি হয়েছে</string>
     <string name="counter_of">%2$s-এর মধ্যে %1$s</string>
     <string name="amal_yours">আপনার আমল</string>
     <string name="amal_empty">প্রতিদিন যা করতে চান তা যোগ করুন। লক্ষ্যগুলো আপনার নিজের।</string>
@@ -460,4 +459,11 @@
     <string name="settings_lock_on">চালু, %1$sটি অ্যাপ বাছাই করা</string>
     <string name="settings_reading">অক্ষরের আকার ও অনুবাদ</string>
     <string name="settings_reading_text">কুরআন পড়ার সময় কেমন দেখাবে</string>
+
+    <string name="today_next_prayer">পরের নামাজ</string>
+    <string name="today_done_of">%2$sটির মধ্যে %1$sটি হয়েছে</string>
+    <string name="today_finished">হয়ে গেছে</string>
+    <string name="today_read_more">আরও পড়ি</string>
+    <string name="today_goal_done">%1$s হয়ে গেছে</string>
+    <string name="today_quran_place">%1$s, আয়াত %2$s</string>
 </resources>
