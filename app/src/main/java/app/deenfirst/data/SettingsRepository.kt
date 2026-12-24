@@ -33,7 +33,7 @@ class SettingsRepository(private val context: Context) {
     val onboarded: Flow<Boolean> = context.settingsStore.data.map { it[onboardedKey] ?: false }
     suspend fun setOnboarded() = context.settingsStore.edit { it[onboardedKey] = true }
 
-    /** A light vibration at every 33rd and 100th count. */
+    /** A light vibration at every count, a stronger one at 33, 100 and the target. On until the user turns it off. */
     val countVibrate: Flow<Boolean> = context.settingsStore.data.map { it[vibrateKey] ?: true }
     suspend fun setCountVibrate(v: Boolean) = context.settingsStore.edit { it[vibrateKey] = v }
 

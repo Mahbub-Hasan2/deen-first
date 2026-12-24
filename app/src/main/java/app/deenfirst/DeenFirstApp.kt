@@ -2,6 +2,7 @@
 package app.deenfirst
 
 import android.app.Application
+import app.deenfirst.content.Cities
 import app.deenfirst.content.QuranRepository
 import app.deenfirst.data.BackupRepository
 import app.deenfirst.data.GoalRepository
@@ -43,6 +44,7 @@ class DeenFirstApp : Application() {
         super.onCreate()
         // Verify and load the Quran in the background right away, so the Quran tab opens instantly.
         scope.launch { runCatching { quran.load() } }
+        scope.launch { runCatching { prayerPrefs.completePlace { lat, lon -> Cities.load(this@DeenFirstApp).placeAt(lat, lon) } } }
         // The calendar is a convenience: a failure here must never stop the app.
         scope.launch { runCatching { lockStatus.recordDays() } }
     }

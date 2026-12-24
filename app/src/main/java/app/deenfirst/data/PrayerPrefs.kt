@@ -15,6 +15,7 @@ import app.deenfirst.domain.PrayerSettings
 import java.time.ZoneId
 import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 internal val Context.prayerStore: DataStore<Preferences> by preferencesDataStore(name = "prayer")
@@ -27,11 +28,21 @@ data class PrayerChoices(
     val asr: AsrRule,
     /** The city the user picked; null for coordinates or a location reading. */
     val placeName: String? = null,
+    /** ISO code of the place's country, when known. */
+    val country: String? = null,
+    /** The place's own clock: times are shown in it, also when the phone is set to another one. */
+    val zone: ZoneId = ZoneId.systemDefault(),
+    /** Whether [method] and [asr] follow the country because the user has not chosen. */
+    val methodIsUsual: Boolean = false,
+    val asrIsUsual: Boolean = false,
     val adjustments: Map<Prayer, Int> = emptyMap(),
 ) {
     fun toSettings(): PrayerSettings? =
-        if (latitude != null && longitude != null) PrayerSettings(latitude, longitude, method, asr, adjustments) else null
+        if (latitude != null && longitude != null) PrayerSettings(latitude, longitude, method, asr, adjustments, zone) else null
 }
+
+/** A place for prayer times. [country] and [zone] are null when unknown. */
+data class Place(val latitude: Double, val longitude: Double, val name: String?, val country: String?, val zone: String?)
 
 class PrayerPrefs(private val context: Context) {
     private val latKey = floatPreferencesKey("latitude")
@@ -39,17 +50,23 @@ class PrayerPrefs(private val context: Context) {
     private val methodKey = stringPreferencesKey("method")
     private val asrKey = stringPreferencesKey("asr")
     private val placeKey = stringPreferencesKey("place_name")
+    private val countryKey = stringPreferencesKey("place_country")
+    private val zoneKey = stringPreferencesKey("place_zone")
     private val adjustKey = stringPreferencesKey("adjustments")
 
     val choices: Flow<PrayerChoices> = context.prayerStore.data.map { p ->
-        val southAsia = ZoneId.systemDefault().id in SOUTH_ASIA
+        val country = p[countryKey]?.takeIf { it.isNotEmpty() } ?: phoneCountry()
+        val method = p[methodKey]?.let { n -> CalculationMethod.entries.find { it.name == n } }
+        val asr = p[asrKey]?.let { n -> AsrRule.entries.find { it.name == n } }
         PrayerChoices(
             latitude = p[latKey]?.toDouble()?.takeIf { it in -90.0..90.0 },
             longitude = p[lonKey]?.toDouble()?.takeIf { it in -180.0..180.0 },
-            method = p[methodKey]?.let { n -> CalculationMethod.entries.find { it.name == n } }
-                ?: if (southAsia) CalculationMethod.KARACHI else CalculationMethod.MWL,
-            asr = p[asrKey]?.let { n -> AsrRule.entries.find { it.name == n } }
-                ?: if (southAsia) AsrRule.HANAFI else AsrRule.STANDARD,
+            method = method ?: CalculationMethod.usualIn(country),
+            asr = asr ?: AsrRule.usualIn(country),
+            country = country,
+            zone = zoneOf(p[zoneKey]) ?: ZoneId.systemDefault(),
+            methodIsUsual = method == null,
+            asrIsUsual = asr == null,
             placeName = p[placeKey]?.takeIf { it.isNotEmpty() },
             adjustments = p[adjustKey].orEmpty().split(',').mapNotNull { t ->
                 val prayer = Prayer.entries.find { it.name == t.substringBefore('=') }
@@ -60,23 +77,45 @@ class PrayerPrefs(private val context: Context) {
     }
 
     /** Kept to two decimals (about 1 km): enough for prayer times, and no exact address is stored. */
-    suspend fun setPlace(latitude: Double, longitude: Double, name: String? = null) = context.prayerStore.edit {
-        it[latKey] = (latitude * 100).roundToInt() / 100f
-        it[lonKey] = (longitude * 100).roundToInt() / 100f
-        it[placeKey] = name.orEmpty()
+    suspend fun setPlace(place: Place) = context.prayerStore.edit {
+        it[latKey] = (place.latitude * 100).roundToInt() / 100f
+        it[lonKey] = (place.longitude * 100).roundToInt() / 100f
+        it[placeKey] = place.name.orEmpty()
+        it[countryKey] = place.country.orEmpty()
+        it[zoneKey] = place.zone.orEmpty()
+    }
+
+    /** Gives a place saved by an older version its country and time zone. */
+    suspend fun completePlace(find: suspend (Double, Double) -> Place) {
+        val p = context.prayerStore.data.first()
+        val lat = p[latKey] ?: return
+        val lon = p[lonKey] ?: return
+        if (p[zoneKey] != null) return
+        val place = find(lat.toDouble(), lon.toDouble())
+        context.prayerStore.edit {
+            if (it[latKey] == lat && it[lonKey] == lon && it[zoneKey] == null) {
+                it[countryKey] = place.country.orEmpty()
+                it[zoneKey] = place.zone.orEmpty()
+            }
+        }
     }
 
     suspend fun setAdjustments(all: Map<Prayer, Int>) = context.prayerStore.edit {
         it[adjustKey] = all.filterValues { m -> m != 0 }.entries.joinToString(",") { (p, m) -> "${p.name}=$m" }
     }
 
-    suspend fun setMethod(m: CalculationMethod) = context.prayerStore.edit { it[methodKey] = m.name }
+    /** Null: follow the country again. */
+    suspend fun setMethod(m: CalculationMethod?) = context.prayerStore.edit { if (m == null) it.remove(methodKey) else it[methodKey] = m.name }
     suspend fun setAsr(a: AsrRule) = context.prayerStore.edit { it[asrKey] = a.name }
 
     companion object {
         val ADJUST = -60..60
 
-        /** Starting point only, shown to the user and changeable. */
-        private val SOUTH_ASIA = setOf("Asia/Dhaka", "Asia/Dacca", "Asia/Kolkata", "Asia/Calcutta", "Asia/Karachi", "Asia/Kabul")
+        /** Null for an empty name, or one that this phone's older time-zone data does not know. */
+        private fun zoneOf(id: String?): ZoneId? = id?.takeIf { it.isNotEmpty() }?.let { runCatching { ZoneId.of(it) }.getOrNull() }
+
+        /** The country of the phone's time zone, used until a place is chosen. */
+        private fun phoneCountry(): String? =
+            runCatching { android.icu.util.TimeZone.getRegion(ZoneId.systemDefault().id) }.getOrNull()?.takeIf { it.length == 2 }
     }
 }

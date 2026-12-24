@@ -37,6 +37,33 @@ Jakarta,-6.21,106.85,MWL,STANDARD,2026-12-24,-159,-83,292,499,667,738
 London,51.51,-0.13,MWL,HANAFI,2026-03-20,250,363,728,976,1094,1201
 London,51.51,-0.13,MWL,HANAFI,2026-06-21,91,223,722,1060,1222,1347
 London,51.51,-0.13,MWL,HANAFI,2026-12-24,361,485,720,849,955,1073
+KualaLumpur,3.14,101.69,MALAYSIA,STANDARD,2026-03-20,-111,-42,322,507,684,753
+KualaLumpur,3.14,101.69,MALAYSIA,STANDARD,2026-06-21,-130,-54,316,522,684,760
+KualaLumpur,3.14,101.69,MALAYSIA,STANDARD,2026-12-24,-121,-46,314,517,671,746
+Jakarta,-6.21,106.85,INDONESIA,STANDARD,2026-03-20,-140,-63,301,490,663,733
+Jakarta,-6.21,106.85,INDONESIA,STANDARD,2026-06-21,-142,-59,295,496,647,722
+Jakarta,-6.21,106.85,INDONESIA,STANDARD,2026-12-24,-168,-83,293,499,667,743
+Rabat,34.01,-6.83,MOROCCO,STANDARD,2026-03-20,303,388,760,963,1124,1198
+Rabat,34.01,-6.83,MOROCCO,STANDARD,2026-06-21,205,313,754,974,1187,1280
+Rabat,34.01,-6.83,MOROCCO,STANDARD,2026-12-24,356,447,752,906,1049,1128
+Istanbul,41.01,28.95,TURKEY,STANDARD,2026-03-20,156,241,617,822,983,1063
+Istanbul,41.01,28.95,TURKEY,STANDARD,2026-06-21,24,145,611,851,1067,1178
+Istanbul,41.01,28.95,TURKEY,STANDARD,2026-12-24,228,320,609,747,888,974
+Doha,25.29,51.53,QATAR,STANDARD,2026-03-20,82,158,521,728,885,975
+Doha,25.29,51.53,QATAR,STANDARD,2026-06-21,15,104,516,718,927,1017
+Doha,25.29,51.53,QATAR,STANDARD,2026-12-24,115,196,513,691,830,920
+Amman,31.96,35.95,JORDAN,STANDARD,2026-03-20,139,220,584,791,953,1029
+Amman,31.96,35.95,JORDAN,STANDARD,2026-06-21,50,151,578,798,1010,1106
+Amman,31.96,35.95,JORDAN,STANDARD,2026-12-24,186,274,576,739,883,965
+London,51.51,-0.13,MOONSIGHTING,STANDARD,2026-03-20,270,363,733,927,1097,1171
+London,51.51,-0.13,MOONSIGHTING,STANDARD,2026-06-21,103,223,727,985,1225,1302
+London,51.51,-0.13,MOONSIGHTING,STANDARD,2026-12-24,384,485,725,819,958,1053
+Moscow,55.75,37.62,RUSSIA,STANDARD,2026-03-20,101,212,577,770,943,1047
+Moscow,55.75,37.62,RUSSIA,STANDARD,2026-06-21,-59,45,571,843,1098,1195
+Moscow,55.75,37.62,RUSSIA,STANDARD,2026-12-24,232,359,569,647,779,898
+Sydney,-33.87,151.21,MWL,STANDARD,2026-03-20,-326,-242,124,330,487,565
+Sydney,-33.87,151.21,MWL,STANDARD,2026-06-21,-270,-180,118,276,414,498
+Sydney,-33.87,151.21,MWL,STANDARD,2026-12-24,-422,-318,116,340,547,644
     """.trim().lines()
 
     @Test fun agreesWithAnEstablishedLibraryToTheMinute() {
@@ -73,5 +100,32 @@ London,51.51,-0.13,MWL,HANAFI,2026-12-24,361,485,720,849,955,1073
         val tromso = PrayerSettings(69.65, 18.96, CalculationMethod.MWL, AsrRule.STANDARD)
         assertNull(PrayerTimes.on(LocalDate.of(2026, 6, 21), tromso))
         assertNotNull(PrayerTimes.on(LocalDate.of(2026, 3, 21), tromso))
+    }
+
+    @Test fun ishaIsLaterInRamadanInTheMakkahCalendar() {
+        val s = PrayerSettings(21.42, 39.83, CalculationMethod.MAKKAH, AsrRule.STANDARD)
+        fun gap(d: LocalDate) = PrayerTimes.on(d, s)!!.let { Duration.between(it.getValue(Prayer.MAGHRIB), it.getValue(Prayer.ISHA)).toMinutes() }
+        assertEquals(120L, gap(LocalDate.of(2026, 3, 1)))
+        assertEquals(90L, gap(LocalDate.of(2026, 12, 24)))
+    }
+
+    @Test fun theStartingMethodFollowsTheCountry() {
+        assertEquals(CalculationMethod.KARACHI, CalculationMethod.usualIn("BD"))
+        assertEquals(CalculationMethod.MAKKAH, CalculationMethod.usualIn("SA"))
+        assertEquals(CalculationMethod.MALAYSIA, CalculationMethod.usualIn("MY"))
+        assertEquals(CalculationMethod.MWL, CalculationMethod.usualIn(null))
+        assertEquals(AsrRule.HANAFI, AsrRule.usualIn("BD"))
+        assertEquals(AsrRule.STANDARD, AsrRule.usualIn("SA"))
+    }
+
+    /** Midday must be near 12 on the city's own clock: a wrong time zone in the list would show at once. */
+    @Test fun everyCityHasTheClockOfItsPlace() {
+        val date = LocalDate.of(2026, 12, 24)
+        java.io.File("../content/assets/cities/cities.tsv").forEachLine { line ->
+            val (_, _, lat, lon, zone) = line.split('	')
+            val s = PrayerSettings(lat.toDouble(), lon.toDouble(), CalculationMethod.MWL, AsrRule.STANDARD, zone = java.time.ZoneId.of(zone))
+            val noon = (PrayerTimes.on(date, s) ?: return@forEachLine).getValue(Prayer.DHUHR).atZone(java.time.ZoneId.of(zone))
+            assertTrue("$line: $noon", noon.toLocalDate() == date && noon.hour * 60 + noon.minute in 10 * 60 + 45..15 * 60 + 15)
+        }
     }
 }

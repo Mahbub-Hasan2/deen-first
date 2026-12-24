@@ -146,7 +146,7 @@ private fun PrayerStep(app: DeenFirstApp) {
     Title(R.string.prayer_title)
     val c by app.prayerPrefs.choices.collectAsStateWithLifecycle(null)
     c?.let { choices ->
-        PlaceEditor(choices) { lat, lon, name -> app.scope.launch { app.prayerPrefs.setPlace(lat, lon, name) } }
+        PlaceEditor(choices) { app.scope.launch { app.prayerPrefs.setPlace(it) } }
         Text(stringResource(R.string.onboarding_prayer_text), style = MaterialTheme.typography.bodyMedium)
     }
 }

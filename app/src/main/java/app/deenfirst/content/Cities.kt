@@ -2,13 +2,19 @@
 package app.deenfirst.content
 
 import android.content.Context
+import app.deenfirst.data.Place
 import java.text.Normalizer
 import java.util.Locale
+import kotlin.math.asin
+import kotlin.math.cos
+import kotlin.math.pow
+import kotlin.math.sin
+import kotlin.math.sqrt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/** [names]: the usual name first, then other spellings. [country] is an ISO code. */
-data class City(val names: List<String>, val country: String, val latitude: Double, val longitude: Double) {
+/** [names]: the usual name first, then other spellings. [country] is an ISO code, [zone] an IANA time zone. */
+data class City(val names: List<String>, val country: String, val latitude: Double, val longitude: Double, val zone: String) {
     /** Bangladeshi districts also carry their Bengali name. */
     fun name(language: String): String = if (language == "bn") names.last() else names.first()
 }
@@ -26,7 +32,25 @@ class Cities(private val list: List<City>) {
         return (starts + contains).take(limit).map(list::get)
     }
 
+    /** The closest listed place and its distance in kilometres. */
+    fun nearest(latitude: Double, longitude: Double): Pair<City, Double> =
+        list.map { it to distance(latitude, longitude, it.latitude, it.longitude) }.minBy { it.second }
+
+    /** Country and time zone for coordinates, taken from the closest listed place unless it is far away. */
+    fun placeAt(latitude: Double, longitude: Double): Place {
+        val city = nearest(latitude, longitude).takeIf { it.second < 500 }?.first
+        return Place(latitude, longitude, null, city?.country, city?.zone)
+    }
+
     companion object {
+        private const val EARTH_KM = 6371.0
+
+        private fun distance(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Double {
+            val a = sin(Math.toRadians(lat2 - lat1) / 2).pow(2) +
+                cos(Math.toRadians(lat1)) * cos(Math.toRadians(lat2)) * sin(Math.toRadians(lon2 - lon1) / 2).pow(2)
+            return 2 * EARTH_KM * asin(sqrt(a.coerceIn(0.0, 1.0)))
+        }
+
         const val ASSET = "cities/cities.tsv"
 
         suspend fun load(context: Context): Cities = withContext(Dispatchers.IO) {
@@ -35,8 +59,8 @@ class Cities(private val list: List<City>) {
 
         fun parse(lines: Sequence<String>): Cities = Cities(
             lines.filter { it.isNotBlank() }.map { line ->
-                val (names, country, lat, lon) = line.split('\t')
-                City(names.split('|'), country, lat.toDouble(), lon.toDouble())
+                val (names, country, lat, lon, zone) = line.split('\t')
+                City(names.split('|'), country, lat.toDouble(), lon.toDouble(), zone)
             }.toList(),
         )
 

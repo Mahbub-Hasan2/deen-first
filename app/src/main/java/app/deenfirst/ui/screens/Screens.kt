@@ -130,6 +130,7 @@ fun SettingsScreen(
         SectionTitle(stringResource(R.string.settings_counter))
         val vibrate by settings.countVibrate.collectAsStateWithLifecycle(true)
         SwitchRow(stringResource(R.string.settings_vibrate), vibrate) { scope.launch { settings.setCountVibrate(it) } }
+        Text(stringResource(R.string.settings_vibrate_text), style = MaterialTheme.typography.bodySmall)
         val offset by settings.hijriOffset.collectAsStateWithLifecycle(0)
         AdjustRow(stringResource(R.string.settings_hijri), offset, SettingsRepository.HIJRI_OFFSETS) { scope.launch { settings.setHijriOffset(it) } }
         Hijri.of(LocalDate.now(), offset)?.let { Text(hijriText(it), style = MaterialTheme.typography.bodyMedium) }

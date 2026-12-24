@@ -45,6 +45,7 @@ import app.deenfirst.DeenFirstApp
 import app.deenfirst.R
 import app.deenfirst.content.Cities
 import app.deenfirst.content.City
+import app.deenfirst.data.Place
 import app.deenfirst.data.PrayerChoices
 import app.deenfirst.data.PrayerPrefs
 import app.deenfirst.domain.AsrRule
@@ -53,6 +54,7 @@ import app.deenfirst.domain.Prayer
 import app.deenfirst.domain.PrayerSettings
 import app.deenfirst.domain.PrayerTimes
 import app.deenfirst.ui.AdjustRow
+import app.deenfirst.ui.localDate
 import app.deenfirst.ui.localTime
 import app.deenfirst.ui.screens.ChoiceRow
 import app.deenfirst.ui.screens.SectionTitle
@@ -79,13 +81,31 @@ fun nameOf(p: Prayer): Int = when (p) {
     Prayer.ISHA -> R.string.prayer_isha
 }
 
+@StringRes
 private fun nameOf(m: CalculationMethod): Int = when (m) {
     CalculationMethod.KARACHI -> R.string.method_karachi
     CalculationMethod.MWL -> R.string.method_mwl
     CalculationMethod.EGYPT -> R.string.method_egypt
     CalculationMethod.ISNA -> R.string.method_isna
     CalculationMethod.MAKKAH -> R.string.method_makkah
+    CalculationMethod.MOONSIGHTING -> R.string.method_moonsighting
+    CalculationMethod.DUBAI -> R.string.method_dubai
+    CalculationMethod.KUWAIT -> R.string.method_kuwait
+    CalculationMethod.QATAR -> R.string.method_qatar
+    CalculationMethod.JORDAN -> R.string.method_jordan
+    CalculationMethod.TURKEY -> R.string.method_turkey
+    CalculationMethod.MOROCCO -> R.string.method_morocco
+    CalculationMethod.ALGERIA -> R.string.method_algeria
+    CalculationMethod.TUNISIA -> R.string.method_tunisia
+    CalculationMethod.SINGAPORE -> R.string.method_singapore
+    CalculationMethod.MALAYSIA -> R.string.method_malaysia
+    CalculationMethod.INDONESIA -> R.string.method_indonesia
+    CalculationMethod.RUSSIA -> R.string.method_russia
+    CalculationMethod.FRANCE -> R.string.method_france
 }
+
+@StringRes
+private fun nameOf(a: AsrRule): Int = if (a == AsrRule.HANAFI) R.string.asr_hanafi else R.string.asr_standard
 
 /** The next prayer (sunrise is not one), looking into tomorrow after Isha. */
 fun nextPrayer(now: Instant, zone: ZoneId, s: PrayerSettings): Pair<Prayer, Instant>? {
@@ -106,10 +126,10 @@ private fun rememberNow(): Instant {
 @Composable
 fun NextPrayerCard(choices: PrayerChoices?, onOpen: () -> Unit) {
     if (choices == null) return // still loading
-    val zone = ZoneId.systemDefault()
+    val zone = choices.zone
     val next = choices.toSettings()?.let { nextPrayer(rememberNow(), zone, it) }
     Card(Modifier.fillMaxWidth().clickable(onClick = onOpen)) {
-        Row(Modifier.padding(16.dp)) {
+        Row(Modifier.padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = if (next == null) 16.dp else 4.dp)) {
             Text(
                 if (next == null) stringResource(R.string.prayer_title) else stringResource(R.string.prayer_next, stringResource(nameOf(next.first))),
                 Modifier.weight(1f),
@@ -121,7 +141,21 @@ fun NextPrayerCard(choices: PrayerChoices?, onOpen: () -> Unit) {
                 color = MaterialTheme.colorScheme.primary,
             )
         }
+        if (next != null) {
+            Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp)) {
+                choices.placeName?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+                OtherClockNote(choices)
+            }
+        }
     }
+}
+
+/** Shown when the phone's clock and the place's clock differ, e.g. on a journey. */
+@Composable
+private fun OtherClockNote(c: PrayerChoices) {
+    val now = Instant.now()
+    if (c.zone.rules.getOffset(now) == ZoneId.systemDefault().rules.getOffset(now)) return
+    Text(stringResource(R.string.prayer_other_clock), Modifier.padding(top = 4.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
 }
 
 @Composable
@@ -129,29 +163,40 @@ fun PrayerScreen(app: DeenFirstApp, onBack: () -> Unit) {
     val choices by app.prayerPrefs.choices.collectAsStateWithLifecycle(null)
     val scope = rememberCoroutineScope()
     val now = rememberNow()
-    val zone = ZoneId.systemDefault()
+    var allMethods by remember { mutableStateOf(false) }
     /** Saves a choice, then moves the prayer reminder to the new times. */
     fun change(block: suspend () -> Unit) { scope.launch { block(); app.reminders.reschedule() } }
 
     SubScreen(stringResource(R.string.prayer_title), onBack) {
         val c = choices ?: return@SubScreen
         val settings = c.toSettings()
+        val zone = c.zone
         if (settings == null) {
             Text(stringResource(R.string.prayer_place_needed), Modifier.padding(vertical = 8.dp))
         } else {
             val today = now.atZone(zone).toLocalDate()
             val times = remember(today, settings) { PrayerTimes.on(today, settings) }
             if (times == null) Text(stringResource(R.string.prayer_unavailable), Modifier.padding(vertical = 8.dp))
-            else TimesCard(times, nextPrayer(now, zone, settings), zone)
+            else TimesCard(times, nextPrayer(now, zone, settings), zone, listOfNotNull(c.placeName, localDate(today)).joinToString(" · "))
+            OtherClockNote(c)
+            Text(
+                stringResource(R.string.prayer_used, stringResource(nameOf(c.method)), stringResource(nameOf(c.asr))),
+                Modifier.padding(vertical = 8.dp), style = MaterialTheme.typography.bodyMedium,
+            )
             Text(stringResource(R.string.prayer_note), style = MaterialTheme.typography.bodySmall)
         }
 
         SectionTitle(stringResource(R.string.prayer_place))
-        PlaceEditor(c) { lat, lon, name -> change { app.prayerPrefs.setPlace(lat, lon, name) } }
+        PlaceEditor(c) { change { app.prayerPrefs.setPlace(it) } }
 
         SectionTitle(stringResource(R.string.prayer_method))
-        CalculationMethod.entries.forEach { m ->
-            ChoiceRow(stringResource(nameOf(m)), c.method == m) { change { app.prayerPrefs.setMethod(m) } }
+        val usual = CalculationMethod.usualIn(c.country)
+        ChoiceRow(stringResource(R.string.prayer_method_usual, stringResource(nameOf(usual))), c.methodIsUsual) { change { app.prayerPrefs.setMethod(null) } }
+        CalculationMethod.entries.filter { allMethods || (it == c.method && !c.methodIsUsual) }.forEach { m ->
+            ChoiceRow(stringResource(nameOf(m)), c.method == m && !c.methodIsUsual) { change { app.prayerPrefs.setMethod(m) } }
+        }
+        TextButton(onClick = { allMethods = !allMethods }) {
+            Text(stringResource(if (allMethods) R.string.prayer_methods_less else R.string.prayer_methods_all))
         }
         SectionTitle(stringResource(R.string.prayer_asr_rule))
         ChoiceRow(stringResource(R.string.asr_standard), c.asr == AsrRule.STANDARD) { change { app.prayerPrefs.setAsr(AsrRule.STANDARD) } }
@@ -167,9 +212,10 @@ fun PrayerScreen(app: DeenFirstApp, onBack: () -> Unit) {
 }
 
 @Composable
-private fun TimesCard(times: Map<Prayer, Instant>, next: Pair<Prayer, Instant>?, zone: ZoneId) {
+private fun TimesCard(times: Map<Prayer, Instant>, next: Pair<Prayer, Instant>?, zone: ZoneId, title: String) {
     Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(title, style = MaterialTheme.typography.titleSmall)
             times.forEach { (p, at) ->
                 val isNext = next?.second == at
                 val weight = if (isNext) FontWeight.Bold else null
@@ -183,7 +229,7 @@ private fun TimesCard(times: Map<Prayer, Instant>, next: Pair<Prayer, Instant>?,
 }
 
 @Composable
-fun PlaceEditor(c: PrayerChoices, onPlace: (Double, Double, String?) -> Unit) {
+fun PlaceEditor(c: PrayerChoices, onPlace: (Place) -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var lat by remember(c.latitude) { mutableStateOf(c.latitude?.let(::coordinate).orEmpty()) }
@@ -194,7 +240,8 @@ fun PlaceEditor(c: PrayerChoices, onPlace: (Double, Double, String?) -> Unit) {
         scope.launch {
             val found = currentPlace(context)
             message = if (found == null) R.string.prayer_not_found else null
-            if (found != null) onPlace(found.latitude, found.longitude, null)
+            // The phone is there now, so its own clock is the right one.
+            if (found != null) onPlace(placeNear(context, found.latitude, found.longitude).copy(zone = ZoneId.systemDefault().id))
         }
     }
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -216,13 +263,22 @@ fun PlaceEditor(c: PrayerChoices, onPlace: (Double, Double, String?) -> Unit) {
     val newLon = parseCoordinate(lon, 180.0)
     TextButton(
         enabled = newLat != null && newLon != null && (coordinate(newLat) != c.latitude?.let(::coordinate) || coordinate(newLon) != c.longitude?.let(::coordinate)),
-        onClick = { onPlace(newLat!!, newLon!!, null); message = null },
+        onClick = { scope.launch { onPlace(placeNear(context, newLat!!, newLon!!)) }; message = null },
     ) { Text(stringResource(R.string.save)) }
+}
+
+/** Coordinates with the country and clock of the closest listed place, and its name when it is really near. */
+private suspend fun placeNear(context: Context, latitude: Double, longitude: Double): Place = withContext(Dispatchers.Default) {
+    val cities = Cities.load(context)
+    val (city, km) = cities.nearest(latitude, longitude)
+    val c = ContextCompat.getContextForLanguage(context)
+    val name = if (km <= 40) c.getString(R.string.prayer_near, city.name(c.resources.configuration.locales[0].language)) else null
+    cities.placeAt(latitude, longitude).copy(name = name)
 }
 
 /** Finds a place in the bundled list, without internet or location. */
 @Composable
-private fun CitySearch(onPlace: (Double, Double, String?) -> Unit) {
+private fun CitySearch(onPlace: (Place) -> Unit) {
     val context = LocalContext.current
     val locale = LocalConfiguration.current.locales[0]
     val cities by produceState<Cities?>(null) { value = Cities.load(context) }
@@ -234,7 +290,7 @@ private fun CitySearch(onPlace: (Double, Double, String?) -> Unit) {
     found.forEach { city ->
         val name = city.name(locale.language)
         val country = Locale.Builder().setRegion(city.country).build().getDisplayCountry(locale)
-        TextButton(onClick = { onPlace(city.latitude, city.longitude, name); text = "" }, Modifier.fillMaxWidth()) {
+        TextButton(onClick = { onPlace(Place(city.latitude, city.longitude, name, city.country, city.zone)); text = "" }, Modifier.fillMaxWidth()) {
             Text("$name, $country", Modifier.fillMaxWidth())
         }
     }

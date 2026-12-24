@@ -20,6 +20,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -137,6 +140,15 @@ private fun Reader(data: QuranData, prefs: ReaderPrefs, goals: GoalRepository, s
             },
         ) { padding ->
             Column(Modifier.padding(padding).fillMaxSize()) {
+                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp)) {
+                    listOf(false to R.string.reader_with_translation, true to R.string.reader_only_quran).forEachIndexed { i, (page, name) ->
+                        SegmentedButton(
+                            selected = settings.pageView == page,
+                            onClick = { scope.launch { prefs.setPageView(page) } },
+                            shape = SegmentedButtonDefaults.itemShape(i, 2),
+                        ) { Text(stringResource(name)) }
+                    }
+                }
                 AnimatedVisibility(showSettings) { ReaderSettingsPanel(settings, prefs, scope) }
                 if (settings.pageView) PageReader(data, settings, goals, position, onPosition = { position = it }, onToggleBookmark = toggleBookmark)
                 else AyahReader(data, settings, goals, position, onPosition = { position = it }, onToggleBookmark = toggleBookmark)
@@ -186,20 +198,23 @@ private fun AyahReader(data: QuranData, settings: ReaderSettings, goals: GoalRep
 private fun ReaderSettingsPanel(settings: ReaderSettings, prefs: ReaderPrefs, scope: kotlinx.coroutines.CoroutineScope) {
     Card(Modifier.fillMaxWidth().padding(12.dp)) {
         Column(Modifier.padding(16.dp)) {
-            Text(stringResource(R.string.reader_arabic_size), style = MaterialTheme.typography.titleSmall)
-            Slider(
-                value = settings.arabicSizeSp,
-                onValueChange = { v -> scope.launch { prefs.setArabicSize(v) } },
-                valueRange = ReaderSettings.MIN_ARABIC_SP..ReaderSettings.MAX_ARABIC_SP,
-            )
-            ToggleRow(stringResource(R.string.reader_page_view), settings.pageView) { scope.launch { prefs.setPageView(it) } }
-            ToggleRow(stringResource(R.string.reader_show_bn), settings.showBengali) {
-                scope.launch { prefs.setShowBengali(it) }
+            if (settings.pageView) {
+                ToggleRow(stringResource(R.string.reader_large_page), settings.largePage) { scope.launch { prefs.setLargePage(it) } }
             }
-            ToggleRow(stringResource(R.string.reader_show_en), settings.showEnglish) {
-                scope.launch { prefs.setShowEnglish(it) }
+            if (!settings.pageView || settings.largePage) {
+                Text(stringResource(R.string.reader_arabic_size), style = MaterialTheme.typography.titleSmall)
+                Slider(
+                    value = settings.arabicSizeSp,
+                    onValueChange = { v -> scope.launch { prefs.setArabicSize(v) } },
+                    valueRange = ReaderSettings.MIN_ARABIC_SP..ReaderSettings.MAX_ARABIC_SP,
+                )
             }
-            if (settings.pageView) Text(stringResource(R.string.reader_page_note), style = MaterialTheme.typography.bodySmall)
+            if (settings.pageView) {
+                Text(stringResource(R.string.reader_page_note), style = MaterialTheme.typography.bodySmall)
+            } else {
+                ToggleRow(stringResource(R.string.reader_show_bn), settings.showBengali) { scope.launch { prefs.setShowBengali(it) } }
+                ToggleRow(stringResource(R.string.reader_show_en), settings.showEnglish) { scope.launch { prefs.setShowEnglish(it) } }
+            }
             Text(stringResource(R.string.reader_theme), Modifier.padding(top = 8.dp), style = MaterialTheme.typography.titleSmall)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(ReaderTheme.APP to R.string.reader_theme_app, ReaderTheme.SEPIA to R.string.reader_theme_sepia, ReaderTheme.NIGHT to R.string.reader_theme_night)
@@ -247,7 +262,7 @@ private fun AyahItem(
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (q.isPageStart(index) && index != 0) {
             Text(
-                "— " + stringResource(R.string.quran_page_n, localNumber(q.pageOf(index))) + " —",
+                "— " + pageSummary(q, q.pageOf(index)) + " —",
                 Modifier.fillMaxWidth(),
                 textAlign = TextAlign.Center,
                 style = MaterialTheme.typography.labelMedium,

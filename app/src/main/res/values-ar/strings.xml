@@ -231,7 +231,7 @@
     <string name="hijri_11">ذو القعدة</string>
     <string name="hijri_12">ذو الحجة</string>
     <string name="settings_counter">العدّاد والتاريخ</string>
-    <string name="settings_vibrate">اهتزاز عند ٣٣ و١٠٠</string>
+    <string name="settings_vibrate">اهتزاز خفيف عند كل عدّة</string>
     <string name="settings_hijri">ضبط التاريخ الهجري (بالأيام)</string>
     <string name="settings_hijri_text">التاريخ محسوب. اضبطه حسب رؤية الهلال في بلدك.</string>
     <string name="plan_title">خطة الختمة</string>
@@ -358,8 +358,7 @@
     <string name="progress_total_days">الأيام النشطة: %1$s</string>
     <string name="progress_milestone">قرأت أكثر من %1$s آية. الحمد لله.</string>
     <string name="progress_reasons">لماذا فتحت التطبيقات، آخر ٣٠ يومًا</string>
-    <string name="reader_page_view">صفحة بصفحة</string>
-    <string name="reader_page_note">تظهر الترجمات في عرض الآيات. تُحتسب الصفحة بعد ١٥ ثانية عند الوصول إلى نهايتها.</string>
+    <string name="reader_page_note">الصفحات والأسطر كما في مصحف المدينة المطبوع (٦٠٤ صفحات). اسحب لقلب الصفحة. تُحسب الصفحة بعد ١٥ ثانية إذا ظهر آخرها.</string>
     <string name="reader_theme">ألوان القراءة</string>
     <string name="reader_theme_app">مثل التطبيق</string>
     <string name="reader_theme_sepia">بنّي فاتح</string>
@@ -398,4 +397,29 @@
     <string name="privacy_6">تُستخدم الإشعارات والمنبّهات فقط للتذكيرات التي تحددها ولقفل التطبيقات.</string>
     <string name="privacy_7">يُنشأ ملف النسخ الاحتياطي عند طلبك فقط، وهو غير مشفّر، فاحفظه في مكان خاص.</string>
     <string name="privacy_8">يمكنك حذف كل شيء من الإعدادات في أي وقت أو بإزالة التطبيق.</string>
+
+    <string name="settings_vibrate_text">يمكنك العدّ دون النظر. ويكون الاهتزاز أقوى عند ٣٣ و١٠٠ وعند الهدف.</string>
+    <string name="reader_with_translation">مع الترجمة</string>
+    <string name="reader_only_quran">القرآن فقط</string>
+    <string name="reader_large_page">حروف أكبر (تُمرَّر الصفحة)</string>
+    <string name="prayer_near">قرب %1$s</string>
+    <string name="prayer_other_clock">هذه أوقات المكان المختار بتوقيته المحلي، وساعة هاتفك مختلفة. إن كنت الآن في مكان آخر فغيّر المكان.</string>
+    <string name="prayer_used">الطريقة: %1$s. العصر: %2$s.</string>
+    <string name="prayer_method_usual">المعتاد في هذا البلد: %1$s</string>
+    <string name="prayer_methods_all">عرض كل الطرق</string>
+    <string name="prayer_methods_less">عرض أقل</string>
+    <string name="method_moonsighting">لجنة تحري رؤية الهلال العالمية</string>
+    <string name="method_dubai">الإمارات العربية المتحدة (دبي)</string>
+    <string name="method_kuwait">الكويت</string>
+    <string name="method_qatar">قطر</string>
+    <string name="method_jordan">الأردن (وزارة الأوقاف)</string>
+    <string name="method_turkey">تركيا (رئاسة الشؤون الدينية، تقريبي)</string>
+    <string name="method_morocco">المغرب</string>
+    <string name="method_algeria">الجزائر</string>
+    <string name="method_tunisia">تونس</string>
+    <string name="method_singapore">سنغافورة</string>
+    <string name="method_malaysia">ماليزيا (١٨° / ١٨°)</string>
+    <string name="method_indonesia">إندونيسيا (وزارة الشؤون الدينية)</string>
+    <string name="method_russia">روسيا</string>
+    <string name="method_france">فرنسا (١٢°)</string>
 </resources>

@@ -115,7 +115,8 @@ object ContentChecksums {
         TRANSLATION_EN_SAHIH to "a1778a1a56695d9b59ae910809ec46d9f4a55f05961de51cd56e6ebcf9040883",
         TRANSLATION_BN_BENGALI to "175697eaa9b0106bb96ecb388ff145f02a9bceb82e70e2ec879cc227b8bc0a1a",
         METADATA to "8867c1d88191472adec9db694b3cd9f135b1a2ef580574d32cf888dcb22c5c7a",
-        Cities.ASSET to "88b5d2a121daef13d4786e0a19cbed7f97f6a911e7396feb5adf2ff6608e57c4",
+        Cities.ASSET to "53e64df46329f86f258957ef74ac7c38839d66e7968c5e7885339146b5c09c48",
+        MushafLines.ASSET to "660aae4aa79829c509e1c62379b598d51d885d8ff005bde034289c1ad572430f",
     )
 
     fun isIntact(path: String, bytes: ByteArray): Boolean =

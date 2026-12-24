@@ -10,7 +10,8 @@
 - **Permissions** are asked only when a feature needs them, with an explanation:
   - *Usage access* and, optionally, *Accessibility* (reliable mode): used only to see **which app is in front**, so the Deen First screen can appear for apps you chose. If you set a daily limit for an app, usage access also shows **how long that app was open today**; this is read from Android each time and not stored. Screen content, messages and passwords are never read. *Reliable mode* exists only in the F-Droid build.
   - *Display over other apps*: used only to show the Deen First screen when an app you chose opens.
-  - *Approximate location* (optional): read once, when you ask, to calculate prayer times; only the coordinates, rounded to about 1 km, are stored on the phone. You can instead choose a city from the list inside the app or type the coordinates.
+  - *Approximate location* (optional): read once, when you ask, to calculate prayer times; only the coordinates, rounded to about 1 km, and the nearest listed town with its country and time zone are stored on the phone. You can instead choose a city from the list inside the app or type the coordinates.
+  - *Vibration*: a light tap in the counter, so that you can count without looking. You can turn it off in Settings.
   - *Notifications* and *exact alarms*: for reminders you set, and to tell you when the app lock cannot work or a change you asked for is due. The app also starts briefly after the phone restarts, to set them again and to continue the app lock.
 - **Links** (email, website) open your phone's own email app or browser. This happens only when you tap them.
 

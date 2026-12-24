@@ -20,8 +20,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -59,8 +57,7 @@ fun MakeUpCounter(app: DeenFirstApp, id: Long, onBack: () -> Unit) {
 /** The whole middle of the screen counts, so that it works without looking. */
 @Composable
 private fun Counter(app: DeenFirstApp, name: String, count: Int, target: Int, onBack: () -> Unit, onChange: (Int) -> Unit) {
-    val vibrate by app.settings.countVibrate.collectAsStateWithLifecycle(true)
-    val haptic = LocalHapticFeedback.current
+    val feel = rememberCountHaptics(app, target)
     Column(Modifier.fillMaxSize().padding(16.dp)) {
         Row(Modifier.fillMaxWidth()) {
             TextButton(onClick = onBack) { Text(stringResource(R.string.back)) }
@@ -70,8 +67,7 @@ private fun Counter(app: DeenFirstApp, name: String, count: Int, target: Int, on
         Column(
             Modifier.fillMaxWidth().weight(1f).clickable(onClickLabel = stringResource(R.string.amal_add_one)) {
                 onChange(1)
-                val next = count + 1
-                if (vibrate && (next % 100 == 0 || next % 100 % 33 == 0 || next == target)) haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                feel(count + 1)
             },
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(24.dp, Alignment.CenterVertically),
