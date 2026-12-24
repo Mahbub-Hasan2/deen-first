@@ -50,7 +50,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.deenfirst.DeenFirstApp
 import app.deenfirst.R
 import app.deenfirst.data.ActivePlan
-import app.deenfirst.data.Change
 import app.deenfirst.data.ChangeKind
 import app.deenfirst.data.GoalRepository
 import app.deenfirst.data.ReaderSettings
@@ -128,6 +127,8 @@ fun TodayScreen(app: DeenFirstApp, links: TodayLinks) {
 
     val quranPaused = GoalRepository.QURAN in paused
     val quranDone = quranPaused || quranProgress?.complete == true
+    // The lock is only spoken of when it is in use.
+    val lockActive = lock?.let { it.enabled && it.packages.isNotEmpty() } == true
     val lockItems = status?.items.orEmpty()
     val allDone = quranDone && amalDone && status?.complete != false && !(quranPaused && amal.all { it.id in paused })
 
@@ -163,11 +164,11 @@ fun TodayScreen(app: DeenFirstApp, links: TodayLinks) {
                                 )
                             }
                         }
-                        if (!allDone && lockItems.isNotEmpty()) {
+                        if (!allDone && lockActive && lockItems.isNotEmpty()) {
                             Row(Modifier.padding(horizontal = Space.inside), verticalAlignment = Alignment.CenterVertically) {
                                 Icon(painterResource(R.drawable.ic_lock), null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                                 Text(
-                                    stringResource(R.string.today_lock_status, localNumber(lockItems.count { it.progress.complete }), localNumber(lockItems.size)),
+                                    stringResource(if (status?.complete == true) R.string.today_lock_done else R.string.today_lock_first),
                                     Modifier.padding(start = 6.dp), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
@@ -182,8 +183,8 @@ fun TodayScreen(app: DeenFirstApp, links: TodayLinks) {
                 }
                 item {
                     Column(Modifier.widthIn(max = Space.maxWidth)) {
-                        QuranLine(goal, quranProgress, quranIsLock, quranPaused, day in confirmed, read) { scope.launch { goals.setConfirmed(day, it) } }
-                        plan?.let { PlanLine(it, links.plan) }
+                        QuranLine(goal, quranProgress, quranIsLock && lockActive, quranPaused, day in confirmed, read) { scope.launch { goals.setConfirmed(day, it) } }
+                        plan?.let { PlanLine(it, lockActive, links.plan) }
                     }
                 }
                 items(makeUps, key = { "m${it.id}" }) { m ->
@@ -192,7 +193,7 @@ fun TodayScreen(app: DeenFirstApp, links: TodayLinks) {
                     }
                 }
                 items(amal, key = { it.id }) { a ->
-                    CountLine(app, a.name, if (a.label == AmalLabel.PERSONAL) null else labelText(a.label), a.lockTarget, a.id in paused, a.kind, logs[a.id] ?: 0, a.dailyTarget, { links.counter(a.id) }) {
+                    CountLine(app, a.name, if (a.label == AmalLabel.PERSONAL) null else labelText(a.label), a.lockTarget && lockActive, a.id in paused, a.kind, logs[a.id] ?: 0, a.dailyTarget, { links.counter(a.id) }) {
                         scope.launch { goals.addToAmal(a, it, day) }
                     }
                 }
@@ -201,7 +202,7 @@ fun TodayScreen(app: DeenFirstApp, links: TodayLinks) {
                         RowLine()
                         if (amal.isEmpty()) LineItem(stringResource(R.string.amal_add), icon = R.drawable.ic_add, onClick = links.amal)
                         LineItem(stringResource(R.string.today_edit_goal), icon = R.drawable.ic_edit, onClick = { editGoal = true })
-                        if (lock?.let { it.enabled && it.packages.isNotEmpty() } == false) {
+                        if (lock != null && !lockActive) {
                             LineItem(stringResource(R.string.today_lock_card), icon = R.drawable.ic_lock, onClick = links.lock)
                         }
                     }
@@ -213,11 +214,7 @@ fun TodayScreen(app: DeenFirstApp, links: TodayLinks) {
     }
 
     if (editGoal) {
-        GoalDialog(
-            goal, quranIsLock, quranPaused,
-            onDismiss = { editGoal = false },
-            onPause = { change(Change.pause(GoalRepository.QURAN, it)); editGoal = false },
-        ) { g, isLock -> change(Change.quranGoal(g, isLock)); editGoal = false }
+        QuranGoalEditor(app) { editGoal = false }
     }
 }
 
@@ -238,7 +235,7 @@ private fun WelcomeBackCard(app: DeenFirstApp, day: String, onRead: () -> Unit) 
 }
 
 @Composable
-private fun unitText(unit: GoalUnit): String = stringResource(
+internal fun unitText(unit: GoalUnit): String = stringResource(
     when (unit) {
         GoalUnit.PAGES, GoalUnit.JUZ -> R.string.unit_pages
         GoalUnit.AYAHS -> R.string.unit_ayahs
@@ -278,13 +275,13 @@ private fun QuranLine(goal: QuranGoal, progress: GoalProgress?, isLock: Boolean,
 
 /** Today's share of the Khatm plan. */
 @Composable
-private fun PlanLine(p: ActivePlan, onOpen: () -> Unit) {
+private fun PlanLine(p: ActivePlan, lockActive: Boolean, onOpen: () -> Unit) {
     val t = p.today.progress
     val rest = p.today.restDay
     GoalLine(
         stringResource(R.string.khatm_title),
         if (rest) stringResource(R.string.plan_rest_today) else progressText(t, planUnitText(p.plan.unit)),
-        if (rest) 0f else t.fraction, !rest && t.complete, Modifier.clickable(role = Role.Button, onClick = onOpen), lock = p.plan.serious,
+        if (rest) 0f else t.fraction, !rest && t.complete, Modifier.clickable(role = Role.Button, onClick = onOpen), lock = p.plan.serious && lockActive,
         note = listOfNotNull(
             if (p.today.behind > 0) stringResource(R.string.plan_behind, localNumber(p.today.behind), planUnitText(p.plan.unit)) else null,
             p.today.suggested?.let { stringResource(R.string.plan_suggested, localDate(it)) },
@@ -322,7 +319,8 @@ private fun CountLine(
         GoalProgress(count, target).fraction, done, open.widthIn(max = Space.maxWidth), note = note, lock = lock,
     ) {
         if (kind == AmalKind.COUNTER) FilledTonalIconButton(onClick = { onChange(1); feel(count + 1) }, Modifier.size(48.dp)) {
-            Icon(painterResource(R.drawable.ic_add), stringResource(R.string.amal_add_one))
+            val addOne = stringResource(R.string.amal_add_one)
+            Text("+" + localNumber(1), Modifier.semantics { contentDescription = addOne }, style = MaterialTheme.typography.titleMedium)
         }
     }
 }

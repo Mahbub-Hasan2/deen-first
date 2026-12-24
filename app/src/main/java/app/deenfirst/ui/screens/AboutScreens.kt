@@ -28,6 +28,7 @@ import app.deenfirst.ui.components.Group
 import app.deenfirst.ui.components.LineItem
 import app.deenfirst.ui.components.Note
 import app.deenfirst.ui.components.RowLine
+import app.deenfirst.ui.theme.Palette
 import app.deenfirst.ui.theme.Space
 
 @Composable
@@ -48,7 +49,7 @@ fun AboutScreen(onBack: () -> Unit, onPrivacy: () -> Unit, onLicences: () -> Uni
     val context = LocalContext.current
     SubScreen(stringResource(R.string.settings_about), onBack) {
         Column(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Door(0.45f, Modifier.size(64.dp, 88.dp))
+            Door(0.45f, Modifier.size(64.dp, 88.dp), light = Palette.Gold)
             Text(stringResource(R.string.app_name), Modifier.padding(top = 16.dp), style = MaterialTheme.typography.headlineMedium)
             Text(stringResource(R.string.tagline), style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
             Text(

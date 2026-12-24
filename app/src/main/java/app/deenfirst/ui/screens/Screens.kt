@@ -15,18 +15,25 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -35,18 +42,21 @@ import app.deenfirst.DeenFirstApp
 import app.deenfirst.R
 import app.deenfirst.data.SettingsRepository
 import app.deenfirst.data.ThemeMode
+import app.deenfirst.domain.GoalUnit
 import app.deenfirst.domain.Hijri
 import app.deenfirst.i18n.SupportedLanguages
 import app.deenfirst.ui.AdjustRow
-import app.deenfirst.ui.SwitchRow
 import app.deenfirst.ui.components.BackButton
 import app.deenfirst.ui.components.Chips
 import app.deenfirst.ui.components.Group
 import app.deenfirst.ui.components.LineItem
-import app.deenfirst.ui.components.Note
-import app.deenfirst.ui.components.RowLine
 import app.deenfirst.ui.hijriText
+import app.deenfirst.ui.quran.ReaderSettingsPanel
+import app.deenfirst.ui.quran.localNumber
+import app.deenfirst.ui.theme.Badge
 import app.deenfirst.ui.theme.Space
+import app.deenfirst.ui.today.QuranGoalEditor
+import app.deenfirst.ui.today.unitText
 import java.time.LocalDate
 import kotlinx.coroutines.launch
 
@@ -80,6 +90,7 @@ fun Context.openSettings(intent: Intent) {
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
     app: DeenFirstApp,
@@ -93,25 +104,51 @@ fun SettingsScreen(
 ) {
     val scope = rememberCoroutineScope()
     val currentLang = SupportedLanguages.current()
+    var editGoal by remember { mutableStateOf(false) }
+    var editReading by remember { mutableStateOf(false) }
+    val goal by app.goals.quranGoal.collectAsStateWithLifecycle(null)
+    val lock by app.lockPrefs.settings.collectAsStateWithLifecycle(null)
+    val reminders by app.reminderPrefs.settings.collectAsStateWithLifecycle(null)
+    val prayer by app.prayerPrefs.choices.collectAsStateWithLifecycle(null)
     SubScreen(stringResource(R.string.settings), onBack) {
-        Group {
-            val lock by app.lockPrefs.settings.collectAsStateWithLifecycle(null)
-            val prayer by app.prayerPrefs.choices.collectAsStateWithLifecycle(null)
+        // Every row says what it is set to now, so that nobody has to open it to find out.
+        Group(stringResource(R.string.settings_daily)) {
             LineItem(
-                stringResource(R.string.lock_title), icon = R.drawable.ic_lock, onClick = onLock,
-                text = lock?.let { stringResource(if (it.enabled) R.string.state_on else R.string.state_off) },
+                stringResource(R.string.settings_quran_goal), icon = R.drawable.ic_quran_fill, badge = Badge.Quran, onClick = { editGoal = true },
+                text = goal?.let {
+                    val juz = it.unit == GoalUnit.JUZ
+                    stringResource(R.string.settings_goal_value, localNumber(it.amount), if (juz) stringResource(R.string.quran_tab_juz) else unitText(it.unit))
+                }.orEmpty(),
             )
-            RowLine()
-            LineItem(stringResource(R.string.reminders_title), icon = R.drawable.ic_bell, onClick = onReminders)
-            RowLine()
-            LineItem(stringResource(R.string.prayer_title), text = prayer?.placeName, icon = R.drawable.ic_clock, onClick = onPrayer)
+            LineItem(
+                stringResource(R.string.lock_title), icon = R.drawable.ic_lock, badge = Badge.Lock, onClick = onLock,
+                text = lock?.let { if (it.enabled) stringResource(R.string.settings_lock_on, localNumber(it.packages.size)) else stringResource(R.string.state_off) }.orEmpty(),
+            )
+            LineItem(
+                stringResource(R.string.reminders_title), icon = R.drawable.ic_bell, badge = Badge.Reminders, onClick = onReminders,
+                text = reminders?.let { r ->
+                    listOfNotNull(
+                        if (r.prayersOn) stringResource(R.string.prayer_title) else null,
+                        if (r.quranOn) stringResource(R.string.tab_quran) else null,
+                        if (r.amalOn) stringResource(R.string.tab_amal) else null,
+                        if (r.khatmOn) stringResource(R.string.khatm_title) else null,
+                    ).joinToString(", ").ifEmpty { stringResource(R.string.state_off) }
+                }.orEmpty(),
+            )
+            LineItem(
+                stringResource(R.string.prayer_title), icon = R.drawable.ic_clock, badge = Badge.Prayer, onClick = onPrayer,
+                text = prayer?.let { it.placeName ?: if (it.latitude == null) stringResource(R.string.prayer_set_place) else null }.orEmpty(),
+            )
         }
 
-        Group(stringResource(R.string.settings_language)) {
+        Group(stringResource(R.string.settings_look)) {
+            LineItem(
+                stringResource(R.string.settings_reading), text = stringResource(R.string.settings_reading_text),
+                icon = R.drawable.ic_text_size, badge = Badge.Reading, onClick = { editReading = true },
+            )
+            LineItem(stringResource(R.string.settings_language), icon = R.drawable.ic_web, badge = Badge.Language)
             Chips(languageChoices(), currentLang) { SupportedLanguages.apply(it) }
-        }
-
-        Group(stringResource(R.string.settings_theme)) {
+            LineItem(stringResource(R.string.settings_theme), icon = R.drawable.ic_today_fill, badge = Badge.Look)
             Chips(
                 listOf(ThemeMode.SYSTEM to R.string.theme_system, ThemeMode.LIGHT to R.string.theme_light, ThemeMode.DARK to R.string.theme_dark)
                     .map { (mode, name) -> mode to stringResource(name) },
@@ -121,17 +158,30 @@ fun SettingsScreen(
 
         Group(stringResource(R.string.settings_counter)) {
             val vibrate by settings.countVibrate.collectAsStateWithLifecycle(true)
-            SwitchRow(stringResource(R.string.settings_vibrate), vibrate, stringResource(R.string.settings_vibrate_text)) { scope.launch { settings.setCountVibrate(it) } }
-            RowLine()
+            LineItem(
+                stringResource(R.string.settings_vibrate), Modifier.toggleable(vibrate, role = Role.Switch) { scope.launch { settings.setCountVibrate(it) } },
+                text = stringResource(R.string.settings_vibrate_text), icon = R.drawable.ic_vibrate, badge = Badge.Quiet,
+            ) { Switch(checked = vibrate, onCheckedChange = null, Modifier.padding(start = 12.dp)) }
             val offset by settings.hijriOffset.collectAsStateWithLifecycle(0)
+            LineItem(
+                Hijri.of(LocalDate.now(), offset)?.let { hijriText(it) }.orEmpty(), text = stringResource(R.string.settings_hijri_text),
+                icon = R.drawable.ic_calendar, badge = Badge.Quiet,
+            )
             AdjustRow(stringResource(R.string.settings_hijri), offset, SettingsRepository.HIJRI_OFFSETS) { scope.launch { settings.setHijriOffset(it) } }
-            Hijri.of(LocalDate.now(), offset)?.let { Note(hijriText(it), color = MaterialTheme.colorScheme.primary) }
-            Note(stringResource(R.string.settings_hijri_text))
         }
 
         DataSection(app)
 
-        Group { LineItem(stringResource(R.string.settings_about), icon = R.drawable.ic_info, onClick = onAbout) }
+        Group { LineItem(stringResource(R.string.settings_about), icon = R.drawable.ic_info, badge = Badge.Quiet, onClick = onAbout) }
+    }
+    if (editGoal) QuranGoalEditor(app) { editGoal = false }
+    if (editReading) {
+        val reader by app.readerPrefs.settings.collectAsStateWithLifecycle(null)
+        reader?.let {
+            ModalBottomSheet({ editReading = false }, containerColor = MaterialTheme.colorScheme.surfaceContainerHigh) {
+                Column(Modifier.verticalScroll(rememberScrollState())) { ReaderSettingsPanel(it, app.readerPrefs, scope) }
+            }
+        }
     }
 }
 

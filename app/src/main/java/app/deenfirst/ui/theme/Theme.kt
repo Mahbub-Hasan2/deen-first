@@ -111,6 +111,10 @@ private fun AskBarIcons(statusDark: Boolean, navigationDark: Boolean) {
 @Composable
 fun DarkTop() = AskBarIcons(statusDark = false, navigationDark = isLight(MaterialTheme.colorScheme))
 
+/** For a moment that covers the whole screen; [dark] icons on a light ground. */
+@Composable
+fun BarsOver(dark: Boolean) = AskBarIcons(statusDark = dark, navigationDark = dark)
+
 private fun isLight(c: ColorScheme) = c.surface.luminance() > 0.5f
 
 private tailrec fun Context.activity(): Activity? = when (this) {

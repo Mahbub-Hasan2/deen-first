@@ -28,7 +28,7 @@ import app.deenfirst.ui.PendingCard
 import app.deenfirst.ui.components.Group
 import app.deenfirst.ui.components.LineItem
 import app.deenfirst.ui.components.Note
-import app.deenfirst.ui.components.RowLine
+import app.deenfirst.ui.theme.Badge
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -67,12 +67,10 @@ fun DataSection(app: DeenFirstApp) {
 
     Group(stringResource(R.string.backup_title)) {
         Note(stringResource(R.string.backup_text))
-        LineItem(stringResource(R.string.backup_save), icon = R.drawable.ic_save, onClick = { save.launch("deen-first-${Day.key()}.json") })
-        RowLine()
+        LineItem(stringResource(R.string.backup_save), icon = R.drawable.ic_save, badge = Badge.Quiet, onClick = { save.launch("deen-first-${Day.key()}.json") })
         // Many file apps do not recognise .json, so every file is shown; the content is checked instead.
-        LineItem(stringResource(R.string.backup_restore), icon = R.drawable.ic_restore, onClick = { pick.launch(arrayOf("*/*")) })
-        RowLine()
-        LineItem(stringResource(R.string.delete_all), icon = R.drawable.ic_delete, onClick = { confirmDelete = true })
+        LineItem(stringResource(R.string.backup_restore), icon = R.drawable.ic_restore, badge = Badge.Quiet, onClick = { pick.launch(arrayOf("*/*")) })
+        LineItem(stringResource(R.string.delete_all), icon = R.drawable.ic_delete, badge = Badge.Quiet, onClick = { confirmDelete = true })
         message?.let { Note(stringResource(it), color = MaterialTheme.colorScheme.primary) }
     }
     PendingCard(app, setOf(ChangeKind.RESTORE, ChangeKind.DELETE_ALL))

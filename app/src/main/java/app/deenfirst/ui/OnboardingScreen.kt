@@ -57,6 +57,7 @@ import app.deenfirst.ui.components.Note
 import app.deenfirst.ui.prayer.PlaceEditor
 import app.deenfirst.ui.quran.localNumber
 import app.deenfirst.ui.screens.languageChoices
+import app.deenfirst.ui.theme.Palette
 import app.deenfirst.ui.theme.Space
 import java.time.LocalDate
 import kotlinx.coroutines.launch
@@ -106,7 +107,7 @@ fun OnboardingScreen(app: DeenFirstApp) {
                 when (step) {
                     0 -> {
                         Chips(languageChoices(), SupportedLanguages.current(), Modifier.padding(horizontal = 4.dp)) { SupportedLanguages.apply(it) }
-                        Door(0.45f, Modifier.padding(start = 24.dp, top = 8.dp, bottom = 8.dp).size(58.dp, 80.dp))
+                        Door(0.45f, Modifier.padding(start = 24.dp, top = 8.dp, bottom = 8.dp).size(58.dp, 80.dp), light = Palette.Gold)
                         Title(R.string.tagline)
                         listOf(R.string.onboarding_promise_order, R.string.onboarding_promise_free, R.string.onboarding_promise_private, R.string.onboarding_promise_kind)
                             .forEach { LineItem(stringResource(it), Modifier.padding(horizontal = 4.dp), icon = R.drawable.ic_check) }

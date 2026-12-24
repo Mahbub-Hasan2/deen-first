@@ -53,7 +53,6 @@
     <string name="today_edit_goal">কুরআনের লক্ষ্য বদলান</string>
     <string name="today_progress">%2$s-এর মধ্যে %1$s %3$s</string>
     <string name="today_done_all">আজকের সব লক্ষ্য পূরণ হয়েছে। আলহামদুলিল্লাহ।</string>
-    <string name="today_lock_status">লকের লক্ষ্য: %2$s-এর মধ্যে %1$s পূরণ</string>
     <string name="unit_pages">পৃষ্ঠা</string>
     <string name="unit_ayahs">আয়াত</string>
     <string name="unit_minutes">মিনিট</string>
@@ -449,6 +448,16 @@
     <string name="total_time">পড়ার সময়</string>
     <string name="total_days">সক্রিয় দিন</string>
     <string name="hours_minutes">%1$s ঘণ্টা %2$s মিনিট</string>
-    <string name="state_on">চালু</string>
     <string name="state_off">বন্ধ</string>
+
+    <string name="greeting">আসসালামু আলাইকুম</string>
+    <string name="today_lock_first">আগে তালার লক্ষ্য, পরে আপনার অ্যাপ।</string>
+    <string name="today_lock_done">তালা দেওয়া সব লক্ষ্য পূরণ হয়েছে।</string>
+    <string name="settings_daily">প্রতিদিনের</string>
+    <string name="settings_look">ভাষা ও চেহারা</string>
+    <string name="settings_quran_goal">কুরআনের লক্ষ্য</string>
+    <string name="settings_goal_value">দিনে %1$s %2$s</string>
+    <string name="settings_lock_on">চালু, %1$sটি অ্যাপ বাছাই করা</string>
+    <string name="settings_reading">অক্ষরের আকার ও অনুবাদ</string>
+    <string name="settings_reading_text">কুরআন পড়ার সময় কেমন দেখাবে</string>
 </resources>

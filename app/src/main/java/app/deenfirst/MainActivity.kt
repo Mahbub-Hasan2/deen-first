@@ -13,23 +13,36 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.deenfirst.data.ThemeMode
 import app.deenfirst.ui.DeenFirstRoot
+import app.deenfirst.ui.components.Opening
 import app.deenfirst.ui.theme.DeenFirstTheme
 import kotlinx.coroutines.launch
 
 // AppCompatActivity (not ComponentActivity) so per-app language works on Android 8–12.
 class MainActivity : AppCompatActivity() {
+    /** The door opens only when the user comes in by the app icon. */
+    private var opening by mutableStateOf(false)
+
     /** Where a notification or the lock screen asked to go; cleared once shown. */
     private var open by mutableStateOf<String?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        if (savedInstanceState == null) open = intent.getStringExtra(EXTRA_OPEN)
+        if (savedInstanceState == null) {
+            open = intent.getStringExtra(EXTRA_OPEN)
+            opening = open == null
+        }
+        // The picture of the first moment (Android 8 to 11) has done its work.
+        window.setBackgroundDrawableResource(R.color.window)
         val settings = (application as DeenFirstApp).settings
         setContent {
             val themeMode by settings.themeMode.collectAsStateWithLifecycle(initialValue = ThemeMode.SYSTEM)
             DeenFirstTheme(themeMode = themeMode) {
                 DeenFirstRoot(app = application as DeenFirstApp, themeMode = themeMode, open = open, onOpened = { open = null })
+                if (opening) {
+                    val known by settings.onboarded.collectAsStateWithLifecycle(null)
+                    Opening(ready = known != null) { opening = false }
+                }
             }
         }
     }

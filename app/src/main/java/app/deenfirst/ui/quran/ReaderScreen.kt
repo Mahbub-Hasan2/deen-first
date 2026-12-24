@@ -205,7 +205,7 @@ private fun AyahReader(data: QuranData, settings: ReaderSettings, goals: GoalRep
 }
 
 @Composable
-private fun ReaderSettingsPanel(settings: ReaderSettings, prefs: ReaderPrefs, scope: kotlinx.coroutines.CoroutineScope) {
+internal fun ReaderSettingsPanel(settings: ReaderSettings, prefs: ReaderPrefs, scope: kotlinx.coroutines.CoroutineScope) {
     Group(modifier = Modifier.padding(horizontal = Space.edge, vertical = 8.dp)) {
         if (settings.pageView) {
             SwitchRow(stringResource(R.string.reader_large_page), settings.largePage) { scope.launch { prefs.setLargePage(it) } }

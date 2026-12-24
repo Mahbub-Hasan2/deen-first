@@ -56,7 +56,6 @@
     <string name="today_edit_goal">Change the Quran goal</string>
     <string name="today_progress">%1$s of %2$s %3$s</string>
     <string name="today_done_all">All of today\'s goals are done. Alhamdulillah.</string>
-    <string name="today_lock_status">Lock goals: %1$s of %2$s done</string>
     <string name="unit_pages">pages</string>
     <string name="unit_ayahs">ayahs</string>
     <string name="unit_minutes">minutes</string>
@@ -257,7 +256,7 @@
     <string name="plan_next_day">Add it to the next day</string>
     <string name="plan_max">Most in one day</string>
     <string name="plan_no_max">No maximum</string>
-    <string name="plan_per_day">About %1$s %2$s a day</string>
+    <string name="plan_per_day">About Daily %2$s: %1$s</string>
     <string name="plan_reading_days">Reading days: %1$s</string>
     <string name="plan_suggested">Within your daily maximum, it can finish around %1$s. The date stays as you set it.</string>
     <string name="plan_forecast">At the pace of the last week: around %1$s</string>
@@ -452,6 +451,16 @@
     <string name="total_time">Reading time</string>
     <string name="total_days">Active days</string>
     <string name="hours_minutes">%1$s h %2$s min</string>
-    <string name="state_on">On</string>
     <string name="state_off">Off</string>
+
+    <string name="greeting">Assalamu alaikum</string>
+    <string name="today_lock_first">First the goals with a lock, then your apps.</string>
+    <string name="today_lock_done">All goals with a lock are done.</string>
+    <string name="settings_daily">Every day</string>
+    <string name="settings_look">Language and look</string>
+    <string name="settings_quran_goal">Quran goal</string>
+    <string name="settings_goal_value">Daily %2$s: %1$s</string>
+    <string name="settings_lock_on">On, chosen apps: %1$s</string>
+    <string name="settings_reading">Letters and translations</string>
+    <string name="settings_reading_text">How the Quran looks when you read</string>
 </resources>

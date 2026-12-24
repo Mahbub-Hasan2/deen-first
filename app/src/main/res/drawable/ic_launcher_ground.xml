@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Night, and light coming out of the door. Artwork: CC BY-NC-SA 4.0 (C54). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:pathData="M0,0H108V108H0Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="radial" android:centerX="54" android:centerY="54" android:gradientRadius="62">
+                <item android:offset="0" android:color="#0F6470" />
+                <item android:offset="1" android:color="#03152E" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:pathData="M14,46a40,40 0,1 1,80 0a40,40 0,1 1,-80 0Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="radial" android:centerX="54" android:centerY="46" android:gradientRadius="40">
+                <item android:offset="0" android:color="#8CFFD978" />
+                <item android:offset="1" android:color="#00FFD978" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:pathData="M54,50L-17.59,14.3L-12.71,5.85Z" android:fillColor="#38FFE08A" />
+    <path android:pathData="M54,50L-1.07,-8.03L6.41,-14.31Z" android:fillColor="#38FFE08A" />
+    <path android:pathData="M54,50L22.1,-23.36L31.28,-26.71Z" android:fillColor="#38FFE08A" />
+    <path android:pathData="M54,50L49.12,-29.85L58.88,-29.85Z" android:fillColor="#38FFE08A" />
+    <path android:pathData="M54,50L76.72,-26.71L85.9,-23.36Z" android:fillColor="#38FFE08A" />
+    <path android:pathData="M54,50L101.59,-14.31L109.07,-8.03Z" android:fillColor="#38FFE08A" />
+    <path android:pathData="M54,50L120.71,5.85L125.59,14.3Z" android:fillColor="#38FFE08A" />
+</vector>

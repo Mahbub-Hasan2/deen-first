@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Deen First door. Artwork: CC BY-NC-SA 4.0 (C54). -->
+<!-- ui/components/Opening.kt draws the same door at the same place. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="288dp" android:height="288dp"
+    android:viewportWidth="288" android:viewportHeight="288">
+    <path android:pathData="M50,150a94,94 0,1 1,188 0a94,94 0,1 1,-188 0Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="radial" android:centerX="144" android:centerY="150" android:gradientRadius="94">
+                <item android:offset="0" android:color="#66FFD978" />
+                <item android:offset="1" android:color="#00FFD978" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:pathData="M92.5,217.3V140C92.5,100.4 113.1,91.04 144,68C174.9,91.04 195.5,100.4 195.5,140V217.3Z" android:strokeWidth="2">
+        <aapt:attr name="android:strokeColor">
+            <gradient android:type="linear" android:startX="92" android:startY="68" android:endX="196" android:endY="217">
+                <item android:offset="0" android:color="#FFF3C4" />
+                <item android:offset="0.45" android:color="#F6C453" />
+                <item android:offset="1" android:color="#C98A1B" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:pathData="M98,211.85V140.55C98,105.13 116.4,96.76 144,76.15C171.6,96.76 190,105.13 190,140.55V211.85Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="radial" android:centerX="144" android:centerY="185" android:gradientRadius="122">
+                <item android:offset="0" android:color="#FFFDF0" />
+                <item android:offset="0.45" android:color="#FFE08A" />
+                <item android:offset="1" android:color="#F5A524" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:pathData="M149.75,107A25.65,25.65 0,1 0,166.76,145.34A21.6,21.6 0,1 1,149.75,107Z" android:fillColor="#07454C" />
+</vector>

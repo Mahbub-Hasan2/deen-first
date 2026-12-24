@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 8 to 11: the first moment, before Compose draws. Later versions have their own splash screen. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/splash_ground" />
+    <item android:drawable="@drawable/ic_splash" android:gravity="center" android:width="288dp" android:height="288dp" />
+</layer-list>

@@ -2,6 +2,7 @@
 <resources>
     <style name="Theme.DeenFirst" parent="Theme.AppCompat.DayNight.NoActionBar">
         <item name="android:windowBackground">@color/window</item>
-        <item name="android:windowSplashScreenBackground">@color/forest</item>
+        <item name="android:windowSplashScreenBackground">@color/splash_ground</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_splash</item>
     </style>
 </resources>

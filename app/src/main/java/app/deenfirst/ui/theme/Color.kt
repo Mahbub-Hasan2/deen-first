@@ -21,6 +21,19 @@ internal object Palette {
     val Date = Color(0xFF7A5420)
     /** The light in the door. */
     val Glow = Color(0xFFFFE7B3)
+    val Gold = Color(0xFFFFB843)
+}
+
+/** One colour for each kind of setting, so that it is found without reading. White icons are readable on all of them. */
+internal object Badge {
+    val Quran = Color(0xFF0B6B64)
+    val Lock = Color(0xFF2B5FA8)
+    val Reminders = Color(0xFFA85E00)
+    val Prayer = Color(0xFF5A54A6)
+    val Reading = Color(0xFF3F6E2F)
+    val Language = Color(0xFF1F6F8B)
+    val Look = Color(0xFF8A4B7C)
+    val Quiet = Color(0xFF56707A)
 }
 
 /** The sky above Today: from the top of the screen to the horizon. White letters are readable on both. */

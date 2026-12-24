@@ -15,7 +15,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.deenfirst.DeenFirstApp
 import app.deenfirst.R
+import app.deenfirst.data.Change
+import app.deenfirst.data.GoalRepository
 import app.deenfirst.domain.GoalUnit
 import app.deenfirst.domain.QuranGoal
 import app.deenfirst.ui.ChoiceRow
@@ -24,6 +28,7 @@ import app.deenfirst.ui.SwitchRow
 import app.deenfirst.ui.components.FormSheet
 import app.deenfirst.ui.components.Note
 import app.deenfirst.ui.digits
+import app.deenfirst.ui.rememberRuleChange
 import app.deenfirst.ui.theme.Space
 import java.time.LocalDate
 
@@ -62,4 +67,19 @@ fun GoalDialog(
         SwitchRow(stringResource(R.string.goal_lock_target), lock) { lock = it }
         PauseRow(paused, onPause)
     }
+}
+
+/** The Quran goal, wherever it is changed from. */
+@Composable
+fun QuranGoalEditor(app: DeenFirstApp, onDismiss: () -> Unit) {
+    val day = rememberToday()
+    val change = rememberRuleChange(app)
+    val goal by app.goals.quranGoal.collectAsStateWithLifecycle(null)
+    val isLock by app.goals.quranGoalIsLockTarget.collectAsStateWithLifecycle(null)
+    val paused by remember(day) { app.goals.pausedOn(day) }.collectAsStateWithLifecycle(null)
+    GoalDialog(
+        goal ?: return, isLock ?: return, GoalRepository.QURAN in (paused ?: return),
+        onDismiss = onDismiss,
+        onPause = { change(Change.pause(GoalRepository.QURAN, it)); onDismiss() },
+    ) { g, lock -> change(Change.quranGoal(g, lock)); onDismiss() }
 }

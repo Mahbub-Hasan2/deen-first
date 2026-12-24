@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.deenfirst.ui.today
 
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -13,10 +16,16 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -61,12 +70,17 @@ fun Sky(part: DayPart, date: LocalDate, hijri: String?, choices: PrayerChoices?,
     val (top, horizon) = skyOf(part)
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
 
+    // The sun or the moon rises once, when the screen is first seen.
+    var risen by rememberSaveable { mutableStateOf(false) }
+    val rise by animateFloatAsState(if (risen) 1f else 0f, tween(1_100, delayMillis = 350, easing = FastOutSlowInEasing), label = "rise")
+    LaunchedEffect(Unit) { risen = true }
+
     CompositionLocalProvider(LocalContentColor provides Color.White) {
         Column(
-            Modifier.fillMaxWidth().drawBehind {
+            Modifier.fillMaxWidth().clipToBounds().drawBehind {
                 drawRect(Brush.verticalGradient(listOf(top, horizon)))
                 val x = size.width * (if (rtl) 0.17f else 0.83f)
-                val y = size.height * heightOf(part)
+                val y = size.height * (1.25f - (1.25f - heightOf(part)) * rise)
                 val r = 22.dp.toPx()
                 val light = if (part == DayPart.NIGHT) Color(0xFFDDE9F2) else Palette.Glow
                 drawCircle(Brush.radialGradient(listOf(light.copy(alpha = 0.28f), Color.Transparent), Offset(x, y), r * 3.2f), r * 3.2f, Offset(x, y))
@@ -75,8 +89,8 @@ fun Sky(part: DayPart, date: LocalDate, hijri: String?, choices: PrayerChoices?,
         ) {
             Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 8.dp, top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f), tight()) {
-                    Text(localDay(date), style = MaterialTheme.typography.titleMedium)
-                    if (hijri != null) Text(hijri, style = MaterialTheme.typography.bodyMedium)
+                    Text(stringResource(R.string.greeting), style = MaterialTheme.typography.titleLarge)
+                    Text(listOfNotNull(localDay(date), hijri).joinToString(", "), style = MaterialTheme.typography.bodyMedium)
                 }
                 IconAction(R.drawable.ic_settings, stringResource(R.string.settings), onSettings)
             }

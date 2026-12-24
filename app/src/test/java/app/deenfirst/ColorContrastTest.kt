@@ -6,6 +6,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import app.deenfirst.domain.DayPart
+import app.deenfirst.ui.theme.Badge
 import app.deenfirst.ui.theme.DarkColors
 import app.deenfirst.ui.theme.GateColors
 import app.deenfirst.ui.theme.LightColors
@@ -54,6 +55,11 @@ class ColorContrastTest {
         val (top, horizon) = skyOf(part)
         (0..10).map { lerp(top, horizon, it / 10f) }.forEach { assertTrue("$part ${ratio(Color.White, it)}", ratio(Color.White, it) >= 4.5f) }
     }
+
+    @Test
+    fun whiteIconsAreVisibleOnEveryBadge() =
+        with(Badge) { listOf(Quran, Lock, Reminders, Prayer, Reading, Language, Look, Quiet) }
+            .forEach { assertTrue("${ratio(Color.White, it)}", ratio(Color.White, it) >= 4.5f) }
 
     @Test
     fun controlsAreVisible() = check(3f) { c ->

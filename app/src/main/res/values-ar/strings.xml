@@ -54,7 +54,6 @@
     <string name="today_edit_goal">تعديل هدف القرآن</string>
     <string name="today_progress">%1$s من %2$s %3$s</string>
     <string name="today_done_all">أُنجزت جميع أهداف اليوم. الحمد لله.</string>
-    <string name="today_lock_status">أهداف القفل: أُنجز %1$s من %2$s</string>
     <string name="unit_pages">صفحات</string>
     <string name="unit_ayahs">آيات</string>
     <string name="unit_minutes">دقائق</string>
@@ -450,6 +449,16 @@
     <string name="total_time">وقت القراءة</string>
     <string name="total_days">الأيام النشطة</string>
     <string name="hours_minutes">%1$s س %2$s د</string>
-    <string name="state_on">مفعّل</string>
     <string name="state_off">متوقف</string>
+
+    <string name="greeting">السلام عليكم</string>
+    <string name="today_lock_first">أولًا الأهداف ذات القفل، ثم تطبيقاتك.</string>
+    <string name="today_lock_done">تمت كل الأهداف ذات القفل.</string>
+    <string name="settings_daily">كل يوم</string>
+    <string name="settings_look">اللغة والمظهر</string>
+    <string name="settings_quran_goal">هدف القرآن</string>
+    <string name="settings_goal_value">%1$s %2$s في اليوم</string>
+    <string name="settings_lock_on">مفعّل، التطبيقات المختارة: %1$s</string>
+    <string name="settings_reading">حجم الخط والترجمات</string>
+    <string name="settings_reading_text">كيف يظهر القرآن أثناء القراءة</string>
 </resources>

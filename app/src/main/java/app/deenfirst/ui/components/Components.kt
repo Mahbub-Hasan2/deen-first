@@ -3,6 +3,7 @@ package app.deenfirst.ui.components
 
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -104,6 +105,8 @@ fun LineItem(
     modifier: Modifier = Modifier,
     text: String? = null,
     @DrawableRes icon: Int? = null,
+    /** Its own colour behind the icon, where many rows stand below each other and each should be found quickly. */
+    badge: Color? = null,
     value: String? = null,
     onClick: (() -> Unit)? = null,
     trailing: (@Composable RowScope.() -> Unit)? = null,
@@ -113,7 +116,11 @@ fun LineItem(
             .fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = Space.inside, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (icon != null) Icon(painterResource(icon), null, Modifier.padding(end = 16.dp).size(24.dp), tint = MaterialTheme.colorScheme.primary)
+        if (icon != null && badge != null) {
+            Box(Modifier.padding(end = 14.dp).size(38.dp).background(badge, MaterialTheme.shapes.small), contentAlignment = Alignment.Center) {
+                Icon(painterResource(icon), null, Modifier.size(22.dp), tint = Color.White)
+            }
+        } else if (icon != null) Icon(painterResource(icon), null, Modifier.padding(end = 16.dp).size(24.dp), tint = MaterialTheme.colorScheme.primary)
         Column(Modifier.weight(1f), tight()) {
             Text(title, style = MaterialTheme.typography.bodyLarge)
             if (text != null) Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -252,10 +259,12 @@ fun FormSheet(
 fun Ring(fraction: Float, done: Boolean, modifier: Modifier = Modifier) {
     val shown by animateFloatAsState(fraction.coerceIn(0f, 1f), tween(350), label = "ring")
     val c = MaterialTheme.colorScheme
+    // A small spring at the moment a goal is reached, and only then.
+    val full by animateFloatAsState(if (done) 1f else 0f, spring(dampingRatio = 0.5f, stiffness = 380f), label = "done")
     Box(
         modifier.size(40.dp).drawBehind {
             val line = 4.dp.toPx()
-            if (done) drawCircle(c.primary)
+            if (done) drawCircle(c.primary, size.minDimension / 2 * full.coerceAtLeast(0.4f))
             else {
                 val area = Size(size.width - line, size.height - line)
                 val start = Offset(line / 2, line / 2)

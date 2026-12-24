@@ -17,6 +17,18 @@ The first screen answers two questions and nothing else: when is the next prayer
 - Below it is one list without cards. Every goal has a ring, a name and at most one button. Only reading has a filled button.
 - A small lock beside a name means that the goal opens the chosen apps. The line under the title says it in words.
 
+## Icon and opening
+
+The app icon is a door that stands open at night: two leaves with an eight-pointed star, golden light falling on the way in, and the moon. Most icons are one flat shape; this one is a place to enter. Gold is kept for this door and is used nowhere as a button.
+
+- Opening the app from its icon shows the same door on a dark wall; it opens and Today appears through it (`ui/components/Opening.kt`). It takes under a second, waits for nothing else, and does not come after a notification or the lock screen.
+- The sun or moon on Today rises once. A ring springs a little when its goal is reached. Nothing else moves by itself.
+- `ic_splash.xml` and `Opening.kt` must keep the same door size.
+
+## Settings
+
+Every row has an icon on its own colour (`Badge`) and says what it is set to now. The things people change most come first: Quran goal, app lock, reminders, prayer times. A setting that also exists elsewhere uses the same editor in both places.
+
 ## The short pause
 
 Someone may switch on a pause of five seconds before their chosen apps open, also after the goals are done. It is off until they do.
@@ -29,7 +41,7 @@ Someone may switch on a pause of five seconds before their chosen apps open, als
 
 | Name | Value | Used for |
 | --- | --- | --- |
-| Deep | `#0F3A47` | Lock screen, panels, app icon |
+| Deep | `#0F3A47` | Lock screen, panels |
 | Teal | `#0B6B64` | Actions and progress in the light theme |
 | Aqua | `#8ED3C7` | Actions and progress in the dark theme, frame of the door |
 | Mist | `#F3F7F7` | Light background |

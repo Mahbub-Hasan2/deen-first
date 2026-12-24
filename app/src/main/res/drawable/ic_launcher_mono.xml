@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The open door in one colour, for themed icons. Artwork: CC BY-NC-SA 4.0 (C54). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:pathData="M38.5,75V49.5C38.5,37.4 44.7,34.54 54,27.5C63.3,34.54 69.5,37.4 69.5,49.5V75ZM55.95,38.8A9.69,9.69 0,1 0,62.38,53.28A8.16,8.16 0,1 1,55.95,38.8Z" android:fillType="evenOdd" android:fillColor="#FFFFFF" />
+    <path android:pathData="M36,75V48C35.6,35 29,25 24.5,18.5V86ZM72,75V48C72.4,35 79,25 83.5,18.5V86Z" android:fillColor="#FFFFFF" />
+    <path android:pathData="M37.5,78H70.5L78,92H30Z" android:fillColor="#FFFFFF" />
+</vector>
