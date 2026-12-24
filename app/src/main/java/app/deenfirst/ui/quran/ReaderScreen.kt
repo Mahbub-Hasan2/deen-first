@@ -64,6 +64,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import app.deenfirst.R
 import app.deenfirst.content.QuranData
+import app.deenfirst.content.QuranIndex
 import app.deenfirst.content.QuranRepository
 import app.deenfirst.content.Translation
 import app.deenfirst.content.drawn
@@ -246,7 +247,11 @@ private fun AyahReader(data: QuranData, settings: ReaderSettings, goals: GoalRep
     LazyColumn(state = listState, modifier = Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
         items(model.rows.size, key = { pos -> when (val r = model.rows[pos]) { is Row.SuraHeader -> "s${r.sura}"; is Row.Ayah -> "a${r.index}" } }) { pos ->
             when (val r = model.rows[pos]) {
-                is Row.SuraHeader -> SuraHeader(data, r.sura, settings)
+                is Row.SuraHeader -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    val start = data.index.suras[r.sura - 1].start
+                    if (start != 0 && data.index.isPageStart(start)) Box(Modifier.widthIn(max = Space.maxWidth).padding(horizontal = 20.dp)) { PageLine(data.index, start) }
+                    SuraHeader(data, r.sura, settings)
+                }
                 is Row.Ayah -> AyahItem(
                     data = data,
                     index = r.index,
@@ -292,6 +297,19 @@ internal fun SuraHeader(data: QuranData, sura: Int, settings: ReaderSettings) {
     }
 }
 
+/** Where a page of the printed book begins. */
+@Composable
+private fun PageLine(q: QuranIndex, index: Int) {
+    Row(Modifier.fillMaxWidth().padding(top = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+        HorizontalDivider(Modifier.weight(1f), color = MaterialTheme.colorScheme.outlineVariant)
+        Text(
+            pageSummary(q, q.pageOf(index)), Modifier.padding(horizontal = 12.dp),
+            style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        HorizontalDivider(Modifier.weight(1f), color = MaterialTheme.colorScheme.outlineVariant)
+    }
+}
+
 @Composable
 private fun AyahItem(
     data: QuranData,
@@ -304,16 +322,8 @@ private fun AyahItem(
     val sura = q.suraOf(index)
     val aya = q.ayaOf(index)
     Column(Modifier.widthIn(max = Space.maxWidth).fillMaxWidth().padding(horizontal = 20.dp)) {
-        if (q.isPageStart(index) && index != 0) {
-            Row(Modifier.fillMaxWidth().padding(top = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                HorizontalDivider(Modifier.weight(1f), color = MaterialTheme.colorScheme.outlineVariant)
-                Text(
-                    pageSummary(q, q.pageOf(index)), Modifier.padding(horizontal = 12.dp),
-                    style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                HorizontalDivider(Modifier.weight(1f), color = MaterialTheme.colorScheme.outlineVariant)
-            }
-        }
+        // Where a sura begins a page, the line stands above its name.
+        if (aya > 1 && q.isPageStart(index)) PageLine(q, index)
         Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             val at = "${localNumber(sura.index)}:${localNumber(aya)}"
             Text(at, Modifier.weight(1f).semantics { contentDescription = at }, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -336,7 +346,7 @@ private fun AyahItem(
                 }
             }
         }
-        if (aya < sura.ayas) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        if (aya < sura.ayas && !q.isPageStart(index + 1)) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
     }
 }
 
