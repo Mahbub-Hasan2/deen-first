@@ -84,6 +84,19 @@ class LockRulesTest {
         assertNull("an emergency unlock works here too", hold(s = s.copy(emergencyUntil = noon.withHour(21).toInstant().toEpochMilli() + 1), status = done, at = noon.withHour(21)))
     }
 
+    @Test fun theMinutesAfterAPrayerTimeAreKeptFree() {
+        val s = on.copy(prayerFocus = 20)
+        fun at(minute: Long, settings: LockSettings = s) =
+            LockRules.hold("video", settings, done, noon.plusMinutes(minute), 0, emptySet(), listOf(noon.toInstant()))
+        assertNull(at(-1))
+        assertEquals(Hold.PRAYER, at(0))
+        assertEquals(Hold.PRAYER, at(19))
+        assertNull(at(20))
+        assertNull("off", at(0, on))
+        assertNull("an emergency unlock works here too", at(1, s.copy(emergencyUntil = now + 2 * 60_000)))
+        assertNull("without a place there are no prayer times", hold(s = s, status = done))
+    }
+
     @Test fun eachModeOffersWhatTheUserAgreedTo() {
         fun options(mode: LockMode, day: LockDay = LockDay()) = LockRules.options(on.copy(mode = mode), day)
         assertEquals(GateOptions(null, Emergency.HIDDEN), options(LockMode.GENTLE, LockDay(opens = 50)))

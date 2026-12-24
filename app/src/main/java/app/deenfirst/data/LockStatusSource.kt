@@ -98,6 +98,11 @@ class LockStatusSource(private val goals: GoalRepository, private val quran: Qur
             }
         }
 
+    /** What the user asks of themselves on [day]: every goal, a serious plan and open commitments. A normal plan is only shown. */
+    fun asked(day: String): Flow<List<GoalProgress>> = combine(allGoals(day), activePlan(day), log.makeUps(day)) { all, plan, makeUps ->
+        all + listOfNotNull(plan?.takeIf { it.plan.serious && !it.today.restDay }?.today?.progress) + makeUps.map { GoalProgress(it.done, it.target) }
+    }
+
     fun allAmalDone(day: String): Flow<Boolean> = combine(goals.activeAmal, goals.amalLogs(day), goals.pausedOn(day)) { amal, logs, paused ->
         amal.all { it.id in paused || (logs[it.id] ?: 0) >= it.dailyTarget }
     }

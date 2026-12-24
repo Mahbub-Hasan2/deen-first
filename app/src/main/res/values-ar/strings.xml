@@ -388,7 +388,7 @@
     <string name="privacy_3">تُحفظ قراءتك وأعمالك والتزاماتك وإجاباتك وإعداداتك في مساحة التطبيق على هذا الهاتف فقط. النسخ السحابي في أندرويد متوقف له.</string>
     <string name="privacy_4">إذن الاستخدام والوضع الموثوق الاختياري يبيّنان فقط أي تطبيق في الواجهة ومدة ذلك. لا يُقرأ محتوى الشاشة أو الرسائل أو كلمات المرور أبدًا.</string>
     <string name="privacy_5">يُقرأ موقعك التقريبي مرة واحدة وعند طلبك فقط. يمكنك بدلًا من ذلك اختيار مدينة من القائمة. لا يُحفظ إلا المكان الذي اخترته.</string>
-    <string name="privacy_6">تُستخدم الإشعارات والمنبّهات فقط للتذكيرات التي تحددها ولقفل التطبيقات.</string>
+    <string name="privacy_6">تُستخدم الإشعارات والمنبّهات فقط للتذكيرات التي تحددها ولقفل التطبيقات ولتحديث أداة الشاشة الرئيسية.</string>
     <string name="privacy_7">يُنشأ ملف النسخ الاحتياطي عند طلبك فقط، وهو غير مشفّر، فاحفظه في مكان خاص.</string>
     <string name="privacy_8">يمكنك حذف كل شيء من الإعدادات في أي وقت أو بإزالة التطبيق.</string>
 
@@ -477,4 +477,16 @@
     <string name="backup_open">الملف غير مشفّر، ويمكن لمن لديه الملف قراءته. أنت تختار مكان حفظه.</string>
 
     <string name="prayer_in_hours">بقي %1$s س</string>
+
+    <string name="minutes_value">%1$s دقيقة</string>
+    <string name="prayer_focus">التركيز في أوقات الصلاة</string>
+    <string name="prayer_focus_text">عند دخول وقت الصلاة تنتظر التطبيقات المختارة هذه المدة.</string>
+    <string name="pending_prayer_focus">تقصير التركيز في أوقات الصلاة</string>
+    <string name="gate_prayer">دخل وقت الصلاة. سيبقى التطبيق متاحًا بعد قليل.</string>
+    <string name="reminders_before">التذكير قبل الوقت أيضًا</string>
+    <string name="reminders_before_value">قبل %1$s دقيقة</string>
+    <string name="reminder_soon_title">اقترب وقت %1$s</string>
+    <string name="reminder_soon_text">يبدأ %1$s</string>
+    <string name="widget_title">اليوم</string>
+    <string name="widget_text">الصلاة القادمة ومدى إنجاز أهداف اليوم</string>
 </resources>

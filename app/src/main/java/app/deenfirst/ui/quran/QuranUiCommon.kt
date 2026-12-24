@@ -22,6 +22,7 @@ import app.deenfirst.R
 import app.deenfirst.content.QuranData
 import app.deenfirst.content.QuranRepository
 import java.text.NumberFormat
+import java.util.Locale
 
 /** Amiri Quran (SIL OFL 1.1) for all Quranic Arabic text. */
 val QuranFont = FontFamily(Font(R.font.amiri_quran))
@@ -32,10 +33,9 @@ fun isArabicUi(): Boolean = LocalConfiguration.current.locales[0].language == "a
 
 /** Numbers in the UI language's own digits (e.g. Bengali ১২৩). */
 @Composable
-fun localNumber(n: Int): String {
-    val locale = LocalConfiguration.current.locales[0]
-    return NumberFormat.getIntegerInstance(locale).apply { isGroupingUsed = false }.format(n)
-}
+fun localNumber(n: Int): String = numberIn(LocalConfiguration.current.locales[0], n)
+
+fun numberIn(locale: Locale, n: Int): String = NumberFormat.getIntegerInstance(locale).apply { isGroupingUsed = false }.format(n)
 
 sealed interface LoadState {
     data object Loading : LoadState

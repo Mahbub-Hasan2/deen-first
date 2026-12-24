@@ -50,6 +50,14 @@ Someone may switch on a pause of five seconds before their chosen apps open, als
 - "Not now" works at once and is the filled button. "Open" becomes available after the five seconds.
 - Nothing is counted or judged. The question "why" stays optional.
 
+## The widget (`widget/TodayWidget.kt`)
+
+The next prayer with its time, a bar and how many of today's goals are done, on the green of the sky. Without a place it shows only the goals. It follows the app's language and direction, not the phone's, and touching it opens Today.
+
+## Prayer times and the lock
+
+Focus at prayer times is off until someone turns it on. The screen then says that a prayer time has begun and nothing more: it does not ask whether anyone prayed. The ways to open an app are the same as at any other time.
+
 ## Colours: Emerald Serenity (`ui/theme/Color.kt`)
 
 Emerald carries the app, mist gives it room, and warm light stands only for light: the sun, the next prayer and what is done.

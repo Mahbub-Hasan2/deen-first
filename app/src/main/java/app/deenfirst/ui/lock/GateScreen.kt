@@ -123,6 +123,7 @@ fun GateScreen(
                         done -> stringResource(R.string.gate_done)
                         hold == Hold.GOALS -> stringResource(R.string.gate_text, appName)
                         hold == Hold.FOCUS -> stringResource(R.string.gate_focus)
+                        hold == Hold.PRAYER -> stringResource(R.string.gate_prayer)
                         else -> stringResource(R.string.gate_limit, appName)
                     },
                     Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center,
@@ -132,7 +133,7 @@ fun GateScreen(
                     if (left.isNotEmpty()) {
                         Column(Modifier.fillMaxWidth()) { left.forEach { GoalRow(app, it) } }
                     }
-                    if (left.isEmpty() || left.any { it.goal == LockGoal.QURAN || it.goal == LockGoal.KHATM }) {
+                    if ((left.isEmpty() && hold != Hold.PRAYER) || left.any { it.goal == LockGoal.QURAN || it.goal == LockGoal.KHATM }) {
                         MainButton(stringResource(R.string.today_read_now), onRead, Modifier.fillMaxWidth())
                     }
                     if (left.any { it.goal == LockGoal.AMAL || it.goal == LockGoal.MAKE_UP }) {

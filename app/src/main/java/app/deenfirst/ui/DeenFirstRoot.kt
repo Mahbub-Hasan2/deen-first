@@ -234,7 +234,7 @@ private fun Main(app: DeenFirstApp, themeMode: ThemeMode, open: String?, onOpene
             composable(ROUTE_REMINDERS) {
                 RemindersScreen(app, onBack = { nav.popBackStack() }, onPrayer = { nav.navigate(ROUTE_PRAYER) })
             }
-            composable(ROUTE_LOCK) { LockScreen(app, onBack = { nav.popBackStack() }) }
+            composable(ROUTE_LOCK) { LockScreen(app, onBack = { nav.popBackStack() }, onPrayer = { nav.navigate(ROUTE_PRAYER) }) }
             composable(ROUTE_ABOUT) {
                 AboutScreen(onBack = { nav.popBackStack() }, onPrivacy = { nav.navigate(ROUTE_PRIVACY) }, onLicences = { nav.navigate(ROUTE_LICENCES) })
             }

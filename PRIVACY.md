@@ -12,7 +12,7 @@
   - *Display over other apps*: used only to show the Deen First screen when an app you chose opens.
   - *Approximate location* (optional): read once, when you ask, to calculate prayer times; only the coordinates, rounded to about 1 km, and the nearest listed town with its country and time zone are stored on the phone. You can instead choose a city from the list inside the app or type the coordinates.
   - *Vibration*: a light tap in the counter, so that you can count without looking. You can turn it off in Settings.
-  - *Notifications* and *exact alarms*: for reminders you set, and to tell you when the app lock cannot work or a change you asked for is due. The app also starts briefly after the phone restarts, to set them again and to continue the app lock.
+  - *Notifications* and *exact alarms*: for reminders you set, and to tell you when the app lock cannot work or a change you asked for is due. An alarm also keeps the home screen widget up to date, if you add it. The app also starts briefly after the phone restarts, to set them again and to continue the app lock.
 - **Links** (email, website) open your phone's own email app or browser. This happens only when you tap them.
 
 Contact: Munir Uddin Mahbub — mahbubdev1@gmail.com
@@ -24,6 +24,7 @@ Contact: Munir Uddin Mahbub — mahbubdev1@gmail.com
 - অ্যাপটির ইন্টারনেট অনুমতি নেই।
 - কোনো অ্যাকাউন্ট, অ্যানালিটিক্স, বিজ্ঞাপন বা ট্র্যাকিং নেই।
 - সব ডেটা শুধু আপনার ফোনে থাকে: পড়া, পরিকল্পনা, আমল, সেটিংস, লকের নিয়ম, আর লকের স্ক্রিনে যা করেন (জরুরি আনলক, "তবুও খুলুন", ব্যক্তিগত প্রতিশ্রুতি, "কেন খুলছেন?"-এর ঐচ্ছিক উত্তর)।
+- রিমাইন্ডার, অ্যাপ লক ও হোম স্ক্রিন উইজেটের জন্য ফোনের নিজের অ্যালার্ম ব্যবহার হয়।
 - যেকোনো সময় সব ডেটা মুছে ফেলা যায়।
 - Usage access বা Accessibility অনুমতি শুধু দেখে কোন অ্যাপ সামনে আছে; স্ক্রিনের লেখা, মেসেজ বা পাসওয়ার্ড কখনো পড়ে না। কোনো অ্যাপে দৈনিক সীমা দিলে সেটি আজ কতক্ষণ খোলা ছিল তা Android থেকে দেখা হয়, জমা রাখা হয় না।
 - অন্য অ্যাপের ওপর দেখানোর অনুমতি শুধু আপনার বাছাই করা অ্যাপ খুললে Deen First স্ক্রিন দেখাতে লাগে।

@@ -44,6 +44,7 @@ class LockPrefs(private val context: Context) {
     private val limitsKey = stringSetPreferencesKey("limits")
     private val focusKey = stringSetPreferencesKey("focus")
     private val pauseFirstKey = booleanPreferencesKey("pause_first")
+    private val prayerFocusKey = intPreferencesKey("prayer_focus")
     private val pendingKey = stringPreferencesKey("pending")
 
     val settings: Flow<LockSettings> = context.lockStore.data.map { p ->
@@ -63,6 +64,7 @@ class LockPrefs(private val context: Context) {
             }.toMap(),
             focus = p[focusKey].orEmpty().mapNotNull(::focusOf).sortedBy { it.start },
             pauseFirst = p[pauseFirstKey] ?: false,
+            prayerFocus = (p[prayerFocusKey] ?: 0).coerceIn(PRAYER_FOCUS_MINUTES),
         )
     }
 
@@ -85,6 +87,7 @@ class LockPrefs(private val context: Context) {
     suspend fun setFocus(all: List<FocusTime>) = context.lockStore.edit { it[focusKey] = all.map(::focusText).toSet() }
 
     suspend fun setPauseFirst(v: Boolean) = context.lockStore.edit { it[pauseFirstKey] = v }
+    suspend fun setPrayerFocus(minutes: Int) = context.lockStore.edit { it[prayerFocusKey] = minutes.coerceIn(PRAYER_FOCUS_MINUTES) }
 
     suspend fun startEmergency(now: Long = System.currentTimeMillis()) {
         val minutes = settings.first().emergencyMinutes
@@ -114,6 +117,7 @@ class LockPrefs(private val context: Context) {
         val EMERGENCY_COUNTS = 0..10
         val EMERGENCY_MINUTES = 1..30
         val LIMIT_MINUTES = 1..1439
+        val PRAYER_FOCUS_MINUTES = 0..60
 
         fun focusText(f: FocusTime): String = "${f.start}-${f.end}-${daysText(f.days)}"
         fun focusOf(text: String): FocusTime? = runCatching {

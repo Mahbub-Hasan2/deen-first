@@ -42,6 +42,21 @@ class RemindersTest {
         assertEquals(at(1, 9).toInstant(), next.at)
     }
 
+    @Test fun aPrayerCanBeAnnouncedAFewMinutesBefore() {
+        val times: (LocalDate) -> Map<Prayer, Instant>? = { d ->
+            Prayer.entries.associateWith { d.atTime(5 + it.ordinal * 2, 0).atZone(dhaka).toInstant() }
+        }
+        val s = ReminderSettings(prayersOn = true, prayersBefore = 10, mutedPrayers = setOf(Prayer.ASR))
+        val first = Reminders.next(at(1, 6), s, prayerTimes = times)!!
+        assertEquals(at(1, 8, 50).toInstant(), first.at)
+        assertEquals(listOf(Prayer.DHUHR), first.soon)
+        assertEquals(emptyList<ReminderKind>(), first.kinds)
+        val second = Reminders.next(at(1, 8, 50), s, prayerTimes = times)!!
+        assertEquals(listOf(ReminderKind.DHUHR), second.kinds)
+        assertEquals(emptyList<Prayer>(), second.soon)
+        assertEquals("a muted prayer is silent before its time too", listOf(Prayer.MAGHRIB), Reminders.next(at(1, 9), s, prayerTimes = times)!!.soon)
+    }
+
     @Test fun mutedPrayersAreLeftOut() {
         val times: (LocalDate) -> Map<Prayer, Instant>? = { d ->
             Prayer.entries.associateWith { d.atTime(5 + it.ordinal * 2, 0).atZone(dhaka).toInstant() }

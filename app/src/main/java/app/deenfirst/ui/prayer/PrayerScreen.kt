@@ -52,8 +52,8 @@ import app.deenfirst.data.PrayerPrefs
 import app.deenfirst.domain.AsrRule
 import app.deenfirst.domain.CalculationMethod
 import app.deenfirst.domain.Prayer
-import app.deenfirst.domain.PrayerSettings
 import app.deenfirst.domain.PrayerTimes
+import app.deenfirst.domain.nextPrayer
 import app.deenfirst.ui.AdjustRow
 import app.deenfirst.ui.ChoiceRow
 import app.deenfirst.ui.components.Group
@@ -112,14 +112,6 @@ private fun nameOf(m: CalculationMethod): Int = when (m) {
 
 @StringRes
 private fun nameOf(a: AsrRule): Int = if (a == AsrRule.HANAFI) R.string.asr_hanafi else R.string.asr_standard
-
-/** The next prayer (sunrise is not one), looking into tomorrow after Isha. */
-fun nextPrayer(now: Instant, zone: ZoneId, s: PrayerSettings): Pair<Prayer, Instant>? {
-    val today = now.atZone(zone).toLocalDate()
-    return (-1L..1L).flatMap { PrayerTimes.on(today.plusDays(it), s).orEmpty().toList() }
-        .filter { it.first != Prayer.SUNRISE && it.second > now }
-        .minByOrNull { it.second }
-}
 
 @Composable
 internal fun rememberNow(): Instant {

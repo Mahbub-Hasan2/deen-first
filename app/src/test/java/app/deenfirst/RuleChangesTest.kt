@@ -95,6 +95,16 @@ class RuleChangesTest {
         assertFalse(lock.settings.first().pauseFirst)
     }
 
+    @Test fun theFocusAtPrayerTimesGrowsAtOnceAndShrinksLater() = runBlocking {
+        strict()
+        assertNull(rules.request(Change.prayerFocus(15), now))
+        assertNull(rules.request(Change.prayerFocus(30), now))
+        assertNotNull(rules.request(Change.prayerFocus(0), now))
+        assertEquals(30, lock.settings.first().prayerFocus)
+        rules.applyDue(now.plusHours(1))
+        assertEquals(0, lock.settings.first().prayerFocus)
+    }
+
     @Test fun aWaitingChangeCanBeCancelled() = runBlocking {
         strict()
         rules.request(Change.lock(false), now)

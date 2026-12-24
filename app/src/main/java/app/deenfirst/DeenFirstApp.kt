@@ -18,6 +18,7 @@ import app.deenfirst.data.db.UserDatabase
 import app.deenfirst.domain.OpenPauses
 import app.deenfirst.lock.LockController
 import app.deenfirst.reminders.ReminderScheduler
+import app.deenfirst.widget.TodayWidgetUpdater
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -40,6 +41,8 @@ class DeenFirstApp : Application() {
     val rules: RuleChanges by lazy { RuleChanges(lockPrefs, goals, quran, backup, ::dataReplaced) }
     val reminders: ReminderScheduler by lazy { ReminderScheduler(this) }
 
+    val widget: TodayWidgetUpdater by lazy { TodayWidgetUpdater(this) }
+
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     override fun onCreate() {
@@ -49,6 +52,7 @@ class DeenFirstApp : Application() {
         scope.launch { runCatching { prayerPrefs.completePlace { lat, lon -> Cities.load(this@DeenFirstApp).placeAt(lat, lon) } } }
         // The calendar is a convenience: a failure here must never stop the app.
         scope.launch { runCatching { lockStatus.recordDays() } }
+        scope.launch { runCatching { widget.follow() } }
     }
 
     /** After a rule change, a restore or "delete everything": alarms and the lock must follow. */

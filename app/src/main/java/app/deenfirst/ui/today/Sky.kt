@@ -58,12 +58,12 @@ import app.deenfirst.domain.DayPart
 import app.deenfirst.domain.Prayer
 import app.deenfirst.domain.PrayerState
 import app.deenfirst.domain.PrayerTimes
+import app.deenfirst.domain.nextPrayer
 import app.deenfirst.ui.components.IconAction
 import app.deenfirst.ui.localDay
 import app.deenfirst.ui.localTime
 import app.deenfirst.ui.prayer.OtherClockNote
 import app.deenfirst.ui.prayer.nameOf
-import app.deenfirst.ui.prayer.nextPrayer
 import app.deenfirst.ui.prayer.rememberNow
 import app.deenfirst.ui.quran.localNumber
 import app.deenfirst.ui.shortTime

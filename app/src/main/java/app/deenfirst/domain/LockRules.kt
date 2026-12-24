@@ -69,13 +69,15 @@ data class LockSettings(
     val focus: List<FocusTime> = emptyList(),
     /** A few quiet seconds whenever a chosen app is opened, also after the goals are done. */
     val pauseFirst: Boolean = false,
+    /** Minutes after the beginning of each prayer time in which the chosen apps wait (C20); 0 is off. */
+    val prayerFocus: Int = 0,
 ) {
     /** Softer rules wait first in Balanced and Strict (C40, C45). Without chosen apps the lock holds nothing. */
     val loosensLater: Boolean get() = enabled && packages.isNotEmpty() && mode != LockMode.GENTLE
 }
 
 /** Why a chosen app is held back. */
-enum class Hold { GOALS, FOCUS, LIMIT, PAUSE }
+enum class Hold { GOALS, FOCUS, PRAYER, LIMIT, PAUSE }
 
 /** What was already used today. [overdue]: a make-up Amal of an earlier day is still open (C36). */
 data class LockDay(val opens: Int = 0, val emergencies: Int = 0, val overdue: Boolean = false)
@@ -110,12 +112,15 @@ object LockRules {
     /**
      * Why [app] is held back now, or null when it may open. [status] is null while it is loading or cannot be read:
      * then no goal blocks anything. [never] holds phone, SMS, Settings, launcher and emergency apps (C10).
+     * [prayers]: when the prayer times around now begin; empty without a place.
      */
-    fun hold(app: String, s: LockSettings, status: LockStatus?, now: ZonedDateTime, usedSeconds: Int, never: Set<String>): Hold? {
+    fun hold(
+        app: String, s: LockSettings, status: LockStatus?, now: ZonedDateTime, usedSeconds: Int, never: Set<String>, prayers: List<Instant> = emptyList(),
+    ): Hold? {
         if (!s.enabled || app !in s.packages || app in never) return null
         val millis = now.toInstant().toEpochMilli()
         if (emergencyActive(s, millis) || passActive(app, s, millis)) return null
-        return reason(app, s, status, now, usedSeconds)
+        return reason(app, s, status, now, usedSeconds, prayers)
     }
 
     /** Whether opening [app] begins with a short pause, when nothing else holds it back. */
@@ -123,9 +128,10 @@ object LockRules {
         s.enabled && s.pauseFirst && app in s.packages && app !in never && status != null && openUntil(app, s, now) == null
 
     /** What would hold [app] back if no unlock were running. */
-    fun reason(app: String, s: LockSettings, status: LockStatus?, now: ZonedDateTime, usedSeconds: Int): Hold? = when {
+    fun reason(app: String, s: LockSettings, status: LockStatus?, now: ZonedDateTime, usedSeconds: Int, prayers: List<Instant> = emptyList()): Hold? = when {
         status != null && !status.complete -> Hold.GOALS
         s.focus.any { it.active(now) } -> Hold.FOCUS
+        prayers.any { now.toInstant() >= it && now.toInstant() < it.plusSeconds(s.prayerFocus * 60L) } -> Hold.PRAYER
         s.limits[app]?.let { usedSeconds >= it * 60 } == true -> Hold.LIMIT
         else -> null
     }

@@ -390,7 +390,7 @@
     <string name="privacy_3">Your reading, Amal, commitments, answers and settings are kept only in the app\'s own storage on this phone. Android\'s cloud backup is turned off for it.</string>
     <string name="privacy_4">Usage access, and the optional reliable mode, only show which app is in front and for how long. Screen content, messages and passwords are never read.</string>
     <string name="privacy_5">Your approximate location is read once, and only when you ask. You can choose a city from the list instead. Only the place you chose is kept.</string>
-    <string name="privacy_6">Notifications and alarms are used only for reminders you set and for the app lock.</string>
+    <string name="privacy_6">Notifications and alarms are used only for reminders you set, for the app lock and to keep the home screen widget up to date.</string>
     <string name="privacy_7">A backup file is made only when you ask. It is not encrypted, so keep it somewhere private.</string>
     <string name="privacy_8">You can delete everything in Settings at any time, or by removing the app.</string>
 
@@ -479,4 +479,16 @@
     <string name="backup_open">The file is not encrypted: anyone who has it can read it. You choose where to keep it.</string>
 
     <string name="prayer_in_hours">%1$s h left</string>
+
+    <string name="minutes_value">%1$s minutes</string>
+    <string name="prayer_focus">Focus at prayer times</string>
+    <string name="prayer_focus_text">When a prayer time begins, the chosen apps wait this long.</string>
+    <string name="pending_prayer_focus">Shorten the focus at prayer times</string>
+    <string name="gate_prayer">A prayer time has begun. The app will be there a little later.</string>
+    <string name="reminders_before">Also before the prayer time</string>
+    <string name="reminders_before_value">%1$s minutes before</string>
+    <string name="reminder_soon_title">%1$s is coming up</string>
+    <string name="reminder_soon_text">Begins at %1$s</string>
+    <string name="widget_title">Today</string>
+    <string name="widget_text">The next prayer and how far today\'s goals are</string>
 </resources>

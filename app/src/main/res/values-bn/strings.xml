@@ -387,7 +387,7 @@
     <string name="privacy_3">আপনার পড়া, আমল, প্রতিশ্রুতি, উত্তর ও সেটিংস শুধু এই ফোনে অ্যাপের নিজের জায়গায় থাকে। Android-এর ক্লাউড ব্যাকআপ এর জন্য বন্ধ।</string>
     <string name="privacy_4">ব্যবহারের তথ্যে অ্যাক্সেস আর ঐচ্ছিক নির্ভরযোগ্য মোড শুধু জানায় কোন অ্যাপ সামনে আছে ও কতক্ষণ। স্ক্রিনের লেখা, মেসেজ বা পাসওয়ার্ড কখনো পড়া হয় না।</string>
     <string name="privacy_5">আপনি চাইলেই কেবল একবার আনুমানিক অবস্থান নেওয়া হয়। তার বদলে তালিকা থেকে শহর বাছতে পারেন। শুধু বাছাই করা স্থানটি রাখা হয়।</string>
-    <string name="privacy_6">নোটিফিকেশন ও অ্যালার্ম শুধু আপনার ঠিক করা রিমাইন্ডার আর অ্যাপ লকের জন্য ব্যবহার হয়।</string>
+    <string name="privacy_6">নোটিফিকেশন ও অ্যালার্ম শুধু আপনার ঠিক করা রিমাইন্ডার, অ্যাপ লক আর হোম স্ক্রিনের উইজেট হালনাগাদ রাখতে ব্যবহার হয়।</string>
     <string name="privacy_7">আপনি চাইলেই কেবল ব্যাকআপ ফাইল তৈরি হয়। এটি এনক্রিপ্ট করা নয়, তাই নিরাপদ জায়গায় রাখুন।</string>
     <string name="privacy_8">সেটিংস থেকে যেকোনো সময়, অথবা অ্যাপ সরিয়ে, সবকিছু মুছে ফেলতে পারবেন।</string>
 
@@ -476,4 +476,16 @@
     <string name="backup_open">ফাইলটি এনক্রিপ্ট করা নয়: যার কাছে থাকবে সে পড়তে পারবে। কোথায় রাখবেন আপনিই ঠিক করবেন।</string>
 
     <string name="prayer_in_hours">আর %1$s ঘণ্টা</string>
+
+    <string name="minutes_value">%1$s মিনিট</string>
+    <string name="prayer_focus">নামাজের সময় ফোকাস</string>
+    <string name="prayer_focus_text">ওয়াক্ত শুরু হলে বাছাই করা অ্যাপগুলো এতক্ষণ অপেক্ষা করবে।</string>
+    <string name="pending_prayer_focus">নামাজের সময় ফোকাস কমানো</string>
+    <string name="gate_prayer">নামাজের ওয়াক্ত শুরু হয়েছে। অ্যাপটি একটু পরেও থাকবে।</string>
+    <string name="reminders_before">ওয়াক্তের আগেও জানান</string>
+    <string name="reminders_before_value">%1$s মিনিট আগে</string>
+    <string name="reminder_soon_title">%1$s-এর ওয়াক্ত কাছে</string>
+    <string name="reminder_soon_text">শুরু %1$s</string>
+    <string name="widget_title">আজ</string>
+    <string name="widget_text">পরের নামাজ আর আজকের লক্ষ্য কতটুকু হলো</string>
 </resources>

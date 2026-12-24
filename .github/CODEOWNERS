@@ -1,0 +1,7 @@
+# Religious content and everything that says where it comes from is never merged without the maintainer's review.
+# This works fully once "Require review from Code Owners" is on for the main branch in the repository settings.
+/content/                  @Mahbub-Hasan2
+/CONTENT_LICENSES.md       @Mahbub-Hasan2
+/app/src/main/res/values*/ @Mahbub-Hasan2
+/PRIVACY.md                @Mahbub-Hasan2
+/.github/                  @Mahbub-Hasan2
