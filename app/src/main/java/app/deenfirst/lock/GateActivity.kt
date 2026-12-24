@@ -11,16 +11,13 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import app.deenfirst.DeenFirstApp
 import app.deenfirst.MainActivity
-import app.deenfirst.data.MakeUpChoice
 import app.deenfirst.data.OpenReason
-import app.deenfirst.data.ThemeMode
 import app.deenfirst.domain.Hold
 import app.deenfirst.ui.lock.GateScreen
-import app.deenfirst.ui.theme.DeenFirstTheme
+import app.deenfirst.ui.theme.GateTheme
 import kotlinx.coroutines.launch
 
 /** The Deen First screen, shown before an app the user chose. */
@@ -36,8 +33,7 @@ class GateActivity : AppCompatActivity() {
         onBackPressedDispatcher.addCallback(this) { goHome() }
         val app = application as DeenFirstApp
         setContent {
-            val theme by app.settings.themeMode.collectAsStateWithLifecycle(ThemeMode.SYSTEM)
-            DeenFirstTheme(theme) {
+            GateTheme {
                 GateScreen(
                     app = app,
                     appName = nameOf(target),

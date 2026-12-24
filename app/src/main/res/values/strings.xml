@@ -424,4 +424,15 @@
     <string name="method_indonesia">Indonesia (Kemenag)</string>
     <string name="method_russia">Russia</string>
     <string name="method_france">France (12°)</string>
+
+    <string name="today_count">%1$s of %2$s goals for today are done</string>
+    <string name="counter_of">%1$s of %2$s</string>
+    <string name="gate_remaining">Still to do today</string>
+    <string name="gate_after">When they are done, the apps you chose stay open until midnight, except in a focus time or after a daily limit.</string>
+    <string name="amal_yours">Your Amal</string>
+    <string name="amal_empty">Add what you would like to do every day. The goals are your own.</string>
+    <string name="about_stands_for">What Deen First stands for</string>
+    <string name="about_open">Open source</string>
+    <string name="about_contribute">Help build Deen First</string>
+    <string name="about_contribute_text">Report a problem, translate, or improve the code.</string>
 </resources>

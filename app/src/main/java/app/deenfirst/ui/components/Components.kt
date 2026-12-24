@@ -1,0 +1,237 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package app.deenfirst.ui.components
+
+import androidx.annotation.DrawableRes
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import app.deenfirst.R
+import app.deenfirst.ui.theme.Space
+
+/** Things that belong together, on one surface, with their name above it. Rows inside bring their own padding. */
+@Composable
+fun Group(
+    title: String? = null,
+    modifier: Modifier = Modifier,
+    color: Color = MaterialTheme.colorScheme.surfaceContainerLow,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Column(modifier.fillMaxWidth()) {
+        if (title != null) {
+            Text(
+                title, Modifier.padding(start = 4.dp, bottom = 8.dp).semantics { heading() },
+                style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Surface(shape = MaterialTheme.shapes.large, color = color) {
+            Column(Modifier.fillMaxWidth().padding(vertical = 8.dp), content = content)
+        }
+    }
+}
+
+/** A thin line between two rows of a group. */
+@Composable
+fun RowLine() = HorizontalDivider(Modifier.padding(horizontal = Space.inside), color = MaterialTheme.colorScheme.outlineVariant)
+
+/** Explaining text inside a group or a sheet. */
+@Composable
+fun Note(text: String, modifier: Modifier = Modifier, color: Color = MaterialTheme.colorScheme.onSurfaceVariant) =
+    Text(text, modifier.padding(horizontal = Space.inside, vertical = 6.dp), style = MaterialTheme.typography.bodyMedium, color = color)
+
+/** One row: what it is, what it is set to, and where it leads. */
+@Composable
+fun LineItem(
+    title: String,
+    modifier: Modifier = Modifier,
+    text: String? = null,
+    @DrawableRes icon: Int? = null,
+    value: String? = null,
+    onClick: (() -> Unit)? = null,
+    trailing: (@Composable RowScope.() -> Unit)? = null,
+) {
+    Row(
+        (if (onClick != null) modifier.clickable(role = Role.Button, onClick = onClick) else modifier)
+            .fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = Space.inside, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (icon != null) Icon(painterResource(icon), null, Modifier.padding(end = 16.dp).size(24.dp), tint = MaterialTheme.colorScheme.primary)
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge)
+            if (text != null) Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        if (value != null) {
+            Text(
+                value, Modifier.padding(start = 12.dp).widthIn(max = 190.dp), textAlign = TextAlign.End,
+                style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary,
+            )
+        }
+        if (trailing != null) trailing()
+        else if (onClick != null && value == null) {
+            Icon(painterResource(R.drawable.ic_forward), null, Modifier.padding(start = 8.dp).size(22.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+/** A short state in words, never by colour alone. */
+@Composable
+fun Tag(text: String, @DrawableRes icon: Int? = null) {
+    Surface(shape = MaterialTheme.shapes.extraSmall, color = MaterialTheme.colorScheme.tertiaryContainer) {
+        Row(Modifier.padding(horizontal = 8.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (icon != null) Icon(painterResource(icon), null, Modifier.padding(end = 4.dp).size(14.dp))
+            Text(text, style = MaterialTheme.typography.labelSmall)
+        }
+    }
+}
+
+@Composable
+fun LockTag() = Tag(stringResource(R.string.amal_lock_badge), R.drawable.ic_lock)
+
+@Composable
+fun PausedTag() = Tag(stringResource(R.string.paused), R.drawable.ic_pause)
+
+/** Something worth knowing now, with what can be done about it. */
+@Composable
+fun Notice(
+    title: String?,
+    text: String?,
+    modifier: Modifier = Modifier,
+    @DrawableRes icon: Int? = null,
+    waiting: Boolean = false,
+    content: @Composable ColumnScope.() -> Unit = {},
+) {
+    val c = MaterialTheme.colorScheme
+    Surface(modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large, color = if (waiting) c.tertiaryContainer else c.secondaryContainer) {
+        Row(Modifier.padding(horizontal = Space.inside, vertical = 16.dp)) {
+            if (icon != null) Icon(painterResource(icon), null, Modifier.padding(end = 16.dp, top = 1.dp).size(24.dp))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                if (title != null) Text(title, style = MaterialTheme.typography.titleMedium)
+                if (text != null) Text(text, style = MaterialTheme.typography.bodyMedium)
+                content()
+            }
+        }
+    }
+}
+
+/** A page without anything yet: what belongs here and how to begin. */
+@Composable
+fun EmptyState(text: String, modifier: Modifier = Modifier, @DrawableRes icon: Int, action: @Composable () -> Unit = {}) {
+    Column(
+        modifier.fillMaxWidth().padding(horizontal = 32.dp, vertical = 40.dp),
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Box(Modifier.size(64.dp).background(MaterialTheme.colorScheme.secondaryContainer, CircleShape), contentAlignment = Alignment.Center) {
+            Icon(painterResource(icon), null, Modifier.size(28.dp), tint = MaterialTheme.colorScheme.onSecondaryContainer)
+        }
+        Text(text, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        action()
+    }
+}
+
+private val ButtonPadding = PaddingValues(horizontal = 24.dp, vertical = 12.dp)
+
+/** The one main action of a screen or group. */
+@Composable
+fun MainButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) =
+    Button(onClick, modifier.heightIn(min = 52.dp), enabled, contentPadding = ButtonPadding) { Text(text, textAlign = TextAlign.Center) }
+
+/** An action beside or instead of the main one. */
+@Composable
+fun SideButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) =
+    FilledTonalButton(onClick, modifier.heightIn(min = 52.dp), enabled, contentPadding = ButtonPadding) { Text(text, textAlign = TextAlign.Center) }
+
+@Composable
+fun IconAction(@DrawableRes icon: Int, label: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, tint: Color = LocalContentColor.current) =
+    IconButton(onClick, modifier.size(48.dp), enabled) { Icon(painterResource(icon), label, tint = if (enabled) tint else tint.copy(alpha = 0.38f)) }
+
+@Composable
+fun BackButton(onBack: () -> Unit) = IconAction(R.drawable.ic_back, stringResource(R.string.back), onBack)
+
+/** How much of something is done. The words beside it always say the same. */
+@Composable
+fun Bar(fraction: Float, modifier: Modifier = Modifier, height: Dp = 8.dp, track: Color = MaterialTheme.colorScheme.surfaceContainerHighest, color: Color = MaterialTheme.colorScheme.primary) {
+    val shown by animateFloatAsState(fraction.coerceIn(0f, 1f), tween(350), label = "bar")
+    Box(
+        modifier.fillMaxWidth().height(height).clip(CircleShape).background(track)
+            .semantics { progressBarRangeInfo = ProgressBarRangeInfo(fraction.coerceIn(0f, 1f), 0f..1f) },
+    ) {
+        Box(Modifier.fillMaxHeight().fillMaxWidth(shown).background(color, CircleShape))
+    }
+}
+
+/** A form that comes up from below, within reach of the thumb. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun FormSheet(
+    title: String,
+    onDismiss: () -> Unit,
+    canSave: Boolean,
+    onSave: () -> Unit,
+    onDelete: (() -> Unit)? = null,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        shape = MaterialTheme.shapes.extraLarge.copy(bottomStart = androidx.compose.foundation.shape.CornerSize(0.dp), bottomEnd = androidx.compose.foundation.shape.CornerSize(0.dp)),
+    ) {
+        Column {
+            Text(title, Modifier.padding(horizontal = Space.inside).padding(bottom = 8.dp).semantics { heading() }, style = MaterialTheme.typography.titleLarge)
+            Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), content = content)
+            Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (onDelete != null) TextButton(onDelete) { Text(stringResource(R.string.delete)) }
+                Spacer(Modifier.weight(1f))
+                TextButton(onDismiss) { Text(stringResource(R.string.cancel)) }
+                Button(onSave, Modifier.padding(start = 8.dp).heightIn(min = 48.dp), enabled = canSave) { Text(stringResource(R.string.save)) }
+            }
+        }
+    }
+}

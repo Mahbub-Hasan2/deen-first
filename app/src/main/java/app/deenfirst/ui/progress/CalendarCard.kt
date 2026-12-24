@@ -9,14 +9,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -32,6 +30,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.deenfirst.DeenFirstApp
@@ -44,9 +43,12 @@ import app.deenfirst.domain.DayState
 import app.deenfirst.domain.DayStates
 import app.deenfirst.domain.GoalProgress
 import app.deenfirst.domain.QuranGoal
+import app.deenfirst.ui.components.Group
+import app.deenfirst.ui.components.IconAction
 import app.deenfirst.ui.localDate
 import app.deenfirst.ui.lock.reasonText
 import app.deenfirst.ui.quran.localNumber
+import app.deenfirst.ui.theme.Space
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth
@@ -83,16 +85,15 @@ fun CalendarCard(app: DeenFirstApp, index: QuranIndex, today: LocalDate) {
     }
     val last30 = Day.key(today.minusDays(29))
     val locale = LocalConfiguration.current.locales[0]
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(stringResource(R.string.progress_days_30, localNumber(active.count { it >= last30 })), style = MaterialTheme.typography.titleMedium)
+    Group(stringResource(R.string.progress_days_30, localNumber(active.count { it >= last30 })), Modifier.widthIn(max = Space.maxWidth)) {
+        Column(Modifier.padding(horizontal = 12.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = { back++ }, enabled = back < MONTHS_BACK) { Text(stringResource(R.string.previous)) }
+                IconAction(R.drawable.ic_backward, stringResource(R.string.previous), { back++ }, enabled = back < MONTHS_BACK)
                 Text(
                     month.month.getDisplayName(TextStyle.FULL_STANDALONE, locale) + " " + localNumber(month.year),
-                    Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.Center, style = MaterialTheme.typography.titleSmall,
+                    Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.Center, style = MaterialTheme.typography.titleMedium,
                 )
-                TextButton(onClick = { back-- }, enabled = back > 0) { Text(stringResource(R.string.next)) }
+                IconAction(R.drawable.ic_forward, stringResource(R.string.next), { back-- }, enabled = back > 0)
             }
             Row {
                 (0L..6L).forEach { i ->
@@ -112,7 +113,7 @@ fun CalendarCard(app: DeenFirstApp, index: QuranIndex, today: LocalDate) {
                     repeat(7 - week.size) { Box(Modifier.weight(1f)) }
                 }
             }
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            FlowRow(Modifier.padding(start = 8.dp, top = 6.dp, bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 listOf(DayState.COMPLETE, DayState.PARTIAL, DayState.PAUSED).forEach { s ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Box(Modifier.size(12.dp).look(s))
@@ -171,9 +172,8 @@ fun TotalsCard(app: DeenFirstApp, completedKhatms: Int) {
     val active by app.goals.activeDays.collectAsStateWithLifecycle(emptyList())
     if (ayahs == 0 && active.isEmpty()) return
     val milestone = listOf(6236, 3000, 1000, 500, 100).find { ayahs >= it }
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(stringResource(R.string.progress_total), style = MaterialTheme.typography.titleLarge)
+    Group(stringResource(R.string.progress_total), Modifier.widthIn(max = Space.maxWidth)) {
+        Column(Modifier.padding(horizontal = Space.inside, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(stringResource(R.string.progress_total_ayahs, localNumber(ayahs)))
             Text(stringResource(R.string.progress_total_time, localNumber(seconds / 3600), localNumber(seconds / 60 % 60)))
             Text(stringResource(R.string.progress_total_days, localNumber(active.size)))
@@ -191,9 +191,8 @@ fun ReasonsCard(app: DeenFirstApp, today: LocalDate) {
     val from = Day.key(today.minusDays(29))
     val reasons by remember(from) { app.lockLog.reasonsSince(from) }.collectAsStateWithLifecycle(emptyMap())
     if (reasons.isEmpty()) return
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(stringResource(R.string.progress_reasons), style = MaterialTheme.typography.titleLarge)
+    Group(stringResource(R.string.progress_reasons), Modifier.widthIn(max = Space.maxWidth)) {
+        Column(Modifier.padding(horizontal = Space.inside, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             OpenReason.entries.forEach { r ->
                 reasons[r]?.let { n ->
                     Row {

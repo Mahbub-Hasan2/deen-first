@@ -421,4 +421,15 @@
     <string name="method_indonesia">ইন্দোনেশিয়া (কেমেনাগ)</string>
     <string name="method_russia">রাশিয়া</string>
     <string name="method_france">ফ্রান্স (১২°)</string>
+
+    <string name="today_count">আজকের %2$sটি লক্ষ্যের মধ্যে %1$sটি হয়েছে</string>
+    <string name="counter_of">%2$s-এর মধ্যে %1$s</string>
+    <string name="gate_remaining">আজ যা বাকি</string>
+    <string name="gate_after">এগুলো পূরণ হলে মধ্যরাত পর্যন্ত আপনার বাছাই করা অ্যাপ খোলা থাকবে; শুধু ফোকাস সময় ও দৈনিক সীমা আলাদা।</string>
+    <string name="amal_yours">আপনার আমল</string>
+    <string name="amal_empty">প্রতিদিন যা করতে চান তা যোগ করুন। লক্ষ্যগুলো আপনার নিজের।</string>
+    <string name="about_stands_for">Deen First-এর নীতি</string>
+    <string name="about_open">ওপেন সোর্স</string>
+    <string name="about_contribute">Deen First তৈরিতে অংশ নিন</string>
+    <string name="about_contribute_text">সমস্যা জানান, অনুবাদ করুন বা কোড উন্নত করুন।</string>
 </resources>

@@ -9,34 +9,31 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
-import androidx.compose.material3.SuggestionChip
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
@@ -50,15 +47,27 @@ import app.deenfirst.data.ChangeKind
 import app.deenfirst.data.db.AmalEntity
 import app.deenfirst.data.db.AmalKind
 import app.deenfirst.data.db.AmalLabel
+import app.deenfirst.ui.ChoiceRow
 import app.deenfirst.ui.PauseRow
 import app.deenfirst.ui.PendingCard
 import app.deenfirst.ui.SwitchRow
 import app.deenfirst.ui.TimeDialog
 import app.deenfirst.ui.ValueRow
+import app.deenfirst.ui.components.EmptyState
+import app.deenfirst.ui.components.FormSheet
+import app.deenfirst.ui.components.Group
+import app.deenfirst.ui.components.LineItem
+import app.deenfirst.ui.components.LockTag
+import app.deenfirst.ui.components.MainButton
+import app.deenfirst.ui.components.Note
+import app.deenfirst.ui.components.PausedTag
+import app.deenfirst.ui.components.RowLine
 import app.deenfirst.ui.digits
 import app.deenfirst.ui.localTime
 import app.deenfirst.ui.quran.localNumber
 import app.deenfirst.ui.rememberRuleChange
+import app.deenfirst.ui.screens.SectionTitle
+import app.deenfirst.ui.theme.Space
 import app.deenfirst.ui.today.rememberToday
 import java.time.LocalDate
 import java.time.LocalTime
@@ -92,43 +101,37 @@ fun AmalScreen(app: DeenFirstApp) {
     val amal by app.goals.activeAmal.collectAsStateWithLifecycle(emptyList())
     var editing by remember { mutableStateOf<AmalEntity?>(null) }
 
-    LazyColumn(Modifier.fillMaxSize()) {
+    val add = { editing = AmalEntity(name = "", kind = AmalKind.COUNTER, dailyTarget = 33, sortOrder = amal.size) }
+
+    LazyColumn(
+        Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(start = Space.edge, end = Space.edge, top = 4.dp, bottom = Space.between),
+        verticalArrangement = Arrangement.spacedBy(Space.between),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
         item {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = {
-                    editing = AmalEntity(name = "", kind = AmalKind.COUNTER, dailyTarget = 33, sortOrder = amal.size)
-                }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.amal_add)) }
-                Text(stringResource(R.string.amal_suggestions), style = MaterialTheme.typography.titleSmall)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    suggestions.forEach { s ->
-                        val name = stringResource(s.name)
-                        SuggestionChip(onClick = {
-                            editing = AmalEntity(name = name, kind = s.kind, dailyTarget = s.target, sortOrder = amal.size)
-                        }, label = { Text(name) })
+            Column(Modifier.widthIn(max = Space.maxWidth), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                PendingCard(app, setOf(ChangeKind.AMAL, ChangeKind.PAUSE))
+                Group(if (amal.isEmpty()) null else stringResource(R.string.amal_yours)) {
+                    if (amal.isEmpty()) EmptyState(stringResource(R.string.amal_empty), icon = R.drawable.ic_amal) { MainButton(stringResource(R.string.amal_add), add) }
+                    amal.forEachIndexed { i, a ->
+                        if (i > 0) RowLine()
+                        key(a.id) { AmalRow(a, a.id in paused) { editing = a } }
+                    }
+                }
+                if (amal.isNotEmpty()) MainButton(stringResource(R.string.amal_add), add, Modifier.fillMaxWidth())
+            }
+        }
+        item {
+            Group(stringResource(R.string.amal_suggestions), Modifier.widthIn(max = Space.maxWidth)) {
+                suggestions.forEachIndexed { i, s ->
+                    if (i > 0) RowLine()
+                    val name = stringResource(s.name)
+                    LineItem(name, onClick = { editing = AmalEntity(name = name, kind = s.kind, dailyTarget = s.target, sortOrder = amal.size) }) {
+                        Icon(painterResource(R.drawable.ic_add), null, tint = MaterialTheme.colorScheme.primary)
                     }
                 }
             }
-            PendingCard(app, setOf(ChangeKind.AMAL, ChangeKind.PAUSE))
-            HorizontalDivider()
-        }
-        items(amal, key = { it.id }) { a ->
-            Row(
-                Modifier.fillMaxWidth().clickable { editing = a }.padding(16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(Modifier.weight(1f)) {
-                    Text(a.name, style = MaterialTheme.typography.titleMedium)
-                    Text(
-                        labelText(a.label) +
-                            (if (a.kind == AmalKind.COUNTER) " · ${localNumber(a.dailyTarget)}" else "") +
-                            (if (a.lockTarget) " · " + stringResource(R.string.amal_lock_badge) else "") +
-                            (a.reminderMinute?.let { " · " + localTime(LocalTime.ofSecondOfDay(it * 60L)) } ?: "") +
-                            (if (a.id in paused) " · " + stringResource(R.string.paused) else ""),
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                }
-            }
-            HorizontalDivider()
         }
     }
 
@@ -141,6 +144,30 @@ fun AmalScreen(app: DeenFirstApp) {
             onPause = { change(Change.pause(a.id, it)); editing = null },
             onDelete = if (a.id != 0L) ({ change(Change.deleteAmal(a.id)); editing = null }) else null,
         )
+    }
+}
+
+/** What it is, how much a day, and how it is set. Tapping it opens the form. */
+@Composable
+private fun AmalRow(a: AmalEntity, paused: Boolean, onEdit: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clickable(role = Role.Button, onClickLabel = stringResource(R.string.amal_edit), onClick = onEdit)
+            .heightIn(min = 64.dp).padding(horizontal = Space.inside, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(a.name, style = MaterialTheme.typography.titleMedium)
+            Text(
+                labelText(a.label) + (a.reminderMinute?.let { ", " + localTime(LocalTime.ofSecondOfDay(it * 60L)) } ?: ""),
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            if (a.lockTarget || paused) FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                if (a.lockTarget) LockTag()
+                if (paused) PausedTag()
+            }
+        }
+        if (a.kind == AmalKind.COUNTER) Text(localNumber(a.dailyTarget), Modifier.padding(horizontal = 12.dp), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
+        Icon(painterResource(R.drawable.ic_edit), null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -165,65 +192,42 @@ private fun AmalDialog(
     val parsedTarget = if (kind == AmalKind.CHECK) 1 else target.toIntOrNull()?.takeIf { it in 1..99_999 }
     val valid = name.isNotBlank() && parsedTarget != null
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(if (initial.id == 0L) R.string.amal_add else R.string.amal_edit)) },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                OutlinedTextField(name, { name = it.take(60) }, label = { Text(stringResource(R.string.amal_name)) }, singleLine = true)
-                listOf(AmalKind.COUNTER to R.string.amal_kind_counter, AmalKind.CHECK to R.string.amal_kind_check).forEach { (k, l) ->
-                    RadioRow(stringResource(l), kind == k) { kind = k }
-                }
-                if (kind == AmalKind.COUNTER) {
-                    OutlinedTextField(
-                        target, { target = digits(it).take(5) },
-                        label = { Text(stringResource(R.string.amal_target)) },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), singleLine = true,
-                    )
-                }
-                Text(stringResource(R.string.amal_label), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 8.dp))
-                AmalLabel.entries.forEach { RadioRow(labelText(it), label == it) { label = it } }
-                Text(stringResource(R.string.amal_label_note), style = MaterialTheme.typography.bodySmall)
-                Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.goal_lock_target), Modifier.weight(1f))
-                    Switch(checked = lock, onCheckedChange = { lock = it })
-                }
-                SwitchRow(stringResource(R.string.amal_reminder), reminder != null) { on ->
-                    reminder = if (on) 9 * 60 else null
-                    if (on && Build.VERSION.SDK_INT >= 33 && !NotificationManagerCompat.from(context).areNotificationsEnabled()) {
-                        askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
-                    }
-                }
-                reminder?.let { m ->
-                    ValueRow(stringResource(R.string.reminders_time), localTime(LocalTime.ofSecondOfDay(m * 60L))) { editTime = true }
-                }
-                if (initial.id != 0L) PauseRow(paused, onPause)
+    FormSheet(
+        stringResource(if (initial.id == 0L) R.string.amal_add else R.string.amal_edit), onDismiss,
+        canSave = valid, onDelete = onDelete,
+        onSave = {
+            onSave(initial.copy(name = name.trim(), kind = kind, dailyTarget = parsedTarget!!, label = label, lockTarget = lock, reminderMinute = reminder))
+        },
+    ) {
+        val field = Modifier.fillMaxWidth().padding(horizontal = Space.inside, vertical = 6.dp)
+        OutlinedTextField(name, { name = it.take(60) }, field, label = { Text(stringResource(R.string.amal_name)) }, singleLine = true)
+        listOf(AmalKind.COUNTER to R.string.amal_kind_counter, AmalKind.CHECK to R.string.amal_kind_check).forEach { (k, l) ->
+            ChoiceRow(stringResource(l), kind == k) { kind = k }
+        }
+        if (kind == AmalKind.COUNTER) {
+            OutlinedTextField(
+                target, { target = digits(it).take(5) }, field,
+                label = { Text(stringResource(R.string.amal_target)) },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), singleLine = true,
+            )
+        }
+        SwitchRow(stringResource(R.string.goal_lock_target), lock) { lock = it }
+        SwitchRow(stringResource(R.string.amal_reminder), reminder != null) { on ->
+            reminder = if (on) 9 * 60 else null
+            if (on && Build.VERSION.SDK_INT >= 33 && !NotificationManagerCompat.from(context).areNotificationsEnabled()) {
+                askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
             }
-        },
-        confirmButton = {
-            TextButton(enabled = valid, onClick = {
-                onSave(initial.copy(name = name.trim(), kind = kind, dailyTarget = parsedTarget!!, label = label, lockTarget = lock, reminderMinute = reminder))
-            }) { Text(stringResource(R.string.save)) }
-        },
-        dismissButton = {
-            Row {
-                if (onDelete != null) TextButton(onClick = onDelete) { Text(stringResource(R.string.delete)) }
-                TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
-            }
-        },
-    )
+        }
+        reminder?.let { m ->
+            ValueRow(stringResource(R.string.reminders_time), localTime(LocalTime.ofSecondOfDay(m * 60L))) { editTime = true }
+        }
+        SectionTitle(stringResource(R.string.amal_label))
+        AmalLabel.entries.forEach { ChoiceRow(labelText(it), label == it) { label = it } }
+        Note(stringResource(R.string.amal_label_note))
+        if (initial.id != 0L) { RowLine(); PauseRow(paused, onPause) }
+    }
     if (editTime) {
         TimeDialog(stringResource(R.string.reminders_time), reminder ?: 0, onDismiss = { editTime = false }) { reminder = it; editTime = false }
     }
 }
 
-@Composable
-private fun RadioRow(text: String, selected: Boolean, onClick: () -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().selectable(selected, role = Role.RadioButton, onClick = onClick),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        RadioButton(selected = selected, onClick = null)
-        Text(text, Modifier.padding(start = 8.dp))
-    }
-}

@@ -3,10 +3,14 @@ package app.deenfirst.ui
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
@@ -15,6 +19,8 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -22,39 +28,40 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import app.deenfirst.DeenFirstApp
 import app.deenfirst.MainActivity
 import app.deenfirst.R
-import app.deenfirst.ui.quran.QuranHomeScreen
-import app.deenfirst.ui.quran.ReaderScreen
-import app.deenfirst.ui.today.AmalCounter
-import app.deenfirst.ui.today.MakeUpCounter
-import app.deenfirst.ui.today.TodayLinks
-import app.deenfirst.ui.today.TodayScreen
-import app.deenfirst.ui.amal.AmalScreen
-import androidx.navigation.NavType
-import androidx.navigation.navArgument
 import app.deenfirst.data.ThemeMode
+import app.deenfirst.ui.amal.AmalScreen
+import app.deenfirst.ui.components.IconAction
 import app.deenfirst.ui.lock.LockScreen
 import app.deenfirst.ui.prayer.PrayerScreen
 import app.deenfirst.ui.progress.KhatmPlanScreen
 import app.deenfirst.ui.progress.ProgressScreen
+import app.deenfirst.ui.quran.QuranHomeScreen
+import app.deenfirst.ui.quran.ReaderScreen
 import app.deenfirst.ui.reminders.RemindersScreen
 import app.deenfirst.ui.screens.AboutScreen
 import app.deenfirst.ui.screens.LicencesScreen
 import app.deenfirst.ui.screens.PrivacyScreen
 import app.deenfirst.ui.screens.SettingsScreen
+import app.deenfirst.ui.today.AmalCounter
+import app.deenfirst.ui.today.MakeUpCounter
+import app.deenfirst.ui.today.TodayLinks
+import app.deenfirst.ui.today.TodayScreen
 import kotlinx.coroutines.flow.first
 
-private enum class Tab(val route: String, @StringRes val label: Int, @DrawableRes val icon: Int) {
-    TODAY("today", R.string.tab_today, R.drawable.ic_today),
-    QURAN("quran", R.string.tab_quran, R.drawable.ic_quran),
-    AMAL("amal", R.string.tab_amal, R.drawable.ic_amal),
-    PROGRESS("progress", R.string.tab_progress, R.drawable.ic_progress),
+private enum class Tab(val route: String, @StringRes val label: Int, @DrawableRes val icon: Int, @DrawableRes val chosen: Int) {
+    TODAY("today", R.string.tab_today, R.drawable.ic_today, R.drawable.ic_today_fill),
+    QURAN("quran", R.string.tab_quran, R.drawable.ic_quran, R.drawable.ic_quran_fill),
+    AMAL("amal", R.string.tab_amal, R.drawable.ic_amal, R.drawable.ic_amal_fill),
+    PROGRESS("progress", R.string.tab_progress, R.drawable.ic_progress, R.drawable.ic_progress_fill),
 }
 
 private const val ROUTE_SETTINGS = "settings"
@@ -109,18 +116,19 @@ private fun Main(app: DeenFirstApp, themeMode: ThemeMode, open: String?, onOpene
         topBar = {
             if (onTab) {
                 TopAppBar(
-                    title = { Text(stringResource(R.string.tagline)) },
+                    title = {
+                        val tab = Tab.entries.find { it.route == current?.route }
+                        Text(stringResource(if (tab == null || tab == Tab.TODAY) R.string.app_name else tab.label), style = MaterialTheme.typography.headlineSmall)
+                    },
                     actions = {
-                        IconButton(onClick = { nav.navigate(ROUTE_SETTINGS) }) {
-                            Icon(painterResource(R.drawable.ic_settings), contentDescription = stringResource(R.string.settings))
-                        }
+                        IconAction(R.drawable.ic_settings, stringResource(R.string.settings), { nav.navigate(ROUTE_SETTINGS) })
                     },
                 )
             }
         },
         bottomBar = {
             if (onTab) {
-                NavigationBar {
+                NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainerLow) {
                     Tab.entries.forEach { tab ->
                         val selected = current?.hierarchy?.any { it.route == tab.route } == true
                         NavigationBarItem(
@@ -132,7 +140,7 @@ private fun Main(app: DeenFirstApp, themeMode: ThemeMode, open: String?, onOpene
                                     restoreState = true
                                 }
                             },
-                            icon = { Icon(painterResource(tab.icon), contentDescription = null) },
+                            icon = { Icon(painterResource(if (selected) tab.chosen else tab.icon), contentDescription = null) },
                             label = { Text(stringResource(tab.label)) },
                         )
                     }
@@ -140,9 +148,17 @@ private fun Main(app: DeenFirstApp, themeMode: ThemeMode, open: String?, onOpene
             }
         },
     ) { padding ->
-        NavHost(nav, startDestination = Tab.TODAY.route, modifier = Modifier.padding(padding)) {
+        // The tabs stay between the two bars, also while they fade out and the bars are already gone.
+        // Every other page looks after the edges of the screen itself.
+        val bars = remember { mutableStateOf(padding) }
+        if (onTab) bars.value = padding
+        val inTab = Modifier.padding(bars.value)
+        NavHost(
+            nav, startDestination = Tab.TODAY.route,
+            enterTransition = { fadeIn(tween(180)) }, exitTransition = { fadeOut(tween(120)) },
+        ) {
             composable(Tab.TODAY.route) {
-                TodayScreen(
+                Box(inTab) { TodayScreen(
                     app,
                     TodayLinks(
                         read = { index -> nav.navigate("$ROUTE_READER/$index") },
@@ -153,18 +169,18 @@ private fun Main(app: DeenFirstApp, themeMode: ThemeMode, open: String?, onOpene
                         counter = { id -> nav.navigate("$ROUTE_COUNTER/$id") },
                         makeUp = { id -> nav.navigate("$ROUTE_MAKE_UP/$id") },
                     ),
-                )
+                ) }
             }
-            composable(Tab.AMAL.route) { AmalScreen(app) }
+            composable(Tab.AMAL.route) { Box(inTab) { AmalScreen(app) } }
             composable(Tab.PROGRESS.route) {
-                ProgressScreen(app, onPlan = { nav.navigate(ROUTE_PLAN) }) { index -> nav.navigate("$ROUTE_READER/$index") }
+                Box(inTab) { ProgressScreen(app, onPlan = { nav.navigate(ROUTE_PLAN) }) { index -> nav.navigate("$ROUTE_READER/$index") } }
             }
             val id = listOf(navArgument("id") { type = NavType.LongType })
             composable("$ROUTE_COUNTER/{id}", arguments = id) { AmalCounter(app, it.arguments?.getLong("id") ?: 0) { nav.popBackStack() } }
             composable("$ROUTE_MAKE_UP/{id}", arguments = id) { MakeUpCounter(app, it.arguments?.getLong("id") ?: 0) { nav.popBackStack() } }
             composable(ROUTE_PLAN) { KhatmPlanScreen(app, onBack = { nav.popBackStack() }) }
             composable(Tab.QURAN.route) {
-                QuranHomeScreen(app.quran, app.readerPrefs) { index -> nav.navigate("$ROUTE_READER/$index") }
+                Box(inTab) { QuranHomeScreen(app.quran, app.readerPrefs) { index -> nav.navigate("$ROUTE_READER/$index") } }
             }
             composable(
                 "$ROUTE_READER/{index}",

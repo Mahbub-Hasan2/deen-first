@@ -4,37 +4,37 @@ package app.deenfirst.ui.today
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.deenfirst.DeenFirstApp
@@ -45,6 +45,7 @@ import app.deenfirst.data.ChangeKind
 import app.deenfirst.data.GoalRepository
 import app.deenfirst.data.ReaderSettings
 import app.deenfirst.data.db.AmalKind
+import app.deenfirst.data.db.AmalLabel
 import app.deenfirst.domain.Day
 import app.deenfirst.domain.GoalProgress
 import app.deenfirst.domain.GoalUnit
@@ -53,11 +54,23 @@ import app.deenfirst.domain.PlanUnit
 import app.deenfirst.domain.QuranGoal
 import app.deenfirst.ui.PendingCard
 import app.deenfirst.ui.amal.labelText
+import app.deenfirst.ui.components.Bar
+import app.deenfirst.ui.components.Door
+import app.deenfirst.ui.components.Group
+import app.deenfirst.ui.components.IconAction
+import app.deenfirst.ui.components.LineItem
+import app.deenfirst.ui.components.LockTag
+import app.deenfirst.ui.components.MainButton
+import app.deenfirst.ui.components.Notice
+import app.deenfirst.ui.components.PausedTag
+import app.deenfirst.ui.components.RowLine
 import app.deenfirst.ui.hijriText
 import app.deenfirst.ui.localDate
-import app.deenfirst.ui.prayer.NextPrayerCard
+import app.deenfirst.ui.prayer.NextPrayerRow
 import app.deenfirst.ui.quran.localNumber
 import app.deenfirst.ui.rememberRuleChange
+import app.deenfirst.ui.theme.Palette
+import app.deenfirst.ui.theme.Space
 import java.time.LocalDate
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -112,51 +125,74 @@ fun TodayScreen(app: DeenFirstApp, links: TodayLinks) {
     val lockItems = status?.items.orEmpty()
     val allDone = quranDone && amalDone && status?.complete != false && !(quranPaused && amal.all { it.id in paused })
 
+    // A normal Khatm plan is only shown; the others are what the user asks of themselves today.
+    val parts = buildList {
+        if (!quranPaused) quranProgress?.let { add(it) }
+        plan?.takeIf { it.plan.serious && !it.today.restDay }?.let { add(it.today.progress) }
+        makeUps.forEach { add(GoalProgress(it.done, it.target)) }
+        amal.filter { it.id !in paused }.forEach { add(GoalProgress(logs[it.id] ?: 0, it.dailyTarget)) }
+    }
+
     LazyColumn(
         Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        contentPadding = PaddingValues(start = Space.edge, end = Space.edge, top = 4.dp, bottom = Space.between),
+        verticalArrangement = Arrangement.spacedBy(Space.between),
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         item {
-            Column {
+            Column(Modifier.widthIn(max = Space.maxWidth), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 val date = LocalDate.parse(day)
-                Text(listOfNotNull(localDate(date), Hijri.of(date, offset)?.let { hijriText(it) }).joinToString(" · "), style = MaterialTheme.typography.bodyMedium)
-                val line = when {
-                    allDone -> stringResource(R.string.today_done_all)
-                    lockItems.isNotEmpty() -> stringResource(
+                DayPanel(
+                    date = localDate(date), hijri = Hijri.of(date, offset)?.let { hijriText(it) },
+                    line = when {
+                        allDone -> stringResource(R.string.today_done_all)
+                        parts.isEmpty() -> null
+                        else -> stringResource(R.string.today_count, localNumber(parts.count { it.complete }), localNumber(parts.size))
+                    },
+                    lock = if (allDone || lockItems.isEmpty()) null else stringResource(
                         R.string.today_lock_status, localNumber(lockItems.count { it.progress.complete }), localNumber(lockItems.size),
-                    )
-                    else -> null
+                    ),
+                    level = if (allDone) 1f else if (parts.isEmpty()) 0f else parts.sumOf { it.fraction.toDouble() }.toFloat() / parts.size,
+                ) { NextPrayerRow(prayer, links.prayer) }
+                WelcomeBackCard(app, day, read)
+                PendingCard(app, setOf(ChangeKind.QURAN_GOAL, ChangeKind.AMAL, ChangeKind.PAUSE, ChangeKind.KHATM))
+                if (lock?.let { it.enabled && it.packages.isNotEmpty() } == false) {
+                    Group(color = MaterialTheme.colorScheme.secondaryContainer) {
+                        LineItem(stringResource(R.string.today_lock_card), text = stringResource(R.string.today_lock_card_text), icon = R.drawable.ic_lock, onClick = links.lock)
+                    }
                 }
-                if (line != null) Text(line, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
             }
         }
-        item { WelcomeBackCard(app, day, read) }
-        if (lock?.let { it.enabled && it.packages.isNotEmpty() } == false) item { LockCard(links.lock) }
-        item { NextPrayerCard(prayer, links.prayer) }
-        item { PendingCard(app, setOf(ChangeKind.QURAN_GOAL, ChangeKind.AMAL, ChangeKind.PAUSE, ChangeKind.KHATM)) }
         item {
-            QuranGoalCard(goal, quranProgress, quranIsLock, quranPaused, day in confirmed, onRead = read, onEdit = { editGoal = true }) {
-                scope.launch { goals.setConfirmed(day, it) }
+            Group(stringResource(R.string.today_quran_title), Modifier.widthIn(max = Space.maxWidth)) {
+                QuranGoalPart(goal, quranProgress, quranIsLock, quranPaused, day in confirmed, onRead = read, onEdit = { editGoal = true }) {
+                    scope.launch { goals.setConfirmed(day, it) }
+                }
+                plan?.let { p -> RowLine(); PlanPart(p, links.plan) }
             }
         }
-        plan?.let { p -> item { PlanCard(p, links.plan) } }
-        items(makeUps, key = { "m${it.id}" }) { m ->
-            CountCard(app, m.name, stringResource(R.string.make_up_label), m.kind, m.done, m.target, { links.makeUp(m.id) }) {
-                scope.launch { app.lockLog.addToMakeUp(m.id, it) }
-            }
-        }
-        if (amal.isEmpty()) {
-            item {
-                OutlinedButton(onClick = links.amal, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.today_no_amal)) }
-            }
-        }
-        items(amal, key = { it.id }) { a ->
-            val note = labelText(a.label) +
-                (if (a.lockTarget) " · " + stringResource(R.string.amal_lock_badge) else "") +
-                (if (a.id in paused) " · " + stringResource(R.string.paused) else "")
-            CountCard(app, a.name, note, a.kind, logs[a.id] ?: 0, a.dailyTarget, { links.counter(a.id) }) {
-                scope.launch { goals.addToAmal(a, it, day) }
+        item {
+            Group(stringResource(R.string.tab_amal), Modifier.widthIn(max = Space.maxWidth)) {
+                makeUps.forEachIndexed { i, m ->
+                    if (i > 0) RowLine()
+                    key("m${m.id}") {
+                        CountRow(app, m.name, stringResource(R.string.make_up_label), false, false, m.kind, m.done, m.target, { links.makeUp(m.id) }) {
+                            scope.launch { app.lockLog.addToMakeUp(m.id, it) }
+                        }
+                    }
+                }
+                amal.forEachIndexed { i, a ->
+                    if (i > 0 || makeUps.isNotEmpty()) RowLine()
+                    key(a.id) {
+                        CountRow(app, a.name, if (a.label == AmalLabel.PERSONAL) null else labelText(a.label), a.lockTarget, a.id in paused, a.kind, logs[a.id] ?: 0, a.dailyTarget, { links.counter(a.id) }) {
+                            scope.launch { goals.addToAmal(a, it, day) }
+                        }
+                    }
+                }
+                if (amal.isEmpty()) {
+                    if (makeUps.isNotEmpty()) RowLine()
+                    LineItem(stringResource(R.string.today_no_amal), icon = R.drawable.ic_add, onClick = links.amal)
+                }
             }
         }
     }
@@ -178,24 +214,35 @@ private fun WelcomeBackCard(app: DeenFirstApp, day: String, onRead: () -> Unit) 
     val closed by app.settings.welcomedDay.collectAsStateWithLifecycle(day)
     val last = active.maxOrNull() ?: return
     if (last >= Day.key(LocalDate.parse(day).minusDays(2)) || closed == day) return
-    Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(stringResource(R.string.welcome_back), style = MaterialTheme.typography.titleLarge)
-            Text(stringResource(R.string.welcome_back_text))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = onRead) { Text(stringResource(R.string.today_read_now)) }
-                TextButton(onClick = { scope.launch { app.settings.setWelcomed(day) } }) { Text(stringResource(R.string.close)) }
-            }
+    Notice(stringResource(R.string.welcome_back), stringResource(R.string.welcome_back_text)) {
+        Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            MainButton(stringResource(R.string.today_read_now), onRead)
+            TextButton(onClick = { scope.launch { app.settings.setWelcomed(day) } }, Modifier.heightIn(min = 52.dp)) { Text(stringResource(R.string.close)) }
         }
     }
 }
 
+/** The day at a glance: the date, how far the user's own list is, and the next prayer. */
 @Composable
-private fun LockCard(onOpen: () -> Unit) {
-    Card(Modifier.fillMaxWidth().clickable(onClick = onOpen)) {
-        Column(Modifier.padding(16.dp)) {
-            Text(stringResource(R.string.today_lock_card), style = MaterialTheme.typography.titleMedium)
-            Text(stringResource(R.string.today_lock_card_text), style = MaterialTheme.typography.bodyMedium)
+private fun DayPanel(date: String, hijri: String?, line: String?, lock: String?, level: Float, below: @Composable () -> Unit) {
+    val c = MaterialTheme.colorScheme
+    Surface(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large, color = c.primaryContainer) {
+        Column {
+            Row(Modifier.padding(Space.inside), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(date, style = MaterialTheme.typography.bodyMedium)
+                    if (hijri != null) Text(hijri, style = MaterialTheme.typography.bodyMedium)
+                    if (line != null) Text(line, Modifier.padding(top = 10.dp), style = MaterialTheme.typography.titleLarge)
+                    if (lock != null) {
+                        Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(painterResource(R.drawable.ic_lock), null, Modifier.size(18.dp))
+                            Text(lock, Modifier.padding(start = 6.dp), style = MaterialTheme.typography.bodyMedium)
+                        }
+                    }
+                }
+                Door(level, Modifier.padding(start = 16.dp).size(76.dp, 104.dp), frame = Palette.Mint, light = Palette.Glow)
+            }
+            below()
         }
     }
 }
@@ -214,56 +261,49 @@ fun planUnitText(unit: PlanUnit): String = stringResource(if (unit == PlanUnit.A
 
 @Composable
 private fun ProgressLine(p: GoalProgress, unit: String) {
-    Text(stringResource(R.string.today_progress, localNumber(p.done.coerceAtMost(p.target)), localNumber(p.target), unit))
-    LinearProgressIndicator(progress = { p.fraction }, modifier = Modifier.fillMaxWidth())
+    Text(stringResource(R.string.today_progress, localNumber(p.done.coerceAtMost(p.target)), localNumber(p.target), unit), style = MaterialTheme.typography.titleMedium)
+    Bar(p.fraction)
 }
 
 @Composable
-private fun QuranGoalCard(
+private fun QuranGoalPart(
     goal: QuranGoal, progress: GoalProgress?, isLock: Boolean, paused: Boolean, confirmed: Boolean,
     onRead: () -> Unit, onEdit: () -> Unit, onConfirm: (Boolean) -> Unit,
 ) {
-    Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.today_quran_title), Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
-                if (isLock || paused) Text(
-                    stringResource(if (paused) R.string.paused else R.string.amal_lock_badge),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.primary,
-                )
+    Column(Modifier.padding(horizontal = Space.inside, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        if (paused) PausedTag() else if (isLock) LockTag()
+        if (progress != null) ProgressLine(progress, unitText(goal.unit))
+        if (progress?.complete == true) {
+            Row(
+                Modifier.fillMaxWidth().toggleable(confirmed, role = Role.Checkbox, onValueChange = onConfirm).heightIn(min = 48.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Checkbox(checked = confirmed, onCheckedChange = null)
+                Text(stringResource(R.string.today_confirm), Modifier.padding(start = 12.dp), style = MaterialTheme.typography.bodyLarge)
             }
-            if (progress != null) ProgressLine(progress, unitText(goal.unit))
-            if (progress?.complete == true) {
-                Row(
-                    Modifier.fillMaxWidth().toggleable(confirmed, role = Role.Checkbox, onValueChange = onConfirm).padding(vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Checkbox(checked = confirmed, onCheckedChange = null)
-                    Text(stringResource(R.string.today_confirm), Modifier.padding(start = 12.dp))
-                }
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = onRead) { Text(stringResource(R.string.today_read_now)) }
-                TextButton(onClick = onEdit) { Text(stringResource(R.string.today_edit_goal)) }
-            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            MainButton(stringResource(R.string.today_read_now), onRead, Modifier.weight(1f))
+            TextButton(onClick = onEdit, Modifier.heightIn(min = 52.dp)) { Text(stringResource(R.string.today_edit_goal)) }
         }
     }
 }
 
 /** Today's share of the Khatm plan. */
 @Composable
-private fun PlanCard(p: ActivePlan, onOpen: () -> Unit) {
-    Card(Modifier.fillMaxWidth().clickable(onClick = onOpen)) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row {
-                Text(stringResource(R.string.khatm_title), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
-                if (p.plan.serious) Text(stringResource(R.string.amal_lock_badge), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-            }
-            if (p.today.restDay) Text(stringResource(R.string.plan_rest_today))
-            else ProgressLine(p.today.progress, planUnitText(p.plan.unit))
-            PlanNotes(p)
+private fun PlanPart(p: ActivePlan, onOpen: () -> Unit) {
+    Column(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onOpen).padding(horizontal = Space.inside, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.khatm_title), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+            if (p.plan.serious) LockTag()
         }
+        if (p.today.restDay) Text(stringResource(R.string.plan_rest_today), style = MaterialTheme.typography.bodyMedium)
+        else {
+            val t = p.today.progress
+            Text(stringResource(R.string.today_progress, localNumber(t.done.coerceAtMost(t.target)), localNumber(t.target), planUnitText(p.plan.unit)), style = MaterialTheme.typography.bodyMedium)
+            Bar(t.fraction, height = 6.dp)
+        }
+        PlanNotes(p)
     }
 }
 
@@ -277,32 +317,42 @@ fun PlanNotes(p: ActivePlan) {
     p.today.suggested?.let { Text(stringResource(R.string.plan_suggested, localDate(it)), style = MaterialTheme.typography.bodyMedium) }
 }
 
-/** An Amal or a make-up commitment. A counter opens in full screen when its card is tapped. */
+/** An Amal or a make-up commitment. A counter opens in full screen when its row is tapped. */
 @Composable
-private fun CountCard(app: DeenFirstApp, name: String, note: String, kind: AmalKind, count: Int, target: Int, onOpen: () -> Unit, onChange: (Int) -> Unit) {
+private fun CountRow(
+    app: DeenFirstApp, name: String, note: String?, lock: Boolean, paused: Boolean, kind: AmalKind, count: Int, target: Int,
+    onOpen: () -> Unit, onChange: (Int) -> Unit,
+) {
     val done = count >= target
     val feel = rememberCountHaptics(app, target)
-    val add = stringResource(R.string.amal_add_one)
-    val remove = stringResource(R.string.amal_remove_one)
     val open = if (kind == AmalKind.COUNTER) Modifier.clickable(onClickLabel = stringResource(R.string.counter_open), onClick = onOpen)
     else Modifier.toggleable(done, role = Role.Checkbox) { onChange(if (it) 1 else -1) }
-    Card(Modifier.fillMaxWidth().then(open)) {
-        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(Modifier.fillMaxWidth().then(open).padding(horizontal = Space.inside, vertical = 10.dp)) {
+        Row(Modifier.heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(name, style = MaterialTheme.typography.titleMedium)
-                Text(note, style = MaterialTheme.typography.bodySmall)
                 if (kind == AmalKind.COUNTER) {
-                    Text("${localNumber(count)} / ${localNumber(target)}", style = MaterialTheme.typography.bodyLarge)
-                    LinearProgressIndicator(progress = { GoalProgress(count, target).fraction }, modifier = Modifier.fillMaxWidth())
+                    Text(
+                        stringResource(R.string.counter_of, localNumber(count), localNumber(target)),
+                        style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                if (note != null) Text(note, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (lock || paused) FlowRow(Modifier.padding(top = 2.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    if (lock) LockTag()
+                    if (paused) PausedTag()
                 }
             }
             when (kind) {
-                AmalKind.CHECK -> Checkbox(checked = done, onCheckedChange = null)
-                AmalKind.COUNTER -> Row(Modifier.padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    TextButton(onClick = { onChange(-1) }, Modifier.semantics { contentDescription = remove }) { Text("−") }
-                    FilledTonalButton(onClick = { onChange(1); feel(count + 1) }, Modifier.semantics { contentDescription = add }) { Text("+" + localNumber(1)) }
+                AmalKind.CHECK -> Checkbox(checked = done, onCheckedChange = null, Modifier.padding(start = 12.dp, end = 14.dp))
+                AmalKind.COUNTER -> {
+                    IconAction(R.drawable.ic_remove, stringResource(R.string.amal_remove_one), { onChange(-1) }, enabled = count > 0)
+                    FilledTonalIconButton(onClick = { onChange(1); feel(count + 1) }, Modifier.size(52.dp)) {
+                        Icon(painterResource(R.drawable.ic_add), stringResource(R.string.amal_add_one))
+                    }
                 }
             }
         }
+        if (kind == AmalKind.COUNTER) Bar(GoalProgress(count, target).fraction, Modifier.padding(top = 8.dp), height = 6.dp)
     }
 }

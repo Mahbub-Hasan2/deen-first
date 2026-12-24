@@ -1,34 +1,41 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.deenfirst.ui.theme
 
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
+import androidx.compose.material3.Shapes
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.graphics.Color
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.unit.dp
+import androidx.core.view.WindowCompat
 import app.deenfirst.data.ReaderTheme
 import app.deenfirst.data.ThemeMode
 
-// Calm green/teal palette; no "failure red" for missed days (PRD 7).
-private val Light = lightColorScheme(
-    primary = Color(0xFF0F5E4D),
-    onPrimary = Color(0xFFFFFFFF),
-    primaryContainer = Color(0xFFCDEBE2),
-    onPrimaryContainer = Color(0xFF00201A),
-    secondary = Color(0xFF4A635C),
-    background = Color(0xFFFBFAF5),
-    surface = Color(0xFFFBFAF5),
-)
+/** Distances used by every screen. */
+object Space {
+    /** From the edge of the screen to a group. */
+    val edge = 16.dp
+    /** From the edge of a group to what is in it. */
+    val inside = 20.dp
+    /** Between two groups. */
+    val between = 24.dp
+    /** Text and rows stay readable on tablets. */
+    val maxWidth = 640.dp
+}
 
-private val Dark = darkColorScheme(
-    primary = Color(0xFF8FD5C1),
-    onPrimary = Color(0xFF00382D),
-    primaryContainer = Color(0xFF005142),
-    onPrimaryContainer = Color(0xFFCDEBE2),
-    secondary = Color(0xFFB1CCC3),
-    background = Color(0xFF111614),
-    surface = Color(0xFF111614),
+/** Large for groups, medium for things inside them, small for marks. Buttons are fully round. */
+private val DeenShapes = Shapes(
+    extraSmall = RoundedCornerShape(6.dp), small = RoundedCornerShape(10.dp), medium = RoundedCornerShape(14.dp),
+    large = RoundedCornerShape(22.dp), extraLarge = RoundedCornerShape(28.dp),
 )
 
 @Composable
@@ -38,25 +45,53 @@ fun DeenFirstTheme(themeMode: ThemeMode, content: @Composable () -> Unit) {
         ThemeMode.LIGHT -> false
         ThemeMode.DARK -> true
     }
-    MaterialTheme(colorScheme = if (dark) Dark else Light, content = content)
+    Themed(if (dark) DarkColors else LightColors, content)
 }
 
-private val Sepia = Light.copy(
-    background = Color(0xFFF4EAD2), surface = Color(0xFFF4EAD2), onBackground = Color(0xFF33291A), onSurface = Color(0xFF33291A),
-    surfaceContainerHighest = Color(0xFFE9DBBC), surfaceContainer = Color(0xFFE9DBBC), onSurfaceVariant = Color(0xFF55472F),
-)
+@Composable
+fun GateTheme(content: @Composable () -> Unit) = Themed(GateColors, content)
 
-private val Night = Dark.copy(
-    background = Color(0xFF000000), surface = Color(0xFF000000), onBackground = Color(0xFFD6D3CB), onSurface = Color(0xFFD6D3CB),
-)
+@Composable
+private fun Themed(colors: ColorScheme, content: @Composable () -> Unit) {
+    val language = LocalConfiguration.current.locales[0].language
+    SystemBars(colors)
+    MaterialTheme(colors, DeenShapes, remember(language) { typographyFor(language) }, content)
+}
 
 /** The reader's own colours; everything outside the reader keeps the app theme. */
 @Composable
 fun ReaderColors(theme: ReaderTheme, content: @Composable () -> Unit) {
     val colors = when (theme) {
         ReaderTheme.APP -> MaterialTheme.colorScheme
-        ReaderTheme.SEPIA -> Sepia
-        ReaderTheme.NIGHT -> Night
+        ReaderTheme.SEPIA -> SepiaColors
+        ReaderTheme.NIGHT -> NightColors
     }
+    SystemBars(colors)
     MaterialTheme(colorScheme = colors, content = content)
+}
+
+/** The phone's clock and battery stay readable on the colours the app shows, whatever the phone's own theme. */
+@Composable
+private fun SystemBars(colors: ColorScheme) {
+    val view = LocalView.current
+    val light = colors.surface.luminance() > 0.5f
+    DisposableEffect(view, light) {
+        val window = view.context.activity()?.window
+        val bars = window?.let { WindowCompat.getInsetsController(it, view) }
+        val before = bars?.isAppearanceLightStatusBars
+        bars?.isAppearanceLightStatusBars = light
+        bars?.isAppearanceLightNavigationBars = light
+        onDispose {
+            if (before != null) {
+                bars.isAppearanceLightStatusBars = before
+                bars.isAppearanceLightNavigationBars = before
+            }
+        }
+    }
+}
+
+private tailrec fun Context.activity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.activity()
+    else -> null
 }

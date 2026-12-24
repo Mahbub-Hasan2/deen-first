@@ -1,0 +1,38 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package app.deenfirst.ui.theme
+
+import androidx.compose.material3.Typography
+import androidx.compose.ui.text.ExperimentalTextApi
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontVariation
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineHeightStyle
+import androidx.compose.ui.unit.sp
+import app.deenfirst.R
+
+@OptIn(ExperimentalTextApi::class)
+private fun anek(weight: Int) = Font(R.font.anek_bangla, FontWeight(weight), variationSettings = FontVariation.Settings(FontVariation.weight(weight)))
+
+/** Anek Bangla (SIL OFL 1.1): Bengali and Latin letters drawn as one family. */
+private val Anek = FontFamily(anek(400), anek(500), anek(600), anek(700))
+
+/** Languages Anek has letters for. Every other language uses the phone's own font. */
+private val anekLanguages = setOf("bn", "as", "en", "ms", "id", "fr", "es", "de", "tr")
+
+/** Lines are higher than in Material's defaults: Bengali and Arabic have signs above and below the letters. */
+internal fun typographyFor(language: String): Typography {
+    val family = if (language in anekLanguages) Anek else FontFamily.Default
+    fun style(size: Int, line: Int, weight: Int) = TextStyle(
+        fontFamily = family, fontWeight = FontWeight(weight), fontSize = size.sp, lineHeight = line.sp,
+        lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None),
+    )
+    return Typography(
+        displayLarge = style(64, 76, 600), displayMedium = style(48, 60, 600), displaySmall = style(38, 50, 600),
+        headlineLarge = style(32, 44, 600), headlineMedium = style(28, 40, 600), headlineSmall = style(24, 34, 600),
+        titleLarge = style(21, 31, 600), titleMedium = style(17, 26, 500), titleSmall = style(15, 23, 600),
+        bodyLarge = style(17, 27, 400), bodyMedium = style(15, 24, 400), bodySmall = style(14, 21, 400),
+        labelLarge = style(16, 23, 600), labelMedium = style(14, 20, 500), labelSmall = style(12, 18, 500),
+    )
+}

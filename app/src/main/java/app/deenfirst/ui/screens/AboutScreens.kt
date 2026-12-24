@@ -6,24 +6,34 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.deenfirst.AppInfo
 import app.deenfirst.BuildConfigInfo
 import app.deenfirst.R
+import app.deenfirst.ui.components.Door
+import app.deenfirst.ui.components.Group
+import app.deenfirst.ui.components.LineItem
+import app.deenfirst.ui.components.Note
+import app.deenfirst.ui.components.RowLine
+import app.deenfirst.ui.theme.Space
 
 @Composable
-private fun WebLink(label: String, url: String) {
+private fun WebLink(label: String, url: String, @DrawableRes icon: Int = R.drawable.ic_web, text: String? = null) {
     val context = LocalContext.current
-    TextButton(onClick = { context.open(Intent(Intent.ACTION_VIEW, Uri.parse(url)), R.string.about_no_browser) }) { Text(label) }
+    LineItem(label, text = text, icon = icon, onClick = { context.open(Intent(Intent.ACTION_VIEW, Uri.parse(url)), R.string.about_no_browser) })
 }
 
 private fun Context.open(intent: Intent, missing: Int) {
@@ -37,25 +47,45 @@ private fun mail(subject: String) =
 fun AboutScreen(onBack: () -> Unit, onPrivacy: () -> Unit, onLicences: () -> Unit) {
     val context = LocalContext.current
     SubScreen(stringResource(R.string.settings_about), onBack) {
-        Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineMedium)
-        Text(stringResource(R.string.tagline), style = MaterialTheme.typography.bodyLarge)
-        Text(stringResource(R.string.about_version, BuildConfigInfo.versionName(context)))
-        Text(stringResource(R.string.about_license), style = MaterialTheme.typography.bodyMedium)
-        Text(stringResource(R.string.about_privacy), style = MaterialTheme.typography.bodyMedium)
-
-        TextButton(onClick = onPrivacy) { Text(stringResource(R.string.privacy_title)) }
-        TextButton(onClick = onLicences) { Text(stringResource(R.string.licences_title)) }
-        WebLink(stringResource(R.string.about_source), AppInfo.SOURCE_URL)
-        TextButton(onClick = { context.open(mail(AppInfo.MISTAKE_SUBJECT), R.string.about_no_email_app) }) { Text(stringResource(R.string.about_mistake)) }
-        Text(stringResource(R.string.about_mistake_text), style = MaterialTheme.typography.bodySmall)
-        HorizontalDivider(Modifier.padding(vertical = 8.dp))
-
-        SectionTitle(stringResource(R.string.about_creator_label))
-        Text(AppInfo.CREATOR_NAME, style = MaterialTheme.typography.bodyLarge)
-        SectionTitle(stringResource(R.string.about_contact))
-        TextButton(onClick = { context.open(mail(AppInfo.EMAIL_SUBJECT), R.string.about_no_email_app) }) { Text(AppInfo.CONTACT_EMAIL) }
-        SectionTitle(stringResource(R.string.about_website))
-        WebLink(AppInfo.WEBSITE_URL, AppInfo.WEBSITE_URL)
+        Column(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Door(0.45f, Modifier.size(64.dp, 88.dp))
+            Text(stringResource(R.string.app_name), Modifier.padding(top = 16.dp), style = MaterialTheme.typography.headlineMedium)
+            Text(stringResource(R.string.tagline), style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
+            Text(
+                stringResource(R.string.about_version, BuildConfigInfo.versionName(context)),
+                Modifier.padding(top = 4.dp), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Group(stringResource(R.string.about_stands_for)) {
+            listOf(R.string.onboarding_promise_order, R.string.onboarding_promise_free, R.string.onboarding_promise_private, R.string.onboarding_promise_kind).forEach {
+                LineItem(stringResource(it))
+            }
+            RowLine()
+            LineItem(stringResource(R.string.privacy_title), text = stringResource(R.string.about_privacy), icon = R.drawable.ic_shield, onClick = onPrivacy)
+        }
+        Group(stringResource(R.string.about_open)) {
+            Note(stringResource(R.string.about_license))
+            WebLink(stringResource(R.string.about_source), AppInfo.SOURCE_URL, R.drawable.ic_code)
+            RowLine()
+            WebLink(stringResource(R.string.about_contribute), AppInfo.CONTRIBUTE_URL, R.drawable.ic_group, stringResource(R.string.about_contribute_text))
+            RowLine()
+            LineItem(stringResource(R.string.licences_title), icon = R.drawable.ic_license, onClick = onLicences)
+        }
+        Group {
+            LineItem(
+                stringResource(R.string.about_mistake), text = stringResource(R.string.about_mistake_text), icon = R.drawable.ic_flag,
+                onClick = { context.open(mail(AppInfo.MISTAKE_SUBJECT), R.string.about_no_email_app) },
+            )
+        }
+        Group(stringResource(R.string.about_creator_label)) {
+            LineItem(AppInfo.CREATOR_NAME)
+            LineItem(
+                stringResource(R.string.about_contact), text = AppInfo.CONTACT_EMAIL, icon = R.drawable.ic_mail,
+                onClick = { context.open(mail(AppInfo.EMAIL_SUBJECT), R.string.about_no_email_app) },
+            )
+            RowLine()
+            WebLink(stringResource(R.string.about_website), AppInfo.WEBSITE_URL, text = AppInfo.WEBSITE_URL)
+        }
     }
 }
 
@@ -63,10 +93,10 @@ fun AboutScreen(onBack: () -> Unit, onPrivacy: () -> Unit, onLicences: () -> Uni
 @Composable
 fun PrivacyScreen(onBack: () -> Unit) {
     SubScreen(stringResource(R.string.privacy_title), onBack) {
-        listOf(
+        Group { listOf(
             R.string.privacy_1, R.string.privacy_2, R.string.privacy_3, R.string.privacy_4,
             R.string.privacy_5, R.string.privacy_6, R.string.privacy_7, R.string.privacy_8,
-        ).forEach { Text(stringResource(it), Modifier.padding(vertical = 6.dp), style = MaterialTheme.typography.bodyLarge) }
+        ).forEach { Text(stringResource(it), Modifier.padding(horizontal = Space.inside, vertical = 8.dp), style = MaterialTheme.typography.bodyLarge) } }
     }
 }
 
@@ -74,14 +104,13 @@ fun PrivacyScreen(onBack: () -> Unit) {
 @Composable
 fun LicencesScreen(onBack: () -> Unit) {
     SubScreen(stringResource(R.string.licences_title), onBack) {
-        Text(stringResource(R.string.about_sources_text), style = MaterialTheme.typography.bodyMedium)
-        WebLink(stringResource(R.string.about_tanzil_link), "https://tanzil.net")
-        HorizontalDivider(Modifier.padding(vertical = 8.dp))
-        Text(stringResource(R.string.licences_software), style = MaterialTheme.typography.titleMedium)
-        AppInfo.LICENCES.forEach { (name, licence) ->
-            Text(name, Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodyLarge)
-            Text(licence, style = MaterialTheme.typography.bodySmall)
+        Group {
+            Note(stringResource(R.string.about_sources_text))
+            WebLink(stringResource(R.string.about_tanzil_link), "https://tanzil.net")
         }
-        WebLink("geonames.org", "https://www.geonames.org")
+        Group(stringResource(R.string.licences_software)) {
+            AppInfo.LICENCES.forEach { (name, licence) -> LineItem(name, text = licence) }
+            WebLink("geonames.org", "https://www.geonames.org")
+        }
     }
 }

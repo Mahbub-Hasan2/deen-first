@@ -6,6 +6,7 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -24,8 +25,11 @@ import app.deenfirst.data.ChangeKind
 import app.deenfirst.data.InvalidBackupException
 import app.deenfirst.domain.Day
 import app.deenfirst.ui.PendingCard
+import app.deenfirst.ui.components.Group
+import app.deenfirst.ui.components.LineItem
+import app.deenfirst.ui.components.Note
+import app.deenfirst.ui.components.RowLine
 import java.io.IOException
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -61,14 +65,17 @@ fun DataSection(app: DeenFirstApp) {
     }
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { restoreFrom = it }
 
-    SectionTitle(stringResource(R.string.backup_title))
-    Text(stringResource(R.string.backup_text), style = MaterialTheme.typography.bodyMedium)
-    TextButton(onClick = { save.launch("deen-first-${Day.key()}.json") }) { Text(stringResource(R.string.backup_save)) }
-    // Many file apps do not recognise .json, so every file is shown; the content is checked instead.
-    TextButton(onClick = { pick.launch(arrayOf("*/*")) }) { Text(stringResource(R.string.backup_restore)) }
-    TextButton(onClick = { confirmDelete = true }) { Text(stringResource(R.string.delete_all)) }
+    Group(stringResource(R.string.backup_title)) {
+        Note(stringResource(R.string.backup_text))
+        LineItem(stringResource(R.string.backup_save), icon = R.drawable.ic_save, onClick = { save.launch("deen-first-${Day.key()}.json") })
+        RowLine()
+        // Many file apps do not recognise .json, so every file is shown; the content is checked instead.
+        LineItem(stringResource(R.string.backup_restore), icon = R.drawable.ic_restore, onClick = { pick.launch(arrayOf("*/*")) })
+        RowLine()
+        LineItem(stringResource(R.string.delete_all), icon = R.drawable.ic_delete, onClick = { confirmDelete = true })
+        message?.let { Note(stringResource(it), color = MaterialTheme.colorScheme.primary) }
+    }
     PendingCard(app, setOf(ChangeKind.RESTORE, ChangeKind.DELETE_ALL))
-    message?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.primary) }
 
     restoreFrom?.let { uri ->
         Confirm(R.string.backup_restore, R.string.backup_restore_confirm, onDismiss = { restoreFrom = null }) {
