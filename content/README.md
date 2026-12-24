@@ -9,13 +9,20 @@ Bundled Quran content. **Never edit these files by hand.** Each file is stored e
 | `bn.bengali.txt` | Bengali translation, Muhiuddin Khan | https://tanzil.net/trans/bn.bengali | Last update Apr 30, 2011 | Tanzil translations: non-commercial use only |
 | `quran-data.xml` | Metadata: suras, juz, hizb quarters, manzils, rukus, Medina Mushaf pages (604), sajdas | https://tanzil.net/docs/quran_metadata | v1.0 | `license="cc-by"`, (C) 2008-2009 Tanzil.info |
 
+### Mushaf lines
+
+`assets/mushaf/madina-lines.txt` says how many words stand on each line of each of the 604 pages of the printed Madinah Mushaf (1405 AH edition). It holds **no Quran text**: the app cuts the unchanged Tanzil text at these places.
+
+- Source: see `CONTENT_LICENSES.md`. Checked when it was made: the number of words of every ayah and the page of every ayah agree with the Tanzil text and page table, and the lines agree with a second data set (npm `open-quran-view`, MIT) for all but two of the ayahs it has (8:6 and 36:52, one word each, where that data set counts words differently).
+- `MushafLinesTest` proves on every build that the pages together show every word once, in order and unchanged.
+
 ### City list
 
 `assets/cities/cities.tsv` holds place names and coordinates for prayer times, so that choosing a city needs no internet. It is **not** religious content.
 
 - Source: [GeoNames](https://www.geonames.org) (CC BY 4.0), through the npm package `all-the-cities` (MIT). Changed: smaller places left out, columns reduced, Bengali names and newer spellings added for Bangladesh.
 - 19 district towns of Bangladesh were missing from the source and were added by hand with **approximate** coordinates. A small error moves prayer times by seconds.
-- Format: `names|other spellings|Bengali name<TAB>country<TAB>latitude<TAB>longitude`, largest first.
+- Format: `names|other spellings|Bengali name<TAB>country<TAB>latitude<TAB>longitude<TAB>time zone`, largest first.
 
 ### Updating
 

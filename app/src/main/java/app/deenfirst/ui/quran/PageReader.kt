@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.deenfirst.ui.quran
 
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
@@ -36,6 +38,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import app.deenfirst.R
 import app.deenfirst.content.QuranData
+import app.deenfirst.content.QuranIndex
 import app.deenfirst.content.ayahMarker
 import app.deenfirst.data.GoalRepository
 import app.deenfirst.data.ReaderSettings
@@ -49,6 +52,9 @@ internal const val QURAN_LINE_HEIGHT = 2.5f
 /** Seconds a page stays open before it counts as read. */
 private const val PAGE_SECONDS = 15
 private const val IDLE_LIMIT_MS = 5 * 60_000L
+private val FOOTER = 48.dp
+/** Marks above the first line reach a little higher than the line. */
+private val TOP = 8.dp
 
 /** One Mushaf page at a time, turned as in a printed Quran: the next page is on the left. */
 @Composable
@@ -69,35 +75,58 @@ fun PageReader(data: QuranData, settings: ReaderSettings, goals: GoalRepository,
             val scroll = rememberScrollState()
             scrolls[p] = scroll
             val first = index.pageStart(p + 1)
-            Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(16.dp)) {
-                index.pageRange(p + 1).groupBy { index.suraOf(it).index }.forEach { (sura, ayahs) ->
-                    if (index.ayaOf(ayahs.first()) == 1) {
-                        val outer = if (isRtlUi()) LayoutDirection.Rtl else LayoutDirection.Ltr
-                        CompositionLocalProvider(LocalLayoutDirection provides outer) { SuraHeader(data, sura) }
-                    }
-                    Text(
-                        ayahs.joinToString(" ") { data.arabic[it] + " " + ayahMarker(index.ayaOf(it)) },
-                        Modifier.fillMaxWidth(),
-                        fontFamily = QuranFont,
-                        fontSize = settings.arabicSizeSp.sp,
-                        lineHeight = (settings.arabicSizeSp * QURAN_LINE_HEIGHT).sp,
-                        textAlign = TextAlign.Justify,
-                    )
-                }
-                Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.quran_page_n, localNumber(p + 1)), Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
-                    val marked = first in settings.bookmarks
-                    IconButton(onClick = { onToggleBookmark(first) }) {
-                        Icon(
-                            painterResource(if (marked) R.drawable.ic_bookmark else R.drawable.ic_bookmark_border),
-                            contentDescription = stringResource(if (marked) R.string.reader_bookmark_remove else R.string.reader_bookmark_add),
-                            tint = MaterialTheme.colorScheme.primary,
-                        )
+            BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+                val pageWidth = minOf(maxWidth - 24.dp, 560.dp)
+                val pageHeight = maxHeight - FOOTER - TOP
+                Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(horizontal = (maxWidth - pageWidth) / 2).padding(top = TOP)) {
+                    if (settings.largePage) LargePage(data, settings, p + 1) else MushafPage(data, p + 1, pageWidth, pageHeight)
+                    Row(Modifier.fillMaxWidth().height(FOOTER), verticalAlignment = Alignment.CenterVertically) {
+                        CompositionLocalProvider(LocalLayoutDirection provides if (isRtlUi()) LayoutDirection.Rtl else LayoutDirection.Ltr) {
+                            Text(pageSummary(data.index, p + 1), Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
+                        }
+                        val marked = first in settings.bookmarks
+                        IconButton(onClick = { onToggleBookmark(first) }) {
+                            Icon(
+                                painterResource(if (marked) R.drawable.ic_bookmark else R.drawable.ic_bookmark_border),
+                                contentDescription = stringResource(if (marked) R.string.reader_bookmark_remove else R.string.reader_bookmark_add),
+                                tint = MaterialTheme.colorScheme.primary,
+                            )
+                        }
                     }
                 }
             }
         }
     }
+}
+
+/** The page in letters of the size the user chose; it scrolls, and the lines differ from the printed ones. */
+@Composable
+private fun LargePage(data: QuranData, settings: ReaderSettings, page: Int) {
+    val index = data.index
+    index.pageRange(page).groupBy { index.suraOf(it).index }.forEach { (sura, ayahs) ->
+        if (index.ayaOf(ayahs.first()) == 1) {
+            val outer = if (isRtlUi()) LayoutDirection.Rtl else LayoutDirection.Ltr
+            CompositionLocalProvider(LocalLayoutDirection provides outer) { SuraHeader(data, sura) }
+        }
+        Text(
+            ayahs.joinToString(" ") { data.arabic[it] + " " + ayahMarker(index.ayaOf(it)) },
+            Modifier.fillMaxWidth(),
+            fontFamily = QuranFont,
+            fontSize = settings.arabicSizeSp.sp,
+            lineHeight = (settings.arabicSizeSp * QURAN_LINE_HEIGHT).sp,
+            textAlign = TextAlign.Justify,
+        )
+    }
+}
+
+/** "Page 3 · 11 ayahs (2:6–2:16)": what the printed page holds. */
+@Composable
+internal fun pageSummary(index: QuranIndex, page: Int): String {
+    val r = index.pageRange(page)
+    @Composable fun at(i: Int) = "${localNumber(index.suraOf(i).index)}:${localNumber(index.ayaOf(i))}"
+    val range = if (r.first == r.last) at(r.first) else "${at(r.first)} – ${at(r.last)}"
+    return stringResource(R.string.quran_page_n, localNumber(page)) + " · " +
+        stringResource(R.string.quran_sura_ayahs, localNumber(r.count())) + " · \u2068$range\u2069"
 }
 
 @Composable

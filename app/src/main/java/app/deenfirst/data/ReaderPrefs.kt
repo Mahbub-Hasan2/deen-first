@@ -24,8 +24,10 @@ data class ReaderSettings(
     val arabicSizeSp: Float = DEFAULT_ARABIC_SP,
     val showEnglish: Boolean = false,
     val showBengali: Boolean = true,
-    /** One Mushaf page at a time instead of ayah by ayah. */
+    /** Only the Quran, one Mushaf page at a time, instead of ayah by ayah with translations. */
     val pageView: Boolean = false,
+    /** In the page view: letters of the chosen size instead of the printed lines fitted to the screen. */
+    val largePage: Boolean = false,
     val theme: ReaderTheme = ReaderTheme.APP,
 ) {
     companion object {
@@ -45,6 +47,7 @@ class ReaderPrefs(private val context: Context) {
     private val enKey = booleanPreferencesKey("show_en")
     private val bnKey = booleanPreferencesKey("show_bn")
     private val pageKey = booleanPreferencesKey("page_view")
+    private val largeKey = booleanPreferencesKey("page_large")
     private val themeKey = stringPreferencesKey("reader_theme")
 
     val settings: Flow<ReaderSettings> = context.readerStore.data.map { p ->
@@ -55,6 +58,7 @@ class ReaderPrefs(private val context: Context) {
             showEnglish = p[enKey] ?: false,
             showBengali = p[bnKey] ?: true,
             pageView = p[pageKey] ?: false,
+            largePage = p[largeKey] ?: false,
             theme = p[themeKey]?.let { n -> ReaderTheme.entries.find { it.name == n } } ?: ReaderTheme.APP,
         )
     }
@@ -73,5 +77,6 @@ class ReaderPrefs(private val context: Context) {
     suspend fun setShowEnglish(v: Boolean) = context.readerStore.edit { it[enKey] = v }
     suspend fun setShowBengali(v: Boolean) = context.readerStore.edit { it[bnKey] = v }
     suspend fun setPageView(v: Boolean) = context.readerStore.edit { it[pageKey] = v }
+    suspend fun setLargePage(v: Boolean) = context.readerStore.edit { it[largeKey] = v }
     suspend fun setTheme(t: ReaderTheme) = context.readerStore.edit { it[themeKey] = t.name }
 }

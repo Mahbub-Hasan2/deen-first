@@ -142,7 +142,7 @@ fun TodayScreen(app: DeenFirstApp, links: TodayLinks) {
         }
         plan?.let { p -> item { PlanCard(p, links.plan) } }
         items(makeUps, key = { "m${it.id}" }) { m ->
-            CountCard(m.name, stringResource(R.string.make_up_label), m.kind, m.done, m.target, { links.makeUp(m.id) }) {
+            CountCard(app, m.name, stringResource(R.string.make_up_label), m.kind, m.done, m.target, { links.makeUp(m.id) }) {
                 scope.launch { app.lockLog.addToMakeUp(m.id, it) }
             }
         }
@@ -155,7 +155,7 @@ fun TodayScreen(app: DeenFirstApp, links: TodayLinks) {
             val note = labelText(a.label) +
                 (if (a.lockTarget) " · " + stringResource(R.string.amal_lock_badge) else "") +
                 (if (a.id in paused) " · " + stringResource(R.string.paused) else "")
-            CountCard(a.name, note, a.kind, logs[a.id] ?: 0, a.dailyTarget, { links.counter(a.id) }) {
+            CountCard(app, a.name, note, a.kind, logs[a.id] ?: 0, a.dailyTarget, { links.counter(a.id) }) {
                 scope.launch { goals.addToAmal(a, it, day) }
             }
         }
@@ -279,8 +279,9 @@ fun PlanNotes(p: ActivePlan) {
 
 /** An Amal or a make-up commitment. A counter opens in full screen when its card is tapped. */
 @Composable
-private fun CountCard(name: String, note: String, kind: AmalKind, count: Int, target: Int, onOpen: () -> Unit, onChange: (Int) -> Unit) {
+private fun CountCard(app: DeenFirstApp, name: String, note: String, kind: AmalKind, count: Int, target: Int, onOpen: () -> Unit, onChange: (Int) -> Unit) {
     val done = count >= target
+    val feel = rememberCountHaptics(app, target)
     val add = stringResource(R.string.amal_add_one)
     val remove = stringResource(R.string.amal_remove_one)
     val open = if (kind == AmalKind.COUNTER) Modifier.clickable(onClickLabel = stringResource(R.string.counter_open), onClick = onOpen)
@@ -299,7 +300,7 @@ private fun CountCard(name: String, note: String, kind: AmalKind, count: Int, ta
                 AmalKind.CHECK -> Checkbox(checked = done, onCheckedChange = null)
                 AmalKind.COUNTER -> Row(Modifier.padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                     TextButton(onClick = { onChange(-1) }, Modifier.semantics { contentDescription = remove }) { Text("−") }
-                    FilledTonalButton(onClick = { onChange(1) }, Modifier.semantics { contentDescription = add }) { Text("+" + localNumber(1)) }
+                    FilledTonalButton(onClick = { onChange(1); feel(count + 1) }, Modifier.semantics { contentDescription = add }) { Text("+" + localNumber(1)) }
                 }
             }
         }

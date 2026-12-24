@@ -233,7 +233,7 @@
     <string name="hijri_11">Dhul Qadah</string>
     <string name="hijri_12">Dhul Hijjah</string>
     <string name="settings_counter">Counter and date</string>
-    <string name="settings_vibrate">Vibrate at 33 and 100</string>
+    <string name="settings_vibrate">Vibrate lightly at every count</string>
     <string name="settings_hijri">Adjust the Hijri date (days)</string>
     <string name="settings_hijri_text">The date is calculated. Adjust it to your local moon sighting.</string>
     <string name="plan_title">Khatm plan</string>
@@ -360,8 +360,7 @@
     <string name="progress_total_days">Active days: %1$s</string>
     <string name="progress_milestone">You have read more than %1$s ayahs. Alhamdulillah.</string>
     <string name="progress_reasons">Why you opened apps, last 30 days</string>
-    <string name="reader_page_view">Page by page</string>
-    <string name="reader_page_note">Translations are shown in the ayah view. A page counts after 15 seconds, once its end is in view.</string>
+    <string name="reader_page_note">Pages and lines are as in the printed Madinah Mushaf (604 pages). Swipe to turn the page. A page counts after 15 seconds, once its end is in view.</string>
     <string name="reader_theme">Reading colours</string>
     <string name="reader_theme_app">Like the app</string>
     <string name="reader_theme_sepia">Sepia</string>
@@ -400,4 +399,29 @@
     <string name="privacy_6">Notifications and alarms are used only for reminders you set and for the app lock.</string>
     <string name="privacy_7">A backup file is made only when you ask. It is not encrypted, so keep it somewhere private.</string>
     <string name="privacy_8">You can delete everything in Settings at any time, or by removing the app.</string>
+
+    <string name="settings_vibrate_text">You can count without looking. At 33, 100 and the target it is felt more strongly.</string>
+    <string name="reader_with_translation">With translation</string>
+    <string name="reader_only_quran">Only the Quran</string>
+    <string name="reader_large_page">Larger letters (the page scrolls)</string>
+    <string name="prayer_near">Near %1$s</string>
+    <string name="prayer_other_clock">These are the local times of the chosen place. Your phone\'s clock is different. If you are somewhere else now, change the place.</string>
+    <string name="prayer_used">Method: %1$s. Asr: %2$s.</string>
+    <string name="prayer_method_usual">Usual for this country: %1$s</string>
+    <string name="prayer_methods_all">Show all methods</string>
+    <string name="prayer_methods_less">Show fewer</string>
+    <string name="method_moonsighting">Moonsighting Committee Worldwide</string>
+    <string name="method_dubai">United Arab Emirates (Dubai)</string>
+    <string name="method_kuwait">Kuwait</string>
+    <string name="method_qatar">Qatar</string>
+    <string name="method_jordan">Jordan (Ministry of Awqaf)</string>
+    <string name="method_turkey">Türkiye (Diyanet, approximate)</string>
+    <string name="method_morocco">Morocco</string>
+    <string name="method_algeria">Algeria</string>
+    <string name="method_tunisia">Tunisia</string>
+    <string name="method_singapore">Singapore</string>
+    <string name="method_malaysia">Malaysia (18° / 18°)</string>
+    <string name="method_indonesia">Indonesia (Kemenag)</string>
+    <string name="method_russia">Russia</string>
+    <string name="method_france">France (12°)</string>
 </resources>

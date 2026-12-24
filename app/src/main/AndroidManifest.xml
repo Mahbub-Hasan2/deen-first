@@ -11,6 +11,8 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <!-- The light tap felt at each count; it can be turned off in the settings. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
     <!-- Optional: approximate place, read once when the user asks, for prayer times. -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <!-- App lock: which app is in front, and showing the Deen First screen over it. -->
