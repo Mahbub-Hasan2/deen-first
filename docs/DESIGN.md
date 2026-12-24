@@ -4,20 +4,28 @@ Deen First puts the user's own Quran and Amal goals for the day before the apps 
 
 ## The door
 
-The mark of the app is a door with a pointed arch (`ui/components/Door.kt`). Light rises in it as the goals of the day are done. It appears where the order matters: on Today, on the lock screen, in the counter, in the first steps, on About and as the app icon.
+The mark of the app is a door with a pointed arch (`ui/components/Door.kt`). Light rises in it as the goals of the day are done. It appears where the order matters: on the lock screen, in the counter, in the first steps, on About and as the app icon.
 
 - It shows how far the user's own list is. It never measures worship, and no text may suggest that it does.
 - It is a shape, not calligraphy. Quran text is never used as decoration.
+
+## Today
+
+The first screen answers two questions and nothing else: when is the next prayer, and what is left of today's goals.
+
+- The top is a sky (`ui/today/Sky.kt`) that follows the calculated prayer times: night, dawn, day, afternoon and dusk. It never asks for anything.
+- Below it is one list without cards. Every goal has a ring, a name and at most one button. Only reading has a filled button.
+- A small lock beside a name means that the goal opens the chosen apps. The line under the title says it in words.
 
 ## Colours (`ui/theme/Color.kt`)
 
 | Name | Value | Used for |
 | --- | --- | --- |
-| Forest | `#123D32` | Panels, lock screen, app icon |
-| Leaf | `#1E6B50` | Actions and progress in the light theme |
-| Mint | `#A8D5B5` | Actions and progress in the dark theme, frame of the door |
-| Ivory | `#F6F7F1` | Light background |
-| Glow | `#F4E7C3` | Light in the door, next prayer |
+| Deep | `#0F3A47` | Lock screen, panels, app icon |
+| Teal | `#0B6B64` | Actions and progress in the light theme |
+| Aqua | `#8ED3C7` | Actions and progress in the dark theme, frame of the door |
+| Mist | `#F3F7F7` | Light background |
+| Glow | `#FFE7B3` | The sun, the light in the door, the next prayer |
 | Date | `#7A5420` | Waiting changes, lock goals |
 
 There is no red, also not for errors. A state is always written in words too. `ColorContrastTest` checks every pair for WCAG AA.
@@ -33,6 +41,7 @@ Lines are higher than Material's defaults, because Bengali and Arabic have signs
 ## Building a screen
 
 - `SubScreen` for every page behind the tabs, `Group` for things that belong together, `LineItem` / `SwitchRow` / `ChoiceRow` / `ValueRow` / `AdjustRow` for rows, `RowLine` between them.
+- `GoalLine` for a goal of today, `Chips` for a few short choices.
 - `MainButton` for the one main action, `SideButton` beside it, `Notice` for something worth knowing now, `Tag` for a short state, `EmptyState` for a page without anything yet, `FormSheet` for a form.
 - `Space` has the distances: 16 dp to the edge of the screen, 20 dp inside a group, 24 dp between groups, at most 640 dp wide.
 - Touch targets are at least 48 dp. A row with a switch turns as a whole.

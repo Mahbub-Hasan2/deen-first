@@ -3,13 +3,16 @@ package app.deenfirst
 
 import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
+import app.deenfirst.domain.DayPart
 import app.deenfirst.ui.theme.DarkColors
 import app.deenfirst.ui.theme.GateColors
 import app.deenfirst.ui.theme.LightColors
 import app.deenfirst.ui.theme.NightColors
 import app.deenfirst.ui.theme.Palette
 import app.deenfirst.ui.theme.SepiaColors
+import app.deenfirst.ui.theme.skyOf
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -42,8 +45,14 @@ class ColorContrastTest {
             "panel" to (c.onPrimaryContainer to c.primaryContainer),
             "side button" to (c.onSecondaryContainer to c.secondaryContainer),
             "tag" to (c.onTertiaryContainer to c.tertiaryContainer),
-            "next prayer" to (Palette.Forest to Palette.Glow),
+            "next prayer" to (Palette.Deep to Palette.Glow),
         )
+    }
+
+    @Test
+    fun whiteIsReadableOnEverySky() = DayPart.entries.forEach { part ->
+        val (top, horizon) = skyOf(part)
+        (0..10).map { lerp(top, horizon, it / 10f) }.forEach { assertTrue("$part ${ratio(Color.White, it)}", ratio(Color.White, it) >= 4.5f) }
     }
 
     @Test
@@ -51,7 +60,7 @@ class ColorContrastTest {
         mapOf(
             "control edge" to (c.outline to c.surfaceContainerLow),
             "bar" to (c.primary to c.surfaceContainerHighest),
-            "door frame" to (Palette.Mint to c.primaryContainer),
+            "door frame" to (Palette.Aqua to c.primaryContainer),
         )
     }
 }

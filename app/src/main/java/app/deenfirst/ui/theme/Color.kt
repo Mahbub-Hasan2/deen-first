@@ -5,33 +5,43 @@ import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
+import app.deenfirst.domain.DayPart
 
 /**
- * Forest, leaf and ivory, with a little date-brown for what waits or is locked.
+ * Deep water, teal and mist, with a little date-brown for what waits.
  * There is no red anywhere, also not for errors: a missed day is not a failure (PRD 7, C11).
  * Every text pair is checked for WCAG AA in ColorContrastTest.
  */
 internal object Palette {
-    val Forest = Color(0xFF123D32)
-    val Leaf = Color(0xFF1E6B50)
-    val Mint = Color(0xFFA8D5B5)
-    val Ivory = Color(0xFFF6F7F1)
-    val Ink = Color(0xFF17251F)
+    val Deep = Color(0xFF0F3A47)
+    val Teal = Color(0xFF0B6B64)
+    val Aqua = Color(0xFF8ED3C7)
+    val Mist = Color(0xFFF3F7F7)
+    val Ink = Color(0xFF12242B)
     val Date = Color(0xFF7A5420)
     /** The light in the door. */
-    val Glow = Color(0xFFF4E7C3)
+    val Glow = Color(0xFFFFE7B3)
+}
+
+/** The sky above Today: from the top of the screen to the horizon. White letters are readable on both. */
+internal fun skyOf(part: DayPart): Pair<Color, Color> = when (part) {
+    DayPart.NIGHT -> Color(0xFF0A1B2E) to Color(0xFF1C4A60)
+    DayPart.DAWN -> Color(0xFF22406B) to Color(0xFF7A6587)
+    DayPart.DAY -> Color(0xFF0F5C7C) to Color(0xFF24786F)
+    DayPart.AFTERNOON -> Color(0xFF1F5A6E) to Color(0xFF82652F)
+    DayPart.DUSK -> Color(0xFF28305E) to Color(0xFF86586A)
 }
 
 internal val LightColors: ColorScheme = lightColorScheme(
-    primary = Palette.Leaf,
+    primary = Palette.Teal,
     onPrimary = Color.White,
-    primaryContainer = Palette.Forest,
-    onPrimaryContainer = Color(0xFFEFF6EE),
-    inversePrimary = Palette.Mint,
-    secondary = Color(0xFF46645A),
+    primaryContainer = Palette.Deep,
+    onPrimaryContainer = Color(0xFFEDF6F7),
+    inversePrimary = Palette.Aqua,
+    secondary = Color(0xFF45636A),
     onSecondary = Color.White,
-    secondaryContainer = Color(0xFFDDEBDF),
-    onSecondaryContainer = Color(0xFF14382D),
+    secondaryContainer = Color(0xFFDCEDEC),
+    onSecondaryContainer = Color(0xFF0D3A40),
     tertiary = Palette.Date,
     onTertiary = Color.White,
     tertiaryContainer = Color(0xFFF3E8D3),
@@ -40,37 +50,37 @@ internal val LightColors: ColorScheme = lightColorScheme(
     onError = Color.White,
     errorContainer = Color(0xFFF3E8D3),
     onErrorContainer = Color(0xFF4A3110),
-    background = Palette.Ivory,
+    background = Palette.Mist,
     onBackground = Palette.Ink,
-    surface = Palette.Ivory,
+    surface = Palette.Mist,
     onSurface = Palette.Ink,
-    surfaceVariant = Color(0xFFE6EAE1),
-    onSurfaceVariant = Color(0xFF55625B),
-    surfaceTint = Palette.Leaf,
+    surfaceVariant = Color(0xFFE3EBEB),
+    onSurfaceVariant = Color(0xFF50626A),
+    surfaceTint = Palette.Teal,
     surfaceBright = Color.White,
-    surfaceDim = Color(0xFFDDE1D8),
+    surfaceDim = Color(0xFFD8E1E2),
     surfaceContainerLowest = Color.White,
     surfaceContainerLow = Color.White,
-    surfaceContainer = Color(0xFFFCFCF9),
+    surfaceContainer = Color(0xFFFAFCFC),
     surfaceContainerHigh = Color(0xFFFFFFFF),
-    surfaceContainerHighest = Color(0xFFE6EAE1),
-    inverseSurface = Color(0xFF26352F),
-    inverseOnSurface = Color(0xFFEFF2EA),
-    outline = Color(0xFF76837C),
-    outlineVariant = Color(0xFFDCE1D7),
-    scrim = Color(0xFF0A1512),
+    surfaceContainerHighest = Color(0xFFE3EBEB),
+    inverseSurface = Color(0xFF21343B),
+    inverseOnSurface = Color(0xFFECF2F3),
+    outline = Color(0xFF70838A),
+    outlineVariant = Color(0xFFDAE3E4),
+    scrim = Color(0xFF081217),
 )
 
 internal val DarkColors: ColorScheme = darkColorScheme(
-    primary = Palette.Mint,
-    onPrimary = Color(0xFF0C2F25),
-    primaryContainer = Color(0xFF1B4336),
-    onPrimaryContainer = Color(0xFFE6F1E7),
-    inversePrimary = Palette.Leaf,
-    secondary = Color(0xFFB4CCBF),
-    onSecondary = Color(0xFF1D352C),
-    secondaryContainer = Color(0xFF26443A),
-    onSecondaryContainer = Color(0xFFD9E9DD),
+    primary = Palette.Aqua,
+    onPrimary = Color(0xFF06302F),
+    primaryContainer = Color(0xFF164450),
+    onPrimaryContainer = Color(0xFFE2F1F3),
+    inversePrimary = Palette.Teal,
+    secondary = Color(0xFFB0CAD0),
+    onSecondary = Color(0xFF1A333A),
+    secondaryContainer = Color(0xFF1F3E46),
+    onSecondaryContainer = Color(0xFFD5E9EC),
     tertiary = Color(0xFFE2C391),
     onTertiary = Color(0xFF3D290C),
     tertiaryContainer = Color(0xFF45351B),
@@ -79,33 +89,33 @@ internal val DarkColors: ColorScheme = darkColorScheme(
     onError = Color(0xFF3D290C),
     errorContainer = Color(0xFF45351B),
     onErrorContainer = Color(0xFFF1DFC0),
-    background = Color(0xFF101D19),
-    onBackground = Color(0xFFE4EAE3),
-    surface = Color(0xFF101D19),
-    onSurface = Color(0xFFE4EAE3),
-    surfaceVariant = Color(0xFF2A3F36),
-    onSurfaceVariant = Color(0xFFABBAB1),
-    surfaceTint = Palette.Mint,
-    surfaceBright = Color(0xFF2B4238),
-    surfaceDim = Color(0xFF0C1613),
-    surfaceContainerLowest = Color(0xFF0C1613),
-    surfaceContainerLow = Color(0xFF182A23),
-    surfaceContainer = Color(0xFF152520),
-    surfaceContainerHigh = Color(0xFF1E332B),
-    surfaceContainerHighest = Color(0xFF2A3F36),
-    inverseSurface = Color(0xFFE4EAE3),
-    inverseOnSurface = Color(0xFF1B2823),
-    outline = Color(0xFF82938A),
-    outlineVariant = Color(0xFF2C4138),
+    background = Color(0xFF0C171C),
+    onBackground = Color(0xFFE1E9EB),
+    surface = Color(0xFF0C171C),
+    onSurface = Color(0xFFE1E9EB),
+    surfaceVariant = Color(0xFF263A42),
+    onSurfaceVariant = Color(0xFFA5B8BE),
+    surfaceTint = Palette.Aqua,
+    surfaceBright = Color(0xFF283F48),
+    surfaceDim = Color(0xFF081115),
+    surfaceContainerLowest = Color(0xFF081115),
+    surfaceContainerLow = Color(0xFF142329),
+    surfaceContainer = Color(0xFF112026),
+    surfaceContainerHigh = Color(0xFF1A2D34),
+    surfaceContainerHighest = Color(0xFF263A42),
+    inverseSurface = Color(0xFFE1E9EB),
+    inverseOnSurface = Color(0xFF18262C),
+    outline = Color(0xFF7D9299),
+    outlineVariant = Color(0xFF263B43),
     scrim = Color.Black,
 )
 
 /** The lock screen: the same deep green by day and by night, so that it is known at a glance. */
 internal val GateColors: ColorScheme = DarkColors.copy(
-    background = Palette.Forest, surface = Palette.Forest, onSurface = Color(0xFFF0F5EE), onBackground = Color(0xFFF0F5EE),
-    onSurfaceVariant = Color(0xFFBCD0C4), surfaceContainerLow = Color(0xFF1B4A3D), surfaceContainerHighest = Color(0xFF2C5F50),
-    outlineVariant = Color(0xFF5E8A79), outline = Color(0xFF8FB0A1),
-    secondaryContainer = Color(0xFF285B4C), onSecondaryContainer = Color(0xFFE3F0E6),
+    background = Palette.Deep, surface = Palette.Deep, onSurface = Color(0xFFEDF6F7), onBackground = Color(0xFFEDF6F7),
+    onSurfaceVariant = Color(0xFFB9D0D6), surfaceContainerLow = Color(0xFF194A58), surfaceContainerHighest = Color(0xFF2A5D6B),
+    outlineVariant = Color(0xFF56808B), outline = Color(0xFF8AB0B8),
+    secondaryContainer = Color(0xFF255663), onSecondaryContainer = Color(0xFFDFF0F3),
 )
 
 internal val SepiaColors: ColorScheme = LightColors.copy(
@@ -117,6 +127,6 @@ internal val SepiaColors: ColorScheme = LightColors.copy(
 )
 
 internal val NightColors: ColorScheme = DarkColors.copy(
-    background = Color.Black, surface = Color.Black, onBackground = Color(0xFFD3D6CF), onSurface = Color(0xFFD3D6CF),
-    surfaceContainerLow = Color(0xFF111916), surfaceContainer = Color(0xFF111916), outlineVariant = Color(0xFF223029),
+    background = Color.Black, surface = Color.Black, onBackground = Color(0xFFCFD6D8), onSurface = Color(0xFFCFD6D8),
+    surfaceContainerLow = Color(0xFF0F1719), surfaceContainer = Color(0xFF0F1719), outlineVariant = Color(0xFF1F2D32),
 )

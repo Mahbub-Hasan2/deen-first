@@ -20,8 +20,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -114,11 +114,11 @@ private fun Main(app: DeenFirstApp, themeMode: ThemeMode, open: String?, onOpene
 
     Scaffold(
         topBar = {
-            if (onTab) {
+            // Today has its own top.
+            if (onTab && current?.route != Tab.TODAY.route) {
                 TopAppBar(
                     title = {
-                        val tab = Tab.entries.find { it.route == current?.route }
-                        Text(stringResource(if (tab == null || tab == Tab.TODAY) R.string.app_name else tab.label), style = MaterialTheme.typography.headlineSmall)
+                        Text(stringResource(Tab.entries.find { it.route == current?.route }?.label ?: R.string.app_name), style = MaterialTheme.typography.headlineSmall)
                     },
                     actions = {
                         IconAction(R.drawable.ic_settings, stringResource(R.string.settings), { nav.navigate(ROUTE_SETTINGS) })
@@ -151,14 +151,18 @@ private fun Main(app: DeenFirstApp, themeMode: ThemeMode, open: String?, onOpene
         // The tabs stay between the two bars, also while they fade out and the bars are already gone.
         // Every other page looks after the edges of the screen itself.
         val bars = remember { mutableStateOf(padding) }
-        if (onTab) bars.value = padding
+        val below = remember { mutableStateOf(padding.calculateBottomPadding()) }
+        if (onTab) {
+            below.value = padding.calculateBottomPadding()
+            if (current?.route != Tab.TODAY.route) bars.value = padding
+        }
         val inTab = Modifier.padding(bars.value)
         NavHost(
             nav, startDestination = Tab.TODAY.route,
             enterTransition = { fadeIn(tween(180)) }, exitTransition = { fadeOut(tween(120)) },
         ) {
             composable(Tab.TODAY.route) {
-                Box(inTab) { TodayScreen(
+                Box(Modifier.padding(bottom = below.value)) { TodayScreen(
                     app,
                     TodayLinks(
                         read = { index -> nav.navigate("$ROUTE_READER/$index") },
@@ -168,6 +172,7 @@ private fun Main(app: DeenFirstApp, themeMode: ThemeMode, open: String?, onOpene
                         plan = { nav.navigate(ROUTE_PLAN) },
                         counter = { id -> nav.navigate("$ROUTE_COUNTER/$id") },
                         makeUp = { id -> nav.navigate("$ROUTE_MAKE_UP/$id") },
+                        settings = { nav.navigate(ROUTE_SETTINGS) },
                     ),
                 ) }
             }

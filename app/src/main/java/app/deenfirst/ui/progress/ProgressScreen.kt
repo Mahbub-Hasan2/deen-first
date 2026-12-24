@@ -26,12 +26,17 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.PrimaryTabRow
+import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -110,21 +115,38 @@ private fun Progress(app: DeenFirstApp, index: QuranIndex, onPlan: () -> Unit, o
         }
     }
 
-    LazyColumn(
-        Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = Space.edge, end = Space.edge, top = 4.dp, bottom = Space.between),
-        verticalArrangement = Arrangement.spacedBy(Space.between),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        item {
-            // After a finished Khatm the next one begins without its plan; starting over keeps the current plan.
-            KhatmCard(khatm, completed, index, reader.lastIndex, plan, onPlan, onRead) { change(Change.khatm(plan?.plan, KhatmStart.BEGINNING)) }
+    // One question at a time: how far is the Khatm, how were the days, and what is it altogether.
+    var tab by rememberSaveable { mutableIntStateOf(0) }
+    Column(Modifier.fillMaxSize()) {
+        PrimaryTabRow(selectedTabIndex = tab, divider = { HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant) }) {
+            listOf(R.string.khatm_title, R.string.progress_days_tab, R.string.progress_total).forEachIndexed { i, label ->
+                Tab(selected = tab == i, onClick = { tab = i }, text = { Text(stringResource(label), style = MaterialTheme.typography.labelLarge) })
+            }
         }
-        item { CalendarCard(app, index, LocalDate.parse(today)) }
-        item { WeekCard(week) }
-        if (amal.isNotEmpty()) item { AmalWeekCard(amal, logs, days) }
-        item { TotalsCard(app, completed) }
-        item { ReasonsCard(app, LocalDate.parse(today)) }
+        key(tab) {
+            LazyColumn(
+                Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(start = Space.edge, end = Space.edge, top = 20.dp, bottom = Space.between),
+                verticalArrangement = Arrangement.spacedBy(Space.between),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                when (tab) {
+                    0 -> item {
+                        // After a finished Khatm the next one begins without its plan; starting over keeps the current plan.
+                        KhatmCard(khatm, completed, index, reader.lastIndex, plan, onPlan, onRead) { change(Change.khatm(plan?.plan, KhatmStart.BEGINNING)) }
+                    }
+                    1 -> {
+                        item { CalendarCard(app, index, LocalDate.parse(today)) }
+                        item { WeekCard(week) }
+                        if (amal.isNotEmpty()) item { AmalWeekCard(amal, logs, days) }
+                    }
+                    else -> {
+                        item { TotalsCard(app, completed) }
+                        item { ReasonsCard(app, LocalDate.parse(today)) }
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -136,7 +158,7 @@ private fun KhatmCard(
     val read = khatm?.ayahs.orEmpty()
     var confirmRestart by remember { mutableStateOf(false) }
     val c = MaterialTheme.colorScheme
-    Group(stringResource(R.string.khatm_title), Modifier.widthIn(max = Space.maxWidth)) {
+    Group(modifier = Modifier.widthIn(max = Space.maxWidth)) {
         Column(Modifier.padding(horizontal = Space.inside, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(

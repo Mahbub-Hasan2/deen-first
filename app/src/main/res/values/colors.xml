@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Only what Android itself draws before Compose starts. The app's colours are in ui/theme/Color.kt. -->
 <resources>
-    <color name="forest">#123D32</color>
-    <color name="window">#F6F7F1</color>
+    <color name="forest">#0F3A47</color>
+    <color name="window">#F3F7F7</color>
 </resources>

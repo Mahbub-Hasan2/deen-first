@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -22,11 +23,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -42,13 +45,18 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.progressBarRangeInfo
-import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -233,5 +241,54 @@ fun FormSheet(
                 Button(onSave, Modifier.padding(start = 8.dp).heightIn(min = 48.dp), enabled = canSave) { Text(stringResource(R.string.save)) }
             }
         }
+    }
+}
+
+/** How much of a goal is done; a tick when it is. The words beside it always say the same. */
+@Composable
+fun Ring(fraction: Float, done: Boolean, modifier: Modifier = Modifier) {
+    val shown by animateFloatAsState(fraction.coerceIn(0f, 1f), tween(350), label = "ring")
+    val c = MaterialTheme.colorScheme
+    Box(
+        modifier.size(40.dp).drawBehind {
+            val line = 4.dp.toPx()
+            if (done) drawCircle(c.primary)
+            else {
+                val area = Size(size.width - line, size.height - line)
+                val start = Offset(line / 2, line / 2)
+                drawArc(c.outlineVariant, 0f, 360f, false, start, area, style = Stroke(line))
+                if (shown > 0f) drawArc(c.primary, -90f, 360f * shown, false, start, area, style = Stroke(line, cap = StrokeCap.Round))
+            }
+        },
+        contentAlignment = Alignment.Center,
+    ) { if (done) Icon(painterResource(R.drawable.ic_check), null, Modifier.size(22.dp), tint = c.onPrimary) }
+}
+
+/** A goal of today: how far it is, its name, and at most one thing to do. */
+@Composable
+fun GoalLine(
+    title: String, text: String?, fraction: Float, done: Boolean, modifier: Modifier = Modifier,
+    note: String? = null, lock: Boolean = false, action: @Composable () -> Unit = {},
+) {
+    val quiet = MaterialTheme.colorScheme.onSurfaceVariant
+    Row(modifier.fillMaxWidth().heightIn(min = 72.dp).padding(horizontal = Space.inside, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        Ring(fraction, done)
+        Column(Modifier.weight(1f).padding(horizontal = 16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(title, Modifier.weight(1f, fill = false), style = MaterialTheme.typography.titleMedium)
+                if (lock) Icon(painterResource(R.drawable.ic_lock), stringResource(R.string.amal_lock_badge), Modifier.padding(start = 6.dp).size(16.dp), tint = quiet)
+            }
+            if (text != null) Text(text, style = MaterialTheme.typography.bodyMedium, color = quiet)
+            if (note != null) Text(note, style = MaterialTheme.typography.bodySmall, color = quiet)
+        }
+        action()
+    }
+}
+
+/** A few short choices beside each other. */
+@Composable
+fun <T> Chips(choices: List<Pair<T, String>>, selected: T, modifier: Modifier = Modifier, onSelect: (T) -> Unit) {
+    FlowRow(modifier.selectableGroup().padding(horizontal = Space.inside), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        choices.forEach { (value, name) -> FilterChip(selected == value, { onSelect(value) }, { Text(name) }) }
     }
 }

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.deenfirst.ui.quran
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -58,8 +59,9 @@ private val TOP = 8.dp
 
 /** One Mushaf page at a time, turned as in a printed Quran: the next page is on the left. */
 @Composable
-fun PageReader(data: QuranData, settings: ReaderSettings, goals: GoalRepository, start: Int, onPosition: (Int) -> Unit, onToggleBookmark: (Int) -> Unit) {
+fun PageReader(data: QuranData, settings: ReaderSettings, goals: GoalRepository, start: Int, onPosition: (Int) -> Unit, onToggleBookmark: (Int) -> Unit, onlyPage: Boolean, onTap: () -> Unit) {
     val index = data.index
+    val tapLabel = stringResource(if (onlyPage) R.string.reader_menu else R.string.reader_full)
     val pager = rememberPagerState(initialPage = index.pageOf(start) - 1) { index.pageCount }
     val report by rememberUpdatedState(onPosition)
     LaunchedEffect(pager) {
@@ -78,7 +80,7 @@ fun PageReader(data: QuranData, settings: ReaderSettings, goals: GoalRepository,
             BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
                 val pageWidth = minOf(maxWidth - 24.dp, 560.dp)
                 val pageHeight = maxHeight - FOOTER - TOP
-                Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(horizontal = (maxWidth - pageWidth) / 2).padding(top = TOP)) {
+                Column(Modifier.fillMaxSize().clickable(null, null, onClickLabel = tapLabel, onClick = onTap).verticalScroll(scroll).padding(horizontal = (maxWidth - pageWidth) / 2).padding(top = TOP)) {
                     if (settings.largePage) LargePage(data, settings, p + 1) else MushafPage(data, p + 1, pageWidth, pageHeight)
                     Row(Modifier.fillMaxWidth().height(FOOTER), verticalAlignment = Alignment.CenterVertically) {
                         CompositionLocalProvider(LocalLayoutDirection provides if (isRtlUi()) LayoutDirection.Rtl else LayoutDirection.Ltr) {

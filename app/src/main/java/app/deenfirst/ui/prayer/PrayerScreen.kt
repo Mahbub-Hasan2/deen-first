@@ -120,44 +120,18 @@ fun nextPrayer(now: Instant, zone: ZoneId, s: PrayerSettings): Pair<Prayer, Inst
 }
 
 @Composable
-private fun rememberNow(): Instant {
+internal fun rememberNow(): Instant {
     var now by remember { mutableStateOf(Instant.now()) }
     LaunchedEffect(Unit) { while (true) { delay(20_000); now = Instant.now() } }
     return now
 }
 
-/** One line on the Today screen: the next prayer, or an invitation to set the place. */
-@Composable
-fun NextPrayerRow(choices: PrayerChoices?, onOpen: () -> Unit) {
-    if (choices == null) return // still loading
-    val zone = choices.zone
-    val next = choices.toSettings()?.let { nextPrayer(rememberNow(), zone, it) }
-    Surface(onClick = onOpen, color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.08f), contentColor = MaterialTheme.colorScheme.onPrimaryContainer) {
-        Row(Modifier.fillMaxWidth().heightIn(min = 60.dp).padding(horizontal = Space.inside, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text(
-                    if (next == null) stringResource(R.string.prayer_title) else stringResource(R.string.prayer_next, stringResource(nameOf(next.first))),
-                    style = MaterialTheme.typography.titleMedium,
-                )
-                if (next != null) {
-                    choices.placeName?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
-                    OtherClockNote(choices)
-                }
-            }
-            Text(
-                if (next == null) stringResource(R.string.prayer_set_place) else localTime(next.second.atZone(zone).toLocalTime()),
-                Modifier.padding(start = 12.dp), style = if (next == null) MaterialTheme.typography.labelLarge else MaterialTheme.typography.titleLarge,
-            )
-        }
-    }
-}
-
 /** Shown when the phone's clock and the place's clock differ, e.g. on a journey. */
 @Composable
-private fun OtherClockNote(c: PrayerChoices) {
+internal fun OtherClockNote(c: PrayerChoices, short: Boolean = false) {
     val now = Instant.now()
     if (c.zone.rules.getOffset(now) == ZoneId.systemDefault().rules.getOffset(now)) return
-    Text(stringResource(R.string.prayer_other_clock), Modifier.padding(top = 4.dp), style = MaterialTheme.typography.bodySmall)
+    Text(stringResource(if (short) R.string.prayer_there else R.string.prayer_other_clock), Modifier.padding(top = 4.dp), style = MaterialTheme.typography.bodySmall)
 }
 
 @Composable
@@ -238,7 +212,7 @@ private fun TimesPanel(times: Map<Prayer, Instant>, next: Pair<Prayer, Instant>?
                 val style = if (isNext) MaterialTheme.typography.titleLarge else MaterialTheme.typography.bodyLarge
                 Surface(
                     Modifier.fillMaxWidth().padding(horizontal = 8.dp), shape = MaterialTheme.shapes.medium,
-                    color = if (isNext) Palette.Glow else Color.Transparent, contentColor = if (isNext) Palette.Forest else c.onPrimaryContainer,
+                    color = if (isNext) Palette.Glow else Color.Transparent, contentColor = if (isNext) Palette.Deep else c.onPrimaryContainer,
                 ) {
                     Row(Modifier.heightIn(min = if (isNext) 56.dp else 44.dp).padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(if (isNext) stringResource(R.string.prayer_next, stringResource(nameOf(p))) else stringResource(nameOf(p)), Modifier.weight(1f), style = style)

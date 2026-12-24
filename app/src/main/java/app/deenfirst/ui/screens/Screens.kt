@@ -38,9 +38,9 @@ import app.deenfirst.data.ThemeMode
 import app.deenfirst.domain.Hijri
 import app.deenfirst.i18n.SupportedLanguages
 import app.deenfirst.ui.AdjustRow
-import app.deenfirst.ui.ChoiceRow
 import app.deenfirst.ui.SwitchRow
 import app.deenfirst.ui.components.BackButton
+import app.deenfirst.ui.components.Chips
 import app.deenfirst.ui.components.Group
 import app.deenfirst.ui.components.LineItem
 import app.deenfirst.ui.components.Note
@@ -103,20 +103,15 @@ fun SettingsScreen(
         }
 
         Group(stringResource(R.string.settings_language)) {
-            ChoiceRow(stringResource(R.string.settings_language_system), currentLang == null) { SupportedLanguages.apply(null) }
-            SupportedLanguages.all.forEach { lang ->
-                ChoiceRow(lang.nativeName, currentLang == lang.tag) { SupportedLanguages.apply(lang.tag) }
-            }
+            Chips(languageChoices(), currentLang) { SupportedLanguages.apply(it) }
         }
 
         Group(stringResource(R.string.settings_theme)) {
-            listOf(
-                ThemeMode.SYSTEM to R.string.theme_system,
-                ThemeMode.LIGHT to R.string.theme_light,
-                ThemeMode.DARK to R.string.theme_dark,
-            ).forEach { (mode, label) ->
-                ChoiceRow(stringResource(label), themeMode == mode) { scope.launch { settings.setThemeMode(mode) } }
-            }
+            Chips(
+                listOf(ThemeMode.SYSTEM to R.string.theme_system, ThemeMode.LIGHT to R.string.theme_light, ThemeMode.DARK to R.string.theme_dark)
+                    .map { (mode, name) -> mode to stringResource(name) },
+                themeMode,
+            ) { scope.launch { settings.setThemeMode(it) } }
         }
 
         Group(stringResource(R.string.settings_counter)) {
@@ -134,3 +129,8 @@ fun SettingsScreen(
         Group { LineItem(stringResource(R.string.settings_about), icon = R.drawable.ic_info, onClick = onAbout) }
     }
 }
+
+/** Every language under its own name, after the phone's language. */
+@Composable
+fun languageChoices(): List<Pair<String?, String>> =
+    listOf<Pair<String?, String>>(null to stringResource(R.string.settings_language_system)) + SupportedLanguages.all.map { it.tag to it.nativeName }

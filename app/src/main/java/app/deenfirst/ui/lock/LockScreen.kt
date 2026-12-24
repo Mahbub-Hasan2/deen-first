@@ -122,7 +122,7 @@ fun LockScreen(app: DeenFirstApp, onBack: () -> Unit) {
             Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.primaryContainer) {
                 Column(Modifier.padding(vertical = 8.dp)) {
                     LineItem(stringResource(R.string.lock_enable), Modifier.toggleable(s.enabled, role = Role.Switch) { change(Change.lock(it)) }, text = null) {
-                        Switch(checked = s.enabled, onCheckedChange = null, colors = SwitchDefaults.colors(checkedTrackColor = Palette.Mint, checkedThumbColor = Palette.Forest))
+                        Switch(checked = s.enabled, onCheckedChange = null, colors = SwitchDefaults.colors(checkedTrackColor = Palette.Aqua, checkedThumbColor = Palette.Deep))
                     }
                     Note(stringResource(R.string.lock_text), color = MaterialTheme.colorScheme.onPrimaryContainer)
                 }

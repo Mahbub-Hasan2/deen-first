@@ -50,11 +50,10 @@
 
     <string name="today_quran_title">কুরআন</string>
     <string name="today_read_now">এখন পড়ি</string>
-    <string name="today_edit_goal">লক্ষ্য বদলান</string>
+    <string name="today_edit_goal">কুরআনের লক্ষ্য বদলান</string>
     <string name="today_progress">%2$s-এর মধ্যে %1$s %3$s</string>
     <string name="today_done_all">আজকের সব লক্ষ্য পূরণ হয়েছে। আলহামদুলিল্লাহ।</string>
     <string name="today_lock_status">লকের লক্ষ্য: %2$s-এর মধ্যে %1$s পূরণ</string>
-    <string name="today_no_amal">এখনো কোনো আমল নেই। আমল ট্যাবে যোগ করুন।</string>
     <string name="unit_pages">পৃষ্ঠা</string>
     <string name="unit_ayahs">আয়াত</string>
     <string name="unit_minutes">মিনিট</string>
@@ -201,7 +200,6 @@
     <string name="every_day">প্রতিদিন</string>
     <string name="today_confirm">আমি নিয়ত অনুযায়ী পড়েছি</string>
     <string name="today_lock_card">স্ক্রিনের আগে দ্বীন: অ্যাপ লক চালু করুন</string>
-    <string name="today_lock_card_text">আগে আপনার নিজের লক্ষ্য, তারপর আপনার বাছাই করা অ্যাপ।</string>
     <string name="welcome_back">আবার স্বাগতম</string>
     <string name="welcome_back_text">আপনাকে আবার পেয়ে ভালো লাগছে। যেখানে থেমেছিলেন, সেখান থেকেই চালিয়ে যেতে পারেন।</string>
     <string name="paused">বিরতিতে</string>
@@ -424,12 +422,19 @@
 
     <string name="today_count">আজকের %2$sটি লক্ষ্যের মধ্যে %1$sটি হয়েছে</string>
     <string name="counter_of">%2$s-এর মধ্যে %1$s</string>
-    <string name="gate_remaining">আজ যা বাকি</string>
-    <string name="gate_after">এগুলো পূরণ হলে মধ্যরাত পর্যন্ত আপনার বাছাই করা অ্যাপ খোলা থাকবে; শুধু ফোকাস সময় ও দৈনিক সীমা আলাদা।</string>
     <string name="amal_yours">আপনার আমল</string>
     <string name="amal_empty">প্রতিদিন যা করতে চান তা যোগ করুন। লক্ষ্যগুলো আপনার নিজের।</string>
     <string name="about_stands_for">Deen First-এর নীতি</string>
     <string name="about_open">ওপেন সোর্স</string>
     <string name="about_contribute">Deen First তৈরিতে অংশ নিন</string>
     <string name="about_contribute_text">সমস্যা জানান, অনুবাদ করুন বা কোড উন্নত করুন।</string>
+
+    <string name="today_goals">আজকের লক্ষ্য</string>
+    <string name="prayer_in">আর %1$s ঘণ্টা %2$s মিনিট</string>
+    <string name="prayer_in_minutes">আর %1$s মিনিট</string>
+    <string name="progress_days_tab">দিনগুলো</string>
+    <string name="reader_full">শুধু পাতা দেখুন</string>
+    <string name="reader_menu">মেনু দেখান</string>
+
+    <string name="prayer_there">সেখানকার স্থানীয় সময়</string>
 </resources>

@@ -53,11 +53,10 @@
 
     <string name="today_quran_title">Quran</string>
     <string name="today_read_now">Read now</string>
-    <string name="today_edit_goal">Edit goal</string>
+    <string name="today_edit_goal">Change the Quran goal</string>
     <string name="today_progress">%1$s of %2$s %3$s</string>
     <string name="today_done_all">All of today\'s goals are done. Alhamdulillah.</string>
     <string name="today_lock_status">Lock goals: %1$s of %2$s done</string>
-    <string name="today_no_amal">No Amal yet. Add one in the Amal tab.</string>
     <string name="unit_pages">pages</string>
     <string name="unit_ayahs">ayahs</string>
     <string name="unit_minutes">minutes</string>
@@ -204,7 +203,6 @@
     <string name="every_day">Every day</string>
     <string name="today_confirm">I read with intention</string>
     <string name="today_lock_card">Deen before screen: turn on the app lock</string>
-    <string name="today_lock_card_text">Your own goals come first, then the apps you choose.</string>
     <string name="welcome_back">Welcome back</string>
     <string name="welcome_back_text">It is good to see you again. You can continue from where you stopped.</string>
     <string name="paused">Paused</string>
@@ -427,12 +425,19 @@
 
     <string name="today_count">%1$s of %2$s goals for today are done</string>
     <string name="counter_of">%1$s of %2$s</string>
-    <string name="gate_remaining">Still to do today</string>
-    <string name="gate_after">When they are done, the apps you chose stay open until midnight, except in a focus time or after a daily limit.</string>
     <string name="amal_yours">Your Amal</string>
     <string name="amal_empty">Add what you would like to do every day. The goals are your own.</string>
     <string name="about_stands_for">What Deen First stands for</string>
     <string name="about_open">Open source</string>
     <string name="about_contribute">Help build Deen First</string>
     <string name="about_contribute_text">Report a problem, translate, or improve the code.</string>
+
+    <string name="today_goals">Today\'s goals</string>
+    <string name="prayer_in">%1$s h %2$s min left</string>
+    <string name="prayer_in_minutes">%1$s min left</string>
+    <string name="progress_days_tab">Days</string>
+    <string name="reader_full">Show only the page</string>
+    <string name="reader_menu">Show the menu</string>
+
+    <string name="prayer_there">Local time there</string>
 </resources>

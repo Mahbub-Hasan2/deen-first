@@ -48,6 +48,7 @@ import app.deenfirst.i18n.SupportedLanguages
 import app.deenfirst.ui.ChoiceRow
 import app.deenfirst.ui.amal.suggestions
 import app.deenfirst.ui.components.Bar
+import app.deenfirst.ui.components.Chips
 import app.deenfirst.ui.components.Door
 import app.deenfirst.ui.components.Group
 import app.deenfirst.ui.components.LineItem
@@ -55,18 +56,19 @@ import app.deenfirst.ui.components.MainButton
 import app.deenfirst.ui.components.Note
 import app.deenfirst.ui.prayer.PlaceEditor
 import app.deenfirst.ui.quran.localNumber
+import app.deenfirst.ui.screens.languageChoices
 import app.deenfirst.ui.theme.Space
 import java.time.LocalDate
 import kotlinx.coroutines.launch
 
-private const val STEPS = 5
+private const val STEPS = 4
 
 /** What the user picked for the Quran: pages a day, or a Khatm in so many days. */
 private data class QuranChoice(val pages: Int = 0, val khatmDays: Int = 0)
 
 private val choices = listOf(QuranChoice(pages = 1), QuranChoice(pages = 2), QuranChoice(pages = 5), QuranChoice(khatmDays = 60), QuranChoice(khatmDays = 30))
 
-/** The first minute: five short steps, every one of them can be skipped (PRD 5). */
+/** The first minute: four short steps, every one of them can be skipped (PRD 5). */
 @Composable
 fun OnboardingScreen(app: DeenFirstApp) {
     var step by rememberSaveable { mutableIntStateOf(0) }
@@ -102,14 +104,14 @@ fun OnboardingScreen(app: DeenFirstApp) {
             Column(Modifier.weight(1f).widthIn(max = Space.maxWidth).align(Alignment.CenterHorizontally).imePadding().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(R.string.onboarding_step, localNumber(step + 1), localNumber(STEPS)), Modifier.padding(horizontal = 24.dp).padding(top = 16.dp), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 when (step) {
-                    0 -> LanguageStep()
-                    1 -> {
-                        Door(0.45f, Modifier.padding(start = 24.dp, top = 8.dp, bottom = 8.dp).size(84.dp, 116.dp))
+                    0 -> {
+                        Chips(languageChoices(), SupportedLanguages.current(), Modifier.padding(horizontal = 4.dp)) { SupportedLanguages.apply(it) }
+                        Door(0.45f, Modifier.padding(start = 24.dp, top = 8.dp, bottom = 8.dp).size(58.dp, 80.dp))
                         Title(R.string.tagline)
                         listOf(R.string.onboarding_promise_order, R.string.onboarding_promise_free, R.string.onboarding_promise_private, R.string.onboarding_promise_kind)
                             .forEach { LineItem(stringResource(it), Modifier.padding(horizontal = 4.dp), icon = R.drawable.ic_check) }
                     }
-                    2 -> {
+                    1 -> {
                         Title(R.string.onboarding_quran)
                         Group(modifier = Modifier.padding(horizontal = Space.edge)) { choices.forEachIndexed { i, c ->
                             val label = if (c.pages > 0) stringResource(R.string.onboarding_pages, localNumber(c.pages))
@@ -118,7 +120,7 @@ fun OnboardingScreen(app: DeenFirstApp) {
                         } }
                         Note(stringResource(R.string.onboarding_change_later))
                     }
-                    3 -> {
+                    2 -> {
                         Title(R.string.onboarding_amal)
                         Group(modifier = Modifier.padding(horizontal = Space.edge)) { names.forEachIndexed { i, name ->
                             val on = amal shr i and 1 == 1
@@ -148,16 +150,6 @@ fun OnboardingScreen(app: DeenFirstApp) {
 @Composable
 private fun Title(text: Int) =
     Text(stringResource(text), Modifier.padding(horizontal = 24.dp).padding(bottom = 4.dp).semantics { heading() }, style = MaterialTheme.typography.headlineMedium)
-
-@Composable
-private fun LanguageStep() {
-    Title(R.string.settings_language)
-    val current = SupportedLanguages.current()
-    Group(modifier = Modifier.padding(horizontal = Space.edge)) {
-        ChoiceRow(stringResource(R.string.settings_language_system), current == null) { SupportedLanguages.apply(null) }
-        SupportedLanguages.all.forEach { l -> ChoiceRow(l.nativeName, current == l.tag) { SupportedLanguages.apply(l.tag) } }
-    }
-}
 
 @Composable
 private fun PrayerStep(app: DeenFirstApp) {

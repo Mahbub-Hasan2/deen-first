@@ -51,11 +51,10 @@
 
     <string name="today_quran_title">القرآن</string>
     <string name="today_read_now">اقرأ الآن</string>
-    <string name="today_edit_goal">تعديل الهدف</string>
+    <string name="today_edit_goal">تعديل هدف القرآن</string>
     <string name="today_progress">%1$s من %2$s %3$s</string>
     <string name="today_done_all">أُنجزت جميع أهداف اليوم. الحمد لله.</string>
     <string name="today_lock_status">أهداف القفل: أُنجز %1$s من %2$s</string>
-    <string name="today_no_amal">لا توجد أعمال بعد. أضفها من تبويب الأعمال.</string>
     <string name="unit_pages">صفحات</string>
     <string name="unit_ayahs">آيات</string>
     <string name="unit_minutes">دقائق</string>
@@ -202,7 +201,6 @@
     <string name="every_day">كل يوم</string>
     <string name="today_confirm">قرأتُ كما نويت</string>
     <string name="today_lock_card">الدين قبل الشاشة: فعّل قفل التطبيقات</string>
-    <string name="today_lock_card_text">أهدافك أولًا، ثم التطبيقات التي تختارها.</string>
     <string name="welcome_back">أهلًا بعودتك</string>
     <string name="welcome_back_text">سعداء برؤيتك من جديد. يمكنك المتابعة من حيث توقفت.</string>
     <string name="paused">متوقف مؤقتًا</string>
@@ -425,12 +423,19 @@
 
     <string name="today_count">اكتمل %1$s من %2$s من أهداف اليوم</string>
     <string name="counter_of">%1$s من %2$s</string>
-    <string name="gate_remaining">ما تبقّى لليوم</string>
-    <string name="gate_after">بعد إتمامها تبقى التطبيقات التي اخترتها مفتوحة حتى منتصف الليل، إلا في وقت تركيز أو بعد حد يومي.</string>
     <string name="amal_yours">أعمالك</string>
     <string name="amal_empty">أضف ما تود فعله كل يوم. الأهداف من اختيارك.</string>
     <string name="about_stands_for">مبادئ Deen First</string>
     <string name="about_open">مفتوح المصدر</string>
     <string name="about_contribute">شارك في بناء Deen First</string>
     <string name="about_contribute_text">أبلغ عن مشكلة أو ترجم أو حسّن الشيفرة.</string>
+
+    <string name="today_goals">أهداف اليوم</string>
+    <string name="prayer_in">بقي %1$s س %2$s د</string>
+    <string name="prayer_in_minutes">بقي %1$s د</string>
+    <string name="progress_days_tab">الأيام</string>
+    <string name="reader_full">عرض الصفحة فقط</string>
+    <string name="reader_menu">إظهار القائمة</string>
+
+    <string name="prayer_there">بالتوقيت المحلي هناك</string>
 </resources>
