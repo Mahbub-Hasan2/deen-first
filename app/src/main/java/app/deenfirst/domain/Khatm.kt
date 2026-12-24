@@ -1,0 +1,29 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Pure logic for the Khatm (reading the whole Quran once), unit-tested, no Android dependency.
+package app.deenfirst.domain
+
+import app.deenfirst.content.QuranIndex
+
+/** The current Khatm. [ayahs] are the global indices read in it, in any order. */
+data class Khatm(val startedDay: String, val completedDay: String?, val ayahs: Set<Int>)
+
+object KhatmMath {
+    const val TOTAL_AYAHS = 6236
+
+    /** Rounded down, so 100 appears only when every ayah was read. */
+    fun percent(ayahsRead: Int): Int = ayahsRead * 100 / TOTAL_AYAHS
+
+    /** Progress of each juz, in order. */
+    fun juzProgress(index: QuranIndex, ayahsRead: Set<Int>): List<GoalProgress> =
+        (1..index.juzCount).map { juz ->
+            val range = index.juzRange(juz)
+            GoalProgress(range.count { it in ayahsRead }, range.count())
+        }
+
+    /**
+     * Where to continue: the first unread ayah at or after [from] (the reading position),
+     * otherwise the first one skipped earlier. Null when everything in [within] was read.
+     */
+    fun nextUnread(ayahsRead: Set<Int>, from: Int, within: IntRange = 0 until TOTAL_AYAHS): Int? =
+        within.firstOrNull { it >= from && it !in ayahsRead } ?: within.firstOrNull { it !in ayahsRead }
+}

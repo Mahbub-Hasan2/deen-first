@@ -10,11 +10,6 @@
     <string name="settings">الإعدادات</string>
     <string name="back">رجوع</string>
 
-    <string name="today_placeholder">ستظهر أهداف اليوم هنا.</string>
-    <string name="quran_placeholder">قارئ القرآن قادم قريبًا.</string>
-    <string name="amal_placeholder">ستظهر قائمة أعمالك هنا.</string>
-    <string name="progress_placeholder">سيظهر تقدّمك هنا.</string>
-
     <string name="settings_language">اللغة</string>
     <string name="settings_language_system">لغة الهاتف</string>
     <string name="settings_theme">المظهر</string>
@@ -97,4 +92,23 @@
     <string name="amal_lock_badge">هدف القفل</string>
     <string name="amal_add_one">إضافة واحد</string>
     <string name="amal_remove_one">إنقاص واحد</string>
+
+    <string name="khatm_title">الختمة</string>
+    <string name="khatm_percent">%1$s٪</string>
+    <string name="khatm_ayahs">%1$s من %2$s آية</string>
+    <string name="khatm_not_started">تبدأ ختمتك عندما تبدأ القراءة.</string>
+    <string name="khatm_started">بدأت في %1$s</string>
+    <string name="khatm_completed">اكتملت الختمة في %1$s. الحمد لله.</string>
+    <string name="khatm_completed_count">الختمات المكتملة: %1$s</string>
+    <string name="khatm_continue">متابعة الختمة</string>
+    <string name="khatm_new">بدء ختمة جديدة</string>
+    <string name="khatm_restart">البدء من جديد</string>
+    <string name="khatm_restart_title">هل تريد بدء هذه الختمة من جديد؟</string>
+    <string name="khatm_restart_text">ستبدأ الختمة الحالية من الصفر. ويبقى سجل قراءتك اليومي.</string>
+    <string name="khatm_note">تُحسب الآية بعد بقائها بضع ثوانٍ على الشاشة، بأي ترتيب. اضغط على جزء لفتحه.</string>
+    <string name="khatm_juz_progress">الجزء %1$s: %2$s من %3$s آية</string>
+    <string name="progress_week">آخر ٧ أيام</string>
+    <string name="progress_reading">الآيات: %1$s · الصفحات: %2$s · الدقائق: %3$s</string>
+    <string name="progress_amal_week">الأعمال، آخر ٧ أيام</string>
+    <string name="progress_amal_days">الأيام المكتملة: %1$s</string>
 </resources>

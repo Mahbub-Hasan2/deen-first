@@ -32,15 +32,15 @@ import app.deenfirst.ui.amal.AmalScreen
 import androidx.navigation.NavType
 import androidx.navigation.navArgument
 import app.deenfirst.data.ThemeMode
+import app.deenfirst.ui.progress.ProgressScreen
 import app.deenfirst.ui.screens.AboutScreen
-import app.deenfirst.ui.screens.PlaceholderScreen
 import app.deenfirst.ui.screens.SettingsScreen
 
-private enum class Tab(val route: String, @StringRes val label: Int, @DrawableRes val icon: Int, @StringRes val placeholder: Int) {
-    TODAY("today", R.string.tab_today, R.drawable.ic_today, R.string.today_placeholder),
-    QURAN("quran", R.string.tab_quran, R.drawable.ic_quran, R.string.quran_placeholder),
-    AMAL("amal", R.string.tab_amal, R.drawable.ic_amal, R.string.amal_placeholder),
-    PROGRESS("progress", R.string.tab_progress, R.drawable.ic_progress, R.string.progress_placeholder),
+private enum class Tab(val route: String, @StringRes val label: Int, @DrawableRes val icon: Int) {
+    TODAY("today", R.string.tab_today, R.drawable.ic_today),
+    QURAN("quran", R.string.tab_quran, R.drawable.ic_quran),
+    AMAL("amal", R.string.tab_amal, R.drawable.ic_amal),
+    PROGRESS("progress", R.string.tab_progress, R.drawable.ic_progress),
 }
 
 private const val ROUTE_SETTINGS = "settings"
@@ -102,7 +102,9 @@ fun DeenFirstRoot(app: DeenFirstApp, themeMode: ThemeMode) {
                 )
             }
             composable(Tab.AMAL.route) { AmalScreen(app.goals) }
-            composable(Tab.PROGRESS.route) { PlaceholderScreen(stringResource(Tab.PROGRESS.placeholder)) }
+            composable(Tab.PROGRESS.route) {
+                ProgressScreen(app.goals, app.quran, app.readerPrefs) { index -> nav.navigate("$ROUTE_READER/$index") }
+            }
             composable(Tab.QURAN.route) {
                 QuranHomeScreen(app.quran, app.readerPrefs) { index -> nav.navigate("$ROUTE_READER/$index") }
             }

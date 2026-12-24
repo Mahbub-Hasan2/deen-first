@@ -38,6 +38,10 @@ class QuranIndex(val metadata: QuranMetadata) {
     fun pageRange(page: Int): IntRange =
         pageStart(page) until (if (page < pageCount) pageStart(page + 1) else total)
 
+    /** Global indices of a juz. */
+    fun juzRange(juz: Int): IntRange =
+        juzStart(juz) until (if (juz < juzCount) juzStart(juz + 1) else total)
+
     private fun floorIndex(starts: IntArray, index: Int): Int {
         require(index in 0 until total) { "Index $index out of range" }
         val i = starts.binarySearch(index)
