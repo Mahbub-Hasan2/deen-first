@@ -15,9 +15,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -39,8 +37,10 @@ import app.deenfirst.content.QuranRepository
 import app.deenfirst.data.ReaderPrefs
 import app.deenfirst.data.ReaderSettings
 import app.deenfirst.ui.components.EmptyState
+import app.deenfirst.ui.components.Tabs
 import app.deenfirst.ui.theme.Palette
 import app.deenfirst.ui.theme.Space
+import app.deenfirst.ui.theme.tight
 
 @Composable
 fun QuranHomeScreen(repo: QuranRepository, prefs: ReaderPrefs, onOpen: (Int) -> Unit) {
@@ -56,12 +56,7 @@ private fun QuranHome(data: QuranData, settings: ReaderSettings, onOpen: (Int) -
     Column(Modifier.fillMaxSize()) {
         val last = settings.lastIndex
         ContinuePanel(index, last) { onOpen(if (last >= 0) last else 0) }
-        PrimaryTabRow(selectedTabIndex = tab, divider = { HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant) }) {
-            listOf(R.string.quran_tab_suras, R.string.quran_tab_juz, R.string.quran_tab_bookmarks)
-                .forEachIndexed { i, label ->
-                    Tab(selected = tab == i, onClick = { tab = i }, text = { Text(stringResource(label), style = MaterialTheme.typography.labelLarge) })
-                }
-        }
+        Tabs(listOf(R.string.quran_tab_suras, R.string.quran_tab_juz, R.string.quran_tab_bookmarks), tab) { tab = it }
         when (tab) {
             0 -> LazyColumn {
                 items(index.suras, key = { it.index }) { s ->
@@ -111,20 +106,21 @@ private fun QuranHome(data: QuranData, settings: ReaderSettings, onOpen: (Int) -
 @Composable
 private fun ContinuePanel(index: QuranIndex, last: Int, onOpen: () -> Unit) {
     Surface(onClick = onOpen, Modifier.fillMaxWidth().padding(horizontal = Space.edge).padding(top = 4.dp, bottom = 12.dp), shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.primaryContainer) {
-        Row(Modifier.padding(horizontal = Space.inside, vertical = 18.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text(
-                    if (last >= 0) stringResource(
-                        R.string.quran_continue,
-                        index.suraOf(last).let { if (isArabicUi()) it.name else it.transliteratedName },
-                        localNumber(index.ayaOf(last)),
-                    ) else stringResource(R.string.quran_start),
-                    style = MaterialTheme.typography.titleLarge,
-                )
-                if (last >= 0) Text(
-                    stringResource(R.string.quran_page_n, localNumber(index.pageOf(last))) + ", " + stringResource(R.string.quran_juz_n, localNumber(index.juzOf(last))),
-                    style = MaterialTheme.typography.bodyMedium,
-                )
+        Row(Modifier.padding(horizontal = Space.inside, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f), tight()) {
+                if (last >= 0) {
+                    val sura = index.suraOf(last)
+                    Text(stringResource(R.string.quran_continue), style = MaterialTheme.typography.bodyMedium)
+                    Text(if (isArabicUi()) sura.name else sura.transliteratedName, style = MaterialTheme.typography.headlineSmall)
+                    Text(
+                        listOf(
+                            stringResource(R.string.quran_ayah_n, localNumber(index.ayaOf(last))),
+                            stringResource(R.string.quran_page_n, localNumber(index.pageOf(last))),
+                            stringResource(R.string.quran_juz_n, localNumber(index.juzOf(last))),
+                        ).joinToString(", "),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                } else Text(stringResource(R.string.quran_start), style = MaterialTheme.typography.titleLarge)
             }
             Icon(painterResource(R.drawable.ic_quran_fill), null, Modifier.padding(start = 12.dp).size(32.dp), tint = Palette.Aqua)
         }
@@ -141,7 +137,7 @@ private fun ListRow(number: String, title: String, subtitle: String, arabic: Str
             number, Modifier.widthIn(min = 44.dp).padding(end = 12.dp), textAlign = TextAlign.Center,
             style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary,
         )
-        Column(Modifier.weight(1f)) {
+        Column(Modifier.weight(1f), tight()) {
             Text(title, style = MaterialTheme.typography.titleMedium)
             Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }

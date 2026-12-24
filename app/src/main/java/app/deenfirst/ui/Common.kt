@@ -109,6 +109,7 @@ private fun pendingText(p: PendingChange): String {
         ChangeKind.APP -> stringResource(R.string.pending_app, appName(p.change.key))
         ChangeKind.LIMIT -> stringResource(R.string.pending_limit, appName(p.change.key))
         ChangeKind.FOCUS -> stringResource(R.string.pending_focus)
+        ChangeKind.PAUSE_FIRST -> stringResource(R.string.pending_pause_first)
         ChangeKind.EMERGENCY_COUNT, ChangeKind.EMERGENCY_MINUTES -> stringResource(R.string.pending_emergency)
         ChangeKind.DELAY -> stringResource(R.string.pending_delay)
         ChangeKind.QURAN_GOAL -> stringResource(R.string.pending_goal)

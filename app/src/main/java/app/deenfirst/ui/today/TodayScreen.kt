@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilledTonalIconButton
@@ -29,6 +30,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -67,6 +69,7 @@ import app.deenfirst.ui.components.LineItem
 import app.deenfirst.ui.components.MainButton
 import app.deenfirst.ui.components.Notice
 import app.deenfirst.ui.components.RowLine
+import app.deenfirst.ui.components.SideButton
 import app.deenfirst.ui.hijriText
 import app.deenfirst.ui.localDate
 import app.deenfirst.ui.quran.localNumber
@@ -137,14 +140,16 @@ fun TodayScreen(app: DeenFirstApp, links: TodayLinks) {
     }
 
     val part = rememberDayPart(prayer)
+    val list = rememberLazyListState()
+    val moved by remember { derivedStateOf { list.canScrollBackward } }
     val counted = parts.count { it.complete }
     val date = LocalDate.parse(day)
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surfaceContainerLow) {
         Box {
-            LazyColumn(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
+            LazyColumn(Modifier.fillMaxSize(), list, horizontalAlignment = Alignment.CenterHorizontally) {
                 item { Sky(part, date, Hijri.of(date, offset)?.let { hijriText(it) }, prayer, links.prayer, links.settings) }
                 item {
-                    Column(Modifier.widthIn(max = Space.maxWidth).padding(top = 20.dp, bottom = 4.dp)) {
+                    Column(Modifier.widthIn(max = Space.maxWidth).padding(top = 14.dp, bottom = 4.dp)) {
                         Row(Modifier.padding(horizontal = Space.inside), verticalAlignment = Alignment.CenterVertically) {
                             Text(
                                 stringResource(if (allDone) R.string.today_done_all else R.string.today_goals),
@@ -203,7 +208,7 @@ fun TodayScreen(app: DeenFirstApp, links: TodayLinks) {
                 }
             }
             // The phone's clock stays readable when the list has moved up under it.
-            Spacer(Modifier.fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars).background(skyOf(part).first))
+            if (moved) Spacer(Modifier.fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars).background(skyOf(part).first))
         }
     }
 
@@ -256,7 +261,10 @@ private fun QuranLine(goal: QuranGoal, progress: GoalProgress?, isLock: Boolean,
         stringResource(R.string.today_quran_title),
         if (paused) stringResource(R.string.paused) else progress?.let { progressText(it, unitText(goal.unit)) },
         progress?.fraction ?: 0f, done, lock = isLock,
-    ) { MainButton(stringResource(R.string.today_read_now), onRead) }
+    ) {
+        // Once the goal is reached, reading on is welcome but no longer the loudest thing here.
+        if (done) SideButton(stringResource(R.string.today_read_now), onRead) else MainButton(stringResource(R.string.today_read_now), onRead)
+    }
     if (done) {
         Row(
             Modifier.fillMaxWidth().toggleable(confirmed, role = Role.Checkbox, onValueChange = onConfirm).heightIn(min = 48.dp).padding(start = 76.dp, end = Space.inside),

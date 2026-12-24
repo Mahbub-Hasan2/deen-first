@@ -70,6 +70,7 @@ import app.deenfirst.ui.components.Note
 import app.deenfirst.ui.screens.SectionTitle
 import app.deenfirst.ui.theme.ReaderColors
 import app.deenfirst.ui.theme.Space
+import app.deenfirst.ui.theme.tight
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -131,7 +132,7 @@ private fun Reader(data: QuranData, prefs: ReaderPrefs, goals: GoalRepository, s
                 val s = data.index.suraOf(position)
                 if (!onlyPage) TopAppBar(
                     title = {
-                        Column {
+                        Column(verticalArrangement = tight()) {
                             Text(if (isArabicUi()) s.name else s.transliteratedName, style = MaterialTheme.typography.titleMedium)
                             Text(
                                 stringResource(R.string.quran_page_n, localNumber(data.index.pageOf(position))) + ", " +
@@ -154,6 +155,7 @@ private fun Reader(data: QuranData, prefs: ReaderPrefs, goals: GoalRepository, s
                             selected = settings.pageView == page,
                             onClick = { scope.launch { prefs.setPageView(page) } },
                             shape = SegmentedButtonDefaults.itemShape(i, 2),
+                            border = SegmentedButtonDefaults.borderStroke(MaterialTheme.colorScheme.outlineVariant),
                         ) { Text(stringResource(name)) }
                     }
                 }

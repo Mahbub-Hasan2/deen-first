@@ -168,6 +168,41 @@ class AndroidPartsTest {
         service.destroy()
     }
 
+    /** After the goals: a pause at opening, none during use or when coming back soon, and one again later. */
+    @Test fun aShortPauseComesOnlyWhenAnAppIsOpened() {
+        runBlocking {
+            app.goals.setQuranGoal(QuranGoal(GoalUnit.AYAHS, 1))
+            app.goals.markAyahsRead(listOf(0), Day.key())
+            app.lockPrefs.setEnabled(true)
+            app.lockPrefs.setChosen("a.video", true)
+            app.lockPrefs.setPauseFirst(true)
+        }
+        val service = Robolectric.buildService(LockMonitorService::class.java).create()
+        fun quiet(): Boolean {
+            while (shadow.nextStartedActivity != null) Unit
+            repeat(20) { shadowOf(Looper.getMainLooper()).idleFor(500, TimeUnit.MILLISECONDS); Thread.sleep(20) }
+            return !gateShown()
+        }
+        bringToFront("a.maps")
+        assertTrue(quiet())
+        bringToFront("a.video")
+        var shown: Intent? = null
+        assertTrue(waitFor { shadow.nextStartedActivity?.also { shown = it } != null })
+        assertEquals("PAUSE", shown!!.getStringExtra("hold"))
+        app.openPauses.used("a.video", android.os.SystemClock.elapsedRealtime()) // what "Open" does
+        assertTrue("in use", quiet())
+        bringToFront("a.maps")
+        assertTrue(quiet())
+        bringToFront("a.video")
+        assertTrue("back soon", quiet())
+        bringToFront("a.maps")
+        assertTrue(quiet())
+        shadowOf(Looper.getMainLooper()).idleFor(11, TimeUnit.MINUTES)
+        bringToFront("a.video")
+        assertTrue(waitFor(::gateShown))
+        service.destroy()
+    }
+
     @Test fun aChangeThatWaitsHasItsOwnAlarm() = runBlocking {
         val alarms = shadowOf(app.getSystemService(AlarmManager::class.java))
         app.lockPrefs.setEnabled(true)

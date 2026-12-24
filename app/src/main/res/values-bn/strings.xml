@@ -26,7 +26,7 @@
     <string name="about_no_email_app">কোনো ইমেইল অ্যাপ পাওয়া যায়নি</string>
     <string name="about_no_browser">কোনো ব্রাউজার পাওয়া যায়নি</string>
 
-    <string name="quran_continue">চালিয়ে যান: %1$s, আয়াত %2$s</string>
+    <string name="quran_continue">পড়া চালিয়ে যান</string>
     <string name="quran_start">পড়া শুরু করুন</string>
     <string name="quran_tab_suras">সূরা</string>
     <string name="quran_tab_juz">পারা</string>
@@ -71,8 +71,8 @@
     <string name="amal_add">আমল যোগ করুন</string>
     <string name="amal_edit">আমল সম্পাদনা</string>
     <string name="amal_name">নাম</string>
-    <string name="amal_kind_counter">কাউন্টার (যেমন ১০০ বার)</string>
-    <string name="amal_kind_check">হয়েছে / হয়নি</string>
+    <string name="amal_kind_counter">গণনা</string>
+    <string name="amal_kind_check">হয়েছে বা হয়নি</string>
     <string name="amal_target">দৈনিক লক্ষ্য</string>
     <string name="amal_label">ধরন</string>
     <string name="label_fard">ফরজ</string>
@@ -150,7 +150,7 @@
     <string name="reminder_amal_text">আজকের আমলের জন্য একটি সুন্দর সময়।</string>
     <string name="reminder_prayer_title">%1$s-এর সময় হয়েছে</string>
     <string name="lock_title">অ্যাপ লক</string>
-    <string name="lock_text">আপনার বাছাই করা অ্যাপ খোলার আগে আজকের লকের লক্ষ্যগুলো আগে আসবে। সেগুলো পূরণ হলে মধ্যরাত পর্যন্ত অ্যাপগুলো খোলা থাকবে; শুধু আপনার দেওয়া ফোকাস সময় ও দৈনিক সীমা আলাদাভাবে চলবে।</string>
+    <string name="lock_text">আপনার বাছাই করা অ্যাপ খোলার আগে আজকের লকের লক্ষ্যগুলো আগে আসবে। সেগুলো পূরণ হলে মধ্যরাত পর্যন্ত অ্যাপগুলো খোলা থাকবে; শুধু আপনার দেওয়া ফোকাস সময়, দৈনিক সীমা ও ছোট্ট থামা আলাদাভাবে চলবে।</string>
     <string name="lock_enable">অ্যাপ লক চালু করুন</string>
     <string name="lock_no_goals">এখনো কোনো লকের লক্ষ্য নেই, তাই কিছুই আটকানো হবে না। কুরআন লক্ষ্য বা কোনো আমলে \"অ্যাপ লকের লক্ষ্যে গণনা হবে\" চালু করুন।</string>
     <string name="lock_access">অনুমতি</string>
@@ -350,9 +350,6 @@
     <string name="day_partial">কিছুটা</string>
     <string name="day_empty">কিছু লেখা নেই</string>
     <string name="progress_total">এ পর্যন্ত</string>
-    <string name="progress_total_ayahs">পড়া আয়াত: %1$s</string>
-    <string name="progress_total_time">পড়ার সময়: %1$s ঘণ্টা %2$s মিনিট</string>
-    <string name="progress_total_days">সক্রিয় দিন: %1$s</string>
     <string name="progress_milestone">আপনি %1$s-এর বেশি আয়াত পড়েছেন। আলহামদুলিল্লাহ।</string>
     <string name="progress_reasons">কেন অ্যাপ খুলেছেন, গত ৩০ দিন</string>
     <string name="reader_page_note">পৃষ্ঠা ও লাইন ছাপা মদিনা মুসহাফের মতোই (৬০৪ পৃষ্ঠা)। পৃষ্ঠা উল্টাতে পাশে সোয়াইপ করুন। পৃষ্ঠার শেষ অংশ দেখা গেলে ১৫ সেকেন্ড পরে সেটি পড়া হিসেবে গোনা হয়।</string>
@@ -437,4 +434,21 @@
     <string name="reader_menu">মেনু দেখান</string>
 
     <string name="prayer_there">সেখানকার স্থানীয় সময়</string>
+
+    <string name="pause_first">খোলার আগে একটু থামা</string>
+    <string name="pause_first_text">লক্ষ্য পূরণের পরও বাছাই করা অ্যাপ খুললে %1$s সেকেন্ড থামবে, যেন আরেকবার ভেবে নিতে পারেন। %2$s মিনিটের মধ্যে ফিরে এলে আবার থামাবে না।</string>
+    <string name="pause_title">একটু থামুন। %1$s কি এখন দরকার?</string>
+    <string name="pause_not_now">এখন না</string>
+    <string name="pause_open_wait">%1$s খুলুন (%2$s)</string>
+    <string name="pending_pause_first">খোলার আগে থামা বন্ধ</string>
+
+    <string name="quran_ayah_n">আয়াত %1$s</string>
+    <string name="amal_per_day">দিনে %1$s বার</string>
+    <string name="amal_once">দিনে একবার</string>
+    <string name="total_ayahs">পড়া আয়াত</string>
+    <string name="total_time">পড়ার সময়</string>
+    <string name="total_days">সক্রিয় দিন</string>
+    <string name="hours_minutes">%1$s ঘণ্টা %2$s মিনিট</string>
+    <string name="state_on">চালু</string>
+    <string name="state_off">বন্ধ</string>
 </resources>

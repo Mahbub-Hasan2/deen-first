@@ -17,6 +17,14 @@ The first screen answers two questions and nothing else: when is the next prayer
 - Below it is one list without cards. Every goal has a ring, a name and at most one button. Only reading has a filled button.
 - A small lock beside a name means that the goal opens the chosen apps. The line under the title says it in words.
 
+## The short pause
+
+Someone may switch on a pause of five seconds before their chosen apps open, also after the goals are done. It is off until they do.
+
+- It comes only when an app is opened, never during use, and not again within ten minutes.
+- "Not now" works at once and is the filled button. "Open" becomes available after the five seconds.
+- Nothing is counted or judged. The question "why" stays optional.
+
 ## Colours (`ui/theme/Color.kt`)
 
 | Name | Value | Used for |
@@ -41,6 +49,8 @@ Lines are higher than Material's defaults, because Bengali and Arabic have signs
 ## Building a screen
 
 - `SubScreen` for every page behind the tabs, `Group` for things that belong together, `LineItem` / `SwitchRow` / `ChoiceRow` / `ValueRow` / `AdjustRow` for rows, `RowLine` between them.
+- `tight()` between a name and the smaller words under it; the font itself leaves room there.
+- `Tabs` for two or three pages beside each other.
 - `GoalLine` for a goal of today, `Chips` for a few short choices.
 - `MainButton` for the one main action, `SideButton` beside it, `Notice` for something worth knowing now, `Tag` for a short state, `EmptyState` for a page without anything yet, `FormSheet` for a form.
 - `Space` has the distances: 16 dp to the edge of the screen, 20 dp inside a group, 24 dp between groups, at most 640 dp wide.

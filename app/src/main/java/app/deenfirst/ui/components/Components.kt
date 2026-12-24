@@ -36,7 +36,9 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -63,6 +65,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.deenfirst.R
 import app.deenfirst.ui.theme.Space
+import app.deenfirst.ui.theme.tight
 
 /** Things that belong together, on one surface, with their name above it. Rows inside bring their own padding. */
 @Composable
@@ -111,7 +114,7 @@ fun LineItem(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) Icon(painterResource(icon), null, Modifier.padding(end = 16.dp).size(24.dp), tint = MaterialTheme.colorScheme.primary)
-        Column(Modifier.weight(1f)) {
+        Column(Modifier.weight(1f), tight()) {
             Text(title, style = MaterialTheme.typography.bodyLarge)
             if (text != null) Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
@@ -271,9 +274,9 @@ fun GoalLine(
     note: String? = null, lock: Boolean = false, action: @Composable () -> Unit = {},
 ) {
     val quiet = MaterialTheme.colorScheme.onSurfaceVariant
-    Row(modifier.fillMaxWidth().heightIn(min = 72.dp).padding(horizontal = Space.inside, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(modifier.fillMaxWidth().heightIn(min = 68.dp).padding(horizontal = Space.inside, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         Ring(fraction, done)
-        Column(Modifier.weight(1f).padding(horizontal = 16.dp)) {
+        Column(Modifier.weight(1f).padding(horizontal = 16.dp), tight()) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(title, Modifier.weight(1f, fill = false), style = MaterialTheme.typography.titleMedium)
                 if (lock) Icon(painterResource(R.drawable.ic_lock), stringResource(R.string.amal_lock_badge), Modifier.padding(start = 6.dp).size(16.dp), tint = quiet)
@@ -282,6 +285,19 @@ fun GoalLine(
             if (note != null) Text(note, style = MaterialTheme.typography.bodySmall, color = quiet)
         }
         action()
+    }
+}
+
+/** Two or three pages beside each other. The open one differs in colour and in its line. */
+@Composable
+fun Tabs(names: List<Int>, selected: Int, onSelect: (Int) -> Unit) {
+    PrimaryTabRow(selected, divider = { HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant) }) {
+        names.forEachIndexed { i, name ->
+            Tab(
+                selected == i, { onSelect(i) }, text = { Text(stringResource(name), style = MaterialTheme.typography.labelLarge) },
+                unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }
 

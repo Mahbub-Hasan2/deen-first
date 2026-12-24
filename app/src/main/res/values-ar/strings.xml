@@ -27,7 +27,7 @@
     <string name="about_no_email_app">لم يُعثر على تطبيق بريد</string>
     <string name="about_no_browser">لم يُعثر على متصفح</string>
 
-    <string name="quran_continue">تابع: %1$s، الآية %2$s</string>
+    <string name="quran_continue">تابع القراءة</string>
     <string name="quran_start">ابدأ القراءة</string>
     <string name="quran_tab_suras">السور</string>
     <string name="quran_tab_juz">الأجزاء</string>
@@ -72,8 +72,8 @@
     <string name="amal_add">إضافة عمل</string>
     <string name="amal_edit">تعديل العمل</string>
     <string name="amal_name">الاسم</string>
-    <string name="amal_kind_counter">عدّاد (مثلًا 100 مرة)</string>
-    <string name="amal_kind_check">تم / لم يتم</string>
+    <string name="amal_kind_counter">عدّ</string>
+    <string name="amal_kind_check">تمّ أو لا</string>
     <string name="amal_target">الهدف اليومي</string>
     <string name="amal_label">النوع</string>
     <string name="label_fard">فرض</string>
@@ -151,7 +151,7 @@
     <string name="reminder_amal_text">وقت مناسب لأعمال اليوم.</string>
     <string name="reminder_prayer_title">حان وقت %1$s</string>
     <string name="lock_title">قفل التطبيقات</string>
-    <string name="lock_text">قبل فتح التطبيقات التي تختارها، تأتي أهداف القفل لليوم أولًا. وبعد إتمامها تبقى التطبيقات مفتوحة حتى منتصف الليل، إلا في وقت تركيز أو بعد حد يومي حددته.</string>
+    <string name="lock_text">قبل فتح التطبيقات التي تختارها، تأتي أهداف القفل لليوم أولًا. وبعد إتمامها تبقى التطبيقات مفتوحة حتى منتصف الليل، ولا يبقى إلا ما حددته أنت من وقت تركيز أو حد يومي أو توقف قصير.</string>
     <string name="lock_enable">استخدام قفل التطبيقات</string>
     <string name="lock_no_goals">لا يوجد هدف للقفل بعد، لذلك لن يُحجب أي تطبيق. فعّل احتساب هدف القرآن أو أحد الأعمال لقفل التطبيقات.</string>
     <string name="lock_access">الأذونات</string>
@@ -351,9 +351,6 @@
     <string name="day_partial">بعضها</string>
     <string name="day_empty">لا شيء مسجّل</string>
     <string name="progress_total">الإجمالي</string>
-    <string name="progress_total_ayahs">الآيات المقروءة: %1$s</string>
-    <string name="progress_total_time">وقت القراءة: %1$s س %2$s د</string>
-    <string name="progress_total_days">الأيام النشطة: %1$s</string>
     <string name="progress_milestone">قرأت أكثر من %1$s آية. الحمد لله.</string>
     <string name="progress_reasons">لماذا فتحت التطبيقات، آخر ٣٠ يومًا</string>
     <string name="reader_page_note">الصفحات والأسطر كما في مصحف المدينة المطبوع (٦٠٤ صفحات). اسحب لقلب الصفحة. تُحسب الصفحة بعد ١٥ ثانية إذا ظهر آخرها.</string>
@@ -438,4 +435,21 @@
     <string name="reader_menu">إظهار القائمة</string>
 
     <string name="prayer_there">بالتوقيت المحلي هناك</string>
+
+    <string name="pause_first">توقف قصير قبل الفتح</string>
+    <string name="pause_first_text">حتى بعد إتمام أهدافك، ينتظر التطبيق المختار %1$s ثوانٍ عند فتحه لتقرر من جديد. وإذا عدت خلال %2$s دقائق فلن ينتظر مرة أخرى.</string>
+    <string name="pause_title">توقف لحظة. هل تريد %1$s الآن؟</string>
+    <string name="pause_not_now">ليس الآن</string>
+    <string name="pause_open_wait">فتح %1$s (%2$s)</string>
+    <string name="pending_pause_first">إيقاف التوقف القصير</string>
+
+    <string name="quran_ayah_n">الآية %1$s</string>
+    <string name="amal_per_day">%1$s في اليوم</string>
+    <string name="amal_once">مرة في اليوم</string>
+    <string name="total_ayahs">الآيات المقروءة</string>
+    <string name="total_time">وقت القراءة</string>
+    <string name="total_days">الأيام النشطة</string>
+    <string name="hours_minutes">%1$s س %2$s د</string>
+    <string name="state_on">مفعّل</string>
+    <string name="state_off">متوقف</string>
 </resources>

@@ -26,7 +26,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -70,15 +69,18 @@ import app.deenfirst.ui.components.Group
 import app.deenfirst.ui.components.LineItem
 import app.deenfirst.ui.components.MainButton
 import app.deenfirst.ui.components.RowLine
+import app.deenfirst.ui.components.Tabs
 import app.deenfirst.ui.localDate
 import app.deenfirst.ui.quran.WithQuran
 import app.deenfirst.ui.quran.localNumber
 import app.deenfirst.ui.quran.rememberQuran
 import app.deenfirst.ui.rememberRuleChange
 import app.deenfirst.ui.theme.Space
+import app.deenfirst.ui.theme.tight
 import app.deenfirst.ui.today.PlanNotes
 import app.deenfirst.ui.today.planUnitText
 import app.deenfirst.ui.today.rememberToday
+import java.text.NumberFormat
 import java.time.LocalDate
 import java.time.format.TextStyle
 
@@ -115,14 +117,10 @@ private fun Progress(app: DeenFirstApp, index: QuranIndex, onPlan: () -> Unit, o
         }
     }
 
-    // One question at a time: how far is the Khatm, how were the days, and what is it altogether.
+    // One question at a time: how far is the Khatm, and how were the days.
     var tab by rememberSaveable { mutableIntStateOf(0) }
     Column(Modifier.fillMaxSize()) {
-        PrimaryTabRow(selectedTabIndex = tab, divider = { HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant) }) {
-            listOf(R.string.khatm_title, R.string.progress_days_tab, R.string.progress_total).forEachIndexed { i, label ->
-                Tab(selected = tab == i, onClick = { tab = i }, text = { Text(stringResource(label), style = MaterialTheme.typography.labelLarge) })
-            }
-        }
+        Tabs(listOf(R.string.khatm_title, R.string.progress_days_tab), tab) { tab = it }
         key(tab) {
             LazyColumn(
                 Modifier.fillMaxSize(),
@@ -135,12 +133,10 @@ private fun Progress(app: DeenFirstApp, index: QuranIndex, onPlan: () -> Unit, o
                         // After a finished Khatm the next one begins without its plan; starting over keeps the current plan.
                         KhatmCard(khatm, completed, index, reader.lastIndex, plan, onPlan, onRead) { change(Change.khatm(plan?.plan, KhatmStart.BEGINNING)) }
                     }
-                    1 -> {
+                    else -> {
                         item { CalendarCard(app, index, LocalDate.parse(today)) }
                         item { WeekCard(week) }
                         if (amal.isNotEmpty()) item { AmalWeekCard(amal, logs, days) }
-                    }
-                    else -> {
                         item { TotalsCard(app, completed) }
                         item { ReasonsCard(app, LocalDate.parse(today)) }
                     }
@@ -162,10 +158,10 @@ private fun KhatmCard(
         Column(Modifier.padding(horizontal = Space.inside, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    stringResource(R.string.khatm_percent, localNumber(KhatmMath.percent(read.size))), Modifier.padding(end = 16.dp),
+                    stringResource(R.string.khatm_percent, khatmPercent(read.size)), Modifier.padding(end = 16.dp),
                     style = MaterialTheme.typography.displaySmall, color = c.primary,
                 )
-                Column(Modifier.weight(1f)) {
+                Column(Modifier.weight(1f), tight()) {
                     Text(stringResource(R.string.khatm_ayahs, localNumber(read.size), localNumber(KhatmMath.TOTAL_AYAHS)), style = MaterialTheme.typography.titleMedium)
                     Text(
                         when {
@@ -226,6 +222,15 @@ private fun KhatmCard(
             dismissButton = { TextButton(onClick = { confirmRestart = false }) { Text(stringResource(R.string.cancel)) } },
         )
     }
+}
+
+/** The first pages count too: below ten percent it is said to a tenth, so that nobody who has begun sees a zero. */
+@Composable
+private fun khatmPercent(read: Int): String {
+    val percent = KhatmMath.percent(read)
+    if (read == 0 || percent >= 10) return localNumber(percent)
+    val tenths = (read * 1_000 / KhatmMath.TOTAL_AYAHS).coerceAtLeast(1)
+    return NumberFormat.getInstance(LocalConfiguration.current.locales[0]).apply { maximumFractionDigits = 1 }.format(tenths / 10.0)
 }
 
 /** The 30 juz; each cell fills up as it is read. Tapping one opens its first unread ayah. */

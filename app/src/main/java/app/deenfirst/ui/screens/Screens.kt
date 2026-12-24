@@ -95,11 +95,16 @@ fun SettingsScreen(
     val currentLang = SupportedLanguages.current()
     SubScreen(stringResource(R.string.settings), onBack) {
         Group {
-            LineItem(stringResource(R.string.lock_title), icon = R.drawable.ic_lock, onClick = onLock)
+            val lock by app.lockPrefs.settings.collectAsStateWithLifecycle(null)
+            val prayer by app.prayerPrefs.choices.collectAsStateWithLifecycle(null)
+            LineItem(
+                stringResource(R.string.lock_title), icon = R.drawable.ic_lock, onClick = onLock,
+                text = lock?.let { stringResource(if (it.enabled) R.string.state_on else R.string.state_off) },
+            )
             RowLine()
             LineItem(stringResource(R.string.reminders_title), icon = R.drawable.ic_bell, onClick = onReminders)
             RowLine()
-            LineItem(stringResource(R.string.prayer_title), icon = R.drawable.ic_clock, onClick = onPrayer)
+            LineItem(stringResource(R.string.prayer_title), text = prayer?.placeName, icon = R.drawable.ic_clock, onClick = onPrayer)
         }
 
         Group(stringResource(R.string.settings_language)) {

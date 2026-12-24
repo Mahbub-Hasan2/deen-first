@@ -1,8 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.deenfirst.ui.lock
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -90,6 +94,7 @@ fun GateScreen(
     onEmergency: (MakeUpChoice) -> Unit,
     onHome: () -> Unit,
 ) {
+    if (hold == Hold.PAUSE) return PauseScreen(appName, reason, onReason, onContinue, onHome)
     val day = rememberToday()
     val status by app.lockStatus.today.collectAsStateWithLifecycle(null)
     val settings by app.lockPrefs.settings.collectAsStateWithLifecycle(null)
@@ -152,6 +157,35 @@ fun GateScreen(
     val s = settings
     if (emergency && s != null) {
         EmergencyDialog(app, s, onDismiss = { emergency = false }, onConfirm = { emergency = false; onEmergency(it) })
+    }
+}
+
+/** A few quiet seconds in which light fills the door. Leaving is possible at once; nothing here counts or judges. */
+@Composable
+private fun PauseScreen(appName: String, reason: OpenReason?, onReason: (OpenReason) -> Unit, onContinue: () -> Unit, onHome: () -> Unit) {
+    val light = remember { Animatable(0f) }
+    LaunchedEffect(Unit) { light.animateTo(1f, tween(LockRules.PAUSE_SECONDS * 1_000, easing = LinearEasing)) }
+    val wait = countdown(LockRules.PAUSE_SECONDS)
+    Surface(Modifier.fillMaxSize()) {
+        // In the middle of the screen; scrolls when the letters are large.
+        BoxWithConstraints(Modifier.safeDrawingPadding().fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+            Column(
+                Modifier.verticalScroll(rememberScrollState()).widthIn(max = 480.dp).fillMaxWidth().heightIn(min = maxHeight).padding(horizontal = 24.dp, vertical = 20.dp),
+                verticalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterVertically),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Door(light.value, Modifier.size(116.dp, 160.dp), frame = Palette.Aqua, light = Palette.Glow, line = 3.dp)
+                Text(
+                    stringResource(R.string.pause_title, appName), Modifier.padding(vertical = 12.dp).semantics { heading() },
+                    style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center,
+                )
+                MainButton(stringResource(R.string.pause_not_now), onHome, Modifier.fillMaxWidth())
+                TextButton(enabled = wait == 0, onClick = onContinue, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                    Text(if (wait > 0) stringResource(R.string.pause_open_wait, appName, localNumber(wait)) else stringResource(R.string.gate_open, appName))
+                }
+                ReasonPicker(reason, onReason)
+            }
+        }
     }
 }
 

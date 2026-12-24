@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -47,27 +48,28 @@ import app.deenfirst.data.ChangeKind
 import app.deenfirst.data.db.AmalEntity
 import app.deenfirst.data.db.AmalKind
 import app.deenfirst.data.db.AmalLabel
-import app.deenfirst.ui.ChoiceRow
 import app.deenfirst.ui.PauseRow
 import app.deenfirst.ui.PendingCard
 import app.deenfirst.ui.SwitchRow
 import app.deenfirst.ui.TimeDialog
 import app.deenfirst.ui.ValueRow
+import app.deenfirst.ui.components.Chips
 import app.deenfirst.ui.components.EmptyState
 import app.deenfirst.ui.components.FormSheet
 import app.deenfirst.ui.components.Group
-import app.deenfirst.ui.components.LineItem
 import app.deenfirst.ui.components.LockTag
 import app.deenfirst.ui.components.MainButton
 import app.deenfirst.ui.components.Note
 import app.deenfirst.ui.components.PausedTag
 import app.deenfirst.ui.components.RowLine
+import app.deenfirst.ui.components.SideButton
 import app.deenfirst.ui.digits
 import app.deenfirst.ui.localTime
 import app.deenfirst.ui.quran.localNumber
 import app.deenfirst.ui.rememberRuleChange
 import app.deenfirst.ui.screens.SectionTitle
 import app.deenfirst.ui.theme.Space
+import app.deenfirst.ui.theme.tight
 import app.deenfirst.ui.today.rememberToday
 import java.time.LocalDate
 import java.time.LocalTime
@@ -103,6 +105,8 @@ fun AmalScreen(app: DeenFirstApp) {
 
     val add = { editing = AmalEntity(name = "", kind = AmalKind.COUNTER, dailyTarget = 33, sortOrder = amal.size) }
 
+    val names = suggestions.associate { it.name to stringResource(it.name) }
+
     LazyColumn(
         Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = Space.edge, end = Space.edge, top = 4.dp, bottom = Space.between),
@@ -119,16 +123,20 @@ fun AmalScreen(app: DeenFirstApp) {
                         key(a.id) { AmalRow(a, a.id in paused) { editing = a } }
                     }
                 }
-                if (amal.isNotEmpty()) MainButton(stringResource(R.string.amal_add), add, Modifier.fillMaxWidth())
+                if (amal.isNotEmpty()) SideButton(stringResource(R.string.amal_add), add, Modifier.fillMaxWidth())
             }
         }
-        item {
+        // Only what is not on the list yet.
+        val more = suggestions.filter { s -> amal.none { it.name == names[s.name] } }
+        if (more.isNotEmpty()) item {
             Group(stringResource(R.string.amal_suggestions), Modifier.widthIn(max = Space.maxWidth)) {
-                suggestions.forEachIndexed { i, s ->
-                    if (i > 0) RowLine()
-                    val name = stringResource(s.name)
-                    LineItem(name, onClick = { editing = AmalEntity(name = name, kind = s.kind, dailyTarget = s.target, sortOrder = amal.size) }) {
-                        Icon(painterResource(R.drawable.ic_add), null, tint = MaterialTheme.colorScheme.primary)
+                FlowRow(Modifier.padding(horizontal = Space.inside), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    more.forEach { s ->
+                        val name = names.getValue(s.name)
+                        AssistChip(
+                            { editing = AmalEntity(name = name, kind = s.kind, dailyTarget = s.target, sortOrder = amal.size) }, { Text(name) },
+                            leadingIcon = { Icon(painterResource(R.drawable.ic_add), null, Modifier.size(18.dp)) },
+                        )
                     }
                 }
             }
@@ -155,18 +163,21 @@ private fun AmalRow(a: AmalEntity, paused: Boolean, onEdit: () -> Unit) {
             .heightIn(min = 64.dp).padding(horizontal = Space.inside, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(Modifier.weight(1f), tight()) {
             Text(a.name, style = MaterialTheme.typography.titleMedium)
             Text(
-                labelText(a.label) + (a.reminderMinute?.let { ", " + localTime(LocalTime.ofSecondOfDay(it * 60L)) } ?: ""),
+                listOfNotNull(
+                    if (a.kind == AmalKind.COUNTER) stringResource(R.string.amal_per_day, localNumber(a.dailyTarget)) else stringResource(R.string.amal_once),
+                    if (a.label == AmalLabel.PERSONAL) null else labelText(a.label),
+                    a.reminderMinute?.let { localTime(LocalTime.ofSecondOfDay(it * 60L)) },
+                ).joinToString(", "),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            if (a.lockTarget || paused) FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            if (a.lockTarget || paused) FlowRow(Modifier.padding(top = 9.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 if (a.lockTarget) LockTag()
                 if (paused) PausedTag()
             }
         }
-        if (a.kind == AmalKind.COUNTER) Text(localNumber(a.dailyTarget), Modifier.padding(horizontal = 12.dp), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
         Icon(painterResource(R.drawable.ic_edit), null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
@@ -201,9 +212,7 @@ private fun AmalDialog(
     ) {
         val field = Modifier.fillMaxWidth().padding(horizontal = Space.inside, vertical = 6.dp)
         OutlinedTextField(name, { name = it.take(60) }, field, label = { Text(stringResource(R.string.amal_name)) }, singleLine = true)
-        listOf(AmalKind.COUNTER to R.string.amal_kind_counter, AmalKind.CHECK to R.string.amal_kind_check).forEach { (k, l) ->
-            ChoiceRow(stringResource(l), kind == k) { kind = k }
-        }
+        Chips(listOf(AmalKind.COUNTER to stringResource(R.string.amal_kind_counter), AmalKind.CHECK to stringResource(R.string.amal_kind_check)), kind) { kind = it }
         if (kind == AmalKind.COUNTER) {
             OutlinedTextField(
                 target, { target = digits(it).take(5) }, field,
@@ -222,8 +231,8 @@ private fun AmalDialog(
             ValueRow(stringResource(R.string.reminders_time), localTime(LocalTime.ofSecondOfDay(m * 60L))) { editTime = true }
         }
         SectionTitle(stringResource(R.string.amal_label))
-        AmalLabel.entries.forEach { ChoiceRow(labelText(it), label == it) { label = it } }
-        Note(stringResource(R.string.amal_label_note))
+        Chips(AmalLabel.entries.map { it to labelText(it) }, label) { label = it }
+        if (label != AmalLabel.PERSONAL) Note(stringResource(R.string.amal_label_note))
         if (initial.id != 0L) { RowLine(); PauseRow(paused, onPause) }
     }
     if (editTime) {

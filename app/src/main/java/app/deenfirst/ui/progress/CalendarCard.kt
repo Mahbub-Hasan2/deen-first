@@ -45,6 +45,8 @@ import app.deenfirst.domain.GoalProgress
 import app.deenfirst.domain.QuranGoal
 import app.deenfirst.ui.components.Group
 import app.deenfirst.ui.components.IconAction
+import app.deenfirst.ui.components.LineItem
+import app.deenfirst.ui.components.Note
 import app.deenfirst.ui.localDate
 import app.deenfirst.ui.lock.reasonText
 import app.deenfirst.ui.quran.localNumber
@@ -173,15 +175,11 @@ fun TotalsCard(app: DeenFirstApp, completedKhatms: Int) {
     if (ayahs == 0 && active.isEmpty()) return
     val milestone = listOf(6236, 3000, 1000, 500, 100).find { ayahs >= it }
     Group(stringResource(R.string.progress_total), Modifier.widthIn(max = Space.maxWidth)) {
-        Column(Modifier.padding(horizontal = Space.inside, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(stringResource(R.string.progress_total_ayahs, localNumber(ayahs)))
-            Text(stringResource(R.string.progress_total_time, localNumber(seconds / 3600), localNumber(seconds / 60 % 60)))
-            Text(stringResource(R.string.progress_total_days, localNumber(active.size)))
-            if (completedKhatms > 0) Text(stringResource(R.string.khatm_completed_count, localNumber(completedKhatms)))
-            if (milestone != null) {
-                Text(stringResource(R.string.progress_milestone, localNumber(milestone)), Modifier.padding(top = 8.dp), color = MaterialTheme.colorScheme.primary)
-            }
-        }
+        LineItem(stringResource(R.string.total_ayahs), value = localNumber(ayahs))
+        LineItem(stringResource(R.string.total_time), value = stringResource(R.string.hours_minutes, localNumber(seconds / 3600), localNumber(seconds / 60 % 60)))
+        LineItem(stringResource(R.string.total_days), value = localNumber(active.size))
+        if (completedKhatms > 0) Note(stringResource(R.string.khatm_completed_count, localNumber(completedKhatms)))
+        if (milestone != null) Note(stringResource(R.string.progress_milestone, localNumber(milestone)), color = MaterialTheme.colorScheme.primary)
     }
 }
 

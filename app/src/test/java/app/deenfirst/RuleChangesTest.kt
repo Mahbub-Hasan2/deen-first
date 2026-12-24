@@ -85,6 +85,16 @@ class RuleChangesTest {
         assertTrue(rules.pending.first().isEmpty())
     }
 
+    @Test fun theShortPauseComesAtOnceAndLeavesLater() = runBlocking {
+        strict()
+        assertNull(rules.request(Change.pauseFirst(true), now))
+        assertTrue(lock.settings.first().pauseFirst)
+        assertNotNull(rules.request(Change.pauseFirst(false), now))
+        assertTrue(lock.settings.first().pauseFirst)
+        rules.applyDue(now.plusHours(1))
+        assertFalse(lock.settings.first().pauseFirst)
+    }
+
     @Test fun aWaitingChangeCanBeCancelled() = runBlocking {
         strict()
         rules.request(Change.lock(false), now)

@@ -2,11 +2,9 @@
 package app.deenfirst.ui.today
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -43,8 +41,8 @@ import app.deenfirst.ui.prayer.rememberNow
 import app.deenfirst.ui.quran.localNumber
 import app.deenfirst.ui.theme.DarkTop
 import app.deenfirst.ui.theme.Palette
-import app.deenfirst.ui.theme.Space
 import app.deenfirst.ui.theme.skyOf
+import app.deenfirst.ui.theme.tight
 import java.time.Duration
 import java.time.LocalDate
 import java.time.ZoneId
@@ -69,14 +67,14 @@ fun Sky(part: DayPart, date: LocalDate, hijri: String?, choices: PrayerChoices?,
                 drawRect(Brush.verticalGradient(listOf(top, horizon)))
                 val x = size.width * (if (rtl) 0.17f else 0.83f)
                 val y = size.height * heightOf(part)
-                val r = 26.dp.toPx()
+                val r = 22.dp.toPx()
                 val light = if (part == DayPart.NIGHT) Color(0xFFDDE9F2) else Palette.Glow
                 drawCircle(Brush.radialGradient(listOf(light.copy(alpha = 0.28f), Color.Transparent), Offset(x, y), r * 3.2f), r * 3.2f, Offset(x, y))
                 drawCircle(light, r, Offset(x, y))
-            }.statusBarsPadding().padding(bottom = Space.between),
+            }.statusBarsPadding().padding(bottom = 12.dp),
         ) {
-            Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 8.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
+            Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 8.dp, top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f), tight()) {
                     Text(localDay(date), style = MaterialTheme.typography.titleMedium)
                     if (hijri != null) Text(hijri, style = MaterialTheme.typography.bodyMedium)
                 }
@@ -84,13 +82,13 @@ fun Sky(part: DayPart, date: LocalDate, hijri: String?, choices: PrayerChoices?,
             }
             // The space at the end belongs to the sun and the moon.
             Column(
-                Modifier.fillMaxWidth(0.70f).padding(top = 20.dp).clip(MaterialTheme.shapes.medium)
-                    .clickable(role = Role.Button, onClick = onPrayer).heightIn(min = 104.dp).padding(horizontal = 24.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.Center,
+                Modifier.fillMaxWidth(0.70f).padding(top = 4.dp).clip(MaterialTheme.shapes.medium)
+                    .clickable(role = Role.Button, onClick = onPrayer).padding(horizontal = 24.dp, vertical = 8.dp),
+                verticalArrangement = tight(),
             ) {
                 if (next != null) {
                     Text(stringResource(R.string.prayer_next, stringResource(nameOf(next.first))), style = MaterialTheme.typography.titleMedium)
-                    Text(localTime(next.second.atZone(zone).toLocalTime()), style = MaterialTheme.typography.displaySmall)
+                    Text(localTime(next.second.atZone(zone).toLocalTime()), style = MaterialTheme.typography.headlineLarge)
                     val minutes = (Duration.between(now, next.second).seconds + 59) / 60
                     val left = if (minutes >= 60) stringResource(R.string.prayer_in, localNumber((minutes / 60).toInt()), localNumber((minutes % 60).toInt()))
                     else stringResource(R.string.prayer_in_minutes, localNumber(minutes.toInt()))

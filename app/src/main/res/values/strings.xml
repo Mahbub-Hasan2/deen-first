@@ -29,7 +29,7 @@
     <string name="about_no_email_app">No email app found</string>
     <string name="about_no_browser">No browser found</string>
 
-    <string name="quran_continue">Continue: %1$s, ayah %2$s</string>
+    <string name="quran_continue">Continue reading</string>
     <string name="quran_start">Start reading</string>
     <string name="quran_tab_suras">Suras</string>
     <string name="quran_tab_juz">Juz</string>
@@ -74,8 +74,8 @@
     <string name="amal_add">Add Amal</string>
     <string name="amal_edit">Edit Amal</string>
     <string name="amal_name">Name</string>
-    <string name="amal_kind_counter">Counter (e.g. 100 times)</string>
-    <string name="amal_kind_check">Done / not done</string>
+    <string name="amal_kind_counter">Count</string>
+    <string name="amal_kind_check">Done or not</string>
     <string name="amal_target">Daily target</string>
     <string name="amal_label">Type</string>
     <string name="label_fard">Obligatory (Fard)</string>
@@ -153,7 +153,7 @@
     <string name="reminder_amal_text">A good moment for today\'s Amal.</string>
     <string name="reminder_prayer_title">It is time for %1$s</string>
     <string name="lock_title">App lock</string>
-    <string name="lock_text">Before the apps you choose open, your lock goals for today come first. After they are done, the apps stay open until midnight, except in a focus time or after a daily limit you set.</string>
+    <string name="lock_text">Before the apps you choose open, your lock goals for today come first. After they are done, the apps stay open until midnight. Only a focus time, a daily limit or a short pause you set still applies.</string>
     <string name="lock_enable">Use the app lock</string>
     <string name="lock_no_goals">You have no lock goal yet, so nothing is held back. Turn on \"Counts for the app lock\" for the Quran goal or an Amal.</string>
     <string name="lock_access">Permissions</string>
@@ -353,9 +353,6 @@
     <string name="day_partial">Some</string>
     <string name="day_empty">Nothing recorded</string>
     <string name="progress_total">Altogether</string>
-    <string name="progress_total_ayahs">Ayahs read: %1$s</string>
-    <string name="progress_total_time">Reading time: %1$s h %2$s min</string>
-    <string name="progress_total_days">Active days: %1$s</string>
     <string name="progress_milestone">You have read more than %1$s ayahs. Alhamdulillah.</string>
     <string name="progress_reasons">Why you opened apps, last 30 days</string>
     <string name="reader_page_note">Pages and lines are as in the printed Madinah Mushaf (604 pages). Swipe to turn the page. A page counts after 15 seconds, once its end is in view.</string>
@@ -440,4 +437,21 @@
     <string name="reader_menu">Show the menu</string>
 
     <string name="prayer_there">Local time there</string>
+
+    <string name="pause_first">A short pause before opening</string>
+    <string name="pause_first_text">Even after your goals are done, a chosen app waits %1$s seconds when you open it, so you can decide again. If you come back within %2$s minutes, it does not wait again.</string>
+    <string name="pause_title">Pause for a moment. Do you want %1$s now?</string>
+    <string name="pause_not_now">Not now</string>
+    <string name="pause_open_wait">Open %1$s (%2$s)</string>
+    <string name="pending_pause_first">The short pause off</string>
+
+    <string name="quran_ayah_n">Ayah %1$s</string>
+    <string name="amal_per_day">%1$s a day</string>
+    <string name="amal_once">Once a day</string>
+    <string name="total_ayahs">Ayahs read</string>
+    <string name="total_time">Reading time</string>
+    <string name="total_days">Active days</string>
+    <string name="hours_minutes">%1$s h %2$s min</string>
+    <string name="state_on">On</string>
+    <string name="state_off">Off</string>
 </resources>

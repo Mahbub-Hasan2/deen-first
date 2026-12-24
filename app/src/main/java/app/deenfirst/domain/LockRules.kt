@@ -67,13 +67,15 @@ data class LockSettings(
     /** Optional daily minutes per app (C15). */
     val limits: Map<String, Int> = emptyMap(),
     val focus: List<FocusTime> = emptyList(),
+    /** A few quiet seconds whenever a chosen app is opened, also after the goals are done. */
+    val pauseFirst: Boolean = false,
 ) {
     /** Softer rules wait first in Balanced and Strict (C40, C45). Without chosen apps the lock holds nothing. */
     val loosensLater: Boolean get() = enabled && packages.isNotEmpty() && mode != LockMode.GENTLE
 }
 
 /** Why a chosen app is held back. */
-enum class Hold { GOALS, FOCUS, LIMIT }
+enum class Hold { GOALS, FOCUS, LIMIT, PAUSE }
 
 /** What was already used today. [overdue]: a make-up Amal of an earlier day is still open (C36). */
 data class LockDay(val opens: Int = 0, val emergencies: Int = 0, val overdue: Boolean = false)
@@ -90,6 +92,12 @@ object LockRules {
     const val EMERGENCY_WAIT_SECONDS = 10
     const val BALANCED_OPENS = 2
     const val WARNING_MILLIS = 30_000L
+
+    /** Long enough to notice the habit, short enough not to annoy. */
+    const val PAUSE_SECONDS = 5
+
+    /** Someone who comes back within this time is not asked again. */
+    const val PAUSE_REST_MILLIS = 10 * 60_000L
 
     /** "Open anyway" opens this one app for a while, so the screen does not return at every short switch. */
     const val PASS_MILLIS = 15 * 60_000L
@@ -109,6 +117,10 @@ object LockRules {
         if (emergencyActive(s, millis) || passActive(app, s, millis)) return null
         return reason(app, s, status, now, usedSeconds)
     }
+
+    /** Whether opening [app] begins with a short pause, when nothing else holds it back. */
+    fun pausesFirst(app: String, s: LockSettings, status: LockStatus?, now: Long, never: Set<String>): Boolean =
+        s.enabled && s.pauseFirst && app in s.packages && app !in never && status != null && openUntil(app, s, now) == null
 
     /** What would hold [app] back if no unlock were running. */
     fun reason(app: String, s: LockSettings, status: LockStatus?, now: ZonedDateTime, usedSeconds: Int): Hold? = when {
