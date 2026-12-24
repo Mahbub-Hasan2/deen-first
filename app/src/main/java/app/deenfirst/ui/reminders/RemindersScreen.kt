@@ -12,17 +12,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TimeInput
-import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -38,15 +34,19 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.deenfirst.DeenFirstApp
 import app.deenfirst.R
+import app.deenfirst.domain.Prayer
 import app.deenfirst.domain.ReminderSettings
+import app.deenfirst.ui.SwitchRow
+import app.deenfirst.ui.TimeDialog
 import app.deenfirst.ui.localTime
+import app.deenfirst.ui.prayer.nameOf
 import app.deenfirst.ui.rememberOnResume
 import app.deenfirst.ui.screens.SubScreen
 import app.deenfirst.ui.screens.openSettings
 import java.time.LocalTime
 import kotlinx.coroutines.launch
 
-private enum class Editing { QURAN, AMAL }
+private enum class Editing { QURAN, AMAL, KHATM }
 
 @Composable
 fun RemindersScreen(app: DeenFirstApp, onBack: () -> Unit, onPrayer: () -> Unit) {
@@ -62,14 +62,13 @@ fun RemindersScreen(app: DeenFirstApp, onBack: () -> Unit, onPrayer: () -> Unit)
 
     fun save(s: ReminderSettings) {
         scope.launch { app.reminderPrefs.set(s); app.reminders.reschedule() }
-        val any = s.quranOn || s.amalOn || s.prayersOn
-        if (any && !allowed && !asked && Build.VERSION.SDK_INT >= 33) ask.launch(Manifest.permission.POST_NOTIFICATIONS)
+        if (s.anyOn && !allowed && !asked && Build.VERSION.SDK_INT >= 33) ask.launch(Manifest.permission.POST_NOTIFICATIONS)
     }
 
     SubScreen(stringResource(R.string.reminders_title), onBack) {
         val s = settings ?: return@SubScreen
         Text(stringResource(R.string.reminders_text), style = MaterialTheme.typography.bodyMedium)
-        if ((s.quranOn || s.amalOn || s.prayersOn) && !allowed) {
+        if (s.anyOn && !allowed) {
             Card(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
                 Column(Modifier.padding(16.dp)) {
                     Text(stringResource(R.string.reminders_blocked))
@@ -83,20 +82,40 @@ fun RemindersScreen(app: DeenFirstApp, onBack: () -> Unit, onPrayer: () -> Unit)
         }
         ReminderRow(stringResource(R.string.today_quran_title), s.quranOn, s.quranMinute, { editing = Editing.QURAN }) { save(s.copy(quranOn = it)) }
         ReminderRow(stringResource(R.string.tab_amal), s.amalOn, s.amalMinute, { editing = Editing.AMAL }) { save(s.copy(amalOn = it)) }
+        ReminderRow(stringResource(R.string.khatm_title), s.khatmOn, s.khatmMinute, { editing = Editing.KHATM }) { save(s.copy(khatmOn = it)) }
+        Text(stringResource(R.string.reminders_amal_each), style = MaterialTheme.typography.bodySmall)
         ReminderRow(stringResource(R.string.reminders_prayers), s.prayersOn, null, {}) { save(s.copy(prayersOn = it)) }
+        if (s.prayersOn) {
+            Prayer.entries.filter { it != Prayer.SUNRISE }.forEach { p ->
+                SwitchRow(stringResource(nameOf(p)), p !in s.mutedPrayers) { on ->
+                    save(s.copy(mutedPrayers = if (on) s.mutedPrayers - p else s.mutedPrayers + p))
+                }
+            }
+        }
         if (s.prayersOn && prayer != null && prayer?.toSettings() == null) {
             Text(stringResource(R.string.prayer_place_needed), style = MaterialTheme.typography.bodyMedium)
             OutlinedButton(onClick = onPrayer) { Text(stringResource(R.string.prayer_set_place)) }
         }
-        if ((s.quranOn || s.amalOn || s.prayersOn) && !exact && Build.VERSION.SDK_INT >= 31) {
+        if (s.anyOn && !exact && Build.VERSION.SDK_INT >= 31) {
             Text(stringResource(R.string.reminders_exact_text), Modifier.padding(top = 12.dp), style = MaterialTheme.typography.bodyMedium)
             OutlinedButton(onClick = {
                 context.openSettings(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:${context.packageName}")))
             }) { Text(stringResource(R.string.reminders_exact_allow)) }
         }
         editing?.let { e ->
-            TimeDialog(if (e == Editing.QURAN) s.quranMinute else s.amalMinute, onDismiss = { editing = null }) { minute ->
-                save(if (e == Editing.QURAN) s.copy(quranMinute = minute) else s.copy(amalMinute = minute))
+            val minute = when (e) {
+                Editing.QURAN -> s.quranMinute
+                Editing.AMAL -> s.amalMinute
+                Editing.KHATM -> s.khatmMinute
+            }
+            TimeDialog(stringResource(R.string.reminders_time), minute, onDismiss = { editing = null }) { m ->
+                save(
+                    when (e) {
+                        Editing.QURAN -> s.copy(quranMinute = m)
+                        Editing.AMAL -> s.copy(amalMinute = m)
+                        Editing.KHATM -> s.copy(khatmMinute = m)
+                    },
+                )
                 editing = null
             }
         }
@@ -110,17 +129,4 @@ private fun ReminderRow(title: String, on: Boolean, minute: Int?, onTime: () -> 
         if (minute != null) TextButton(onClick = onTime) { Text(localTime(LocalTime.ofSecondOfDay(minute * 60L))) }
         Switch(checked = on, onCheckedChange = onChange)
     }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun TimeDialog(minute: Int, onDismiss: () -> Unit, onSave: (Int) -> Unit) {
-    val state = rememberTimePickerState(minute / 60, minute % 60)
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.reminders_time)) },
-        text = { TimeInput(state) },
-        confirmButton = { TextButton(onClick = { onSave(state.hour * 60 + state.minute) }) { Text(stringResource(R.string.save)) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
-    )
 }

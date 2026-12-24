@@ -15,7 +15,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import app.deenfirst.DeenFirstApp
 import app.deenfirst.MainActivity
+import app.deenfirst.data.MakeUpChoice
+import app.deenfirst.data.OpenReason
 import app.deenfirst.data.ThemeMode
+import app.deenfirst.domain.Hold
 import app.deenfirst.ui.lock.GateScreen
 import app.deenfirst.ui.theme.DeenFirstTheme
 import kotlinx.coroutines.launch
@@ -23,25 +26,30 @@ import kotlinx.coroutines.launch
 /** The Deen First screen, shown before an app the user chose. */
 class GateActivity : AppCompatActivity() {
     private var target by mutableStateOf("")
+    private var hold by mutableStateOf(Hold.GOALS)
+    private var reason by mutableStateOf<OpenReason?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        target = intent.getStringExtra(EXTRA_APP).orEmpty()
+        read(intent)
         onBackPressedDispatcher.addCallback(this) { goHome() }
         val app = application as DeenFirstApp
         setContent {
             val theme by app.settings.themeMode.collectAsStateWithLifecycle(ThemeMode.SYSTEM)
-            val status by app.lockStatus.today.collectAsStateWithLifecycle(null)
             DeenFirstTheme(theme) {
                 GateScreen(
+                    app = app,
                     appName = nameOf(target),
-                    status = status,
+                    hold = hold,
+                    reason = reason,
+                    onReason = { reason = if (reason == it) null else it },
                     onRead = { open(MainActivity.OPEN_READER) },
-                    onAmal = { open(MainActivity.OPEN_TODAY) },
+                    onToday = { open(MainActivity.OPEN_TODAY) },
                     onContinue = ::continueToApp,
+                    onOpenAnyway = { lifecycleScope.launch { if (app.lockLog.openAnyway(target)) continueToApp() } },
+                    onEmergency = { makeUp -> lifecycleScope.launch { if (app.lockLog.emergency(makeUp)) continueToApp() } },
                     onHome = ::goHome,
-                    onEmergency = { lifecycleScope.launch { app.lockPrefs.startEmergency(); continueToApp() } },
                 )
             }
         }
@@ -50,32 +58,48 @@ class GateActivity : AppCompatActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        read(intent)
+    }
+
+    private fun read(intent: Intent) {
         target = intent.getStringExtra(EXTRA_APP).orEmpty()
+        hold = Hold.entries.find { it.name == intent.getStringExtra(EXTRA_HOLD) } ?: Hold.GOALS
+        reason = null
     }
 
     private fun nameOf(app: String): String = runCatching {
         packageManager.getApplicationLabel(packageManager.getApplicationInfo(app, 0)).toString()
     }.getOrDefault("")
 
+    /** The optional answer is kept once, however the user leaves the screen. */
+    private fun leave() {
+        val app = application as DeenFirstApp
+        reason?.let { app.scope.launch { app.lockLog.saveReason(it) } }
+        reason = null
+        finish()
+    }
+
     private fun open(place: String) {
         startActivity(MainActivity.intent(this, place))
-        finish()
+        leave()
     }
 
     private fun continueToApp() {
         packageManager.getLaunchIntentForPackage(target)?.let { runCatching { startActivity(it) } }
-        finish()
+        leave()
     }
 
     private fun goHome() {
         startActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-        finish()
+        leave()
     }
 
     companion object {
         private const val EXTRA_APP = "app"
-        fun intent(context: Context, app: String): Intent = Intent(context, GateActivity::class.java)
+        private const val EXTRA_HOLD = "hold"
+        fun intent(context: Context, app: String, hold: Hold): Intent = Intent(context, GateActivity::class.java)
             .putExtra(EXTRA_APP, app)
+            .putExtra(EXTRA_HOLD, hold.name)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)
     }
 }

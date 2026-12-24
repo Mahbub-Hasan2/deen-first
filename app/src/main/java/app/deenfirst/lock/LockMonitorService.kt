@@ -68,7 +68,10 @@ class LockMonitorService : Service() {
         val power = getSystemService(PowerManager::class.java)
         var from = System.currentTimeMillis() - 60_000
         var front: String? = null
+        var ticks = 0
         while (true) {
+            // The user may withdraw a permission at any time; then the lock says that it is off.
+            if (++ticks % 30 == 0 && !LockController.access(this).works) LockController.sync(app)
             if (power.isInteractive) {
                 val now = System.currentTimeMillis()
                 if (from > now) from = now - 2_000 // the clock was moved back

@@ -4,9 +4,7 @@ package app.deenfirst.ui.screens
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import android.provider.Settings
-import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.Column
@@ -25,20 +23,24 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import app.deenfirst.AppInfo
-import app.deenfirst.BuildConfigInfo
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.deenfirst.DeenFirstApp
 import app.deenfirst.R
 import app.deenfirst.data.SettingsRepository
 import app.deenfirst.data.ThemeMode
+import app.deenfirst.domain.Hijri
 import app.deenfirst.i18n.SupportedLanguages
+import app.deenfirst.ui.AdjustRow
+import app.deenfirst.ui.SwitchRow
+import app.deenfirst.ui.hijriText
+import java.time.LocalDate
 import kotlinx.coroutines.launch
 
 @Composable
@@ -125,50 +127,18 @@ fun SettingsScreen(
         }
         HorizontalDivider(Modifier.padding(vertical = 8.dp))
 
+        SectionTitle(stringResource(R.string.settings_counter))
+        val vibrate by settings.countVibrate.collectAsStateWithLifecycle(true)
+        SwitchRow(stringResource(R.string.settings_vibrate), vibrate) { scope.launch { settings.setCountVibrate(it) } }
+        val offset by settings.hijriOffset.collectAsStateWithLifecycle(0)
+        AdjustRow(stringResource(R.string.settings_hijri), offset, SettingsRepository.HIJRI_OFFSETS) { scope.launch { settings.setHijriOffset(it) } }
+        Hijri.of(LocalDate.now(), offset)?.let { Text(hijriText(it), style = MaterialTheme.typography.bodyMedium) }
+        Text(stringResource(R.string.settings_hijri_text), style = MaterialTheme.typography.bodySmall)
+        HorizontalDivider(Modifier.padding(vertical = 8.dp))
+
         DataSection(app)
         HorizontalDivider(Modifier.padding(vertical = 8.dp))
 
         TextButton(onClick = onAbout) { Text(stringResource(R.string.settings_about)) }
-    }
-}
-
-@Composable
-fun AboutScreen(onBack: () -> Unit) {
-    val context = LocalContext.current
-    val noEmail = stringResource(R.string.about_no_email_app)
-    val noBrowser = stringResource(R.string.about_no_browser)
-    SubScreen(stringResource(R.string.settings_about), onBack) {
-        Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineMedium)
-        Text(stringResource(R.string.tagline), style = MaterialTheme.typography.bodyLarge)
-        Text(stringResource(R.string.about_version, BuildConfigInfo.versionName(context)))
-
-        SectionTitle(stringResource(R.string.about_creator_label))
-        Text(AppInfo.CREATOR_NAME, style = MaterialTheme.typography.bodyLarge)
-
-        SectionTitle(stringResource(R.string.about_contact))
-        TextButton(onClick = {
-            val intent = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:${AppInfo.CONTACT_EMAIL}"))
-                .putExtra(Intent.EXTRA_SUBJECT, AppInfo.EMAIL_SUBJECT)
-            try { context.startActivity(intent) } catch (_: ActivityNotFoundException) {
-                Toast.makeText(context, noEmail, Toast.LENGTH_SHORT).show()
-            }
-        }) { Text(AppInfo.CONTACT_EMAIL) }
-
-        SectionTitle(stringResource(R.string.about_website))
-        TextButton(onClick = {
-            try { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(AppInfo.WEBSITE_URL))) }
-            catch (_: ActivityNotFoundException) { Toast.makeText(context, noBrowser, Toast.LENGTH_SHORT).show() }
-        }) { Text(AppInfo.WEBSITE_URL) }
-
-        SectionTitle(stringResource(R.string.about_sources))
-        Text(stringResource(R.string.about_sources_text), style = MaterialTheme.typography.bodyMedium)
-        TextButton(onClick = {
-            try { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://tanzil.net"))) }
-            catch (_: ActivityNotFoundException) { Toast.makeText(context, noBrowser, Toast.LENGTH_SHORT).show() }
-        }) { Text(stringResource(R.string.about_tanzil_link)) }
-
-        HorizontalDivider(Modifier.padding(vertical = 8.dp))
-        Text(stringResource(R.string.about_license), style = MaterialTheme.typography.bodyMedium)
-        Text(stringResource(R.string.about_privacy), style = MaterialTheme.typography.bodyMedium)
     }
 }

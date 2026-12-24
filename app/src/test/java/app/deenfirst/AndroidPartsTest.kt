@@ -13,9 +13,11 @@ import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.os.Looper
 import android.os.Process
+import app.deenfirst.data.Change
 import app.deenfirst.data.db.AmalEntity
 import app.deenfirst.data.db.AmalKind
 import app.deenfirst.domain.Day
+import app.deenfirst.domain.LockMode
 import app.deenfirst.domain.GoalUnit
 import app.deenfirst.domain.QuranGoal
 import app.deenfirst.domain.ReminderKind
@@ -164,5 +166,37 @@ class AndroidPartsTest {
         repeat(20) { shadowOf(Looper.getMainLooper()).idleFor(500, TimeUnit.MILLISECONDS); Thread.sleep(20) }
         assertFalse(gateShown())
         service.destroy()
+    }
+
+    @Test fun aChangeThatWaitsHasItsOwnAlarm() = runBlocking {
+        val alarms = shadowOf(app.getSystemService(AlarmManager::class.java))
+        app.lockPrefs.setEnabled(true)
+        app.lockPrefs.setChosen("a.video", true)
+        app.lockPrefs.setMode(LockMode.STRICT)
+        val at = app.rules.request(Change.lock(false))
+        assertNotNull(at)
+        assertEquals(at, alarms.peekNextScheduledAlarm()!!.triggerAtTime)
+    }
+
+    @Test fun theUserIsToldWhenTheLockCannotWork() = runBlocking {
+        shadow.grantPermissions("android.permission.POST_NOTIFICATIONS")
+        val shown = shadowOf(app.getSystemService(NotificationManager::class.java))
+        app.lockPrefs.setEnabled(true)
+        app.lockPrefs.setChosen("a.video", true)
+        LockController.sync(app)
+        assertEquals(1, shown.size())
+        allowStandardMode()
+        LockController.sync(app)
+        assertEquals(0, shown.size())
+    }
+
+    @Test fun cameraAndClockCannotBeChosen() {
+        listOf("a.camera" to android.provider.MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA, "a.clock" to android.provider.AlarmClock.ACTION_SHOW_ALARMS).forEach { (name, action) ->
+            install(name, action)
+            install(name, Intent.ACTION_MAIN, Intent.CATEGORY_LAUNCHER)
+            shadowOf(app.packageManager).getInternalMutablePackageInfo(name).applicationInfo!!.flags = android.content.pm.ApplicationInfo.FLAG_SYSTEM
+        }
+        val names = SafeApps.choosable(app).map { it.packageName }
+        assertFalse(names.toString(), "a.camera" in names || "a.clock" in names)
     }
 }

@@ -26,13 +26,13 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -47,11 +47,12 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.deenfirst.DeenFirstApp
 import app.deenfirst.R
 import app.deenfirst.content.QuranIndex
-import app.deenfirst.content.QuranRepository
-import app.deenfirst.data.GoalRepository
-import app.deenfirst.data.ReaderPrefs
+import app.deenfirst.data.ActivePlan
+import app.deenfirst.data.Change
+import app.deenfirst.data.KhatmStart
 import app.deenfirst.data.ReaderSettings
 import app.deenfirst.data.db.AmalEntity
 import app.deenfirst.data.db.AmalLogEntity
@@ -63,13 +64,13 @@ import app.deenfirst.domain.KhatmMath
 import app.deenfirst.ui.quran.WithQuran
 import app.deenfirst.ui.quran.localNumber
 import app.deenfirst.ui.quran.rememberQuran
+import app.deenfirst.ui.localDate
+import app.deenfirst.ui.rememberRuleChange
+import app.deenfirst.ui.today.PlanNotes
+import app.deenfirst.ui.today.planUnitText
 import app.deenfirst.ui.today.rememberToday
 import java.time.LocalDate
-import java.time.format.DateTimeFormatter
-import java.time.format.DecimalStyle
-import java.time.format.FormatStyle
 import java.time.format.TextStyle
-import kotlinx.coroutines.launch
 
 private const val DAYS = 7
 private const val JUZ_PER_ROW = 6
@@ -78,19 +79,21 @@ private const val JUZ_PER_ROW = 6
 private data class DayReading(val date: LocalDate, val ayahs: Int, val pages: Int, val minutes: Int)
 
 @Composable
-fun ProgressScreen(goals: GoalRepository, quran: QuranRepository, readerPrefs: ReaderPrefs, onRead: (Int) -> Unit) {
-    WithQuran(rememberQuran(quran)) { data -> Progress(goals, data.index, readerPrefs, onRead) }
+fun ProgressScreen(app: DeenFirstApp, onPlan: () -> Unit, onRead: (Int) -> Unit) {
+    WithQuran(rememberQuran(app.quran)) { data -> Progress(app, data.index, onPlan, onRead) }
 }
 
 @Composable
-private fun Progress(goals: GoalRepository, index: QuranIndex, readerPrefs: ReaderPrefs, onRead: (Int) -> Unit) {
+private fun Progress(app: DeenFirstApp, index: QuranIndex, onPlan: () -> Unit, onRead: (Int) -> Unit) {
+    val goals = app.goals
+    val change = rememberRuleChange(app)
     val today = rememberToday()
     val days = remember(today) { Day.last(DAYS, LocalDate.parse(today)) }
     val from = Day.key(days.first())
-    val scope = rememberCoroutineScope()
+    val plan by remember(today) { app.lockStatus.activePlan(today) }.collectAsStateWithLifecycle(null)
     val khatm by goals.khatm.collectAsStateWithLifecycle(null)
     val completed by goals.completedKhatms.collectAsStateWithLifecycle(0)
-    val reader by readerPrefs.settings.collectAsStateWithLifecycle(ReaderSettings())
+    val reader by app.readerPrefs.settings.collectAsStateWithLifecycle(ReaderSettings())
     val ayahs by remember(from) { goals.ayahsReadSince(from) }.collectAsStateWithLifecycle(emptyMap())
     val seconds by remember(from) { goals.secondsSince(from) }.collectAsStateWithLifecycle(emptyMap())
     val amal by goals.activeAmal.collectAsStateWithLifecycle(emptyList())
@@ -108,15 +111,22 @@ private fun Progress(goals: GoalRepository, index: QuranIndex, readerPrefs: Read
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item {
-            KhatmCard(khatm, completed, index, reader.lastIndex, onRead, onStart = { scope.launch { goals.startKhatm() } })
+            // After a finished Khatm the next one begins without its plan; starting over keeps the current plan.
+            KhatmCard(khatm, completed, index, reader.lastIndex, plan, onPlan, onRead) { change(Change.khatm(plan?.plan, KhatmStart.BEGINNING)) }
         }
+        item { CalendarCard(app, index, LocalDate.parse(today)) }
         item { WeekCard(week) }
         if (amal.isNotEmpty()) item { AmalWeekCard(amal, logs, days) }
+        item { TotalsCard(app, completed) }
+        item { ReasonsCard(app, LocalDate.parse(today)) }
     }
 }
 
 @Composable
-private fun KhatmCard(khatm: Khatm?, completed: Int, index: QuranIndex, lastIndex: Int, onRead: (Int) -> Unit, onStart: () -> Unit) {
+private fun KhatmCard(
+    khatm: Khatm?, completed: Int, index: QuranIndex, lastIndex: Int, plan: ActivePlan?,
+    onPlan: () -> Unit, onRead: (Int) -> Unit, onStart: () -> Unit,
+) {
     val read = khatm?.ayahs.orEmpty()
     var confirmRestart by remember { mutableStateOf(false) }
     Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
@@ -145,12 +155,28 @@ private fun KhatmCard(khatm: Khatm?, completed: Int, index: QuranIndex, lastInde
             if (completed > 0) {
                 Text(stringResource(R.string.khatm_completed_count, localNumber(completed)), style = MaterialTheme.typography.bodyMedium)
             }
+            plan?.let { p ->
+                Text(stringResource(R.string.plan_until, localDate(p.plan.deadline)), style = MaterialTheme.typography.bodyMedium)
+                Text(
+                    if (p.today.restDay) stringResource(R.string.plan_rest_today)
+                    else stringResource(R.string.plan_today, localNumber(p.today.done.coerceAtMost(p.today.target)), localNumber(p.today.target), planUnitText(p.plan.unit)),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                p.today.forecast?.let { Text(stringResource(R.string.plan_forecast, localDate(it)), style = MaterialTheme.typography.bodyMedium) }
+                PlanNotes(p)
+            }
+            if (khatm?.completedDay == null) {
+                OutlinedButton(onClick = onPlan) { Text(stringResource(if (plan == null) R.string.plan_make else R.string.plan_edit)) }
+            }
             JuzGrid(remember(khatm) { KhatmMath.juzProgress(index, read) }) { juz ->
                 onRead(KhatmMath.nextUnread(read, from = 0, within = index.juzRange(juz)) ?: index.juzStart(juz))
             }
             Text(stringResource(R.string.khatm_note), style = MaterialTheme.typography.bodySmall)
             if (khatm?.completedDay != null) {
-                Button(onClick = onStart) { Text(stringResource(R.string.khatm_new)) }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(onClick = onStart) { Text(stringResource(R.string.khatm_new)) }
+                    TextButton(onClick = onPlan) { Text(stringResource(R.string.plan_make)) }
+                }
             } else {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(onClick = { onRead(KhatmMath.nextUnread(read, from = lastIndex) ?: 0) }) {
@@ -306,11 +332,6 @@ private fun AmalWeekCard(amal: List<AmalEntity>, logs: List<AmalLogEntity>, days
 private fun readingText(ayahs: Int, pages: Int, minutes: Int): String =
     stringResource(R.string.progress_reading, localNumber(ayahs), localNumber(pages), localNumber(minutes))
 
-/** A stored day ("yyyy-MM-dd") written in the UI language, with its own digits. */
+/** A stored day ("yyyy-MM-dd") written in the UI language. */
 @Composable
-private fun localDate(day: String): String {
-    val locale = LocalConfiguration.current.locales[0]
-    return LocalDate.parse(day).format(
-        DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale).withDecimalStyle(DecimalStyle.of(locale)),
-    )
-}
+private fun localDate(day: String): String = localDate(LocalDate.parse(day))

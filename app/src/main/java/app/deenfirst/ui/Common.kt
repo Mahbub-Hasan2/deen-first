@@ -1,0 +1,270 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package app.deenfirst.ui
+
+import android.widget.Toast
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SelectableDates
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TimeInput
+import androidx.compose.material3.rememberDatePickerState
+import androidx.compose.material3.rememberTimePickerState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.deenfirst.DeenFirstApp
+import app.deenfirst.R
+import app.deenfirst.data.Change
+import app.deenfirst.data.ChangeKind
+import app.deenfirst.data.PendingChange
+import app.deenfirst.domain.Hijri
+import app.deenfirst.ui.quran.localNumber
+import java.time.DayOfWeek
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.ZoneOffset
+import java.time.format.TextStyle
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+/** Changes a rule. When it has to wait, a short message says so; the lock screen lists what is waiting. */
+@Composable
+fun rememberRuleChange(app: DeenFirstApp): (Change) -> Unit {
+    val context = LocalContext.current
+    val message = stringResource(R.string.pending_toast)
+    return { change ->
+        app.scope.launch {
+            val at = app.rules.request(change)
+            if (at != null) withContext(Dispatchers.Main) { Toast.makeText(context, message, Toast.LENGTH_LONG).show() }
+        }
+    }
+}
+
+/** Softer rules that wait, each with its time and a way to cancel it (PRD 4.5). */
+@Composable
+fun PendingCard(app: DeenFirstApp, only: Set<ChangeKind>? = null) {
+    val all by app.rules.pending.collectAsStateWithLifecycle(emptyList())
+    val shown = all.filter { only == null || it.change.kind in only }
+    if (shown.isEmpty()) return
+    Card(Modifier.fillMaxWidth().padding(vertical = 8.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(stringResource(R.string.pending_title), style = MaterialTheme.typography.titleMedium)
+            shown.forEach { p ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(pendingText(p))
+                        Text(stringResource(R.string.pending_at, moment(p.at)), style = MaterialTheme.typography.bodySmall)
+                    }
+                    TextButton(onClick = { app.scope.launch { app.rules.cancel(p.change) } }) { Text(stringResource(R.string.pending_cancel)) }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun pendingText(p: PendingChange): String {
+    val context = LocalContext.current
+    fun appName(name: String) = runCatching {
+        context.packageManager.run { getApplicationLabel(getApplicationInfo(name, 0)).toString() }
+    }.getOrDefault(name)
+    return when (p.change.kind) {
+        ChangeKind.LOCK -> stringResource(R.string.pending_lock_off)
+        ChangeKind.MODE -> stringResource(R.string.pending_mode)
+        ChangeKind.APP -> stringResource(R.string.pending_app, appName(p.change.key))
+        ChangeKind.LIMIT -> stringResource(R.string.pending_limit, appName(p.change.key))
+        ChangeKind.FOCUS -> stringResource(R.string.pending_focus)
+        ChangeKind.EMERGENCY_COUNT, ChangeKind.EMERGENCY_MINUTES -> stringResource(R.string.pending_emergency)
+        ChangeKind.DELAY -> stringResource(R.string.pending_delay)
+        ChangeKind.QURAN_GOAL -> stringResource(R.string.pending_goal)
+        ChangeKind.AMAL -> stringResource(R.string.pending_amal)
+        ChangeKind.PAUSE -> stringResource(R.string.pending_pause)
+        ChangeKind.KHATM -> stringResource(R.string.pending_khatm)
+        ChangeKind.RESTORE -> stringResource(R.string.pending_restore)
+        ChangeKind.DELETE_ALL -> stringResource(R.string.pending_delete)
+    }
+}
+
+/** A moment today as a clock time, otherwise with its date. */
+@Composable
+fun moment(millis: Long): String {
+    val t = Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault())
+    val clock = localTime(t.toLocalTime())
+    return if (t.toLocalDate() == LocalDate.now()) clock else localDate(t.toLocalDate()) + ", " + clock
+}
+
+@Composable
+fun SwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(label, Modifier.weight(1f).padding(end = 12.dp), style = MaterialTheme.typography.bodyLarge)
+        Switch(checked = checked, onCheckedChange = onChange)
+    }
+}
+
+/** A row with a value that opens an editor. */
+@Composable
+fun ValueRow(label: String, value: String, onClick: () -> Unit) {
+    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(label, Modifier.weight(1f).padding(end = 12.dp), style = MaterialTheme.typography.bodyLarge)
+        TextButton(onClick = onClick) { Text(value) }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun TimeDialog(title: String, minute: Int, onDismiss: () -> Unit, onSave: (Int) -> Unit) {
+    val state = rememberTimePickerState(minute / 60, minute % 60)
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = { TimeInput(state) },
+        confirmButton = { TextButton(onClick = { onSave(state.hour * 60 + state.minute) }) { Text(stringResource(R.string.save)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
+}
+
+/** Asks for a whole number. With [none], an empty field is allowed and saves null. */
+@Composable
+fun NumberDialog(title: String, text: String?, value: Int?, range: IntRange, none: String? = null, onDismiss: () -> Unit, onSave: (Int?) -> Unit) {
+    var input by remember { mutableStateOf(value?.toString().orEmpty()) }
+    val number = input.toIntOrNull()?.takeIf { it in range }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (text != null) Text(text)
+                OutlinedTextField(
+                    input, { input = digits(it).take(4) }, singleLine = true,
+                    label = { Text(localNumber(range.first) + " – " + localNumber(range.last)) },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                )
+            }
+        },
+        confirmButton = { TextButton(enabled = number != null, onClick = { onSave(number) }) { Text(stringResource(R.string.save)) } },
+        dismissButton = {
+            Row {
+                if (none != null && value != null) TextButton(onClick = { onSave(null) }) { Text(none) }
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
+            }
+        },
+    )
+}
+
+/** Keeps digits, also those typed in Bengali or Arabic, as 0-9. */
+fun digits(text: String): String = text.mapNotNull { ch -> Character.digit(ch, 10).takeIf { it >= 0 }?.let { '0' + it } }.joinToString("")
+
+/** Days of the week, starting with Saturday as in Bangladesh and most Muslim countries. */
+@Composable
+fun DaysPicker(selected: Set<DayOfWeek>, onChange: (Set<DayOfWeek>) -> Unit) {
+    val locale = LocalConfiguration.current.locales[0]
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        (0L..6L).map { DayOfWeek.SATURDAY.plus(it) }.forEach { d ->
+            FilterChip(
+                selected = d in selected,
+                onClick = { onChange(if (d in selected) selected - d else selected + d) },
+                label = { Text(d.getDisplayName(TextStyle.SHORT_STANDALONE, locale)) },
+            )
+        }
+    }
+}
+
+/** Picks a date from [min] on. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun DateDialog(date: LocalDate, min: LocalDate, onDismiss: () -> Unit, onSave: (LocalDate) -> Unit) {
+    fun millis(d: LocalDate) = d.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+    val state = rememberDatePickerState(
+        initialSelectedDateMillis = millis(maxOf(date, min)),
+        yearRange = min.year..min.year + 10,
+        selectableDates = object : SelectableDates {
+            override fun isSelectableDate(utcTimeMillis: Long) = utcTimeMillis >= millis(min)
+        },
+    )
+    DatePickerDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = {
+            TextButton(enabled = state.selectedDateMillis != null, onClick = {
+                onSave(Instant.ofEpochMilli(state.selectedDateMillis!!).atZone(ZoneOffset.UTC).toLocalDate())
+            }) { Text(stringResource(R.string.save)) }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    ) { DatePicker(state) }
+}
+
+/** Pausing a goal for some days. No reason is asked and nothing is counted as missed. [onPause] null ends the pause. */
+@Composable
+fun PauseRow(paused: Boolean, onPause: (LocalDate?) -> Unit) {
+    var choosing by remember { mutableStateOf(false) }
+    var pickDate by remember { mutableStateOf(false) }
+    if (paused) {
+        TextButton(onClick = { onPause(null) }) { Text(stringResource(R.string.pause_end)) }
+        return
+    }
+    TextButton(onClick = { choosing = !choosing }) { Text(stringResource(R.string.pause)) }
+    if (choosing) {
+        Text(stringResource(R.string.pause_text), style = MaterialTheme.typography.bodySmall)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf(1, 3, 7).forEach { n ->
+                FilterChip(selected = false, onClick = { onPause(LocalDate.now().plusDays(n - 1L)) }, label = {
+                    Text(if (n == 1) stringResource(R.string.pause_today) else stringResource(R.string.days_n, localNumber(n)))
+                })
+            }
+            FilterChip(selected = false, onClick = { pickDate = true }, label = { Text(stringResource(R.string.choose_date)) })
+        }
+    }
+    if (pickDate) DateDialog(LocalDate.now(), LocalDate.now(), onDismiss = { pickDate = false }) { onPause(it) }
+}
+
+@Composable
+fun hijriText(h: Hijri): String {
+    val months = listOf(
+        R.string.hijri_1, R.string.hijri_2, R.string.hijri_3, R.string.hijri_4, R.string.hijri_5, R.string.hijri_6,
+        R.string.hijri_7, R.string.hijri_8, R.string.hijri_9, R.string.hijri_10, R.string.hijri_11, R.string.hijri_12,
+    )
+    return stringResource(R.string.hijri_date, localNumber(h.day), stringResource(months[h.month - 1]), localNumber(h.year))
+}
+
+/** A whole number that is moved up and down, such as minutes or days. */
+@Composable
+fun AdjustRow(label: String, value: Int, range: IntRange, onChange: (Int) -> Unit) {
+    val less = stringResource(R.string.less)
+    val more = stringResource(R.string.more)
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+        TextButton(onClick = { onChange(value - 1) }, Modifier.semantics { contentDescription = less }, enabled = value > range.first) { Text("−") }
+        Text((if (value > 0) "+" else "") + localNumber(value))
+        TextButton(onClick = { onChange(value + 1) }, Modifier.semantics { contentDescription = more }, enabled = value < range.last) { Text("+") }
+    }
+}

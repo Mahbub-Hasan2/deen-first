@@ -17,7 +17,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PrayerTimesTest {
-    /** Made with the adhan library (MIT), without its per-method minute adjustments. Minutes after 00:00 UTC. */
+    /** Kept from the app's first release, so that a library update cannot move the times unnoticed. Minutes after 00:00 UTC. */
     private val reference = """
 Dhaka,23.81,90.41,KARACHI,HANAFI,2026-03-20,-72,3,366,628,729,805
 Dhaka,23.81,90.41,KARACHI,HANAFI,2026-06-21,-136,-48,360,641,768,856
@@ -50,6 +50,16 @@ London,51.51,-0.13,MWL,HANAFI,2026-12-24,361,485,720,849,955,1073
                 assertTrue("$line $p: $minutes", abs(minutes - c[6 + i].toLong()) <= 1)
             }
         }
+    }
+
+    @Test fun theUsersOwnMinutesAreAdded() {
+        val s = PrayerSettings(23.81, 90.41, CalculationMethod.KARACHI, AsrRule.HANAFI)
+        val date = LocalDate.of(2026, 12, 24)
+        val before = PrayerTimes.on(date, s)!!
+        val after = PrayerTimes.on(date, s.copy(adjustments = mapOf(Prayer.ISHA to 7, Prayer.FAJR to -3)))!!
+        assertEquals(7L, Duration.between(before.getValue(Prayer.ISHA), after.getValue(Prayer.ISHA)).toMinutes())
+        assertEquals(-3L, Duration.between(before.getValue(Prayer.FAJR), after.getValue(Prayer.FAJR)).toMinutes())
+        assertEquals(before.getValue(Prayer.ASR), after.getValue(Prayer.ASR))
     }
 
     @Test fun timesAreAlwaysInOrder() {

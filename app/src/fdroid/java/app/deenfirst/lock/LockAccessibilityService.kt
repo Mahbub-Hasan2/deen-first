@@ -48,6 +48,8 @@ class LockAccessibilityService : AccessibilityService() {
 
     override fun onDestroy() {
         scope.cancel()
+        // Turned off in Android's settings: the standard monitor takes over, or the user is told that the lock is off.
+        (application as DeenFirstApp).run { this.scope.launch { delay(1_000); LockController.sync(this@run) } }
         super.onDestroy()
     }
 }

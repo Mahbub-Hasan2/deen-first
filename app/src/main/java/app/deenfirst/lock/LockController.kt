@@ -1,19 +1,40 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.deenfirst.lock
 
+import android.Manifest
 import android.app.AppOpsManager
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.app.usage.UsageEvents
+import android.app.usage.UsageStatsManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Process
 import android.os.SystemClock
 import android.provider.Settings
+import android.widget.Toast
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import app.deenfirst.DeenFirstApp
+import app.deenfirst.MainActivity
+import app.deenfirst.R
+import app.deenfirst.data.PendingChange
+import app.deenfirst.domain.Hold
 import app.deenfirst.domain.LockRules
 import app.deenfirst.domain.LockSettings
 import app.deenfirst.domain.LockStatus
+import app.deenfirst.domain.UsageStep
+import app.deenfirst.domain.UsageTime
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.ZonedDateTime
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
@@ -54,28 +75,113 @@ object LockController {
         } else {
             app.stopService(intent)
         }
+        tellWhenOff(app, s.enabled && s.packages.isNotEmpty() && !access.works)
     }
+
+    /** A lasting note when the lock cannot work because a permission is missing (PRD 4.8). */
+    private fun tellWhenOff(app: DeenFirstApp, off: Boolean) {
+        val manager = NotificationManagerCompat.from(app)
+        if (!off) return manager.cancel(OFF_ID)
+        if (Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(app, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) return
+        val c = ContextCompat.getContextForLanguage(app)
+        manager.createNotificationChannel(
+            NotificationChannel(OFF_CHANNEL, c.getString(R.string.lock_off_title), NotificationManager.IMPORTANCE_DEFAULT),
+        )
+        val tap = PendingIntent.getActivity(
+            app, 201, MainActivity.intent(app, MainActivity.OPEN_LOCK), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        manager.notify(
+            OFF_ID,
+            NotificationCompat.Builder(app, OFF_CHANNEL)
+                .setSmallIcon(R.drawable.ic_today)
+                .setContentTitle(c.getString(R.string.lock_off_title))
+                .setContentText(c.getString(R.string.lock_off_text))
+                .setContentIntent(tap)
+                .setOngoing(true)
+                .setOnlyAlertOnce(true)
+                .build(),
+        )
+    }
+
+    private const val OFF_CHANNEL = "lock_off"
+    private const val OFF_ID = 51
 }
 
 /** Shared by both ways of noticing the app in front. Looks only at its package name. */
 class LockGuard(private val app: DeenFirstApp, scope: CoroutineScope) {
     @Volatile private var settings = LockSettings()
     @Volatile private var status: LockStatus? = null
+    @Volatile private var pending: List<PendingChange> = emptyList()
     private var never = SafeApps.of(app)
     private var shownFor: String? = null
     private var shownAt = 0L
+    private var warnedFor = 0L
+    private val usage = UsageToday(app)
 
     init {
         scope.launch { app.lockPrefs.settings.collect { settings = it; never = SafeApps.of(app) } }
         scope.launch { app.lockStatus.today.collect { status = it } }
+        scope.launch { app.rules.pending.collect { pending = it } }
+        scope.launch {
+            // Changes that waited apply on time even while the app itself is closed.
+            while (true) {
+                if (pending.any { it.at <= System.currentTimeMillis() }) app.rules.applyDue()
+                delay(5_000)
+            }
+        }
     }
 
     fun check(packageName: String) {
-        if (!LockRules.waits(packageName, settings, status, System.currentTimeMillis(), never)) return
+        val s = settings
+        val time = ZonedDateTime.now()
+        val used = if (packageName in s.packages && packageName in s.limits) usage.seconds(packageName) else 0
+        warnBeforeEnd(packageName, s, time.toInstant().toEpochMilli(), LockRules.reason(packageName, s, status, time, used))
+        val hold = LockRules.hold(packageName, s, status, time, used, never) ?: return
         val now = SystemClock.elapsedRealtime()
         if (shownFor == packageName && now - shownAt < 2_000) return // the screen is already on its way
         shownFor = packageName
         shownAt = now
-        app.startActivity(GateActivity.intent(app, packageName))
+        app.startActivity(GateActivity.intent(app, packageName, hold))
+    }
+
+    /** Half a minute's notice, once, before the Deen First screen comes back. */
+    private fun warnBeforeEnd(packageName: String, s: LockSettings, now: Long, next: Hold?) {
+        if (next == null || packageName !in s.packages || packageName in never) return
+        val end = LockRules.openUntil(packageName, s, now) ?: return
+        if (end - now > LockRules.WARNING_MILLIS || warnedFor == end) return
+        warnedFor = end
+        Toast.makeText(app, ContextCompat.getContextForLanguage(app).getString(R.string.lock_ending_soon), Toast.LENGTH_LONG).show()
+    }
+}
+
+/** Reads from Android how long an app was in front today. Needs usage access; without it the answer is 0. */
+class UsageToday(private val context: Context) {
+    private var cached: Triple<String, Long, Int>? = null
+
+    fun seconds(app: String): Int {
+        val now = System.currentTimeMillis()
+        cached?.let { (name, at, value) -> if (name == app && now - at in 0..10_000) return value }
+        val midnight = LocalDate.now().atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
+        val events = context.getSystemService(UsageStatsManager::class.java).queryEvents(midnight, now)
+        val steps = mutableListOf<UsageStep>()
+        val e = UsageEvents.Event()
+        while (events != null && events.getNextEvent(e)) {
+            @Suppress("DEPRECATION") // same values as ACTIVITY_RESUMED and ACTIVITY_PAUSED, which need Android 10
+            val kind = when (e.eventType) {
+                UsageEvents.Event.MOVE_TO_FOREGROUND -> UsageStep.Kind.OPENED
+                UsageEvents.Event.MOVE_TO_BACKGROUND -> UsageStep.Kind.CLOSED
+                SCREEN_OFF -> UsageStep.Kind.PHONE_SLEEPS
+                else -> null
+            }
+            if (kind != null) steps += UsageStep(e.timeStamp, e.packageName.orEmpty(), e.className.orEmpty(), kind)
+        }
+        return UsageTime.seconds(app, steps, now).also { cached = Triple(app, now, it) }
+    }
+
+    private companion object {
+        /** UsageEvents.Event.SCREEN_NON_INTERACTIVE, sent from Android 9 on. */
+        const val SCREEN_OFF = 16
     }
 }

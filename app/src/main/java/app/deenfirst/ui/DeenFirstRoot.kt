@@ -15,9 +15,11 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
@@ -29,6 +31,9 @@ import app.deenfirst.MainActivity
 import app.deenfirst.R
 import app.deenfirst.ui.quran.QuranHomeScreen
 import app.deenfirst.ui.quran.ReaderScreen
+import app.deenfirst.ui.today.AmalCounter
+import app.deenfirst.ui.today.MakeUpCounter
+import app.deenfirst.ui.today.TodayLinks
 import app.deenfirst.ui.today.TodayScreen
 import app.deenfirst.ui.amal.AmalScreen
 import androidx.navigation.NavType
@@ -36,9 +41,12 @@ import androidx.navigation.navArgument
 import app.deenfirst.data.ThemeMode
 import app.deenfirst.ui.lock.LockScreen
 import app.deenfirst.ui.prayer.PrayerScreen
+import app.deenfirst.ui.progress.KhatmPlanScreen
 import app.deenfirst.ui.progress.ProgressScreen
 import app.deenfirst.ui.reminders.RemindersScreen
 import app.deenfirst.ui.screens.AboutScreen
+import app.deenfirst.ui.screens.LicencesScreen
+import app.deenfirst.ui.screens.PrivacyScreen
 import app.deenfirst.ui.screens.SettingsScreen
 import kotlinx.coroutines.flow.first
 
@@ -55,10 +63,29 @@ private const val ROUTE_READER = "reader"
 private const val ROUTE_PRAYER = "prayer"
 private const val ROUTE_REMINDERS = "reminders"
 private const val ROUTE_LOCK = "lock"
+private const val ROUTE_PLAN = "plan"
+private const val ROUTE_COUNTER = "counter"
+private const val ROUTE_MAKE_UP = "make_up"
+private const val ROUTE_PRIVACY = "privacy"
+private const val ROUTE_LICENCES = "licences"
+
+@Composable
+fun DeenFirstRoot(app: DeenFirstApp, themeMode: ThemeMode, open: String?, onOpened: () -> Unit) {
+    val onboarded by app.settings.onboarded.collectAsStateWithLifecycle(null)
+    // Whoever already used an earlier version does not need the first steps.
+    val used by produceState<Boolean?>(null, onboarded) {
+        value = onboarded == true || app.goals.activeDays.first().isNotEmpty() || app.goals.activeAmal.first().isNotEmpty()
+    }
+    when {
+        onboarded == null || used == null -> Unit
+        onboarded == true || used == true -> Main(app, themeMode, open, onOpened)
+        else -> OnboardingScreen(app)
+    }
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun DeenFirstRoot(app: DeenFirstApp, themeMode: ThemeMode, open: String?, onOpened: () -> Unit) {
+private fun Main(app: DeenFirstApp, themeMode: ThemeMode, open: String?, onOpened: () -> Unit) {
     val settings = app.settings
     val nav = rememberNavController()
     val backStack by nav.currentBackStackEntryAsState()
@@ -71,6 +98,7 @@ fun DeenFirstRoot(app: DeenFirstApp, themeMode: ThemeMode, open: String?, onOpen
                 nav.navigate("$ROUTE_READER/$last") { popUpTo(Tab.TODAY.route) }
             }
             MainActivity.OPEN_PRAYER -> nav.navigate(ROUTE_PRAYER) { popUpTo(Tab.TODAY.route) }
+            MainActivity.OPEN_PROGRESS -> nav.navigate(Tab.PROGRESS.route) { popUpTo(Tab.TODAY.route) { saveState = true }; launchSingleTop = true }
             MainActivity.OPEN_LOCK -> nav.navigate(ROUTE_LOCK) { popUpTo(Tab.TODAY.route) }
         }
         if (open != null) onOpened()
@@ -115,19 +143,26 @@ fun DeenFirstRoot(app: DeenFirstApp, themeMode: ThemeMode, open: String?, onOpen
         NavHost(nav, startDestination = Tab.TODAY.route, modifier = Modifier.padding(padding)) {
             composable(Tab.TODAY.route) {
                 TodayScreen(
-                    goals = app.goals,
-                    quran = app.quran,
-                    readerPrefs = app.readerPrefs,
-                    onRead = { index -> nav.navigate("$ROUTE_READER/$index") },
-                    onOpenAmal = { nav.navigate(Tab.AMAL.route) },
-                    prayerPrefs = app.prayerPrefs,
-                    onOpenPrayer = { nav.navigate(ROUTE_PRAYER) },
+                    app,
+                    TodayLinks(
+                        read = { index -> nav.navigate("$ROUTE_READER/$index") },
+                        amal = { nav.navigate(Tab.AMAL.route) },
+                        prayer = { nav.navigate(ROUTE_PRAYER) },
+                        lock = { nav.navigate(ROUTE_LOCK) },
+                        plan = { nav.navigate(ROUTE_PLAN) },
+                        counter = { id -> nav.navigate("$ROUTE_COUNTER/$id") },
+                        makeUp = { id -> nav.navigate("$ROUTE_MAKE_UP/$id") },
+                    ),
                 )
             }
-            composable(Tab.AMAL.route) { AmalScreen(app.goals) }
+            composable(Tab.AMAL.route) { AmalScreen(app) }
             composable(Tab.PROGRESS.route) {
-                ProgressScreen(app.goals, app.quran, app.readerPrefs) { index -> nav.navigate("$ROUTE_READER/$index") }
+                ProgressScreen(app, onPlan = { nav.navigate(ROUTE_PLAN) }) { index -> nav.navigate("$ROUTE_READER/$index") }
             }
+            val id = listOf(navArgument("id") { type = NavType.LongType })
+            composable("$ROUTE_COUNTER/{id}", arguments = id) { AmalCounter(app, it.arguments?.getLong("id") ?: 0) { nav.popBackStack() } }
+            composable("$ROUTE_MAKE_UP/{id}", arguments = id) { MakeUpCounter(app, it.arguments?.getLong("id") ?: 0) { nav.popBackStack() } }
+            composable(ROUTE_PLAN) { KhatmPlanScreen(app, onBack = { nav.popBackStack() }) }
             composable(Tab.QURAN.route) {
                 QuranHomeScreen(app.quran, app.readerPrefs) { index -> nav.navigate("$ROUTE_READER/$index") }
             }
@@ -160,7 +195,11 @@ fun DeenFirstRoot(app: DeenFirstApp, themeMode: ThemeMode, open: String?, onOpen
                 RemindersScreen(app, onBack = { nav.popBackStack() }, onPrayer = { nav.navigate(ROUTE_PRAYER) })
             }
             composable(ROUTE_LOCK) { LockScreen(app, onBack = { nav.popBackStack() }) }
-            composable(ROUTE_ABOUT) { AboutScreen(onBack = { nav.popBackStack() }) }
+            composable(ROUTE_ABOUT) {
+                AboutScreen(onBack = { nav.popBackStack() }, onPrivacy = { nav.navigate(ROUTE_PRIVACY) }, onLicences = { nav.navigate(ROUTE_LICENCES) })
+            }
+            composable(ROUTE_PRIVACY) { PrivacyScreen(onBack = { nav.popBackStack() }) }
+            composable(ROUTE_LICENCES) { LicencesScreen(onBack = { nav.popBackStack() }) }
         }
     }
 }

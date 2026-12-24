@@ -17,11 +17,12 @@ import androidx.core.content.ContextCompat
 import app.deenfirst.DeenFirstApp
 import app.deenfirst.MainActivity
 import app.deenfirst.R
+import app.deenfirst.data.GoalRepository
+import app.deenfirst.data.db.AmalEntity
 import app.deenfirst.domain.Day
 import app.deenfirst.domain.PrayerTimes
 import app.deenfirst.domain.ReminderKind
 import app.deenfirst.domain.Reminders
-import app.deenfirst.lock.LockController
 import app.deenfirst.ui.prayer.nameOf
 import java.time.ZonedDateTime
 import kotlinx.coroutines.CoroutineScope
@@ -38,11 +39,18 @@ class ReminderScheduler(private val app: DeenFirstApp) {
     suspend fun reschedule() {
         val settings = app.reminderPrefs.settings.first()
         val place = app.prayerPrefs.choices.first().toSettings()
-        val next = Reminders.next(ZonedDateTime.now(), settings) { date -> place?.let { PrayerTimes.on(date, it) } }
+        val own = app.goals.activeAmal.first().mapNotNull { a -> a.reminderMinute?.let { a.id to it } }.toMap()
+        val next = Reminders.next(ZonedDateTime.now(), settings, own) { date -> place?.let { PrayerTimes.on(date, it) } }
+        // The same alarm also applies a rule change whose waiting time is over.
+        val change = app.rules.pending.first().minOfOrNull { it.at }
         alarms.cancel(pending(null))
-        if (next == null) return
-        val at = next.at.toEpochMilli()
-        val intent = pending(Intent().putExtra(EXTRA_AT, at).putExtra(EXTRA_KINDS, next.kinds.map { it.name }.toTypedArray()))
+        val at = listOfNotNull(next?.at?.toEpochMilli(), change).minOrNull() ?: return
+        val due = next?.takeIf { it.at.toEpochMilli() == at }
+        val intent = pending(
+            Intent().putExtra(EXTRA_AT, at)
+                .putExtra(EXTRA_KINDS, due?.kinds.orEmpty().map { it.name }.toTypedArray())
+                .putExtra(EXTRA_AMAL, due?.amal.orEmpty().toLongArray()),
+        )
         try {
             if (canBeExact()) alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, intent)
             else alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, intent)
@@ -58,21 +66,32 @@ class ReminderScheduler(private val app: DeenFirstApp) {
     }
 
     /** Shows the reminders, leaving out goals that are already done. */
-    suspend fun show(kinds: List<ReminderKind>) {
+    suspend fun show(kinds: List<ReminderKind>, amal: List<Long> = emptyList()) {
         val day = Day.key()
+        val paused = app.goals.pausedOn(day).first()
         kinds.forEach { kind ->
             when (kind) {
                 ReminderKind.QURAN ->
-                    if (app.lockStatus.quranProgress(day).first()?.complete != true)
+                    if (GoalRepository.QURAN !in paused && app.lockStatus.quranProgress(day).first()?.complete != true)
                         notify(kind, R.string.reminder_quran_text, MainActivity.OPEN_READER)
+                ReminderKind.KHATM -> {
+                    val plan = app.lockStatus.activePlan(day).first()?.today
+                    if (plan != null && GoalRepository.QURAN !in paused && !plan.progress.complete) {
+                        notify(kind, if (plan.behind > 0) R.string.reminder_khatm_behind else R.string.reminder_khatm_text, MainActivity.OPEN_PROGRESS)
+                    }
+                }
                 ReminderKind.AMAL ->
                     if (!app.lockStatus.allAmalDone(day).first()) notify(kind, R.string.reminder_amal_text, MainActivity.OPEN_TODAY)
                 else -> notify(kind, null, MainActivity.OPEN_PRAYER)
             }
         }
+        val counts = app.goals.amalLogs(day).first()
+        app.goals.activeAmal.first()
+            .filter { it.id in amal && it.id !in paused && (counts[it.id] ?: 0) < it.dailyTarget }
+            .forEach { notify(ReminderKind.AMAL, R.string.reminder_amal_text, MainActivity.OPEN_TODAY, it) }
     }
 
-    private fun notify(kind: ReminderKind, text: Int?, open: String) {
+    private fun notify(kind: ReminderKind, text: Int?, open: String, amal: AmalEntity? = null) {
         if (Build.VERSION.SDK_INT >= 33 &&
             ContextCompat.checkSelfPermission(app, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) return
@@ -86,25 +105,40 @@ class ReminderScheduler(private val app: DeenFirstApp) {
             ),
         )
         val title = kind.prayer?.let { c.getString(R.string.reminder_prayer_title, c.getString(nameOf(it))) }
-            ?: c.getString(if (kind == ReminderKind.QURAN) R.string.today_quran_title else R.string.tab_amal)
+            ?: amal?.name
+            ?: c.getString(
+                when (kind) {
+                    ReminderKind.QURAN -> R.string.today_quran_title
+                    ReminderKind.KHATM -> R.string.khatm_title
+                    else -> R.string.tab_amal
+                },
+            )
         val tap = PendingIntent.getActivity(
             app, 100 + kind.ordinal, MainActivity.intent(app, open), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         val n = NotificationCompat.Builder(app, channel)
-            .setSmallIcon(if (kind == ReminderKind.QURAN) R.drawable.ic_quran else R.drawable.ic_today)
+            .setSmallIcon(if (kind == ReminderKind.QURAN || kind == ReminderKind.KHATM) R.drawable.ic_quran else R.drawable.ic_today)
             .setContentTitle(title)
             .apply { text?.let { setContentText(c.getString(it)) } }
             .setContentIntent(tap)
             .setAutoCancel(true)
             .build()
         // One prayer notification at a time; the next prayer replaces it.
-        NotificationManagerCompat.from(app).notify(if (kind.prayer == null) kind.ordinal + 1 else 10, n)
+        NotificationManagerCompat.from(app).notify(
+            when {
+                amal != null -> 1_000 + (amal.id % 1_000_000).toInt()
+                kind.prayer != null -> 10
+                else -> kind.ordinal + 1
+            },
+            n,
+        )
     }
 
     companion object {
         const val ACTION_REMIND = "app.deenfirst.REMIND"
         const val EXTRA_AT = "at"
         const val EXTRA_KINDS = "kinds"
+        const val EXTRA_AMAL = "amal"
         /** After a long power-off or sleep an old reminder is skipped instead of coming hours late. */
         const val LATE_MILLIS = 30 * 60_000L
     }
@@ -121,10 +155,10 @@ class ReminderReceiver : BroadcastReceiver() {
                     val late = System.currentTimeMillis() - intent.getLongExtra(ReminderScheduler.EXTRA_AT, 0)
                     val kinds = intent.getStringArrayExtra(ReminderScheduler.EXTRA_KINDS).orEmpty()
                         .mapNotNull { n -> ReminderKind.entries.find { it.name == n } }
-                    if (late <= ReminderScheduler.LATE_MILLIS) app.reminders.show(kinds)
+                    if (late <= ReminderScheduler.LATE_MILLIS) app.reminders.show(kinds, intent.getLongArrayExtra(ReminderScheduler.EXTRA_AMAL)?.toList().orEmpty())
                 }
-                app.reminders.reschedule()
-                LockController.sync(app)
+                app.rules.applyDue()
+                app.dataReplaced()
             } finally {
                 result.finish()
             }

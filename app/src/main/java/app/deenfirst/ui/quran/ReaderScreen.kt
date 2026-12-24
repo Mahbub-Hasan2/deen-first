@@ -14,6 +14,7 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -27,12 +28,13 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -55,6 +57,8 @@ import app.deenfirst.content.ayahMarker
 import app.deenfirst.data.ReaderPrefs
 import app.deenfirst.data.GoalRepository
 import app.deenfirst.data.ReaderSettings
+import app.deenfirst.data.ReaderTheme
+import app.deenfirst.ui.theme.ReaderColors
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -95,77 +99,84 @@ fun ReaderScreen(repo: QuranRepository, prefs: ReaderPrefs, goals: GoalRepositor
 @OptIn(ExperimentalMaterial3Api::class, FlowPreview::class)
 @Composable
 private fun Reader(data: QuranData, prefs: ReaderPrefs, goals: GoalRepository, startIndex: Int, onBack: () -> Unit) {
-    val settings by prefs.settings.collectAsStateWithLifecycle(initialValue = ReaderSettings())
+    val loaded by prefs.settings.collectAsStateWithLifecycle(initialValue = null)
+    val settings = loaded ?: return
     val scope = rememberCoroutineScope()
+    /** The ayah being read, shared by both views, so that switching between them keeps the place. */
+    var position by rememberSaveable { mutableIntStateOf(startIndex.coerceIn(0, data.index.total - 1)) }
+    var showSettings by remember { mutableStateOf(false) }
+    val toggleBookmark = { i: Int -> scope.launch { prefs.toggleBookmark(i) }; Unit }
+    LaunchedEffect(Unit) {
+        snapshotFlow { position }.distinctUntilChanged().debounce(800).collect { prefs.setLastIndex(it) }
+    }
+
+    ReaderColors(settings.theme) {
+        Scaffold(
+            contentWindowInsets = WindowInsets(0),
+            topBar = {
+                val s = data.index.suraOf(position)
+                TopAppBar(
+                    windowInsets = WindowInsets(0),
+                    title = {
+                        Column {
+                            Text(if (isArabicUi()) s.name else s.transliteratedName, style = MaterialTheme.typography.titleMedium)
+                            Text(
+                                stringResource(R.string.quran_page_n, localNumber(data.index.pageOf(position))) + " · " +
+                                    stringResource(R.string.quran_juz_n, localNumber(data.index.juzOf(position))),
+                                style = MaterialTheme.typography.bodySmall,
+                            )
+                        }
+                    },
+                    navigationIcon = { TextButton(onClick = onBack) { Text(stringResource(R.string.back)) } },
+                    actions = {
+                        IconButton(onClick = { showSettings = !showSettings }) {
+                            Icon(painterResource(R.drawable.ic_settings), contentDescription = stringResource(R.string.reader_settings))
+                        }
+                    },
+                )
+            },
+        ) { padding ->
+            Column(Modifier.padding(padding).fillMaxSize()) {
+                AnimatedVisibility(showSettings) { ReaderSettingsPanel(settings, prefs, scope) }
+                if (settings.pageView) PageReader(data, settings, goals, position, onPosition = { position = it }, onToggleBookmark = toggleBookmark)
+                else AyahReader(data, settings, goals, position, onPosition = { position = it }, onToggleBookmark = toggleBookmark)
+            }
+        }
+    }
+}
+
+/** Ayah by ayah, with translations. */
+@Composable
+private fun AyahReader(data: QuranData, settings: ReaderSettings, goals: GoalRepository, start: Int, onPosition: (Int) -> Unit, onToggleBookmark: (Int) -> Unit) {
     val model = remember(data) { ReaderRows(data) }
     val listState = rememberSaveable(saver = LazyListState.Saver) {
-        run {
-            val start = startIndex.coerceIn(0, data.index.total - 1)
-            val row = model.rowOfAyah[start]
-            // Opening a sura at its first ayah shows its header card too.
-            LazyListState(firstVisibleItemIndex = if (data.index.ayaOf(start) == 1) row - 1 else row)
-        }
+        val row = model.rowOfAyah[start]
+        // Opening a sura at its first ayah shows its header card too.
+        LazyListState(firstVisibleItemIndex = if (data.index.ayaOf(start) == 1) row - 1 else row)
     }
-    var showSettings by remember { mutableStateOf(false) }
-
+    val report by rememberUpdatedState(onPosition)
     // The ayah at the top of the screen = current reading position.
-    val currentAyah by remember {
-        derivedStateOf {
-            val first = listState.firstVisibleItemIndex
+    LaunchedEffect(listState) {
+        snapshotFlow { listState.firstVisibleItemIndex }.collect { first ->
             when (val r = model.rows.getOrNull(first)) {
-                is Row.Ayah -> r.index
-                is Row.SuraHeader -> data.index.suras[r.sura - 1].start
-                null -> 0
+                is Row.Ayah -> report(r.index)
+                is Row.SuraHeader -> report(data.index.suras[r.sura - 1].start)
+                null -> Unit
             }
         }
-    }
-    LaunchedEffect(Unit) {
-        snapshotFlow { currentAyah }.distinctUntilChanged().debounce(800).collect { prefs.setLastIndex(it) }
     }
     ReadingTracker(listState, model.rows, goals)
-
-    Scaffold(
-        contentWindowInsets = WindowInsets(0),
-        topBar = {
-            val s = data.index.suraOf(currentAyah)
-            TopAppBar(
-                windowInsets = WindowInsets(0),
-                title = {
-                    Column {
-                        Text(if (isArabicUi()) s.name else s.transliteratedName, style = MaterialTheme.typography.titleMedium)
-                        Text(
-                            stringResource(R.string.quran_page_n, localNumber(data.index.pageOf(currentAyah))) + " · " +
-                                stringResource(R.string.quran_juz_n, localNumber(data.index.juzOf(currentAyah))),
-                            style = MaterialTheme.typography.bodySmall,
-                        )
-                    }
-                },
-                navigationIcon = { TextButton(onClick = onBack) { Text(stringResource(R.string.back)) } },
-                actions = {
-                    IconButton(onClick = { showSettings = !showSettings }) {
-                        Icon(painterResource(R.drawable.ic_settings), contentDescription = stringResource(R.string.reader_settings))
-                    }
-                },
-            )
-        },
-    ) { padding ->
-        Column(Modifier.padding(padding).fillMaxSize()) {
-            AnimatedVisibility(showSettings) {
-                ReaderSettingsPanel(settings, prefs, scope)
-            }
-            LazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
-                items(model.rows.size, key = { pos -> when (val r = model.rows[pos]) { is Row.SuraHeader -> "s${r.sura}"; is Row.Ayah -> "a${r.index}" } }) { pos ->
-                    when (val r = model.rows[pos]) {
-                        is Row.SuraHeader -> SuraHeader(data, r.sura)
-                        is Row.Ayah -> AyahItem(
-                            data = data,
-                            index = r.index,
-                            settings = settings,
-                            bookmarked = r.index in settings.bookmarks,
-                            onToggleBookmark = { scope.launch { prefs.toggleBookmark(r.index) } },
-                        )
-                    }
-                }
+    LazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
+        items(model.rows.size, key = { pos -> when (val r = model.rows[pos]) { is Row.SuraHeader -> "s${r.sura}"; is Row.Ayah -> "a${r.index}" } }) { pos ->
+            when (val r = model.rows[pos]) {
+                is Row.SuraHeader -> SuraHeader(data, r.sura)
+                is Row.Ayah -> AyahItem(
+                    data = data,
+                    index = r.index,
+                    settings = settings,
+                    bookmarked = r.index in settings.bookmarks,
+                    onToggleBookmark = { onToggleBookmark(r.index) },
+                )
             }
         }
     }
@@ -181,11 +192,20 @@ private fun ReaderSettingsPanel(settings: ReaderSettings, prefs: ReaderPrefs, sc
                 onValueChange = { v -> scope.launch { prefs.setArabicSize(v) } },
                 valueRange = ReaderSettings.MIN_ARABIC_SP..ReaderSettings.MAX_ARABIC_SP,
             )
+            ToggleRow(stringResource(R.string.reader_page_view), settings.pageView) { scope.launch { prefs.setPageView(it) } }
             ToggleRow(stringResource(R.string.reader_show_bn), settings.showBengali) {
                 scope.launch { prefs.setShowBengali(it) }
             }
             ToggleRow(stringResource(R.string.reader_show_en), settings.showEnglish) {
                 scope.launch { prefs.setShowEnglish(it) }
+            }
+            if (settings.pageView) Text(stringResource(R.string.reader_page_note), style = MaterialTheme.typography.bodySmall)
+            Text(stringResource(R.string.reader_theme), Modifier.padding(top = 8.dp), style = MaterialTheme.typography.titleSmall)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(ReaderTheme.APP to R.string.reader_theme_app, ReaderTheme.SEPIA to R.string.reader_theme_sepia, ReaderTheme.NIGHT to R.string.reader_theme_night)
+                    .forEach { (t, name) ->
+                        FilterChip(selected = settings.theme == t, onClick = { scope.launch { prefs.setTheme(t) } }, label = { Text(stringResource(name)) })
+                    }
             }
         }
     }
@@ -200,7 +220,7 @@ private fun ToggleRow(label: String, checked: Boolean, onChange: (Boolean) -> Un
 }
 
 @Composable
-private fun SuraHeader(data: QuranData, sura: Int) {
+internal fun SuraHeader(data: QuranData, sura: Int) {
     val s = data.index.suras[sura - 1]
     Card(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)) {
         Column(Modifier.fillMaxWidth().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -255,7 +275,7 @@ private fun AyahItem(
                 Modifier.fillMaxWidth(),
                 fontFamily = QuranFont,
                 fontSize = settings.arabicSizeSp.sp,
-                lineHeight = (settings.arabicSizeSp * 1.9f).sp,
+                lineHeight = (settings.arabicSizeSp * QURAN_LINE_HEIGHT).sp,
                 textAlign = TextAlign.Start,
             )
         }

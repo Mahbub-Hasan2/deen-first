@@ -89,9 +89,9 @@ class KhatmStorageTest {
         assertEquals(mapOf("2026-12-02" to 90), r.secondsSince("2026-12-02").first())
     }
 
-    /** Creates a version 1 database exactly as the first app version did, from its saved schema. */
-    private fun version1Database(name: String, fill: (SQLiteDatabase) -> Unit) {
-        val schema = File("schemas/app.deenfirst.data.db.UserDatabase/1.json").readText()
+    /** Creates a database exactly as an earlier app version did, from its saved schema. */
+    private fun oldDatabase(version: Int, name: String, fill: (SQLiteDatabase) -> Unit) {
+        val schema = File("schemas/app.deenfirst.data.db.UserDatabase/$version.json").readText()
         val file = context.getDatabasePath(name).also { it.parentFile!!.mkdirs() }
         SQLiteDatabase.openOrCreateDatabase(file, null).use { d ->
             val root = org.json.JSONObject(schema).getJSONObject("database")
@@ -102,12 +102,12 @@ class KhatmStorageTest {
             val setup = root.getJSONArray("setupQueries")
             for (i in 0 until setup.length()) d.execSQL(setup.getString(i))
             fill(d)
-            d.version = 1
+            d.version = version
         }
     }
 
     @Test fun updatingFromVersion1KeepsDataAndCountsEarlierReading() = runBlocking {
-        version1Database("user.db") {
+        oldDatabase(1, "user.db") {
             it.execSQL("INSERT INTO amal VALUES(1, 'Istighfar', 'COUNTER', 100, 'PERSONAL', 1, 1, 0)")
             it.execSQL("INSERT INTO amal_log VALUES(1, '2026-12-17', 40)")
             it.execSQL("INSERT INTO read_ayah VALUES('2026-12-16', 5), ('2026-12-17', 5), ('2026-12-17', 6)")
@@ -123,7 +123,37 @@ class KhatmStorageTest {
     }
 
     @Test fun updatingFromVersion1WithoutReadingStartsNoKhatm() = runBlocking {
-        version1Database("user.db") {}
+        oldDatabase(1, "user.db") {}
         assertNull(repo(UserDatabase.create(context)).khatm.first())
+    }
+
+    @Test fun updatingFromVersion2KeepsTheKhatmAndLearnsItsDays() = runBlocking {
+        oldDatabase(2, "user.db") {
+            it.execSQL("INSERT INTO amal VALUES(1, 'Istighfar', 'COUNTER', 100, 'PERSONAL', 1, 1, 0)")
+            it.execSQL("INSERT INTO read_ayah VALUES('2026-12-10', 5), ('2026-12-16', 5), ('2026-12-17', 6)")
+            it.execSQL("INSERT INTO khatm VALUES(3, '2026-12-15', NULL)")
+            it.execSQL("INSERT INTO khatm_ayah VALUES(3, 5), (3, 6), (3, 7)")
+        }
+        val r = repo(UserDatabase.create(context))
+        assertNull(r.activeAmal.first().single().reminderMinute)
+        assertEquals(mapOf(5 to "2026-12-16", 6 to "2026-12-17", 7 to ""), r.khatm.first()!!.days)
+    }
+
+    @Test fun aKhatmCanStartFromAPosition() = runBlocking {
+        val r = repo()
+        r.startKhatm("2026-12-03", position = 10)
+        assertEquals((0 until 10).toSet(), r.khatm.first()!!.ayahs)
+        assertEquals(emptySet<Int>(), r.ayahsReadOn("2026-12-03").first())
+    }
+
+    @Test fun aPauseCanEndEarly() = runBlocking {
+        val r = repo()
+        val from = java.time.LocalDate.parse("2026-12-03")
+        r.pause(GoalRepository.QURAN, from, from.plusDays(6))
+        assertEquals(setOf(0L), r.pausedOn("2026-12-09").first())
+        assertEquals(emptySet<Long>(), r.pausedOn("2026-12-10").first())
+        r.unpause(GoalRepository.QURAN, "2026-12-05")
+        assertEquals(setOf(0L), r.pausedOn("2026-12-04").first())
+        assertEquals(emptySet<Long>(), r.pausedOn("2026-12-05").first())
     }
 }

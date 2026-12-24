@@ -8,10 +8,14 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+
+/** Colours of the reader only; [APP] follows the app. */
+enum class ReaderTheme { APP, SEPIA, NIGHT }
 
 data class ReaderSettings(
     /** Global ayah index (0..6235) where the reader was last; -1 = never opened. */
@@ -20,6 +24,9 @@ data class ReaderSettings(
     val arabicSizeSp: Float = DEFAULT_ARABIC_SP,
     val showEnglish: Boolean = false,
     val showBengali: Boolean = true,
+    /** One Mushaf page at a time instead of ayah by ayah. */
+    val pageView: Boolean = false,
+    val theme: ReaderTheme = ReaderTheme.APP,
 ) {
     companion object {
         const val DEFAULT_ARABIC_SP = 26f
@@ -37,6 +44,8 @@ class ReaderPrefs(private val context: Context) {
     private val sizeKey = floatPreferencesKey("arabic_size_sp")
     private val enKey = booleanPreferencesKey("show_en")
     private val bnKey = booleanPreferencesKey("show_bn")
+    private val pageKey = booleanPreferencesKey("page_view")
+    private val themeKey = stringPreferencesKey("reader_theme")
 
     val settings: Flow<ReaderSettings> = context.readerStore.data.map { p ->
         ReaderSettings(
@@ -45,6 +54,8 @@ class ReaderPrefs(private val context: Context) {
             arabicSizeSp = p[sizeKey] ?: ReaderSettings.DEFAULT_ARABIC_SP,
             showEnglish = p[enKey] ?: false,
             showBengali = p[bnKey] ?: true,
+            pageView = p[pageKey] ?: false,
+            theme = p[themeKey]?.let { n -> ReaderTheme.entries.find { it.name == n } } ?: ReaderTheme.APP,
         )
     }
 
@@ -61,4 +72,6 @@ class ReaderPrefs(private val context: Context) {
 
     suspend fun setShowEnglish(v: Boolean) = context.readerStore.edit { it[enKey] = v }
     suspend fun setShowBengali(v: Boolean) = context.readerStore.edit { it[bnKey] = v }
+    suspend fun setPageView(v: Boolean) = context.readerStore.edit { it[pageKey] = v }
+    suspend fun setTheme(t: ReaderTheme) = context.readerStore.edit { it[themeKey] = t.name }
 }

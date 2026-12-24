@@ -27,10 +27,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -41,12 +43,16 @@ import androidx.core.location.LocationManagerCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.deenfirst.DeenFirstApp
 import app.deenfirst.R
+import app.deenfirst.content.Cities
+import app.deenfirst.content.City
 import app.deenfirst.data.PrayerChoices
+import app.deenfirst.data.PrayerPrefs
 import app.deenfirst.domain.AsrRule
 import app.deenfirst.domain.CalculationMethod
 import app.deenfirst.domain.Prayer
 import app.deenfirst.domain.PrayerSettings
 import app.deenfirst.domain.PrayerTimes
+import app.deenfirst.ui.AdjustRow
 import app.deenfirst.ui.localTime
 import app.deenfirst.ui.screens.ChoiceRow
 import app.deenfirst.ui.screens.SectionTitle
@@ -54,10 +60,13 @@ import app.deenfirst.ui.screens.SubScreen
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import java.util.Locale
 import kotlin.coroutines.resume
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
 @StringRes
@@ -138,7 +147,7 @@ fun PrayerScreen(app: DeenFirstApp, onBack: () -> Unit) {
         }
 
         SectionTitle(stringResource(R.string.prayer_place))
-        PlaceEditor(c) { lat, lon -> change { app.prayerPrefs.setPlace(lat, lon) } }
+        PlaceEditor(c) { lat, lon, name -> change { app.prayerPrefs.setPlace(lat, lon, name) } }
 
         SectionTitle(stringResource(R.string.prayer_method))
         CalculationMethod.entries.forEach { m ->
@@ -147,6 +156,13 @@ fun PrayerScreen(app: DeenFirstApp, onBack: () -> Unit) {
         SectionTitle(stringResource(R.string.prayer_asr_rule))
         ChoiceRow(stringResource(R.string.asr_standard), c.asr == AsrRule.STANDARD) { change { app.prayerPrefs.setAsr(AsrRule.STANDARD) } }
         ChoiceRow(stringResource(R.string.asr_hanafi), c.asr == AsrRule.HANAFI) { change { app.prayerPrefs.setAsr(AsrRule.HANAFI) } }
+
+        SectionTitle(stringResource(R.string.prayer_adjust))
+        Text(stringResource(R.string.prayer_adjust_text), style = MaterialTheme.typography.bodyMedium)
+        Prayer.entries.forEach { p ->
+            val minutes = c.adjustments[p] ?: 0
+            AdjustRow(stringResource(nameOf(p)), minutes, PrayerPrefs.ADJUST) { change { app.prayerPrefs.setAdjustments(c.adjustments + (p to it)) } }
+        }
     }
 }
 
@@ -167,7 +183,7 @@ private fun TimesCard(times: Map<Prayer, Instant>, next: Pair<Prayer, Instant>?,
 }
 
 @Composable
-private fun PlaceEditor(c: PrayerChoices, onPlace: (Double, Double) -> Unit) {
+fun PlaceEditor(c: PrayerChoices, onPlace: (Double, Double, String?) -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var lat by remember(c.latitude) { mutableStateOf(c.latitude?.let(::coordinate).orEmpty()) }
@@ -178,13 +194,15 @@ private fun PlaceEditor(c: PrayerChoices, onPlace: (Double, Double) -> Unit) {
         scope.launch {
             val found = currentPlace(context)
             message = if (found == null) R.string.prayer_not_found else null
-            if (found != null) onPlace(found.latitude, found.longitude)
+            if (found != null) onPlace(found.latitude, found.longitude, null)
         }
     }
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) find() else message = R.string.prayer_not_found
     }
-    Text(stringResource(R.string.prayer_place_text), style = MaterialTheme.typography.bodyMedium)
+    c.placeName?.let { Text(it, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary) }
+    CitySearch(onPlace)
+    Text(stringResource(R.string.prayer_place_text), Modifier.padding(top = 12.dp), style = MaterialTheme.typography.bodyMedium)
     Button(onClick = {
         if (hasLocation(context)) find() else ask.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
     }) { Text(stringResource(R.string.prayer_use_location)) }
@@ -198,8 +216,29 @@ private fun PlaceEditor(c: PrayerChoices, onPlace: (Double, Double) -> Unit) {
     val newLon = parseCoordinate(lon, 180.0)
     TextButton(
         enabled = newLat != null && newLon != null && (coordinate(newLat) != c.latitude?.let(::coordinate) || coordinate(newLon) != c.longitude?.let(::coordinate)),
-        onClick = { onPlace(newLat!!, newLon!!); message = null },
+        onClick = { onPlace(newLat!!, newLon!!, null); message = null },
     ) { Text(stringResource(R.string.save)) }
+}
+
+/** Finds a place in the bundled list, without internet or location. */
+@Composable
+private fun CitySearch(onPlace: (Double, Double, String?) -> Unit) {
+    val context = LocalContext.current
+    val locale = LocalConfiguration.current.locales[0]
+    val cities by produceState<Cities?>(null) { value = Cities.load(context) }
+    var text by remember { mutableStateOf("") }
+    val found by produceState(emptyList<City>(), text, cities) {
+        value = withContext(Dispatchers.Default) { cities?.search(text, limit = 8).orEmpty() }
+    }
+    OutlinedTextField(text, { text = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.prayer_city)) }, singleLine = true)
+    found.forEach { city ->
+        val name = city.name(locale.language)
+        val country = Locale.Builder().setRegion(city.country).build().getDisplayCountry(locale)
+        TextButton(onClick = { onPlace(city.latitude, city.longitude, name); text = "" }, Modifier.fillMaxWidth()) {
+            Text("$name, $country", Modifier.fillMaxWidth())
+        }
+    }
+    if (found.isEmpty() && cities != null && text.trim().length >= 3) Text(stringResource(R.string.prayer_city_none), style = MaterialTheme.typography.bodyMedium)
 }
 
 private fun coordinate(v: Double): String = String.format(java.util.Locale.ROOT, "%.2f", v)

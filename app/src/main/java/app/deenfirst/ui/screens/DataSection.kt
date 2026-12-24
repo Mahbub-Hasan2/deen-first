@@ -19,8 +19,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import app.deenfirst.DeenFirstApp
 import app.deenfirst.R
+import app.deenfirst.data.Change
+import app.deenfirst.data.ChangeKind
 import app.deenfirst.data.InvalidBackupException
 import app.deenfirst.domain.Day
+import app.deenfirst.ui.PendingCard
 import java.io.IOException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -38,11 +41,11 @@ fun DataSection(app: DeenFirstApp) {
     var restoreFrom by remember { mutableStateOf<Uri?>(null) }
     var confirmDelete by remember { mutableStateOf(false) }
 
-    fun run(@StringRes success: Int, @StringRes failure: Int, work: suspend () -> Unit) {
+    /** [work] returns false when the change has to wait first. */
+    fun run(@StringRes success: Int, @StringRes failure: Int, work: suspend () -> Boolean) {
         app.scope.launch {
             val result = try {
-                work()
-                success
+                if (work()) success else R.string.pending_toast
             } catch (_: InvalidBackupException) {
                 failure
             } catch (_: IOException) {
@@ -54,7 +57,7 @@ fun DataSection(app: DeenFirstApp) {
         }
     }
     val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
-        if (uri != null) run(R.string.backup_saved, R.string.backup_save_failed) { write(context, uri, app.backup.export()) }
+        if (uri != null) run(R.string.backup_saved, R.string.backup_save_failed) { write(context, uri, app.backup.export()); true }
     }
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { restoreFrom = it }
 
@@ -64,14 +67,15 @@ fun DataSection(app: DeenFirstApp) {
     // Many file apps do not recognise .json, so every file is shown; the content is checked instead.
     TextButton(onClick = { pick.launch(arrayOf("*/*")) }) { Text(stringResource(R.string.backup_restore)) }
     TextButton(onClick = { confirmDelete = true }) { Text(stringResource(R.string.delete_all)) }
+    PendingCard(app, setOf(ChangeKind.RESTORE, ChangeKind.DELETE_ALL))
     message?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.primary) }
 
     restoreFrom?.let { uri ->
         Confirm(R.string.backup_restore, R.string.backup_restore_confirm, onDismiss = { restoreFrom = null }) {
             restoreFrom = null
             run(R.string.backup_restored, R.string.backup_invalid) {
-                app.backup.restore(read(context, uri))
-                app.dataReplaced()
+                app.backup.keepForLater(read(context, uri))
+                app.rules.request(Change.restore) == null
             }
         }
     }
@@ -79,8 +83,7 @@ fun DataSection(app: DeenFirstApp) {
         Confirm(R.string.delete_all, R.string.delete_all_confirm, onDismiss = { confirmDelete = false }) {
             confirmDelete = false
             run(R.string.delete_all_done, R.string.delete_all_done) {
-                app.backup.deleteEverything()
-                app.dataReplaced()
+                app.rules.request(Change.deleteAll) == null
             }
         }
     }

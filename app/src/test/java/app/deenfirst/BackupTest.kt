@@ -80,17 +80,42 @@ class BackupTest {
         val bad = listOf(
             "", "hello", "{}", "[]",
             good.replace("\"deenfirst\"", "\"other\""),
-            good.replace("\"format\":1", "\"format\":2"),
+            good.replace("\"format\":2", "\"format\":3"),
             good.replace("COUNTER", "SOMETHING"),
             good.replace("2026-12-01", "yesterday"),
             good.dropLast(20),
             good.replace("[\"int\",20]", "[\"string\",\"20\"]"),
         )
+        assertTrue(bad.drop(4).none { it == good })
         bad.forEach {
             try { backup.restore(it); fail("accepted: ${it.take(60)}") } catch (_: InvalidBackupException) {}
         }
         assertEquals(1, goals.activeAmal.first().size)
         assertEquals(setOf(1, 2), goals.khatm.first()!!.ayahs)
+    }
+
+    /** A file from the version before lock modes: the newer columns are absent and get their defaults. */
+    @Test fun aBackupFromTheEarlierVersionStillWorks() = runBlocking {
+        backup.restore(
+            """{"app":"deenfirst","format":1,"settings":{},"tables":{
+              "amal":{"columns":["id","name","kind","dailyTarget","label","lockTarget","active","sortOrder"],
+                "rows":[[1,"Durood","COUNTER",100,"PERSONAL",0,1,0]]},
+              "khatm":{"columns":["id","startedDay","completedDay"],"rows":[[1,"2026-12-01",null]]},
+              "khatm_ayah":{"columns":["khatmId","ayah"],"rows":[[1,9]]}}}""",
+        )
+        assertNull(goals.activeAmal.first().single().reminderMinute)
+        assertEquals(setOf(9), goals.khatm.first()!!.ayahs)
+    }
+
+    @Test fun runningUnlocksAreNotPartOfABackup() = runBlocking {
+        val lock = app.deenfirst.data.LockPrefs(context)
+        lock.startEmergency()
+        lock.startPass("a.video")
+        val json = backup.export()
+        backup.deleteEverything()
+        backup.restore(json)
+        assertEquals(0L, lock.settings.first().emergencyUntil)
+        assertNull(lock.settings.first().passApp)
     }
 
     /** Every setting must be known to the backup with its real type, or its own backups would be refused. */

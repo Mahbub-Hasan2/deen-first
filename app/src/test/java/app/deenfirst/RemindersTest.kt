@@ -19,26 +19,44 @@ class RemindersTest {
     private val none: (LocalDate) -> Map<Prayer, Instant>? = { null }
 
     @Test fun nothingIsScheduledUntilTheUserTurnsSomethingOn() {
-        assertNull(Reminders.next(at(1, 8), ReminderSettings(), none))
+        assertNull(Reminders.next(at(1, 8), ReminderSettings(), prayerTimes = none))
     }
 
     @Test fun laterTodayOtherwiseTomorrow() {
         val s = ReminderSettings(quranOn = true, quranMinute = 21 * 60)
-        assertEquals(at(1, 21).toInstant(), Reminders.next(at(1, 8), s, none)!!.at)
-        assertEquals(at(2, 21).toInstant(), Reminders.next(at(1, 21), s, none)!!.at)
+        assertEquals(at(1, 21).toInstant(), Reminders.next(at(1, 8), s, prayerTimes = none)!!.at)
+        assertEquals(at(2, 21).toInstant(), Reminders.next(at(1, 21), s, prayerTimes = none)!!.at)
     }
 
     @Test fun remindersAtTheSameMomentComeTogether() {
         val s = ReminderSettings(quranOn = true, quranMinute = 420, amalOn = true, amalMinute = 420)
-        assertEquals(listOf(ReminderKind.QURAN, ReminderKind.AMAL), Reminders.next(at(1, 0), s, none)!!.kinds)
+        assertEquals(listOf(ReminderKind.QURAN, ReminderKind.AMAL), Reminders.next(at(1, 0), s, prayerTimes = none)!!.kinds)
     }
 
     @Test fun prayersAreIncludedButSunriseIsNot() {
         val times: (LocalDate) -> Map<Prayer, Instant>? = { d ->
             Prayer.entries.associateWith { d.atTime(5 + it.ordinal * 2, 0).atZone(dhaka).toInstant() }
         }
-        val next = Reminders.next(at(1, 6), ReminderSettings(prayersOn = true), times)!!
+        val next = Reminders.next(at(1, 6), ReminderSettings(prayersOn = true), prayerTimes = times)!!
         assertEquals(listOf(ReminderKind.DHUHR), next.kinds)
         assertEquals(at(1, 9).toInstant(), next.at)
+    }
+
+    @Test fun mutedPrayersAreLeftOut() {
+        val times: (LocalDate) -> Map<Prayer, Instant>? = { d ->
+            Prayer.entries.associateWith { d.atTime(5 + it.ordinal * 2, 0).atZone(dhaka).toInstant() }
+        }
+        val s = ReminderSettings(prayersOn = true, mutedPrayers = setOf(Prayer.DHUHR))
+        assertEquals(listOf(ReminderKind.ASR), Reminders.next(at(1, 6), s, prayerTimes = times)!!.kinds)
+    }
+
+    @Test fun anAmalCanHaveItsOwnReminder() {
+        val s = ReminderSettings(khatmOn = true, khatmMinute = 600)
+        val next = Reminders.next(at(1, 6), s, mapOf(4L to 540, 5L to 600), none)!!
+        assertEquals(listOf(4L), next.amal)
+        assertEquals(emptyList<ReminderKind>(), next.kinds)
+        val later = Reminders.next(at(1, 9), s, mapOf(4L to 540, 5L to 600), none)!!
+        assertEquals(listOf(ReminderKind.KHATM), later.kinds)
+        assertEquals(listOf(5L), later.amal)
     }
 }

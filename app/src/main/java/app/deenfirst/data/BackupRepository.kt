@@ -15,6 +15,7 @@ import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.room.withTransaction
 import app.deenfirst.data.db.AmalKind
 import app.deenfirst.data.db.AmalLabel
+import app.deenfirst.data.db.LockEventType
 import app.deenfirst.data.db.UserDatabase
 import app.deenfirst.domain.KhatmMath
 import java.time.LocalDate
@@ -38,19 +39,42 @@ class BackupRepository(private val context: Context, private val db: UserDatabas
             "dailyTarget" to { v -> positive(v) && count(v) },
             "label" to { v -> AmalLabel.entries.any { it.name == v } },
             "lockTarget" to ::flag, "active" to ::flag, "sortOrder" to ::count,
+            "reminderMinute" to { v -> v == null || (number(v) ?: -1) in 0..1439 },
         ),
         "amal_log" to mapOf("amalId" to ::positive, "day" to ::day, "count" to ::count),
         "read_ayah" to mapOf("day" to ::day, "ayah" to ::ayah),
         "reading_time" to mapOf("day" to ::day, "seconds" to ::count),
         "khatm" to mapOf("id" to ::positive, "startedDay" to ::day, "completedDay" to { v -> v == null || day(v) }),
-        "khatm_ayah" to mapOf("khatmId" to ::positive, "ayah" to ::ayah),
+        "khatm_ayah" to mapOf("khatmId" to ::positive, "ayah" to ::ayah, "day" to { v -> v == "" || day(v) }),
+        "make_up" to mapOf(
+            "id" to ::positive, "name" to ::text, "kind" to { v -> AmalKind.entries.any { it.name == v } },
+            "target" to { v -> positive(v) && count(v) }, "done" to ::count, "createdDay" to ::day,
+        ),
+        "lock_event" to mapOf(
+            "id" to ::positive, "day" to ::day, "type" to { v -> LockEventType.entries.any { it.name == v } },
+            "reason" to { v -> v == null || v is String },
+        ),
+        "pause_day" to mapOf("goalId" to ::count, "day" to ::day),
+        "day_result" to mapOf("day" to ::day, "done" to ::count, "total" to ::count),
     )
+
+    /** Columns that a backup of the first format does not have. They get their default. */
+    private val addedLater = setOf("amal.reminderMinute", "khatm_ayah.day")
+
+    /** Belongs to the moment, not to the user's data: an old unlock or waiting change must not come back. */
+    private val momentary = setOf("emergency_until", "pass_app", "pass_until", "pending")
 
     /** Settings and their types. A wrong type would crash the app whenever it is read. */
     private val settingTypes: Map<String, String> = mapOf(
         "quran_goal_unit" to "string", "quran_goal_amount" to "int", "quran_goal_lock_target" to "bool",
         "last_index" to "int", "bookmarks" to "set", "arabic_size_sp" to "float", "show_en" to "bool", "show_bn" to "bool",
-        "theme_mode" to "string",
+        "khatm_plan" to "string", "confirmed_days" to "set",
+        "page_view" to "bool", "reader_theme" to "string",
+        "theme_mode" to "string", "onboarded" to "bool", "count_vibrate" to "bool", "hijri_offset" to "int", "welcomed_day" to "string",
+        "place_name" to "string", "adjustments" to "string",
+        "khatm_on" to "bool", "khatm_minute" to "int", "prayers_muted" to "set",
+        "lock_mode" to "string", "loosen_delay" to "string", "emergency_count" to "int", "emergency_minutes" to "int",
+        "pass_app" to "string", "pass_until" to "long", "limits" to "set", "focus" to "set", "pending" to "string",
         "latitude" to "float", "longitude" to "float", "method" to "string", "asr" to "string",
         "quran_on" to "bool", "quran_minute" to "int", "amal_on" to "bool", "amal_minute" to "int", "prayers_on" to "bool",
         "enabled" to "bool", "packages" to "set", "emergency_until" to "long",
@@ -74,7 +98,7 @@ class BackupRepository(private val context: Context, private val db: UserDatabas
         val prefs = JSONObject()
         stores.forEach { (name, store) ->
             prefs.put(name, JSONObject().apply {
-                store.data.first().asMap().forEach { (key, value) -> encode(value)?.let { put(key.name, it) } }
+                store.data.first().asMap().filterKeys { it.name !in momentary }.forEach { (key, value) -> encode(value)?.let { put(key.name, it) } }
             })
         }
         return out.put("tables", data).put("settings", prefs).toString()
@@ -107,9 +131,25 @@ class BackupRepository(private val context: Context, private val db: UserDatabas
         }
     }
 
+    /** Throws [InvalidBackupException] when [json] cannot be restored. Changes nothing. */
+    fun check(json: String) {
+        try { parse(json) } catch (e: InvalidBackupException) { throw e } catch (e: Exception) { throw InvalidBackupException("Unreadable backup", e) }
+    }
+
+    // In Balanced and Strict a restore waits like any other softer rule; its file is kept here until then.
+    private val waiting get() = java.io.File(context.filesDir, "waiting-restore.json")
+    fun keepForLater(json: String) { check(json); waiting.writeText(json) }
+    fun forgetKept() { waiting.delete() }
+    suspend fun restoreKept() {
+        val json = waiting.takeIf { it.exists() }?.readText() ?: return
+        waiting.delete()
+        restore(json)
+    }
+
     suspend fun deleteEverything() {
         db.withTransaction { tables.keys.forEach { db.openHelper.writableDatabase.execSQL("DELETE FROM $it") } }
         stores.values.forEach { store -> store.edit { it.clear() } }
+        waiting.delete()
     }
 
     private class Rows(val columns: List<String>, val rows: List<List<Any?>>)
@@ -121,7 +161,8 @@ class BackupRepository(private val context: Context, private val db: UserDatabas
         val data = root.getJSONObject("tables")
         val rows = tables.filterKeys(data::has).mapValues { (table, checks) ->
             val columns = data.getJSONObject(table).getJSONArray("columns").let { a -> List(a.length()) { a.getString(it) } }
-            if (columns.toSet() != checks.keys || columns.size != checks.size) throw InvalidBackupException("Unexpected columns in $table")
+            val missing = checks.keys - columns.toSet()
+            if (!checks.keys.containsAll(columns) || columns.toSet().size != columns.size || missing.any { "$table.$it" !in addedLater }) throw InvalidBackupException("Unexpected columns in $table")
             val list = data.getJSONObject(table).getJSONArray("rows")
             Rows(columns, List(list.length()) { r ->
                 val row = list.getJSONArray(r)
@@ -137,15 +178,15 @@ class BackupRepository(private val context: Context, private val db: UserDatabas
             val o = saved.getJSONObject(name)
             o.keys().asSequence().map { key ->
                 if (o.getJSONArray(key).getString(0) != settingTypes[key]) throw InvalidBackupException("Bad setting $name.$key")
-                decode(key, o.getJSONArray(key))
-            }.toList()
+                key to decode(key, o.getJSONArray(key))
+            }.filter { it.first !in momentary }.map { it.second }.toList()
         }
         return rows to prefs
     }
 
     private companion object {
         const val APP = "deenfirst"
-        const val FORMAT = 1
+        const val FORMAT = 2
 
         fun number(v: Any?): Long? = (v as? Int)?.toLong() ?: v as? Long
         fun positive(v: Any?) = (number(v) ?: 0) > 0

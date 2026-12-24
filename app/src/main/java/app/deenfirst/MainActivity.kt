@@ -12,7 +12,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.deenfirst.data.ThemeMode
-import app.deenfirst.lock.LockController
 import app.deenfirst.ui.DeenFirstRoot
 import app.deenfirst.ui.theme.DeenFirstTheme
 import kotlinx.coroutines.launch
@@ -44,7 +43,7 @@ class MainActivity : AppCompatActivity() {
         super.onResume()
         // Alarms and the lock monitor can be lost, for example after "Force stop".
         val app = application as DeenFirstApp
-        app.scope.launch { app.reminders.reschedule(); LockController.sync(app) }
+        app.scope.launch { app.rules.applyDue(); app.dataReplaced() }
     }
 
     companion object {
@@ -52,6 +51,7 @@ class MainActivity : AppCompatActivity() {
         const val OPEN_READER = "reader"
         const val OPEN_PRAYER = "prayer"
         const val OPEN_LOCK = "lock"
+        const val OPEN_PROGRESS = "progress"
         private const val EXTRA_OPEN = "open"
 
         fun intent(context: Context, open: String): Intent = Intent(context, MainActivity::class.java)
