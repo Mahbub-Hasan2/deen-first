@@ -6,21 +6,20 @@ import android.content.Context
 import android.content.Intent
 import android.provider.Settings
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -28,7 +27,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.deenfirst.DeenFirstApp
@@ -38,47 +38,38 @@ import app.deenfirst.data.ThemeMode
 import app.deenfirst.domain.Hijri
 import app.deenfirst.i18n.SupportedLanguages
 import app.deenfirst.ui.AdjustRow
+import app.deenfirst.ui.ChoiceRow
 import app.deenfirst.ui.SwitchRow
+import app.deenfirst.ui.components.BackButton
+import app.deenfirst.ui.components.Group
+import app.deenfirst.ui.components.LineItem
+import app.deenfirst.ui.components.Note
+import app.deenfirst.ui.components.RowLine
 import app.deenfirst.ui.hijriText
+import app.deenfirst.ui.theme.Space
 import java.time.LocalDate
 import kotlinx.coroutines.launch
 
+/** A heading inside a group or a sheet. */
 @Composable
-fun ChoiceRow(label: String, selected: Boolean, onClick: () -> Unit) {
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .selectable(selected = selected, onClick = onClick, role = Role.RadioButton)
-            .padding(vertical = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        RadioButton(selected = selected, onClick = null)
-        Text(label, Modifier.padding(start = 12.dp), style = MaterialTheme.typography.bodyLarge)
-    }
-}
+fun SectionTitle(text: String) = Text(
+    text, Modifier.padding(horizontal = Space.inside).padding(top = 16.dp, bottom = 4.dp).semantics { heading() },
+    style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+)
 
-@Composable
-fun SectionTitle(text: String) {
-    Text(text, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 16.dp, bottom = 8.dp))
-}
-
+/** Every page behind the four tabs: a way back, a title, and groups below each other. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SubScreen(title: String, onBack: () -> Unit, content: @Composable () -> Unit) {
+fun SubScreen(title: String, onBack: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
     Scaffold(
-        contentWindowInsets = WindowInsets(0),
-        topBar = {
-            TopAppBar(
-                windowInsets = WindowInsets(0),
-                title = { Text(title) },
-                navigationIcon = { TextButton(onClick = onBack) { Text(stringResource(R.string.back)) } },
-            )
-        },
+        topBar = { TopAppBar(title = { Text(title, style = MaterialTheme.typography.titleLarge) }, navigationIcon = { BackButton(onBack) }) },
     ) { padding ->
-        Column(
-            Modifier.padding(padding).padding(horizontal = 20.dp).verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-        ) { content() }
+        Box(Modifier.padding(padding).consumeWindowInsets(padding).imePadding().fillMaxWidth().verticalScroll(rememberScrollState()), contentAlignment = Alignment.TopCenter) {
+            Column(
+                Modifier.widthIn(max = Space.maxWidth).fillMaxWidth().padding(horizontal = Space.edge).padding(top = 4.dp, bottom = Space.between),
+                verticalArrangement = Arrangement.spacedBy(Space.between), content = content,
+            )
+        }
     }
 }
 
@@ -103,43 +94,43 @@ fun SettingsScreen(
     val scope = rememberCoroutineScope()
     val currentLang = SupportedLanguages.current()
     SubScreen(stringResource(R.string.settings), onBack) {
-        TextButton(onClick = onLock) { Text(stringResource(R.string.lock_title)) }
-        TextButton(onClick = onReminders) { Text(stringResource(R.string.reminders_title)) }
-        TextButton(onClick = onPrayer) { Text(stringResource(R.string.prayer_title)) }
-        HorizontalDivider(Modifier.padding(vertical = 8.dp))
-
-        SectionTitle(stringResource(R.string.settings_language))
-        ChoiceRow(stringResource(R.string.settings_language_system), currentLang == null) {
-            SupportedLanguages.apply(null)
+        Group {
+            LineItem(stringResource(R.string.lock_title), icon = R.drawable.ic_lock, onClick = onLock)
+            RowLine()
+            LineItem(stringResource(R.string.reminders_title), icon = R.drawable.ic_bell, onClick = onReminders)
+            RowLine()
+            LineItem(stringResource(R.string.prayer_title), icon = R.drawable.ic_clock, onClick = onPrayer)
         }
-        SupportedLanguages.all.forEach { lang ->
-            ChoiceRow(lang.nativeName, currentLang == lang.tag) { SupportedLanguages.apply(lang.tag) }
-        }
-        HorizontalDivider(Modifier.padding(vertical = 8.dp))
 
-        SectionTitle(stringResource(R.string.settings_theme))
-        listOf(
-            ThemeMode.SYSTEM to R.string.theme_system,
-            ThemeMode.LIGHT to R.string.theme_light,
-            ThemeMode.DARK to R.string.theme_dark,
-        ).forEach { (mode, label) ->
-            ChoiceRow(stringResource(label), themeMode == mode) { scope.launch { settings.setThemeMode(mode) } }
+        Group(stringResource(R.string.settings_language)) {
+            ChoiceRow(stringResource(R.string.settings_language_system), currentLang == null) { SupportedLanguages.apply(null) }
+            SupportedLanguages.all.forEach { lang ->
+                ChoiceRow(lang.nativeName, currentLang == lang.tag) { SupportedLanguages.apply(lang.tag) }
+            }
         }
-        HorizontalDivider(Modifier.padding(vertical = 8.dp))
 
-        SectionTitle(stringResource(R.string.settings_counter))
-        val vibrate by settings.countVibrate.collectAsStateWithLifecycle(true)
-        SwitchRow(stringResource(R.string.settings_vibrate), vibrate) { scope.launch { settings.setCountVibrate(it) } }
-        Text(stringResource(R.string.settings_vibrate_text), style = MaterialTheme.typography.bodySmall)
-        val offset by settings.hijriOffset.collectAsStateWithLifecycle(0)
-        AdjustRow(stringResource(R.string.settings_hijri), offset, SettingsRepository.HIJRI_OFFSETS) { scope.launch { settings.setHijriOffset(it) } }
-        Hijri.of(LocalDate.now(), offset)?.let { Text(hijriText(it), style = MaterialTheme.typography.bodyMedium) }
-        Text(stringResource(R.string.settings_hijri_text), style = MaterialTheme.typography.bodySmall)
-        HorizontalDivider(Modifier.padding(vertical = 8.dp))
+        Group(stringResource(R.string.settings_theme)) {
+            listOf(
+                ThemeMode.SYSTEM to R.string.theme_system,
+                ThemeMode.LIGHT to R.string.theme_light,
+                ThemeMode.DARK to R.string.theme_dark,
+            ).forEach { (mode, label) ->
+                ChoiceRow(stringResource(label), themeMode == mode) { scope.launch { settings.setThemeMode(mode) } }
+            }
+        }
+
+        Group(stringResource(R.string.settings_counter)) {
+            val vibrate by settings.countVibrate.collectAsStateWithLifecycle(true)
+            SwitchRow(stringResource(R.string.settings_vibrate), vibrate, stringResource(R.string.settings_vibrate_text)) { scope.launch { settings.setCountVibrate(it) } }
+            RowLine()
+            val offset by settings.hijriOffset.collectAsStateWithLifecycle(0)
+            AdjustRow(stringResource(R.string.settings_hijri), offset, SettingsRepository.HIJRI_OFFSETS) { scope.launch { settings.setHijriOffset(it) } }
+            Hijri.of(LocalDate.now(), offset)?.let { Note(hijriText(it), color = MaterialTheme.colorScheme.primary) }
+            Note(stringResource(R.string.settings_hijri_text))
+        }
 
         DataSection(app)
-        HorizontalDivider(Modifier.padding(vertical = 8.dp))
 
-        TextButton(onClick = onAbout) { Text(stringResource(R.string.settings_about)) }
+        Group { LineItem(stringResource(R.string.settings_about), icon = R.drawable.ic_info, onClick = onAbout) }
     }
 }

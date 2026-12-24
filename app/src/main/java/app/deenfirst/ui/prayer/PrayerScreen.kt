@@ -9,18 +9,16 @@ import android.location.LocationManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -31,11 +29,12 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
@@ -54,13 +53,18 @@ import app.deenfirst.domain.Prayer
 import app.deenfirst.domain.PrayerSettings
 import app.deenfirst.domain.PrayerTimes
 import app.deenfirst.ui.AdjustRow
+import app.deenfirst.ui.ChoiceRow
+import app.deenfirst.ui.components.Group
+import app.deenfirst.ui.components.LineItem
+import app.deenfirst.ui.components.Note
+import app.deenfirst.ui.components.Notice
+import app.deenfirst.ui.components.SideButton
 import app.deenfirst.ui.localDate
 import app.deenfirst.ui.localTime
-import app.deenfirst.ui.screens.ChoiceRow
-import app.deenfirst.ui.screens.SectionTitle
 import app.deenfirst.ui.screens.SubScreen
+import app.deenfirst.ui.theme.Palette
+import app.deenfirst.ui.theme.Space
 import java.time.Instant
-import java.time.LocalDate
 import java.time.ZoneId
 import java.util.Locale
 import kotlin.coroutines.resume
@@ -124,28 +128,26 @@ private fun rememberNow(): Instant {
 
 /** One line on the Today screen: the next prayer, or an invitation to set the place. */
 @Composable
-fun NextPrayerCard(choices: PrayerChoices?, onOpen: () -> Unit) {
+fun NextPrayerRow(choices: PrayerChoices?, onOpen: () -> Unit) {
     if (choices == null) return // still loading
     val zone = choices.zone
     val next = choices.toSettings()?.let { nextPrayer(rememberNow(), zone, it) }
-    Card(Modifier.fillMaxWidth().clickable(onClick = onOpen)) {
-        Row(Modifier.padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = if (next == null) 16.dp else 4.dp)) {
-            Text(
-                if (next == null) stringResource(R.string.prayer_title) else stringResource(R.string.prayer_next, stringResource(nameOf(next.first))),
-                Modifier.weight(1f),
-                style = MaterialTheme.typography.titleMedium,
-            )
+    Surface(onClick = onOpen, color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.08f), contentColor = MaterialTheme.colorScheme.onPrimaryContainer) {
+        Row(Modifier.fillMaxWidth().heightIn(min = 60.dp).padding(horizontal = Space.inside, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(
+                    if (next == null) stringResource(R.string.prayer_title) else stringResource(R.string.prayer_next, stringResource(nameOf(next.first))),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                if (next != null) {
+                    choices.placeName?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+                    OtherClockNote(choices)
+                }
+            }
             Text(
                 if (next == null) stringResource(R.string.prayer_set_place) else localTime(next.second.atZone(zone).toLocalTime()),
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.primary,
+                Modifier.padding(start = 12.dp), style = if (next == null) MaterialTheme.typography.labelLarge else MaterialTheme.typography.titleLarge,
             )
-        }
-        if (next != null) {
-            Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp)) {
-                choices.placeName?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
-                OtherClockNote(choices)
-            }
         }
     }
 }
@@ -155,7 +157,7 @@ fun NextPrayerCard(choices: PrayerChoices?, onOpen: () -> Unit) {
 private fun OtherClockNote(c: PrayerChoices) {
     val now = Instant.now()
     if (c.zone.rules.getOffset(now) == ZoneId.systemDefault().rules.getOffset(now)) return
-    Text(stringResource(R.string.prayer_other_clock), Modifier.padding(top = 4.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+    Text(stringResource(R.string.prayer_other_clock), Modifier.padding(top = 4.dp), style = MaterialTheme.typography.bodySmall)
 }
 
 @Composable
@@ -172,56 +174,76 @@ fun PrayerScreen(app: DeenFirstApp, onBack: () -> Unit) {
         val settings = c.toSettings()
         val zone = c.zone
         if (settings == null) {
-            Text(stringResource(R.string.prayer_place_needed), Modifier.padding(vertical = 8.dp))
+            Notice(null, stringResource(R.string.prayer_place_needed), icon = R.drawable.ic_place)
         } else {
             val today = now.atZone(zone).toLocalDate()
             val times = remember(today, settings) { PrayerTimes.on(today, settings) }
-            if (times == null) Text(stringResource(R.string.prayer_unavailable), Modifier.padding(vertical = 8.dp))
-            else TimesCard(times, nextPrayer(now, zone, settings), zone, listOfNotNull(c.placeName, localDate(today)).joinToString(" · "))
-            OtherClockNote(c)
-            Text(
-                stringResource(R.string.prayer_used, stringResource(nameOf(c.method)), stringResource(nameOf(c.asr))),
-                Modifier.padding(vertical = 8.dp), style = MaterialTheme.typography.bodyMedium,
-            )
-            Text(stringResource(R.string.prayer_note), style = MaterialTheme.typography.bodySmall)
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (times == null) Notice(null, stringResource(R.string.prayer_unavailable), icon = R.drawable.ic_info)
+                else TimesPanel(times, nextPrayer(now, zone, settings), zone, c.placeName, localDate(today))
+                Column(Modifier.padding(horizontal = 4.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    OtherClockNote(c)
+                    Text(stringResource(R.string.prayer_used, stringResource(nameOf(c.method)), stringResource(nameOf(c.asr))), style = MaterialTheme.typography.bodyMedium)
+                    Text(stringResource(R.string.prayer_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
         }
 
-        SectionTitle(stringResource(R.string.prayer_place))
-        PlaceEditor(c) { change { app.prayerPrefs.setPlace(it) } }
+        Group(stringResource(R.string.prayer_place)) { PlaceEditor(c) { change { app.prayerPrefs.setPlace(it) } } }
 
-        SectionTitle(stringResource(R.string.prayer_method))
-        val usual = CalculationMethod.usualIn(c.country)
-        ChoiceRow(stringResource(R.string.prayer_method_usual, stringResource(nameOf(usual))), c.methodIsUsual) { change { app.prayerPrefs.setMethod(null) } }
-        CalculationMethod.entries.filter { allMethods || (it == c.method && !c.methodIsUsual) }.forEach { m ->
-            ChoiceRow(stringResource(nameOf(m)), c.method == m && !c.methodIsUsual) { change { app.prayerPrefs.setMethod(m) } }
+        Group(stringResource(R.string.prayer_method)) {
+            val usual = CalculationMethod.usualIn(c.country)
+            ChoiceRow(stringResource(R.string.prayer_method_usual, stringResource(nameOf(usual))), c.methodIsUsual) { change { app.prayerPrefs.setMethod(null) } }
+            CalculationMethod.entries.filter { allMethods || (it == c.method && !c.methodIsUsual) }.forEach { m ->
+                ChoiceRow(stringResource(nameOf(m)), c.method == m && !c.methodIsUsual) { change { app.prayerPrefs.setMethod(m) } }
+            }
+            TextButton(onClick = { allMethods = !allMethods }, Modifier.padding(horizontal = 8.dp).heightIn(min = 48.dp)) {
+                Text(stringResource(if (allMethods) R.string.prayer_methods_less else R.string.prayer_methods_all))
+            }
         }
-        TextButton(onClick = { allMethods = !allMethods }) {
-            Text(stringResource(if (allMethods) R.string.prayer_methods_less else R.string.prayer_methods_all))
+        Group(stringResource(R.string.prayer_asr_rule)) {
+            ChoiceRow(stringResource(R.string.asr_standard), c.asr == AsrRule.STANDARD) { change { app.prayerPrefs.setAsr(AsrRule.STANDARD) } }
+            ChoiceRow(stringResource(R.string.asr_hanafi), c.asr == AsrRule.HANAFI) { change { app.prayerPrefs.setAsr(AsrRule.HANAFI) } }
         }
-        SectionTitle(stringResource(R.string.prayer_asr_rule))
-        ChoiceRow(stringResource(R.string.asr_standard), c.asr == AsrRule.STANDARD) { change { app.prayerPrefs.setAsr(AsrRule.STANDARD) } }
-        ChoiceRow(stringResource(R.string.asr_hanafi), c.asr == AsrRule.HANAFI) { change { app.prayerPrefs.setAsr(AsrRule.HANAFI) } }
 
-        SectionTitle(stringResource(R.string.prayer_adjust))
-        Text(stringResource(R.string.prayer_adjust_text), style = MaterialTheme.typography.bodyMedium)
-        Prayer.entries.forEach { p ->
-            val minutes = c.adjustments[p] ?: 0
-            AdjustRow(stringResource(nameOf(p)), minutes, PrayerPrefs.ADJUST) { change { app.prayerPrefs.setAdjustments(c.adjustments + (p to it)) } }
+        Group(stringResource(R.string.prayer_adjust)) {
+            Note(stringResource(R.string.prayer_adjust_text))
+            Prayer.entries.forEach { p ->
+                val minutes = c.adjustments[p] ?: 0
+                AdjustRow(stringResource(nameOf(p)), minutes, PrayerPrefs.ADJUST) { change { app.prayerPrefs.setAdjustments(c.adjustments + (p to it)) } }
+            }
         }
     }
 }
 
+/** The day's times. The next prayer is marked by its place, its weight and its colour. */
 @Composable
-private fun TimesCard(times: Map<Prayer, Instant>, next: Pair<Prayer, Instant>?, zone: ZoneId, title: String) {
-    Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(title, style = MaterialTheme.typography.titleSmall)
+private fun TimesPanel(times: Map<Prayer, Instant>, next: Pair<Prayer, Instant>?, zone: ZoneId, place: String?, date: String) {
+    val c = MaterialTheme.colorScheme
+    Surface(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large, color = c.primaryContainer) {
+        Column(Modifier.padding(vertical = 16.dp)) {
+            Column(Modifier.padding(horizontal = Space.inside).padding(bottom = 10.dp)) {
+                if (place != null) Text(place, style = MaterialTheme.typography.titleLarge)
+                Text(date, style = MaterialTheme.typography.bodyMedium)
+                // After the last prayer the next one is tomorrow's, which is not in the list below.
+                if (next != null && next.second !in times.values) {
+                    Text(
+                        stringResource(R.string.prayer_next, stringResource(nameOf(next.first))) + ", " + localTime(next.second.atZone(zone).toLocalTime()),
+                        Modifier.padding(top = 8.dp), style = MaterialTheme.typography.titleLarge, color = Palette.Glow,
+                    )
+                }
+            }
             times.forEach { (p, at) ->
                 val isNext = next?.second == at
-                val weight = if (isNext) FontWeight.Bold else null
-                Row {
-                    Text(stringResource(nameOf(p)), Modifier.weight(1f), fontWeight = weight, style = MaterialTheme.typography.bodyLarge)
-                    Text(localTime(at.atZone(zone).toLocalTime()), fontWeight = weight, style = MaterialTheme.typography.bodyLarge)
+                val style = if (isNext) MaterialTheme.typography.titleLarge else MaterialTheme.typography.bodyLarge
+                Surface(
+                    Modifier.fillMaxWidth().padding(horizontal = 8.dp), shape = MaterialTheme.shapes.medium,
+                    color = if (isNext) Palette.Glow else Color.Transparent, contentColor = if (isNext) Palette.Forest else c.onPrimaryContainer,
+                ) {
+                    Row(Modifier.heightIn(min = if (isNext) 56.dp else 44.dp).padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(if (isNext) stringResource(R.string.prayer_next, stringResource(nameOf(p))) else stringResource(nameOf(p)), Modifier.weight(1f), style = style)
+                        Text(localTime(at.atZone(zone).toLocalTime()), style = style)
+                    }
                 }
             }
         }
@@ -247,14 +269,16 @@ fun PlaceEditor(c: PrayerChoices, onPlace: (Place) -> Unit) {
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) find() else message = R.string.prayer_not_found
     }
-    c.placeName?.let { Text(it, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary) }
+    c.placeName?.let { LineItem(it, icon = R.drawable.ic_place) }
     CitySearch(onPlace)
-    Text(stringResource(R.string.prayer_place_text), Modifier.padding(top = 12.dp), style = MaterialTheme.typography.bodyMedium)
-    Button(onClick = {
-        if (hasLocation(context)) find() else ask.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
-    }) { Text(stringResource(R.string.prayer_use_location)) }
-    message?.let { Text(stringResource(it), style = MaterialTheme.typography.bodyMedium) }
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Note(stringResource(R.string.prayer_place_text), Modifier.padding(top = 8.dp))
+    SideButton(
+        stringResource(R.string.prayer_use_location),
+        { if (hasLocation(context)) find() else ask.launch(Manifest.permission.ACCESS_COARSE_LOCATION) },
+        Modifier.fillMaxWidth().padding(horizontal = Space.inside, vertical = 4.dp),
+    )
+    message?.let { Note(stringResource(it), color = MaterialTheme.colorScheme.primary) }
+    Row(Modifier.padding(horizontal = Space.inside).padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         val number = KeyboardOptions(keyboardType = KeyboardType.Text)
         OutlinedTextField(lat, { lat = it }, Modifier.weight(1f), label = { Text(stringResource(R.string.prayer_latitude)) }, singleLine = true, keyboardOptions = number)
         OutlinedTextField(lon, { lon = it }, Modifier.weight(1f), label = { Text(stringResource(R.string.prayer_longitude)) }, singleLine = true, keyboardOptions = number)
@@ -264,6 +288,7 @@ fun PlaceEditor(c: PrayerChoices, onPlace: (Place) -> Unit) {
     TextButton(
         enabled = newLat != null && newLon != null && (coordinate(newLat) != c.latitude?.let(::coordinate) || coordinate(newLon) != c.longitude?.let(::coordinate)),
         onClick = { scope.launch { onPlace(placeNear(context, newLat!!, newLon!!)) }; message = null },
+        modifier = Modifier.padding(horizontal = 8.dp).heightIn(min = 48.dp),
     ) { Text(stringResource(R.string.save)) }
 }
 
@@ -286,15 +311,13 @@ private fun CitySearch(onPlace: (Place) -> Unit) {
     val found by produceState(emptyList<City>(), text, cities) {
         value = withContext(Dispatchers.Default) { cities?.search(text, limit = 8).orEmpty() }
     }
-    OutlinedTextField(text, { text = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.prayer_city)) }, singleLine = true)
+    OutlinedTextField(text, { text = it }, Modifier.fillMaxWidth().padding(horizontal = Space.inside, vertical = 6.dp), label = { Text(stringResource(R.string.prayer_city)) }, singleLine = true)
     found.forEach { city ->
         val name = city.name(locale.language)
         val country = Locale.Builder().setRegion(city.country).build().getDisplayCountry(locale)
-        TextButton(onClick = { onPlace(Place(city.latitude, city.longitude, name, city.country, city.zone)); text = "" }, Modifier.fillMaxWidth()) {
-            Text("$name, $country", Modifier.fillMaxWidth())
-        }
+        LineItem(name, text = country, onClick = { onPlace(Place(city.latitude, city.longitude, name, city.country, city.zone)); text = "" })
     }
-    if (found.isEmpty() && cities != null && text.trim().length >= 3) Text(stringResource(R.string.prayer_city_none), style = MaterialTheme.typography.bodyMedium)
+    if (found.isEmpty() && cities != null && text.trim().length >= 3) Note(stringResource(R.string.prayer_city_none))
 }
 
 private fun coordinate(v: Double): String = String.format(java.util.Locale.ROOT, "%.2f", v)

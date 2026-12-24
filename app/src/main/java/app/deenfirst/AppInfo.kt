@@ -12,6 +12,7 @@ object AppInfo {
     const val EMAIL_SUBJECT = "Deen First"
     const val MISTAKE_SUBJECT = "Deen First: a mistake in the content"
     const val SOURCE_URL = "https://github.com/Mahbub-Hasan2/deen-first"
+    const val CONTRIBUTE_URL = "$SOURCE_URL/blob/main/CONTRIBUTING.md"
 
     /** Bundled works other than the Quran content, with their licences (see CONTENT_LICENSES.md). */
     val LICENCES = listOf(
@@ -19,6 +20,8 @@ object AppInfo {
         "AndroidX, Jetpack Compose, Material 3, Room, DataStore (The Android Open Source Project)" to "Apache-2.0",
         "Kotlin, kotlinx.coroutines, kotlinx-datetime (JetBrains)" to "Apache-2.0",
         "Amiri Quran (The Amiri Project)" to "SIL OFL 1.1",
+        "Anek Bangla (The Anek Project Authors)" to "SIL OFL 1.1",
+        "Material Symbols (Google)" to "Apache-2.0",
         "GeoNames, all-the-cities" to "CC BY 4.0, MIT",
     )
 }

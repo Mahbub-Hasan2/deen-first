@@ -422,4 +422,15 @@
     <string name="method_indonesia">إندونيسيا (وزارة الشؤون الدينية)</string>
     <string name="method_russia">روسيا</string>
     <string name="method_france">فرنسا (١٢°)</string>
+
+    <string name="today_count">اكتمل %1$s من %2$s من أهداف اليوم</string>
+    <string name="counter_of">%1$s من %2$s</string>
+    <string name="gate_remaining">ما تبقّى لليوم</string>
+    <string name="gate_after">بعد إتمامها تبقى التطبيقات التي اخترتها مفتوحة حتى منتصف الليل، إلا في وقت تركيز أو بعد حد يومي.</string>
+    <string name="amal_yours">أعمالك</string>
+    <string name="amal_empty">أضف ما تود فعله كل يوم. الأهداف من اختيارك.</string>
+    <string name="about_stands_for">مبادئ Deen First</string>
+    <string name="about_open">مفتوح المصدر</string>
+    <string name="about_contribute">شارك في بناء Deen First</string>
+    <string name="about_contribute_text">أبلغ عن مشكلة أو ترجم أو حسّن الشيفرة.</string>
 </resources>

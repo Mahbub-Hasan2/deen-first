@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
@@ -20,15 +21,13 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -44,6 +43,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
@@ -61,19 +61,28 @@ import app.deenfirst.domain.LockSettings
 import app.deenfirst.domain.LoosenDelay
 import app.deenfirst.lock.LockController
 import app.deenfirst.lock.SafeApps
+import app.deenfirst.ui.ChoiceRow
 import app.deenfirst.ui.DaysPicker
 import app.deenfirst.ui.NumberDialog
 import app.deenfirst.ui.PendingCard
 import app.deenfirst.ui.TimeDialog
 import app.deenfirst.ui.ValueRow
+import app.deenfirst.ui.components.FormSheet
+import app.deenfirst.ui.components.Group
+import app.deenfirst.ui.components.LineItem
+import app.deenfirst.ui.components.MainButton
+import app.deenfirst.ui.components.Note
+import app.deenfirst.ui.components.Notice
+import app.deenfirst.ui.components.RowLine
+import app.deenfirst.ui.components.SideButton
 import app.deenfirst.ui.localTime
 import app.deenfirst.ui.quran.localNumber
 import app.deenfirst.ui.rememberOnResume
 import app.deenfirst.ui.rememberRuleChange
-import app.deenfirst.ui.screens.ChoiceRow
-import app.deenfirst.ui.screens.SectionTitle
 import app.deenfirst.ui.screens.SubScreen
 import app.deenfirst.ui.screens.openSettings
+import app.deenfirst.ui.theme.Palette
+import app.deenfirst.ui.theme.Space
 import java.time.LocalTime
 import java.time.format.TextStyle
 import kotlinx.coroutines.Dispatchers
@@ -109,65 +118,77 @@ fun LockScreen(app: DeenFirstApp, onBack: () -> Unit) {
 
     SubScreen(stringResource(R.string.lock_title), onBack) {
         val s = settings ?: return@SubScreen
-        Text(stringResource(R.string.lock_text), style = MaterialTheme.typography.bodyMedium)
-        Text(stringResource(R.string.lock_limits_text), style = MaterialTheme.typography.bodySmall)
-        Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.lock_enable), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
-            Switch(checked = s.enabled, onCheckedChange = { change(Change.lock(it)) })
-        }
-        PendingCard(app)
-        if (s.enabled && status?.items?.isEmpty() == true) {
-            Text(stringResource(R.string.lock_no_goals), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.primaryContainer) {
+                Column(Modifier.padding(vertical = 8.dp)) {
+                    LineItem(stringResource(R.string.lock_enable), Modifier.toggleable(s.enabled, role = Role.Switch) { change(Change.lock(it)) }, text = null) {
+                        Switch(checked = s.enabled, onCheckedChange = null, colors = SwitchDefaults.colors(checkedTrackColor = Palette.Mint, checkedThumbColor = Palette.Forest))
+                    }
+                    Note(stringResource(R.string.lock_text), color = MaterialTheme.colorScheme.onPrimaryContainer)
+                }
+            }
+            PendingCard(app)
+            if (s.enabled && status?.items?.isEmpty() == true) Notice(null, stringResource(R.string.lock_no_goals), icon = R.drawable.ic_info)
         }
         if (s.enabled) {
-            SectionTitle(stringResource(R.string.lock_access))
-            if (access.works) {
-                Text(stringResource(R.string.lock_ready), color = MaterialTheme.colorScheme.primary)
-                if (s.packages.isNotEmpty()) Text(stringResource(R.string.lock_try), style = MaterialTheme.typography.bodyMedium)
-            } else {
-                Text(stringResource(R.string.lock_access_text), style = MaterialTheme.typography.bodyMedium)
-            }
-            if (!access.reliable) {
-                AccessCard(R.string.lock_usage, R.string.lock_usage_text, access.usage) {
-                    context.openSettings(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
+            Group(stringResource(R.string.lock_access)) {
+                if (access.works) {
+                    LineItem(stringResource(R.string.lock_ready), icon = R.drawable.ic_check, text = if (s.packages.isNotEmpty()) stringResource(R.string.lock_try) else null)
+                } else {
+                    Note(stringResource(R.string.lock_access_text))
                 }
-                AccessCard(R.string.lock_overlay, R.string.lock_overlay_text, access.overlay) {
-                    context.openSettings(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${context.packageName}")))
+                if (!access.reliable) {
+                    RowLine()
+                    AccessPart(R.string.lock_usage, R.string.lock_usage_text, access.usage) {
+                        context.openSettings(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
+                    }
+                    RowLine()
+                    AccessPart(R.string.lock_overlay, R.string.lock_overlay_text, access.overlay) {
+                        context.openSettings(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${context.packageName}")))
+                    }
                 }
+                if (hasReliable) {
+                    RowLine()
+                    AccessPart(R.string.lock_reliable, R.string.lock_reliable_text, access.reliable) { editing = Editing.Reliable }
+                }
+                RowLine()
+                BatteryPart()
             }
-            if (hasReliable) {
-                AccessCard(R.string.lock_reliable, R.string.lock_reliable_text, access.reliable) { editing = Editing.Reliable }
-            }
-            BatteryCard()
         }
 
-        SectionTitle(stringResource(R.string.lock_mode))
         ModeSection(s, change) { editing = it }
 
-        SectionTitle(stringResource(R.string.lock_apps))
-        Text(stringResource(R.string.lock_apps_text), style = MaterialTheme.typography.bodyMedium)
         val list = apps
-        if (list == null) CircularProgressIndicator(Modifier.padding(16.dp))
         fun toggle(a: AppRow, on: Boolean) {
             if (on && a.messaging) editing = Editing.Messaging(a) else change(Change.app(a.packageName, on))
         }
-        list?.filterNot { it.messaging }?.forEach { a -> AppLine(a, s, { toggle(a, it) }) { editing = Editing.Limit(a) } }
+        Group(stringResource(R.string.lock_apps)) {
+            Note(stringResource(R.string.lock_apps_text))
+            if (list == null) CircularProgressIndicator(Modifier.padding(Space.inside).align(Alignment.CenterHorizontally))
+            list?.filterNot { it.messaging }?.forEach { a -> AppLine(a, s, { toggle(a, it) }) { editing = Editing.Limit(a) } }
+        }
         val messaging = list?.filter { it.messaging }.orEmpty()
         if (messaging.isNotEmpty()) {
-            SectionTitle(stringResource(R.string.lock_messaging))
-            Text(stringResource(R.string.lock_messaging_text), style = MaterialTheme.typography.bodyMedium)
-            messaging.forEach { a -> AppLine(a, s, { toggle(a, it) }) { editing = Editing.Limit(a) } }
+            Group(stringResource(R.string.lock_messaging)) {
+                Note(stringResource(R.string.lock_messaging_text))
+                messaging.forEach { a -> AppLine(a, s, { toggle(a, it) }) { editing = Editing.Limit(a) } }
+            }
         }
         if (s.limits.isNotEmpty() && !access.usage) {
-            AccessCard(R.string.lock_usage, R.string.limit_needs_usage, false) { context.openSettings(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)) }
+            Group { AccessPart(R.string.lock_usage, R.string.limit_needs_usage, false) { context.openSettings(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)) } }
         }
 
-        SectionTitle(stringResource(R.string.focus_title))
-        Text(stringResource(R.string.focus_text), style = MaterialTheme.typography.bodyMedium)
-        s.focus.forEachIndexed { i, f ->
-            ValueRow(focusText(f), stringResource(R.string.edit)) { editing = Editing.Focus(i) }
+        Group(stringResource(R.string.focus_title)) {
+            Note(stringResource(R.string.focus_text))
+            s.focus.forEachIndexed { i, f ->
+                LineItem(focusTimes(f), text = focusDays(f), icon = R.drawable.ic_clock, onClick = { editing = Editing.Focus(i) }) {
+                    Icon(painterResource(R.drawable.ic_edit), stringResource(R.string.edit), Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                RowLine()
+            }
+            LineItem(stringResource(R.string.focus_add), icon = R.drawable.ic_add, onClick = { editing = Editing.Focus(null) })
         }
-        OutlinedButton(onClick = { editing = Editing.Focus(null) }) { Text(stringResource(R.string.focus_add)) }
+        Text(stringResource(R.string.lock_limits_text), Modifier.padding(horizontal = 4.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
         Dialogs(editing, s, change, hasUsage = access.usage) { editing = it }
     }
@@ -175,54 +196,58 @@ fun LockScreen(app: DeenFirstApp, onBack: () -> Unit) {
 
 @Composable
 private fun ModeSection(s: LockSettings, change: (Change) -> Unit, edit: (Editing) -> Unit) {
-    listOf(
-        Triple(LockMode.GENTLE, R.string.mode_gentle, R.string.mode_gentle_text),
-        Triple(LockMode.BALANCED, R.string.mode_balanced, R.string.mode_balanced_text),
-        Triple(LockMode.STRICT, R.string.mode_strict, R.string.mode_strict_text),
-    ).forEach { (mode, name, text) ->
-        ChoiceRow(stringResource(name), s.mode == mode) { change(Change.mode(mode)) }
-        Text(stringResource(text), Modifier.padding(start = 44.dp, bottom = 8.dp), style = MaterialTheme.typography.bodySmall)
+    Group(stringResource(R.string.lock_mode)) {
+        listOf(
+            Triple(LockMode.GENTLE, R.string.mode_gentle, R.string.mode_gentle_text),
+            Triple(LockMode.BALANCED, R.string.mode_balanced, R.string.mode_balanced_text),
+            Triple(LockMode.STRICT, R.string.mode_strict, R.string.mode_strict_text),
+        ).forEach { (mode, name, text) -> ChoiceRow(stringResource(name), s.mode == mode, stringResource(text)) { change(Change.mode(mode)) } }
+        if (s.mode != LockMode.GENTLE) {
+            RowLine()
+            ValueRow(stringResource(R.string.emergency_count), localNumber(s.emergencyCount)) { edit(Editing.Count) }
+            ValueRow(stringResource(R.string.emergency_minutes), localNumber(s.emergencyMinutes)) { edit(Editing.Minutes) }
+        }
     }
     if (s.mode == LockMode.GENTLE) return
-    ValueRow(stringResource(R.string.emergency_count), localNumber(s.emergencyCount)) { edit(Editing.Count) }
-    ValueRow(stringResource(R.string.emergency_minutes), localNumber(s.emergencyMinutes)) { edit(Editing.Minutes) }
-    SectionTitle(stringResource(R.string.delay_title))
-    Text(stringResource(R.string.delay_text), style = MaterialTheme.typography.bodyMedium)
-    listOf(
-        LoosenDelay.TEN_MINUTES to R.string.delay_ten_minutes,
-        LoosenDelay.ONE_HOUR to R.string.delay_one_hour,
-        LoosenDelay.SIX_HOURS to R.string.delay_six_hours,
-        LoosenDelay.MIDNIGHT to R.string.delay_midnight,
-    ).forEach { (d, name) -> ChoiceRow(stringResource(name), s.delay == d) { change(Change.delay(d)) } }
+    Group(stringResource(R.string.delay_title)) {
+        Note(stringResource(R.string.delay_text))
+        listOf(
+            LoosenDelay.TEN_MINUTES to R.string.delay_ten_minutes,
+            LoosenDelay.ONE_HOUR to R.string.delay_one_hour,
+            LoosenDelay.SIX_HOURS to R.string.delay_six_hours,
+            LoosenDelay.MIDNIGHT to R.string.delay_midnight,
+        ).forEach { (d, name) -> ChoiceRow(stringResource(name), s.delay == d) { change(Change.delay(d)) } }
+    }
 }
 
 @Composable
 private fun AppLine(a: AppRow, s: LockSettings, onToggle: (Boolean) -> Unit, onLimit: () -> Unit) {
     val chosen = a.packageName in s.packages
     Row(
-        Modifier.fillMaxWidth().toggleable(chosen, role = Role.Checkbox, onValueChange = onToggle).padding(vertical = 8.dp),
+        Modifier.fillMaxWidth().toggleable(chosen, role = Role.Checkbox, onValueChange = onToggle).heightIn(min = 56.dp).padding(horizontal = Space.inside, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Image(a.icon, contentDescription = null, modifier = Modifier.size(36.dp))
-        Text(a.label, Modifier.weight(1f).padding(horizontal = 12.dp), style = MaterialTheme.typography.bodyLarge)
+        Text(a.label, Modifier.weight(1f).padding(horizontal = 16.dp), style = MaterialTheme.typography.bodyLarge)
         Checkbox(checked = chosen, onCheckedChange = null)
     }
     if (chosen) {
         val limit = s.limits[a.packageName]
-        TextButton(onClick = onLimit, Modifier.padding(start = 36.dp)) {
+        TextButton(onClick = onLimit, Modifier.padding(start = 60.dp).heightIn(min = 48.dp)) {
             Text(if (limit == null) stringResource(R.string.limit_add) else stringResource(R.string.limit_value, localNumber(limit)))
         }
     }
-    HorizontalDivider()
 }
 
 @Composable
-private fun focusText(f: FocusTime): String {
+private fun focusTimes(f: FocusTime): String =
+    localTime(LocalTime.ofSecondOfDay(f.start * 60L)) + " – " + localTime(LocalTime.ofSecondOfDay(f.end * 60L))
+
+@Composable
+private fun focusDays(f: FocusTime): String {
     val locale = LocalConfiguration.current.locales[0]
-    val times = localTime(LocalTime.ofSecondOfDay(f.start * 60L)) + " – " + localTime(LocalTime.ofSecondOfDay(f.end * 60L))
-    val days = if (f.days.size == 7) stringResource(R.string.every_day)
+    return if (f.days.size == 7) stringResource(R.string.every_day)
     else f.days.sorted().joinToString { it.getDisplayName(TextStyle.SHORT_STANDALONE, locale) }
-    return "$times\n$days"
 }
 
 @Composable
@@ -266,26 +291,11 @@ private fun Dialogs(editing: Editing?, s: LockSettings, change: (Change) -> Unit
 private fun FocusDialog(focus: FocusTime?, onDismiss: () -> Unit, onSave: (FocusTime) -> Unit, onDelete: (() -> Unit)?) {
     var f by remember { mutableStateOf(focus ?: FocusTime(21 * 60, 6 * 60)) }
     var time by remember { mutableStateOf<Boolean?>(null) } // true: start, false: end
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.focus_title)) },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState())) {
-                ValueRow(stringResource(R.string.focus_from), localTime(LocalTime.ofSecondOfDay(f.start * 60L))) { time = true }
-                ValueRow(stringResource(R.string.focus_to), localTime(LocalTime.ofSecondOfDay(f.end * 60L))) { time = false }
-                DaysPicker(f.days) { f = f.copy(days = it) }
-            }
-        },
-        confirmButton = {
-            TextButton(enabled = f.days.isNotEmpty() && f.start != f.end, onClick = { onSave(f) }) { Text(stringResource(R.string.save)) }
-        },
-        dismissButton = {
-            Row {
-                if (onDelete != null) TextButton(onClick = onDelete) { Text(stringResource(R.string.delete)) }
-                TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
-            }
-        },
-    )
+    FormSheet(stringResource(R.string.focus_title), onDismiss, canSave = f.days.isNotEmpty() && f.start != f.end, onSave = { onSave(f) }, onDelete = onDelete) {
+        ValueRow(stringResource(R.string.focus_from), localTime(LocalTime.ofSecondOfDay(f.start * 60L))) { time = true }
+        ValueRow(stringResource(R.string.focus_to), localTime(LocalTime.ofSecondOfDay(f.end * 60L))) { time = false }
+        DaysPicker(f.days) { f = f.copy(days = it) }
+    }
     time?.let { start ->
         TimeDialog(stringResource(if (start) R.string.focus_from else R.string.focus_to), if (start) f.start else f.end, onDismiss = { time = null }) {
             f = if (start) f.copy(start = it) else f.copy(end = it)
@@ -306,8 +316,8 @@ private fun ReliableExplanation(onDismiss: () -> Unit, onContinue: () -> Unit) {
                 Text(stringResource(R.string.lock_reliable), style = MaterialTheme.typography.headlineMedium)
                 listOf(R.string.reliable_what, R.string.reliable_sees, R.string.reliable_never_reads, R.string.reliable_never_sends, R.string.reliable_off)
                     .forEach { Text(stringResource(it), style = MaterialTheme.typography.bodyLarge) }
-                Button(onClick = onContinue, Modifier.fillMaxWidth()) { Text(stringResource(R.string.reliable_agree)) }
-                OutlinedButton(onClick = onDismiss, Modifier.fillMaxWidth()) { Text(stringResource(R.string.cancel)) }
+                MainButton(stringResource(R.string.reliable_agree), onContinue, Modifier.fillMaxWidth())
+                SideButton(stringResource(R.string.cancel), onDismiss, Modifier.fillMaxWidth())
             }
         }
     }
@@ -315,20 +325,12 @@ private fun ReliableExplanation(onDismiss: () -> Unit, onContinue: () -> Unit) {
 
 /** Some phones stop background work to save battery; the steps differ by maker. */
 @Composable
-private fun BatteryCard() {
+private fun BatteryPart() {
     val context = LocalContext.current
     val unrestricted = rememberOnResume { context.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(context.packageName) }
     val guide = remember { batteryGuide(Build.MANUFACTURER) }
-    Card(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(stringResource(R.string.battery_title), style = MaterialTheme.typography.titleMedium)
-            Text(stringResource(R.string.battery_text), style = MaterialTheme.typography.bodyMedium)
-            Text(stringResource(guide), style = MaterialTheme.typography.bodyMedium)
-            if (unrestricted) Text(stringResource(R.string.lock_allowed), color = MaterialTheme.colorScheme.primary)
-            else OutlinedButton(onClick = { context.openSettings(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) }) {
-                Text(stringResource(R.string.open_settings))
-            }
-        }
+    AccessPart(R.string.battery_title, stringResource(R.string.battery_text) + "\n" + stringResource(guide), unrestricted) {
+        context.openSettings(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
     }
 }
 
@@ -343,13 +345,17 @@ internal fun batteryGuide(maker: String): Int = when (maker.lowercase(java.util.
 }
 
 @Composable
-private fun AccessCard(@StringRes title: Int, @StringRes text: Int, granted: Boolean, onOpen: () -> Unit) {
-    Card(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-        Column(Modifier.padding(16.dp)) {
-            Text(stringResource(title), style = MaterialTheme.typography.titleMedium)
-            Text(stringResource(text), style = MaterialTheme.typography.bodyMedium)
-            if (granted) Text(stringResource(R.string.lock_allowed), Modifier.padding(top = 8.dp), color = MaterialTheme.colorScheme.primary)
-            else OutlinedButton(onClick = onOpen, Modifier.padding(top = 8.dp)) { Text(stringResource(R.string.open_settings)) }
-        }
+private fun AccessPart(@StringRes title: Int, @StringRes text: Int, granted: Boolean, onOpen: () -> Unit) = AccessPart(title, stringResource(text), granted, onOpen)
+
+/** A permission: what it is for, and whether it is given. */
+@Composable
+private fun AccessPart(@StringRes title: Int, text: String, granted: Boolean, onOpen: () -> Unit) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = Space.inside, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(stringResource(title), style = MaterialTheme.typography.titleMedium)
+        Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (granted) Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(painterResource(R.drawable.ic_check), null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.primary)
+            Text(stringResource(R.string.lock_allowed), Modifier.padding(start = 6.dp), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+        } else SideButton(stringResource(R.string.open_settings), onOpen, Modifier.padding(top = 6.dp))
     }
 }

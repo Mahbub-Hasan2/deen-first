@@ -1,0 +1,43 @@
+# Design system
+
+Deen First puts the user's own Quran and Amal goals for the day before the apps they chose. The design has one job: to make that order clear, and then to get out of the way.
+
+## The door
+
+The mark of the app is a door with a pointed arch (`ui/components/Door.kt`). Light rises in it as the goals of the day are done. It appears where the order matters: on Today, on the lock screen, in the counter, in the first steps, on About and as the app icon.
+
+- It shows how far the user's own list is. It never measures worship, and no text may suggest that it does.
+- It is a shape, not calligraphy. Quran text is never used as decoration.
+
+## Colours (`ui/theme/Color.kt`)
+
+| Name | Value | Used for |
+| --- | --- | --- |
+| Forest | `#123D32` | Panels, lock screen, app icon |
+| Leaf | `#1E6B50` | Actions and progress in the light theme |
+| Mint | `#A8D5B5` | Actions and progress in the dark theme, frame of the door |
+| Ivory | `#F6F7F1` | Light background |
+| Glow | `#F4E7C3` | Light in the door, next prayer |
+| Date | `#7A5420` | Waiting changes, lock goals |
+
+There is no red, also not for errors. A state is always written in words too. `ColorContrastTest` checks every pair for WCAG AA.
+
+## Letters (`ui/theme/Type.kt`)
+
+- Bengali and Latin: Anek Bangla, one family for both scripts.
+- Arabic interface: the phone's own Arabic font.
+- Quran: Amiri Quran only. The Quran text and the lines of the Mushaf page are content and are never restyled.
+
+Lines are higher than Material's defaults, because Bengali and Arabic have signs above and below the letters.
+
+## Building a screen
+
+- `SubScreen` for every page behind the tabs, `Group` for things that belong together, `LineItem` / `SwitchRow` / `ChoiceRow` / `ValueRow` / `AdjustRow` for rows, `RowLine` between them.
+- `MainButton` for the one main action, `SideButton` beside it, `Notice` for something worth knowing now, `Tag` for a short state, `EmptyState` for a page without anything yet, `FormSheet` for a form.
+- `Space` has the distances: 16 dp to the edge of the screen, 20 dp inside a group, 24 dp between groups, at most 640 dp wide.
+- Touch targets are at least 48 dp. A row with a switch turns as a whole.
+- Motion only answers what the user did, and is short. The Quran page has none beyond turning it.
+
+## Words
+
+Say what something does. No blame, no streaks that can be lost, no earning of minutes, no upgrades and no urgency.

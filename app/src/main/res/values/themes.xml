@@ -2,6 +2,10 @@
 <resources>
     <!-- AppCompat parent is needed for per-app language support on Android 8–12. -->
     <style name="Theme.DeenFirst" parent="Theme.AppCompat.DayNight.NoActionBar">
-        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowBackground">@color/window</item>
+    </style>
+    <!-- The lock screen is forest green in both themes, also in its first moment. -->
+    <style name="Theme.DeenFirst.Gate">
+        <item name="android:windowBackground">@color/forest</item>
     </style>
 </resources>

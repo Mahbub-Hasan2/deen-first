@@ -2,6 +2,7 @@
 package app.deenfirst.ui.progress
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,21 +13,19 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -61,11 +60,17 @@ import app.deenfirst.domain.Day
 import app.deenfirst.domain.GoalProgress
 import app.deenfirst.domain.Khatm
 import app.deenfirst.domain.KhatmMath
+import app.deenfirst.ui.components.Bar
+import app.deenfirst.ui.components.Group
+import app.deenfirst.ui.components.LineItem
+import app.deenfirst.ui.components.MainButton
+import app.deenfirst.ui.components.RowLine
+import app.deenfirst.ui.localDate
 import app.deenfirst.ui.quran.WithQuran
 import app.deenfirst.ui.quran.localNumber
 import app.deenfirst.ui.quran.rememberQuran
-import app.deenfirst.ui.localDate
 import app.deenfirst.ui.rememberRuleChange
+import app.deenfirst.ui.theme.Space
 import app.deenfirst.ui.today.PlanNotes
 import app.deenfirst.ui.today.planUnitText
 import app.deenfirst.ui.today.rememberToday
@@ -107,8 +112,9 @@ private fun Progress(app: DeenFirstApp, index: QuranIndex, onPlan: () -> Unit, o
 
     LazyColumn(
         Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        contentPadding = PaddingValues(start = Space.edge, end = Space.edge, top = 4.dp, bottom = Space.between),
+        verticalArrangement = Arrangement.spacedBy(Space.between),
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         item {
             // After a finished Khatm the next one begins without its plan; starting over keeps the current plan.
@@ -129,34 +135,43 @@ private fun KhatmCard(
 ) {
     val read = khatm?.ayahs.orEmpty()
     var confirmRestart by remember { mutableStateOf(false) }
-    Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    val c = MaterialTheme.colorScheme
+    Group(stringResource(R.string.khatm_title), Modifier.widthIn(max = Space.maxWidth)) {
+        Column(Modifier.padding(horizontal = Space.inside, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.khatm_title), Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
                 Text(
-                    stringResource(R.string.khatm_percent, localNumber(KhatmMath.percent(read.size))),
-                    style = MaterialTheme.typography.headlineMedium,
+                    stringResource(R.string.khatm_percent, localNumber(KhatmMath.percent(read.size))), Modifier.padding(end = 16.dp),
+                    style = MaterialTheme.typography.displaySmall, color = c.primary,
                 )
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.khatm_ayahs, localNumber(read.size), localNumber(KhatmMath.TOTAL_AYAHS)), style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        when {
+                            khatm == null -> stringResource(R.string.khatm_not_started)
+                            khatm.completedDay != null -> stringResource(R.string.khatm_completed, localDate(khatm.completedDay))
+                            else -> stringResource(R.string.khatm_started, localDate(khatm.startedDay))
+                        },
+                        style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant,
+                    )
+                }
             }
-            LinearProgressIndicator(
-                progress = { read.size.toFloat() / KhatmMath.TOTAL_AYAHS },
-                modifier = Modifier.fillMaxWidth(),
-                trackColor = MaterialTheme.colorScheme.surface,
-            )
-            Text(stringResource(R.string.khatm_ayahs, localNumber(read.size), localNumber(KhatmMath.TOTAL_AYAHS)))
-            Text(
-                when {
-                    khatm == null -> stringResource(R.string.khatm_not_started)
-                    khatm.completedDay != null -> stringResource(R.string.khatm_completed, localDate(khatm.completedDay))
-                    else -> stringResource(R.string.khatm_started, localDate(khatm.startedDay))
-                },
-                style = MaterialTheme.typography.bodyMedium,
-            )
+            Bar(read.size.toFloat() / KhatmMath.TOTAL_AYAHS)
             if (completed > 0) {
                 Text(stringResource(R.string.khatm_completed_count, localNumber(completed)), style = MaterialTheme.typography.bodyMedium)
             }
-            plan?.let { p ->
-                Text(stringResource(R.string.plan_until, localDate(p.plan.deadline)), style = MaterialTheme.typography.bodyMedium)
+            if (khatm?.completedDay != null) {
+                MainButton(stringResource(R.string.khatm_new), onStart, Modifier.fillMaxWidth())
+            } else {
+                MainButton(
+                    stringResource(if (read.isEmpty()) R.string.quran_start else R.string.khatm_continue),
+                    { onRead(KhatmMath.nextUnread(read, from = lastIndex) ?: 0) }, Modifier.fillMaxWidth(),
+                )
+            }
+        }
+        RowLine()
+        plan?.let { p ->
+            Column(Modifier.padding(horizontal = Space.inside, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(stringResource(R.string.plan_until, localDate(p.plan.deadline)), style = MaterialTheme.typography.titleMedium)
                 Text(
                     if (p.today.restDay) stringResource(R.string.plan_rest_today)
                     else stringResource(R.string.plan_today, localNumber(p.today.done.coerceAtMost(p.today.target)), localNumber(p.today.target), planUnitText(p.plan.unit)),
@@ -165,28 +180,17 @@ private fun KhatmCard(
                 p.today.forecast?.let { Text(stringResource(R.string.plan_forecast, localDate(it)), style = MaterialTheme.typography.bodyMedium) }
                 PlanNotes(p)
             }
-            if (khatm?.completedDay == null) {
-                OutlinedButton(onClick = onPlan) { Text(stringResource(if (plan == null) R.string.plan_make else R.string.plan_edit)) }
-            }
+        }
+        LineItem(stringResource(if (plan == null) R.string.plan_make else R.string.plan_edit), icon = R.drawable.ic_flag, onClick = onPlan)
+        RowLine()
+        Column(Modifier.padding(horizontal = Space.inside, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             JuzGrid(remember(khatm) { KhatmMath.juzProgress(index, read) }) { juz ->
                 onRead(KhatmMath.nextUnread(read, from = 0, within = index.juzRange(juz)) ?: index.juzStart(juz))
             }
-            Text(stringResource(R.string.khatm_note), style = MaterialTheme.typography.bodySmall)
-            if (khatm?.completedDay != null) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(onClick = onStart) { Text(stringResource(R.string.khatm_new)) }
-                    TextButton(onClick = onPlan) { Text(stringResource(R.string.plan_make)) }
-                }
-            } else {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(onClick = { onRead(KhatmMath.nextUnread(read, from = lastIndex) ?: 0) }) {
-                        Text(stringResource(if (read.isEmpty()) R.string.quran_start else R.string.khatm_continue))
-                    }
-                    if (read.isNotEmpty()) {
-                        TextButton(onClick = { confirmRestart = true }) { Text(stringResource(R.string.khatm_restart)) }
-                    }
-                }
-            }
+            Text(stringResource(R.string.khatm_note), style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
+        }
+        if (khatm?.completedDay == null && read.isNotEmpty()) {
+            TextButton(onClick = { confirmRestart = true }, Modifier.padding(horizontal = 8.dp).heightIn(min = 48.dp)) { Text(stringResource(R.string.khatm_restart)) }
         }
     }
     if (confirmRestart) {
@@ -205,9 +209,9 @@ private fun KhatmCard(
 /** The 30 juz; each cell fills up as it is read. Tapping one opens its first unread ayah. */
 @Composable
 private fun JuzGrid(progress: List<GoalProgress>, onOpen: (Int) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         progress.withIndex().chunked(JUZ_PER_ROW).forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 row.forEach { (i, p) -> JuzCell(i + 1, p, Modifier.weight(1f)) { onOpen(i + 1) } }
             }
         }
@@ -221,8 +225,8 @@ private fun JuzCell(juz: Int, progress: GoalProgress, modifier: Modifier, onOpen
     Box(
         modifier
             .height(48.dp)
-            .clip(RoundedCornerShape(8.dp))
-            .background(colors.surface)
+            .clip(MaterialTheme.shapes.small)
+            .background(colors.surfaceContainerHighest)
             .clickable(onClick = onOpen)
             .clearAndSetSemantics {
                 contentDescription = description
@@ -253,10 +257,9 @@ private fun WeekCard(week: List<DayReading>) {
     val max = week.maxOf { it.ayahs }.coerceAtLeast(1)
     val colors = MaterialTheme.colorScheme
     val locale = LocalConfiguration.current.locales[0]
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(stringResource(R.string.progress_week), style = MaterialTheme.typography.titleLarge)
-            Text(readingText(week.sumOf { it.ayahs }, week.sumOf { it.pages }, week.sumOf { it.minutes }))
+    Group(stringResource(R.string.progress_week), Modifier.widthIn(max = Space.maxWidth)) {
+        Column(Modifier.padding(horizontal = Space.inside, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(style = MaterialTheme.typography.titleMedium, text = readingText(week.sumOf { it.ayahs }, week.sumOf { it.pages }, week.sumOf { it.minutes }))
             Row(Modifier.fillMaxWidth().padding(top = 8.dp)) {
                 week.forEach { d ->
                     val isSelected = d.date == selectedDate
@@ -275,15 +278,15 @@ private fun WeekCard(week: List<DayReading>) {
                             if (d.ayahs > 0) {
                                 Box(
                                     Modifier
-                                        .width(20.dp)
+                                        .width(24.dp)
                                         // Even a little reading stays visible next to a big day.
                                         .height((96f * d.ayahs / max).coerceAtLeast(4f).dp)
-                                        .clip(RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp))
-                                        .background(if (isSelected) colors.primary else colors.primary.copy(alpha = 0.5f)),
+                                        .clip(RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp))
+                                        .background(if (isSelected) colors.primary else colors.primary.copy(alpha = 0.4f)),
                                 )
                             }
                         }
-                        HorizontalDivider()
+                        HorizontalDivider(color = colors.outlineVariant)
                         Text(
                             d.date.dayOfWeek.getDisplayName(TextStyle.NARROW_STANDALONE, locale),
                             Modifier.padding(vertical = 8.dp),
@@ -303,24 +306,15 @@ private fun WeekCard(week: List<DayReading>) {
 private fun AmalWeekCard(amal: List<AmalEntity>, logs: List<AmalLogEntity>, days: List<LocalDate>) {
     val counts = remember(logs) { logs.associate { (it.amalId to it.day) to it.count } }
     val colors = MaterialTheme.colorScheme
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(stringResource(R.string.progress_amal_week), style = MaterialTheme.typography.titleLarge)
-            amal.forEach { a ->
-                val done = days.map { (counts[a.id to Day.key(it)] ?: 0) >= a.dailyTarget }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f).padding(end = 12.dp)) {
-                        Text(a.name, style = MaterialTheme.typography.titleMedium)
-                        Text(
-                            stringResource(R.string.progress_amal_days, localNumber(done.count { it })),
-                            style = MaterialTheme.typography.bodySmall,
-                        )
-                    }
-                    // Oldest day first, today last. The text beside it says the same in words.
-                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        done.forEach {
-                            Box(Modifier.size(12.dp).background(if (it) colors.primary else colors.outlineVariant, CircleShape))
-                        }
+    Group(stringResource(R.string.progress_amal_week), Modifier.widthIn(max = Space.maxWidth)) {
+        amal.forEachIndexed { n, a ->
+            if (n > 0) RowLine()
+            val done = days.map { (counts[a.id to Day.key(it)] ?: 0) >= a.dailyTarget }
+            LineItem(a.name, text = stringResource(R.string.progress_amal_days, localNumber(done.count { it }))) {
+                // Oldest day first, today last. The text beside it says the same in words.
+                Row(Modifier.padding(start = 12.dp), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                    done.forEach {
+                        Box(if (it) Modifier.size(13.dp).background(colors.primary, CircleShape) else Modifier.size(13.dp).border(1.5.dp, colors.outline, CircleShape))
                     }
                 }
             }

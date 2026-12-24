@@ -2,6 +2,7 @@
 package app.deenfirst.ui
 
 import android.widget.Toast
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -9,16 +10,18 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -36,8 +39,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -47,7 +50,11 @@ import app.deenfirst.data.Change
 import app.deenfirst.data.ChangeKind
 import app.deenfirst.data.PendingChange
 import app.deenfirst.domain.Hijri
+import app.deenfirst.ui.components.IconAction
+import app.deenfirst.ui.components.LineItem
+import app.deenfirst.ui.components.Notice
 import app.deenfirst.ui.quran.localNumber
+import app.deenfirst.ui.theme.Space
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
@@ -77,17 +84,14 @@ fun PendingCard(app: DeenFirstApp, only: Set<ChangeKind>? = null) {
     val all by app.rules.pending.collectAsStateWithLifecycle(emptyList())
     val shown = all.filter { only == null || it.change.kind in only }
     if (shown.isEmpty()) return
-    Card(Modifier.fillMaxWidth().padding(vertical = 8.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(stringResource(R.string.pending_title), style = MaterialTheme.typography.titleMedium)
-            shown.forEach { p ->
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text(pendingText(p))
-                        Text(stringResource(R.string.pending_at, moment(p.at)), style = MaterialTheme.typography.bodySmall)
-                    }
-                    TextButton(onClick = { app.scope.launch { app.rules.cancel(p.change) } }) { Text(stringResource(R.string.pending_cancel)) }
+    Notice(stringResource(R.string.pending_title), null, icon = R.drawable.ic_clock, waiting = true) {
+        shown.forEach { p ->
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(pendingText(p), style = MaterialTheme.typography.bodyLarge)
+                    Text(stringResource(R.string.pending_at, moment(p.at)), style = MaterialTheme.typography.bodySmall)
                 }
+                TextButton(onClick = { app.scope.launch { app.rules.cancel(p.change) } }) { Text(stringResource(R.string.pending_cancel)) }
             }
         }
     }
@@ -124,20 +128,31 @@ fun moment(millis: Long): String {
     return if (t.toLocalDate() == LocalDate.now()) clock else localDate(t.toLocalDate()) + ", " + clock
 }
 
+/** The whole row turns the switch, so that it is easy to hit and is read out as one thing. */
 @Composable
-fun SwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
-    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(label, Modifier.weight(1f).padding(end = 12.dp), style = MaterialTheme.typography.bodyLarge)
-        Switch(checked = checked, onCheckedChange = onChange)
+fun SwitchRow(label: String, checked: Boolean, text: String? = null, onChange: (Boolean) -> Unit) {
+    LineItem(label, Modifier.toggleable(checked, role = Role.Switch, onValueChange = onChange), text) {
+        Switch(checked = checked, onCheckedChange = null, Modifier.padding(start = 12.dp))
     }
 }
 
 /** A row with a value that opens an editor. */
 @Composable
-fun ValueRow(label: String, value: String, onClick: () -> Unit) {
-    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(label, Modifier.weight(1f).padding(end = 12.dp), style = MaterialTheme.typography.bodyLarge)
-        TextButton(onClick = onClick) { Text(value) }
+fun ValueRow(label: String, value: String, onClick: () -> Unit) = LineItem(label, value = value, onClick = onClick)
+
+/** One of several answers. */
+@Composable
+fun ChoiceRow(label: String, selected: Boolean, text: String? = null, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().selectable(selected = selected, onClick = onClick, role = Role.RadioButton)
+            .heightIn(min = 52.dp).padding(horizontal = Space.inside, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        RadioButton(selected = selected, onClick = null)
+        Column(Modifier.padding(start = 16.dp)) {
+            Text(label, style = MaterialTheme.typography.bodyLarge)
+            if (text != null) Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
     }
 }
 
@@ -189,7 +204,7 @@ fun digits(text: String): String = text.mapNotNull { ch -> Character.digit(ch, 1
 @Composable
 fun DaysPicker(selected: Set<DayOfWeek>, onChange: (Set<DayOfWeek>) -> Unit) {
     val locale = LocalConfiguration.current.locales[0]
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    FlowRow(Modifier.padding(horizontal = Space.inside), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         (0L..6L).map { DayOfWeek.SATURDAY.plus(it) }.forEach { d ->
             FilterChip(
                 selected = d in selected,
@@ -229,13 +244,12 @@ fun PauseRow(paused: Boolean, onPause: (LocalDate?) -> Unit) {
     var choosing by remember { mutableStateOf(false) }
     var pickDate by remember { mutableStateOf(false) }
     if (paused) {
-        TextButton(onClick = { onPause(null) }) { Text(stringResource(R.string.pause_end)) }
+        LineItem(stringResource(R.string.pause_end), onClick = { onPause(null) })
         return
     }
-    TextButton(onClick = { choosing = !choosing }) { Text(stringResource(R.string.pause)) }
-    if (choosing) {
-        Text(stringResource(R.string.pause_text), style = MaterialTheme.typography.bodySmall)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    LineItem(stringResource(R.string.pause), text = stringResource(R.string.pause_text), onClick = { choosing = !choosing })
+    AnimatedVisibility(choosing) {
+        FlowRow(Modifier.padding(horizontal = Space.inside), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(1, 3, 7).forEach { n ->
                 FilterChip(selected = false, onClick = { onPause(LocalDate.now().plusDays(n - 1L)) }, label = {
                     Text(if (n == 1) stringResource(R.string.pause_today) else stringResource(R.string.days_n, localNumber(n)))
@@ -261,10 +275,9 @@ fun hijriText(h: Hijri): String {
 fun AdjustRow(label: String, value: Int, range: IntRange, onChange: (Int) -> Unit) {
     val less = stringResource(R.string.less)
     val more = stringResource(R.string.more)
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-        TextButton(onClick = { onChange(value - 1) }, Modifier.semantics { contentDescription = less }, enabled = value > range.first) { Text("−") }
-        Text((if (value > 0) "+" else "") + localNumber(value))
-        TextButton(onClick = { onChange(value + 1) }, Modifier.semantics { contentDescription = more }, enabled = value < range.last) { Text("+") }
+    LineItem(label) {
+        IconAction(R.drawable.ic_remove, less, { onChange(value - 1) }, enabled = value > range.first)
+        Text((if (value > 0) "+" else "") + localNumber(value), Modifier.widthIn(min = 32.dp), textAlign = TextAlign.Center, style = MaterialTheme.typography.titleMedium)
+        IconAction(R.drawable.ic_add, more, { onChange(value + 1) }, enabled = value < range.last)
     }
 }
