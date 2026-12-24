@@ -24,6 +24,10 @@ Bundled Quran content. **Never edit these files by hand.** Each file is stored e
 - 19 district towns of Bangladesh were missing from the source and were added by hand with **approximate** coordinates. A small error moves prayer times by seconds.
 - Format: `names|other spellings|Bengali name<TAB>country<TAB>latitude<TAB>longitude<TAB>time zone`, largest first.
 
+### Land outline
+
+`assets/map/land.bin` is the outline of the land for the Qibla map: numbers only, no borders and no names. Source: Natural Earth 1:110m land (public domain), converted by `map/build_coast.py`.
+
 ### Updating
 
 Quran content downloaded 2026-12-17. To update a file: download it again from the source, update `SHA256SUMS`, the table above and `CONTENT_LICENSES.md`, and say why in the commit message.

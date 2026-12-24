@@ -22,6 +22,7 @@ object AppInfo {
         "Old Madina Quran font (DigitalKhatt)" to "SIL OFL 1.1",
         "Anek Bangla (The Anek Project Authors)" to "SIL OFL 1.1",
         "Material Symbols (Google)" to "Apache-2.0",
+        "Natural Earth (map outlines)" to "Public domain",
         "GeoNames, all-the-cities" to "CC BY 4.0, MIT",
     )
 }

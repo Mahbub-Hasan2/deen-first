@@ -1,1 +1,1 @@
-First version: Quran reader, Khatm plans, daily Amal, prayer times, reminders, home screen widget and app lock.
+First version: Quran reader, Khatm plans, daily Amal, prayer times, Qibla, reminders, home screen widget and app lock.

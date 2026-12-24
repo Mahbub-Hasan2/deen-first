@@ -32,6 +32,15 @@ internal fun rememberCountHaptics(app: DeenFirstApp, target: Int): (Int) -> Unit
     }
 }
 
+/** One light tap, for something reached; it follows the same setting. */
+@Composable
+internal fun rememberTap(app: DeenFirstApp): () -> Unit {
+    val on by app.settings.countVibrate.collectAsStateWithLifecycle(true)
+    val context = LocalContext.current
+    val vibrator = remember { vibratorOf(context) }
+    return { if (on) vibrator?.vibrate(effect(true)) }
+}
+
 private fun vibratorOf(context: Context): Vibrator? {
     val v = if (Build.VERSION.SDK_INT >= 31) context.getSystemService(VibratorManager::class.java)?.defaultVibrator
     else @Suppress("DEPRECATION") context.getSystemService(Vibrator::class.java)

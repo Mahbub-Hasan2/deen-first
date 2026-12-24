@@ -67,6 +67,17 @@ The next prayer with its time, a bar and how many of today's goals are done, on 
 
 Focus at prayer times is off until someone turns it on. The screen then says that a prayer time has begun and nothing more: it does not ask whether anyone prayed. The ways to open an app are the same as at any other time.
 
+## Qibla (`ui/qibla`, `domain/Qibla.kt`)
+
+A direction for prayer must never look more certain than it is.
+
+- **What is calculated** (the direction from the place, by the great circle, from true north) and **what is measured** (where the phone points) are shown apart. The calculation is tested against GeographicLib and the Adhan library. The declination comes from Android's `GeomagneticField` and is added in one place only, `Pointing.trueNorth`.
+- **What the compass is worth** is only what the sensors report: the accuracy of the magnetic sensor, the phone's own estimate of the heading error if it gives one, and whether the strength of the field fits the place (0.65 to 1.5 times the expected one). No percentages, and "calibrated" is never claimed.
+- Not calibrated, something magnetic near, not flat, no compass, or a place too rough so close to the Kaaba: the page says which, says what helps, turns the Kaaba pale and confirms nothing. A phone without a magnetic sensor gets a circle with north on top, never an invented heading.
+- **Facing the Qibla** is confirmed within 4° held for 0.4 s, and ends beyond 7°, so that a trembling hand does not repeat it. The ring then turns Emerald and light rises in it, as in the door, with one light tap.
+- Two checks do not depend on magnets: a map with the user in the middle, where the straight line is the true direction, and the place of the sun.
+- The place is the one of the prayer times. Only approximate location is asked for: it moves the direction by less than a degree beyond about 120 km from the Kaaba. The sensors run only while the page is open.
+
 ## Colours: Emerald Serenity (`ui/theme/Color.kt`)
 
 Emerald carries the app, mist gives it room, and warm light stands only for light: the sun, the next prayer and what is done.

@@ -118,6 +118,7 @@ class TodayLinks(
     val read: (Int) -> Unit,
     val amal: () -> Unit,
     val prayer: () -> Unit,
+    val qibla: () -> Unit,
     val lock: () -> Unit,
     val plan: () -> Unit,
     val counter: (Long) -> Unit,
@@ -210,7 +211,7 @@ fun TodayScreen(app: DeenFirstApp, links: TodayLinks) {
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Box {
             LazyColumn(Modifier.fillMaxSize(), list, horizontalAlignment = Alignment.CenterHorizontally) {
-                item(key = "sky") { Sky(part, date, Hijri.of(date, offset)?.let { hijriText(it) }, prayer, links.prayer, links.settings) }
+                item(key = "sky") { Sky(part, date, Hijri.of(date, offset)?.let { hijriText(it) }, prayer, links.prayer, links.qibla, links.settings) }
                 item(key = "day") {
                     DayProgress(allDone, counted, parts.size, news, if (!lockActive || lockItems.isEmpty()) null else status?.complete == true)
                 }
