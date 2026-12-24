@@ -10,8 +10,13 @@ import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshots.SnapshotStateList
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalView
@@ -54,8 +59,11 @@ fun GateTheme(content: @Composable () -> Unit) = Themed(GateColors, content)
 @Composable
 private fun Themed(colors: ColorScheme, content: @Composable () -> Unit) {
     val language = LocalConfiguration.current.locales[0].language
-    SystemBars(colors)
-    MaterialTheme(colors, DeenShapes, remember(language) { typographyFor(language) }, content)
+    val asked = remember { mutableStateListOf<BarIcons>() }
+    SystemBars(asked, isLight(colors).let { BarIcons(it, it) })
+    CompositionLocalProvider(LocalBarIcons provides asked) {
+        MaterialTheme(colors, DeenShapes, remember(language) { typographyFor(language) }, content)
+    }
 }
 
 /** The reader's own colours; everything outside the reader keeps the app theme. */
@@ -66,29 +74,48 @@ fun ReaderColors(theme: ReaderTheme, content: @Composable () -> Unit) {
         ReaderTheme.SEPIA -> SepiaColors
         ReaderTheme.NIGHT -> NightColors
     }
-    SystemBars(colors)
+    isLight(colors).let { AskBarIcons(it, it) }
     MaterialTheme(colorScheme = colors, content = content)
 }
 
+/** Whether the phone's clock and battery, and its navigation buttons, are drawn dark. */
+private data class BarIcons(val statusDark: Boolean, val navigationDark: Boolean)
+
+/** What the screens on show ask for. While one page fades into the next both are there, and the newer one counts. */
+private val LocalBarIcons = staticCompositionLocalOf<SnapshotStateList<BarIcons>?> { null }
+
 /** The phone's clock and battery stay readable on the colours the app shows, whatever the phone's own theme. */
 @Composable
-private fun SystemBars(colors: ColorScheme) {
+private fun SystemBars(asked: List<BarIcons>, usual: BarIcons) {
     val view = LocalView.current
-    val light = colors.surface.luminance() > 0.5f
-    DisposableEffect(view, light) {
-        val window = view.context.activity()?.window
-        val bars = window?.let { WindowCompat.getInsetsController(it, view) }
-        val before = bars?.isAppearanceLightStatusBars
-        bars?.isAppearanceLightStatusBars = light
-        bars?.isAppearanceLightNavigationBars = light
-        onDispose {
-            if (before != null) {
-                bars.isAppearanceLightStatusBars = before
-                bars.isAppearanceLightNavigationBars = before
-            }
-        }
+    val icons = asked.lastOrNull() ?: usual
+    LaunchedEffect(view, icons) {
+        val bars = view.context.activity()?.window?.let { WindowCompat.getInsetsController(it, view) } ?: return@LaunchedEffect
+        bars.isAppearanceLightStatusBars = icons.statusDark
+        bars.isAppearanceLightNavigationBars = icons.navigationDark
     }
 }
+
+@Composable
+private fun AskBarIcons(statusDark: Boolean, navigationDark: Boolean) {
+    val asked = LocalBarIcons.current ?: return
+    DisposableEffect(asked, statusDark, navigationDark) {
+        // A new object each time, so that leaving removes this one and not an equal one of another page.
+        val mine = BarIcons(statusDark, navigationDark)
+        asked.add(mine)
+        onDispose { asked.indexOfFirst { it === mine }.let { if (it >= 0) asked.removeAt(it) } }
+    }
+}
+
+/** For a page whose top is dark in both themes. */
+@Composable
+fun DarkTop() = AskBarIcons(statusDark = false, navigationDark = isLight(MaterialTheme.colorScheme))
+
+/** For a moment that covers the whole screen; [dark] icons on a light ground. */
+@Composable
+fun BarsOver(dark: Boolean) = AskBarIcons(statusDark = dark, navigationDark = dark)
+
+private fun isLight(c: ColorScheme) = c.surface.luminance() > 0.5f
 
 private tailrec fun Context.activity(): Activity? = when (this) {
     is Activity -> this

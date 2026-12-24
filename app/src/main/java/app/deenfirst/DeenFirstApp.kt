@@ -15,6 +15,7 @@ import app.deenfirst.data.ReminderPrefs
 import app.deenfirst.data.RuleChanges
 import app.deenfirst.data.SettingsRepository
 import app.deenfirst.data.db.UserDatabase
+import app.deenfirst.domain.OpenPauses
 import app.deenfirst.lock.LockController
 import app.deenfirst.reminders.ReminderScheduler
 import kotlinx.coroutines.CoroutineScope
@@ -35,6 +36,7 @@ class DeenFirstApp : Application() {
     val lockPrefs: LockPrefs by lazy { LockPrefs(this) }
     val lockStatus: LockStatusSource by lazy { LockStatusSource(goals, quran, lockLog) }
     val lockLog: LockLog by lazy { LockLog(db, lockPrefs) }
+    val openPauses = OpenPauses()
     val rules: RuleChanges by lazy { RuleChanges(lockPrefs, goals, quran, backup, ::dataReplaced) }
     val reminders: ReminderScheduler by lazy { ReminderScheduler(this) }
 

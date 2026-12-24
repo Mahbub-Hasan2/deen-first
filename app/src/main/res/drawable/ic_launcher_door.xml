@@ -1,10 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The Deen First door: an arch with light rising inside it. Artwork: CC BY-NC-SA 4.0 (C54). -->
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- The Deen First door: it stands open, and light falls on the way in. Artwork: CC BY-NC-SA 4.0 (C54). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
-    <path android:strokeColor="#A8D5B5" android:strokeWidth="3.2" android:strokeLineJoin="round"
-        android:pathData="M35,79V49.5C35,39 43.5,34 54,27C64.5,34 73,39 73,49.5V79Z" />
-    <path android:fillColor="#F6F7F1"
-        android:pathData="M41,73V58C45,55.6 49.5,54.6 54,54.6C58.5,54.6 63,55.6 67,58V73Z" />
+    <path android:pathData="M36.5,74.5H71.5L87,112H21Z" android:fillColor="#FFE9A8" />
+    <path android:pathData="M36.5,75V48C36.5,34.8 43.5,31.68 54,24C64.5,31.68 71.5,34.8 71.5,48V75Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="radial" android:centerX="54" android:centerY="68" android:gradientRadius="44">
+                <item android:offset="0" android:color="#FFFFFF" />
+                <item android:offset="0.45" android:color="#FFE88F" />
+                <item android:offset="1" android:color="#FFAE1F" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:pathData="M34.9,75V48C34.5,35 29.5,26 25,19.5V85Z" android:fillColor="#22C08C" />
+    <path android:pathData="M73.1,75V48C73.5,35 78.5,26 83,19.5V85Z" android:fillColor="#22C08C" />
+    <path android:pathData="M56.1,39.2A10.26,10.26 0,1 0,62.9,54.54A8.64,8.64 0,1 1,56.1,39.2Z" android:fillColor="#06332A" />
 </vector>

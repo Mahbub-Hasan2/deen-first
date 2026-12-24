@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.deenfirst.ui.theme
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.material3.Typography
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
@@ -9,6 +13,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineHeightStyle
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.deenfirst.R
 
@@ -20,6 +25,15 @@ private val Anek = FontFamily(anek(400), anek(500), anek(600), anek(700))
 
 /** Languages Anek has letters for. Every other language uses the phone's own font. */
 private val anekLanguages = setOf("bn", "as", "en", "ms", "id", "fr", "es", "de", "tr")
+
+/**
+ * For a name and the smaller words under it. Anek keeps room for Bengali signs above and below every text,
+ * so two texts below each other would stand too far apart.
+ */
+@Composable
+@ReadOnlyComposable
+fun tight(): Arrangement.Vertical =
+    if (LocalConfiguration.current.locales[0].language in anekLanguages) Arrangement.spacedBy((-5).dp) else Arrangement.Top
 
 /** Lines are higher than in Material's defaults: Bengali and Arabic have signs above and below the letters. */
 internal fun typographyFor(language: String): Typography {

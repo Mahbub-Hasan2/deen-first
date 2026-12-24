@@ -24,7 +24,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -45,6 +44,8 @@ import app.deenfirst.domain.GoalProgress
 import app.deenfirst.domain.QuranGoal
 import app.deenfirst.ui.components.Group
 import app.deenfirst.ui.components.IconAction
+import app.deenfirst.ui.components.LineItem
+import app.deenfirst.ui.components.Note
 import app.deenfirst.ui.localDate
 import app.deenfirst.ui.lock.reasonText
 import app.deenfirst.ui.quran.localNumber
@@ -120,6 +121,10 @@ fun CalendarCard(app: DeenFirstApp, index: QuranIndex, today: LocalDate) {
                         Text(stringResource(nameOf(s)), Modifier.padding(start = 6.dp), style = MaterialTheme.typography.bodySmall)
                     }
                 }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(12.dp).border(2.dp, MaterialTheme.colorScheme.primary, CircleShape))
+                    Text(stringResource(R.string.tab_today), Modifier.padding(start = 6.dp), style = MaterialTheme.typography.bodySmall)
+                }
             }
         }
     }
@@ -139,7 +144,7 @@ private fun Modifier.look(s: DayState): Modifier {
         when (s) {
             DayState.COMPLETE -> Modifier.background(c.primary)
             DayState.PARTIAL -> Modifier.background(c.primary.copy(alpha = 0.3f))
-            DayState.PAUSED -> Modifier.border(1.dp, c.outline, CircleShape)
+            DayState.PAUSED -> Modifier.background(c.surfaceContainerHighest)
             DayState.EMPTY -> Modifier
         },
     )
@@ -147,18 +152,23 @@ private fun Modifier.look(s: DayState): Modifier {
 
 @Composable
 private fun DayCell(date: LocalDate, state: DayState, today: LocalDate, modifier: Modifier) {
-    val label = localDate(date) + if (date > today) "" else ": " + stringResource(nameOf(state))
+    val isToday = date == today
+    val future = date > today
+    val label = listOfNotNull(if (isToday) stringResource(R.string.tab_today) else null, localDate(date)).joinToString(", ") +
+        if (future) "" else ": " + stringResource(nameOf(state))
     val colors = MaterialTheme.colorScheme
-    Box(modifier.aspectRatio(1f).padding(2.dp).look(state).semantics { contentDescription = label }, contentAlignment = Alignment.Center) {
+    // What was done fills the day; today has a ring around it, whatever its state; what is still to come is only a quiet number.
+    val ring = if (isToday) Modifier.border(2.dp, colors.primary, CircleShape).padding(4.dp) else Modifier
+    Box(modifier.aspectRatio(1f).padding(2.dp).then(ring).look(state).semantics { contentDescription = label }, contentAlignment = Alignment.Center) {
         Text(
             localNumber(date.dayOfMonth),
             Modifier.clearAndSetSemantics {},
             style = MaterialTheme.typography.bodyMedium,
-            fontWeight = if (date == today) androidx.compose.ui.text.font.FontWeight.Bold else null,
+            fontWeight = if (isToday) androidx.compose.ui.text.font.FontWeight.Bold else null,
             color = when {
                 state == DayState.COMPLETE -> colors.onPrimary
-                date > today -> colors.outline
-                else -> Color.Unspecified
+                future -> colors.outline
+                else -> colors.onSurface
             },
         )
     }
@@ -173,15 +183,11 @@ fun TotalsCard(app: DeenFirstApp, completedKhatms: Int) {
     if (ayahs == 0 && active.isEmpty()) return
     val milestone = listOf(6236, 3000, 1000, 500, 100).find { ayahs >= it }
     Group(stringResource(R.string.progress_total), Modifier.widthIn(max = Space.maxWidth)) {
-        Column(Modifier.padding(horizontal = Space.inside, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(stringResource(R.string.progress_total_ayahs, localNumber(ayahs)))
-            Text(stringResource(R.string.progress_total_time, localNumber(seconds / 3600), localNumber(seconds / 60 % 60)))
-            Text(stringResource(R.string.progress_total_days, localNumber(active.size)))
-            if (completedKhatms > 0) Text(stringResource(R.string.khatm_completed_count, localNumber(completedKhatms)))
-            if (milestone != null) {
-                Text(stringResource(R.string.progress_milestone, localNumber(milestone)), Modifier.padding(top = 8.dp), color = MaterialTheme.colorScheme.primary)
-            }
-        }
+        LineItem(stringResource(R.string.total_ayahs), value = localNumber(ayahs))
+        LineItem(stringResource(R.string.total_time), value = stringResource(R.string.hours_minutes, localNumber(seconds / 3600), localNumber(seconds / 60 % 60)))
+        LineItem(stringResource(R.string.total_days), value = localNumber(active.size))
+        if (completedKhatms > 0) Note(stringResource(R.string.khatm_completed_count, localNumber(completedKhatms)))
+        if (milestone != null) Note(stringResource(R.string.progress_milestone, localNumber(milestone)), color = MaterialTheme.colorScheme.primary)
     }
 }
 

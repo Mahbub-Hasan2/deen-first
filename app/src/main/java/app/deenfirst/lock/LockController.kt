@@ -138,12 +138,25 @@ class LockGuard(private val app: DeenFirstApp, scope: CoroutineScope) {
         val time = ZonedDateTime.now()
         val used = if (packageName in s.packages && packageName in s.limits) usage.seconds(packageName) else 0
         warnBeforeEnd(packageName, s, time.toInstant().toEpochMilli(), LockRules.reason(packageName, s, status, time, used))
-        val hold = LockRules.hold(packageName, s, status, time, used, never) ?: return
+        val hold = LockRules.hold(packageName, s, status, time, used, never) ?: pause(packageName, s, time.toInstant().toEpochMilli()) ?: return
         val now = SystemClock.elapsedRealtime()
         if (shownFor == packageName && now - shownAt < 2_000) return // the screen is already on its way
         shownFor = packageName
         shownAt = now
         app.startActivity(GateActivity.intent(app, packageName, hold))
+    }
+
+    /** The short pause at opening an app. While the app stays in front it counts as in use, and nothing interrupts it. */
+    private fun pause(packageName: String, s: LockSettings, now: Long): Hold? {
+        if (!s.pauseFirst) {
+            app.openPauses.clear()
+            return null
+        }
+        if (packageName !in s.packages || status == null) return null
+        val at = SystemClock.elapsedRealtime()
+        if (LockRules.pausesFirst(packageName, s, status, now, never) && app.openPauses.due(packageName, at)) return Hold.PAUSE
+        app.openPauses.used(packageName, at)
+        return null
     }
 
     /** Half a minute's notice, once, before the Deen First screen comes back. */

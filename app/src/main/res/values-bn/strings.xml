@@ -26,7 +26,7 @@
     <string name="about_no_email_app">কোনো ইমেইল অ্যাপ পাওয়া যায়নি</string>
     <string name="about_no_browser">কোনো ব্রাউজার পাওয়া যায়নি</string>
 
-    <string name="quran_continue">চালিয়ে যান: %1$s, আয়াত %2$s</string>
+    <string name="quran_continue">পড়া চালিয়ে যান</string>
     <string name="quran_start">পড়া শুরু করুন</string>
     <string name="quran_tab_suras">সূরা</string>
     <string name="quran_tab_juz">পারা</string>
@@ -50,11 +50,9 @@
 
     <string name="today_quran_title">কুরআন</string>
     <string name="today_read_now">এখন পড়ি</string>
-    <string name="today_edit_goal">লক্ষ্য বদলান</string>
+    <string name="today_edit_goal">কুরআনের লক্ষ্য বদলান</string>
     <string name="today_progress">%2$s-এর মধ্যে %1$s %3$s</string>
     <string name="today_done_all">আজকের সব লক্ষ্য পূরণ হয়েছে। আলহামদুলিল্লাহ।</string>
-    <string name="today_lock_status">লকের লক্ষ্য: %2$s-এর মধ্যে %1$s পূরণ</string>
-    <string name="today_no_amal">এখনো কোনো আমল নেই। আমল ট্যাবে যোগ করুন।</string>
     <string name="unit_pages">পৃষ্ঠা</string>
     <string name="unit_ayahs">আয়াত</string>
     <string name="unit_minutes">মিনিট</string>
@@ -72,8 +70,8 @@
     <string name="amal_add">আমল যোগ করুন</string>
     <string name="amal_edit">আমল সম্পাদনা</string>
     <string name="amal_name">নাম</string>
-    <string name="amal_kind_counter">কাউন্টার (যেমন ১০০ বার)</string>
-    <string name="amal_kind_check">হয়েছে / হয়নি</string>
+    <string name="amal_kind_counter">গণনা</string>
+    <string name="amal_kind_check">হয়েছে বা হয়নি</string>
     <string name="amal_target">দৈনিক লক্ষ্য</string>
     <string name="amal_label">ধরন</string>
     <string name="label_fard">ফরজ</string>
@@ -151,7 +149,7 @@
     <string name="reminder_amal_text">আজকের আমলের জন্য একটি সুন্দর সময়।</string>
     <string name="reminder_prayer_title">%1$s-এর সময় হয়েছে</string>
     <string name="lock_title">অ্যাপ লক</string>
-    <string name="lock_text">আপনার বাছাই করা অ্যাপ খোলার আগে আজকের লকের লক্ষ্যগুলো আগে আসবে। সেগুলো পূরণ হলে মধ্যরাত পর্যন্ত অ্যাপগুলো খোলা থাকবে; শুধু আপনার দেওয়া ফোকাস সময় ও দৈনিক সীমা আলাদাভাবে চলবে।</string>
+    <string name="lock_text">আপনার বাছাই করা অ্যাপ খোলার আগে আজকের লকের লক্ষ্যগুলো আগে আসবে। সেগুলো পূরণ হলে মধ্যরাত পর্যন্ত অ্যাপগুলো খোলা থাকবে; শুধু আপনার দেওয়া ফোকাস সময়, দৈনিক সীমা ও ছোট্ট থামা আলাদাভাবে চলবে।</string>
     <string name="lock_enable">অ্যাপ লক চালু করুন</string>
     <string name="lock_no_goals">এখনো কোনো লকের লক্ষ্য নেই, তাই কিছুই আটকানো হবে না। কুরআন লক্ষ্য বা কোনো আমলে \"অ্যাপ লকের লক্ষ্যে গণনা হবে\" চালু করুন।</string>
     <string name="lock_access">অনুমতি</string>
@@ -176,8 +174,8 @@
     <string name="gate_emergency_text">সব অ্যাপ %1$s মিনিটের জন্য খুলবে। এরপর আবার আপনার লক্ষ্য আগে আসবে।</string>
     <string name="gate_emergency_confirm">আনলক করুন</string>
     <string name="gate_phone_note">ফোন, এসএমএস ও জরুরি কল সব সময় চালু থাকে।</string>
-    <string name="backup_title">আপনার ডেটা</string>
-    <string name="backup_text">ব্যাকআপ ফাইলে আপনার পড়া, পরিকল্পনা, আমল, প্রতিশ্রুতি, উত্তর, বুকমার্ক ও সেটিংস থাকে, নামাজের সময়ের স্থান আর বাছাই করা অ্যাপের তালিকাসহ। ফাইল কোথায় রাখবেন তা আপনিই ঠিক করবেন; ফাইলটি যার কাছে থাকবে সে পড়তে পারবে।</string>
+    <string name="backup_title">ব্যাকআপ ও গোপনীয়তা</string>
+    <string name="backup_text">ব্যাকআপে থাকে আপনার পড়া, পরিকল্পনা, আমল, প্রতিশ্রুতি, উত্তর, বুকমার্ক ও সেটিংস, নামাজের স্থান আর বাছাই করা অ্যাপসহ।</string>
     <string name="backup_save">ব্যাকআপ ফাইল সেভ করুন</string>
     <string name="backup_saved">ব্যাকআপ সেভ হয়েছে।</string>
     <string name="backup_save_failed">ব্যাকআপ সেভ করা যায়নি। অন্য জায়গায় চেষ্টা করুন।</string>
@@ -199,9 +197,8 @@
     <string name="choose_date">তারিখ বাছুন</string>
     <string name="days_n">%1$s দিন</string>
     <string name="every_day">প্রতিদিন</string>
-    <string name="today_confirm">আমি নিয়ত অনুযায়ী পড়েছি</string>
+    <string name="today_confirm">আমি নিয়ত অনুযায়ী পড়েছি (ঐচ্ছিক)</string>
     <string name="today_lock_card">স্ক্রিনের আগে দ্বীন: অ্যাপ লক চালু করুন</string>
-    <string name="today_lock_card_text">আগে আপনার নিজের লক্ষ্য, তারপর আপনার বাছাই করা অ্যাপ।</string>
     <string name="welcome_back">আবার স্বাগতম</string>
     <string name="welcome_back_text">আপনাকে আবার পেয়ে ভালো লাগছে। যেখানে থেমেছিলেন, সেখান থেকেই চালিয়ে যেতে পারেন।</string>
     <string name="paused">বিরতিতে</string>
@@ -232,7 +229,7 @@
     <string name="settings_counter">কাউন্টার ও তারিখ</string>
     <string name="settings_vibrate">প্রতিটি গণনায় হালকা কম্পন</string>
     <string name="settings_hijri">হিজরি তারিখ মেলান (দিন)</string>
-    <string name="settings_hijri_text">তারিখটি হিসাব করা। স্থানীয় চাঁদ দেখার সঙ্গে মিলিয়ে নিন।</string>
+    <string name="settings_hijri_text">হিসাব করা তারিখ। স্থানীয় চাঁদ দেখার সঙ্গে মেলান।</string>
     <string name="plan_title">খতমের পরিকল্পনা</string>
     <string name="plan_make">পরিকল্পনা করুন</string>
     <string name="plan_edit">পরিকল্পনা বদলান</string>
@@ -352,9 +349,6 @@
     <string name="day_partial">কিছুটা</string>
     <string name="day_empty">কিছু লেখা নেই</string>
     <string name="progress_total">এ পর্যন্ত</string>
-    <string name="progress_total_ayahs">পড়া আয়াত: %1$s</string>
-    <string name="progress_total_time">পড়ার সময়: %1$s ঘণ্টা %2$s মিনিট</string>
-    <string name="progress_total_days">সক্রিয় দিন: %1$s</string>
     <string name="progress_milestone">আপনি %1$s-এর বেশি আয়াত পড়েছেন। আলহামদুলিল্লাহ।</string>
     <string name="progress_reasons">কেন অ্যাপ খুলেছেন, গত ৩০ দিন</string>
     <string name="reader_page_note">পৃষ্ঠা ও লাইন ছাপা মদিনা মুসহাফের মতোই (৬০৪ পৃষ্ঠা)। পৃষ্ঠা উল্টাতে পাশে সোয়াইপ করুন। পৃষ্ঠার শেষ অংশ দেখা গেলে ১৫ সেকেন্ড পরে সেটি পড়া হিসেবে গোনা হয়।</string>
@@ -397,7 +391,7 @@
     <string name="privacy_7">আপনি চাইলেই কেবল ব্যাকআপ ফাইল তৈরি হয়। এটি এনক্রিপ্ট করা নয়, তাই নিরাপদ জায়গায় রাখুন।</string>
     <string name="privacy_8">সেটিংস থেকে যেকোনো সময়, অথবা অ্যাপ সরিয়ে, সবকিছু মুছে ফেলতে পারবেন।</string>
 
-    <string name="settings_vibrate_text">না তাকিয়েও গোনা যায়। ৩৩, ১০০ আর টার্গেটে কম্পন একটু জোরে হয়।</string>
+    <string name="settings_vibrate_text">৩৩, ১০০ আর টার্গেটে একটু জোরে</string>
     <string name="reader_with_translation">অনুবাদসহ</string>
     <string name="reader_only_quran">শুধু কুরআন</string>
     <string name="reader_large_page">বড় অক্ষর (পৃষ্ঠা স্ক্রল হবে)</string>
@@ -422,14 +416,64 @@
     <string name="method_russia">রাশিয়া</string>
     <string name="method_france">ফ্রান্স (১২°)</string>
 
-    <string name="today_count">আজকের %2$sটি লক্ষ্যের মধ্যে %1$sটি হয়েছে</string>
     <string name="counter_of">%2$s-এর মধ্যে %1$s</string>
-    <string name="gate_remaining">আজ যা বাকি</string>
-    <string name="gate_after">এগুলো পূরণ হলে মধ্যরাত পর্যন্ত আপনার বাছাই করা অ্যাপ খোলা থাকবে; শুধু ফোকাস সময় ও দৈনিক সীমা আলাদা।</string>
     <string name="amal_yours">আপনার আমল</string>
     <string name="amal_empty">প্রতিদিন যা করতে চান তা যোগ করুন। লক্ষ্যগুলো আপনার নিজের।</string>
     <string name="about_stands_for">Deen First-এর নীতি</string>
     <string name="about_open">ওপেন সোর্স</string>
     <string name="about_contribute">Deen First তৈরিতে অংশ নিন</string>
     <string name="about_contribute_text">সমস্যা জানান, অনুবাদ করুন বা কোড উন্নত করুন।</string>
+
+    <string name="today_goals">আজকের লক্ষ্য</string>
+    <string name="prayer_in">আর %1$s ঘণ্টা %2$s মিনিট</string>
+    <string name="prayer_in_minutes">আর %1$s মিনিট</string>
+    <string name="progress_days_tab">প্রতিদিনের হিসাব</string>
+    <string name="reader_full">শুধু পাতা দেখুন</string>
+    <string name="reader_menu">মেনু দেখান</string>
+
+    <string name="prayer_there">সেখানকার স্থানীয় সময়</string>
+
+    <string name="pause_first">খোলার আগে একটু থামা</string>
+    <string name="pause_first_text">লক্ষ্য পূরণের পরও বাছাই করা অ্যাপ খুললে %1$s সেকেন্ড থামবে, যেন আরেকবার ভেবে নিতে পারেন। %2$s মিনিটের মধ্যে ফিরে এলে আবার থামাবে না।</string>
+    <string name="pause_title">একটু থামুন। %1$s কি এখন দরকার?</string>
+    <string name="pause_not_now">এখন না</string>
+    <string name="pause_open_wait">%1$s খুলুন (%2$s)</string>
+    <string name="pending_pause_first">খোলার আগে থামা বন্ধ</string>
+
+    <string name="quran_ayah_n">আয়াত %1$s</string>
+    <string name="amal_per_day">দিনে %1$s বার</string>
+    <string name="amal_once">দিনে একবার</string>
+    <string name="total_ayahs">পড়া আয়াত</string>
+    <string name="total_time">পড়ার সময়</string>
+    <string name="total_days">সক্রিয় দিন</string>
+    <string name="hours_minutes">%1$s ঘণ্টা %2$s মিনিট</string>
+    <string name="state_off">বন্ধ</string>
+
+    <string name="greeting">আসসালামু আলাইকুম</string>
+    <string name="today_lock_first">আগে তালার লক্ষ্য, পরে আপনার অ্যাপ।</string>
+    <string name="today_lock_done">তালা দেওয়া সব লক্ষ্য পূরণ হয়েছে।</string>
+    <string name="settings_daily">প্রতিদিনের</string>
+    <string name="settings_look">ভাষা ও চেহারা</string>
+    <string name="settings_quran_goal">কুরআনের লক্ষ্য</string>
+    <string name="settings_goal_value">দিনে %1$s %2$s</string>
+    <string name="settings_lock_on">চালু, %1$sটি অ্যাপ বাছাই করা</string>
+    <string name="settings_reading">অক্ষরের আকার ও অনুবাদ</string>
+    <string name="settings_reading_text">কুরআন কেমন দেখাবে</string>
+
+    <string name="today_next_prayer">পরের নামাজ</string>
+    <string name="today_done_of">%2$sটির মধ্যে %1$sটি হয়েছে</string>
+    <string name="today_finished">হয়ে গেছে</string>
+    <string name="today_read_more">আরও পড়ি</string>
+    <string name="today_goal_done">%1$s হয়ে গেছে</string>
+    <string name="today_quran_place">%1$s, আয়াত %2$s</string>
+
+    <string name="prayer_passed">পার হয়েছে</string>
+    <string name="prayer_now">এখন</string>
+    <string name="prayer_next_state">পরের</string>
+    <string name="amal_add_own">নিজের আমল যোগ করুন</string>
+    <string name="khatm_juz_done">৩০ পারা, সম্পন্ন %1$sটি</string>
+    <string name="plan_make_text">শেষ করার তারিখ বাছুন, প্রতিদিন কতটুকু পড়তে হবে দেখতে পাবেন।</string>
+    <string name="backup_open">ফাইলটি এনক্রিপ্ট করা নয়: যার কাছে থাকবে সে পড়তে পারবে। কোথায় রাখবেন আপনিই ঠিক করবেন।</string>
+
+    <string name="prayer_in_hours">আর %1$s ঘণ্টা</string>
 </resources>

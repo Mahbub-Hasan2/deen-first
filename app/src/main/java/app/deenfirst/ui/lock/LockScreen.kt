@@ -57,6 +57,7 @@ import app.deenfirst.data.Change
 import app.deenfirst.data.LockPrefs
 import app.deenfirst.domain.FocusTime
 import app.deenfirst.domain.LockMode
+import app.deenfirst.domain.LockRules
 import app.deenfirst.domain.LockSettings
 import app.deenfirst.domain.LoosenDelay
 import app.deenfirst.lock.LockController
@@ -65,6 +66,7 @@ import app.deenfirst.ui.ChoiceRow
 import app.deenfirst.ui.DaysPicker
 import app.deenfirst.ui.NumberDialog
 import app.deenfirst.ui.PendingCard
+import app.deenfirst.ui.SwitchRow
 import app.deenfirst.ui.TimeDialog
 import app.deenfirst.ui.ValueRow
 import app.deenfirst.ui.components.FormSheet
@@ -122,13 +124,13 @@ fun LockScreen(app: DeenFirstApp, onBack: () -> Unit) {
             Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.primaryContainer) {
                 Column(Modifier.padding(vertical = 8.dp)) {
                     LineItem(stringResource(R.string.lock_enable), Modifier.toggleable(s.enabled, role = Role.Switch) { change(Change.lock(it)) }, text = null) {
-                        Switch(checked = s.enabled, onCheckedChange = null, colors = SwitchDefaults.colors(checkedTrackColor = Palette.Mint, checkedThumbColor = Palette.Forest))
+                        Switch(checked = s.enabled, onCheckedChange = null, colors = SwitchDefaults.colors(checkedTrackColor = Palette.Mint, checkedThumbColor = Palette.Deep))
                     }
                     Note(stringResource(R.string.lock_text), color = MaterialTheme.colorScheme.onPrimaryContainer)
                 }
             }
             PendingCard(app)
-            if (s.enabled && status?.items?.isEmpty() == true) Notice(null, stringResource(R.string.lock_no_goals), icon = R.drawable.ic_info)
+            if (s.enabled && !s.pauseFirst && status?.items?.isEmpty() == true) Notice(null, stringResource(R.string.lock_no_goals), icon = R.drawable.ic_info)
         }
         if (s.enabled) {
             Group(stringResource(R.string.lock_access)) {
@@ -157,6 +159,13 @@ fun LockScreen(app: DeenFirstApp, onBack: () -> Unit) {
         }
 
         ModeSection(s, change) { editing = it }
+
+        Group {
+            SwitchRow(
+                stringResource(R.string.pause_first), s.pauseFirst,
+                stringResource(R.string.pause_first_text, localNumber(LockRules.PAUSE_SECONDS), localNumber((LockRules.PAUSE_REST_MILLIS / 60_000).toInt())),
+            ) { change(Change.pauseFirst(it)) }
+        }
 
         val list = apps
         fun toggle(a: AppRow, on: Boolean) {

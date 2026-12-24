@@ -43,6 +43,7 @@ class LockPrefs(private val context: Context) {
     private val passUntilKey = longPreferencesKey("pass_until")
     private val limitsKey = stringSetPreferencesKey("limits")
     private val focusKey = stringSetPreferencesKey("focus")
+    private val pauseFirstKey = booleanPreferencesKey("pause_first")
     private val pendingKey = stringPreferencesKey("pending")
 
     val settings: Flow<LockSettings> = context.lockStore.data.map { p ->
@@ -61,6 +62,7 @@ class LockPrefs(private val context: Context) {
                 t.substringAfterLast('=').toIntOrNull()?.takeIf { it in LIMIT_MINUTES }?.let { t.substringBeforeLast('=') to it }
             }.toMap(),
             focus = p[focusKey].orEmpty().mapNotNull(::focusOf).sortedBy { it.start },
+            pauseFirst = p[pauseFirstKey] ?: false,
         )
     }
 
@@ -81,6 +83,8 @@ class LockPrefs(private val context: Context) {
     }
 
     suspend fun setFocus(all: List<FocusTime>) = context.lockStore.edit { it[focusKey] = all.map(::focusText).toSet() }
+
+    suspend fun setPauseFirst(v: Boolean) = context.lockStore.edit { it[pauseFirstKey] = v }
 
     suspend fun startEmergency(now: Long = System.currentTimeMillis()) {
         val minutes = settings.first().emergencyMinutes

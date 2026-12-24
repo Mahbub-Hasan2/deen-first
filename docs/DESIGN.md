@@ -4,20 +4,63 @@ Deen First puts the user's own Quran and Amal goals for the day before the apps 
 
 ## The door
 
-The mark of the app is a door with a pointed arch (`ui/components/Door.kt`). Light rises in it as the goals of the day are done. It appears where the order matters: on Today, on the lock screen, in the counter, in the first steps, on About and as the app icon.
+The mark of the app is a door with a pointed arch (`ui/components/Door.kt`). Light rises in it as the goals of the day are done. It appears where the order matters: on the lock screen, in the counter, in the first steps, on About and as the app icon.
 
 - It shows how far the user's own list is. It never measures worship, and no text may suggest that it does.
 - It is a shape, not calligraphy. Quran text is never used as decoration.
 
-## Colours (`ui/theme/Color.kt`)
+## Today
+
+The first screen is a companion for the day, not a dashboard. It answers two questions and nothing else: when is the next prayer, and what is left of today's goals.
+
+- **The prayer panel** (`ui/today/Sky.kt`) has the colour of the hour, from the calculated prayer times. The next prayer is the largest thing on the page, with its time and the time left. Under it the five prayers lie on the way of the sun, with equal steps between them; the light stands where the day is now. A filled dot means that the time has come, a ring that it is still to come; the next prayer stands on Glow, the present time has a line around it, and passed times are quieter. This is about the clock, never about whether someone has prayed. TalkBack says the same in words. On a low screen or with very large letters this way is left out, because the goals need the room and the prayer page has all times.
+- **The day:** the words "1 of 4 done", and the door, which fills with light by the same share.
+- **Open goals first.** All open goals stand on one surface with a line between them. Reading comes first and has the only filled button, with the place where the reader stopped. Every other goal is a plain row with a ring; a counter has one button.
+- **What is done moves down** to its own part. It is smaller, has a tick, and has no button that looks like something is left. Reading more or counting on stays possible. Paused goals and rest days stand below the open ones.
+- **When a goal is reached** the row moves down, the phone gives a light touch, and the line under the title says so for six seconds, also to TalkBack and also after coming back from reading. No praise, no points.
+- A small lock beside a name means that the goal opens the chosen apps. The line under the title says it in words.
+
+## Icon and opening
+
+The app icon is a door that stands open at night: two plain leaves, golden light falling on the way in, and the moon. Nothing else belongs in it: no ornament, no outlines, no text. Gold is kept for this door and is used nowhere as a button.
+
+- Opening the app from its icon shows the same door on a dark wall; it opens and Today appears through it (`ui/components/Opening.kt`). It takes under a second, waits for nothing else, and does not come after a notification or the lock screen.
+- The light on the way of the day walks to its place once. A ring springs a little when its goal is reached. Nothing else moves by itself.
+- `ic_splash.xml` and `Opening.kt` must keep the same door size.
+
+## Settings
+
+Every row says what it is set to now. Language and theme open a sheet with the choices. What the app does with data, and that a backup is not encrypted, stands beside the backup itself. The things people change most come first: Quran goal, app lock, reminders, prayer times. A setting that also exists elsewhere uses the same editor in both places.
+
+## Icons, sizes and spacing
+
+- An icon before a name is always an `IconMark`: 22 dp in Emerald on a 40 dp sage ground, on every screen. No icon has a colour of its own.
+- Buttons are at least 52 dp high, everything else that can be tapped at least 48 dp. Groups have 22 dp corners, 20 dp inside and 24 dp between them.
+- `+` is only for adding and counting on, a tick only for something done or chosen.
+
+## Progress
+
+Khatm and the daily history are two tabs, because they answer two questions: how far the Quran has been read, and what each day held. In the calendar a full circle is a day with all goals done, a pale one a day with some, a ring is today, and days still to come are quiet numbers. An empty day has no mark at all.
+
+## The short pause
+
+Someone may switch on a pause of five seconds before their chosen apps open, also after the goals are done. It is off until they do.
+
+- It comes only when an app is opened, never during use, and not again within ten minutes.
+- "Not now" works at once and is the filled button. "Open" becomes available after the five seconds.
+- Nothing is counted or judged. The question "why" stays optional.
+
+## Colours: Emerald Serenity (`ui/theme/Color.kt`)
+
+Emerald carries the app, mist gives it room, and warm light stands only for light: the sun, the next prayer and what is done.
 
 | Name | Value | Used for |
 | --- | --- | --- |
-| Forest | `#123D32` | Panels, lock screen, app icon |
-| Leaf | `#1E6B50` | Actions and progress in the light theme |
-| Mint | `#A8D5B5` | Actions and progress in the dark theme, frame of the door |
-| Ivory | `#F6F7F1` | Light background |
-| Glow | `#F4E7C3` | Light in the door, next prayer |
+| Deep | `#0B3B2E` | Lock screen, panels |
+| Emerald | `#0A6B4F` | Actions and progress in the light theme |
+| Mint | `#8FD9BC` | Actions and progress in the dark theme, frame of the door |
+| Mist | `#F4F7F3` | Light background |
+| Glow | `#FFE7B3` | The sun, the light in the door, the next prayer |
 | Date | `#7A5420` | Waiting changes, lock goals |
 
 There is no red, also not for errors. A state is always written in words too. `ColorContrastTest` checks every pair for WCAG AA.
@@ -33,6 +76,9 @@ Lines are higher than Material's defaults, because Bengali and Arabic have signs
 ## Building a screen
 
 - `SubScreen` for every page behind the tabs, `Group` for things that belong together, `LineItem` / `SwitchRow` / `ChoiceRow` / `ValueRow` / `AdjustRow` for rows, `RowLine` between them.
+- `tight()` between a name and the smaller words under it; the font itself leaves room there.
+- `Tabs` for two or three pages beside each other.
+- `GoalLine` for an open goal of today, `DoneLine` for one that is reached, `Chips` for a few short choices.
 - `MainButton` for the one main action, `SideButton` beside it, `Notice` for something worth knowing now, `Tag` for a short state, `EmptyState` for a page without anything yet, `FormSheet` for a form.
 - `Space` has the distances: 16 dp to the edge of the screen, 20 dp inside a group, 24 dp between groups, at most 640 dp wide.
 - Touch targets are at least 48 dp. A row with a switch turns as a whole.

@@ -27,7 +27,7 @@
     <string name="about_no_email_app">لم يُعثر على تطبيق بريد</string>
     <string name="about_no_browser">لم يُعثر على متصفح</string>
 
-    <string name="quran_continue">تابع: %1$s، الآية %2$s</string>
+    <string name="quran_continue">تابع القراءة</string>
     <string name="quran_start">ابدأ القراءة</string>
     <string name="quran_tab_suras">السور</string>
     <string name="quran_tab_juz">الأجزاء</string>
@@ -51,11 +51,9 @@
 
     <string name="today_quran_title">القرآن</string>
     <string name="today_read_now">اقرأ الآن</string>
-    <string name="today_edit_goal">تعديل الهدف</string>
+    <string name="today_edit_goal">تعديل هدف القرآن</string>
     <string name="today_progress">%1$s من %2$s %3$s</string>
     <string name="today_done_all">أُنجزت جميع أهداف اليوم. الحمد لله.</string>
-    <string name="today_lock_status">أهداف القفل: أُنجز %1$s من %2$s</string>
-    <string name="today_no_amal">لا توجد أعمال بعد. أضفها من تبويب الأعمال.</string>
     <string name="unit_pages">صفحات</string>
     <string name="unit_ayahs">آيات</string>
     <string name="unit_minutes">دقائق</string>
@@ -73,8 +71,8 @@
     <string name="amal_add">إضافة عمل</string>
     <string name="amal_edit">تعديل العمل</string>
     <string name="amal_name">الاسم</string>
-    <string name="amal_kind_counter">عدّاد (مثلًا 100 مرة)</string>
-    <string name="amal_kind_check">تم / لم يتم</string>
+    <string name="amal_kind_counter">عدّ</string>
+    <string name="amal_kind_check">تمّ أو لا</string>
     <string name="amal_target">الهدف اليومي</string>
     <string name="amal_label">النوع</string>
     <string name="label_fard">فرض</string>
@@ -152,7 +150,7 @@
     <string name="reminder_amal_text">وقت مناسب لأعمال اليوم.</string>
     <string name="reminder_prayer_title">حان وقت %1$s</string>
     <string name="lock_title">قفل التطبيقات</string>
-    <string name="lock_text">قبل فتح التطبيقات التي تختارها، تأتي أهداف القفل لليوم أولًا. وبعد إتمامها تبقى التطبيقات مفتوحة حتى منتصف الليل، إلا في وقت تركيز أو بعد حد يومي حددته.</string>
+    <string name="lock_text">قبل فتح التطبيقات التي تختارها، تأتي أهداف القفل لليوم أولًا. وبعد إتمامها تبقى التطبيقات مفتوحة حتى منتصف الليل، ولا يبقى إلا ما حددته أنت من وقت تركيز أو حد يومي أو توقف قصير.</string>
     <string name="lock_enable">استخدام قفل التطبيقات</string>
     <string name="lock_no_goals">لا يوجد هدف للقفل بعد، لذلك لن يُحجب أي تطبيق. فعّل احتساب هدف القرآن أو أحد الأعمال لقفل التطبيقات.</string>
     <string name="lock_access">الأذونات</string>
@@ -177,8 +175,8 @@
     <string name="gate_emergency_text">تُفتح كل التطبيقات لمدة %1$s دقيقة. بعدها تعود أهدافك أولًا.</string>
     <string name="gate_emergency_confirm">فتح</string>
     <string name="gate_phone_note">الهاتف والرسائل ومكالمات الطوارئ متاحة دائمًا.</string>
-    <string name="backup_title">بياناتك</string>
-    <string name="backup_text">يحتوي ملف النسخة الاحتياطية على قراءتك وخطتك وأعمالك والتزاماتك وإجاباتك وإشاراتك وإعداداتك، بما فيها مكان مواقيت الصلاة والتطبيقات التي اخترتها. أنت تختار مكان حفظه، ويمكن لمن لديه الملف قراءته.</string>
+    <string name="backup_title">النسخ الاحتياطي والخصوصية</string>
+    <string name="backup_text">تحتوي النسخة على قراءتك وخطتك وأعمالك والتزاماتك وإجاباتك وإشاراتك وإعداداتك، مع مكان مواقيت الصلاة والتطبيقات التي اخترتها.</string>
     <string name="backup_save">حفظ نسخة احتياطية</string>
     <string name="backup_saved">حُفظت النسخة الاحتياطية.</string>
     <string name="backup_save_failed">تعذّر حفظ النسخة الاحتياطية. جرّب مكانًا آخر.</string>
@@ -200,9 +198,8 @@
     <string name="choose_date">اختر تاريخًا</string>
     <string name="days_n">%1$s يومًا</string>
     <string name="every_day">كل يوم</string>
-    <string name="today_confirm">قرأتُ كما نويت</string>
+    <string name="today_confirm">قرأتُ كما نويت (اختياري)</string>
     <string name="today_lock_card">الدين قبل الشاشة: فعّل قفل التطبيقات</string>
-    <string name="today_lock_card_text">أهدافك أولًا، ثم التطبيقات التي تختارها.</string>
     <string name="welcome_back">أهلًا بعودتك</string>
     <string name="welcome_back_text">سعداء برؤيتك من جديد. يمكنك المتابعة من حيث توقفت.</string>
     <string name="paused">متوقف مؤقتًا</string>
@@ -233,7 +230,7 @@
     <string name="settings_counter">العدّاد والتاريخ</string>
     <string name="settings_vibrate">اهتزاز خفيف عند كل عدّة</string>
     <string name="settings_hijri">ضبط التاريخ الهجري (بالأيام)</string>
-    <string name="settings_hijri_text">التاريخ محسوب. اضبطه حسب رؤية الهلال في بلدك.</string>
+    <string name="settings_hijri_text">تاريخ محسوب. اضبطه حسب رؤية الهلال في بلدك.</string>
     <string name="plan_title">خطة الختمة</string>
     <string name="plan_make">ضع خطة</string>
     <string name="plan_edit">تعديل الخطة</string>
@@ -353,9 +350,6 @@
     <string name="day_partial">بعضها</string>
     <string name="day_empty">لا شيء مسجّل</string>
     <string name="progress_total">الإجمالي</string>
-    <string name="progress_total_ayahs">الآيات المقروءة: %1$s</string>
-    <string name="progress_total_time">وقت القراءة: %1$s س %2$s د</string>
-    <string name="progress_total_days">الأيام النشطة: %1$s</string>
     <string name="progress_milestone">قرأت أكثر من %1$s آية. الحمد لله.</string>
     <string name="progress_reasons">لماذا فتحت التطبيقات، آخر ٣٠ يومًا</string>
     <string name="reader_page_note">الصفحات والأسطر كما في مصحف المدينة المطبوع (٦٠٤ صفحات). اسحب لقلب الصفحة. تُحسب الصفحة بعد ١٥ ثانية إذا ظهر آخرها.</string>
@@ -398,7 +392,7 @@
     <string name="privacy_7">يُنشأ ملف النسخ الاحتياطي عند طلبك فقط، وهو غير مشفّر، فاحفظه في مكان خاص.</string>
     <string name="privacy_8">يمكنك حذف كل شيء من الإعدادات في أي وقت أو بإزالة التطبيق.</string>
 
-    <string name="settings_vibrate_text">يمكنك العدّ دون النظر. ويكون الاهتزاز أقوى عند ٣٣ و١٠٠ وعند الهدف.</string>
+    <string name="settings_vibrate_text">أقوى عند ٣٣ و١٠٠ وعند الهدف</string>
     <string name="reader_with_translation">مع الترجمة</string>
     <string name="reader_only_quran">القرآن فقط</string>
     <string name="reader_large_page">حروف أكبر (تُمرَّر الصفحة)</string>
@@ -423,14 +417,64 @@
     <string name="method_russia">روسيا</string>
     <string name="method_france">فرنسا (١٢°)</string>
 
-    <string name="today_count">اكتمل %1$s من %2$s من أهداف اليوم</string>
     <string name="counter_of">%1$s من %2$s</string>
-    <string name="gate_remaining">ما تبقّى لليوم</string>
-    <string name="gate_after">بعد إتمامها تبقى التطبيقات التي اخترتها مفتوحة حتى منتصف الليل، إلا في وقت تركيز أو بعد حد يومي.</string>
     <string name="amal_yours">أعمالك</string>
     <string name="amal_empty">أضف ما تود فعله كل يوم. الأهداف من اختيارك.</string>
     <string name="about_stands_for">مبادئ Deen First</string>
     <string name="about_open">مفتوح المصدر</string>
     <string name="about_contribute">شارك في بناء Deen First</string>
     <string name="about_contribute_text">أبلغ عن مشكلة أو ترجم أو حسّن الشيفرة.</string>
+
+    <string name="today_goals">أهداف اليوم</string>
+    <string name="prayer_in">بقي %1$s س %2$s د</string>
+    <string name="prayer_in_minutes">بقي %1$s د</string>
+    <string name="progress_days_tab">السجل اليومي</string>
+    <string name="reader_full">عرض الصفحة فقط</string>
+    <string name="reader_menu">إظهار القائمة</string>
+
+    <string name="prayer_there">بالتوقيت المحلي هناك</string>
+
+    <string name="pause_first">توقف قصير قبل الفتح</string>
+    <string name="pause_first_text">حتى بعد إتمام أهدافك، ينتظر التطبيق المختار %1$s ثوانٍ عند فتحه لتقرر من جديد. وإذا عدت خلال %2$s دقائق فلن ينتظر مرة أخرى.</string>
+    <string name="pause_title">توقف لحظة. هل تريد %1$s الآن؟</string>
+    <string name="pause_not_now">ليس الآن</string>
+    <string name="pause_open_wait">فتح %1$s (%2$s)</string>
+    <string name="pending_pause_first">إيقاف التوقف القصير</string>
+
+    <string name="quran_ayah_n">الآية %1$s</string>
+    <string name="amal_per_day">%1$s في اليوم</string>
+    <string name="amal_once">مرة في اليوم</string>
+    <string name="total_ayahs">الآيات المقروءة</string>
+    <string name="total_time">وقت القراءة</string>
+    <string name="total_days">الأيام النشطة</string>
+    <string name="hours_minutes">%1$s س %2$s د</string>
+    <string name="state_off">متوقف</string>
+
+    <string name="greeting">السلام عليكم</string>
+    <string name="today_lock_first">أولًا الأهداف ذات القفل، ثم تطبيقاتك.</string>
+    <string name="today_lock_done">تمت كل الأهداف ذات القفل.</string>
+    <string name="settings_daily">كل يوم</string>
+    <string name="settings_look">اللغة والمظهر</string>
+    <string name="settings_quran_goal">هدف القرآن</string>
+    <string name="settings_goal_value">%1$s %2$s في اليوم</string>
+    <string name="settings_lock_on">مفعّل، التطبيقات المختارة: %1$s</string>
+    <string name="settings_reading">حجم الخط والترجمات</string>
+    <string name="settings_reading_text">كيف يظهر القرآن</string>
+
+    <string name="today_next_prayer">الصلاة القادمة</string>
+    <string name="today_done_of">تم %1$s من %2$s</string>
+    <string name="today_finished">تم</string>
+    <string name="today_read_more">تابع القراءة</string>
+    <string name="today_goal_done">تم اليوم: %1$s</string>
+    <string name="today_quran_place">%1$s، الآية %2$s</string>
+
+    <string name="prayer_passed">مضت</string>
+    <string name="prayer_now">الآن</string>
+    <string name="prayer_next_state">القادمة</string>
+    <string name="amal_add_own">إضافة عمل خاص بي</string>
+    <string name="khatm_juz_done">٣٠ جزءًا، المكتمل: %1$s</string>
+    <string name="plan_make_text">اختر تاريخًا، وسترى مقدار القراءة لكل يوم.</string>
+    <string name="backup_open">الملف غير مشفّر، ويمكن لمن لديه الملف قراءته. أنت تختار مكان حفظه.</string>
+
+    <string name="prayer_in_hours">بقي %1$s س</string>
 </resources>

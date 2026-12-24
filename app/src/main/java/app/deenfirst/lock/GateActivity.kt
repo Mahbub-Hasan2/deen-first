@@ -4,11 +4,14 @@ package app.deenfirst.lock
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.os.SystemClock
 import androidx.activity.addCallback
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.lifecycleScope
@@ -24,6 +27,8 @@ import kotlinx.coroutines.launch
 class GateActivity : AppCompatActivity() {
     private var target by mutableStateOf("")
     private var hold by mutableStateOf(Hold.GOALS)
+    /** Counts the times the screen came up, so that every wait starts from the beginning. */
+    private var shown by mutableIntStateOf(0)
     private var reason by mutableStateOf<OpenReason?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -34,19 +39,21 @@ class GateActivity : AppCompatActivity() {
         val app = application as DeenFirstApp
         setContent {
             GateTheme {
-                GateScreen(
-                    app = app,
-                    appName = nameOf(target),
-                    hold = hold,
-                    reason = reason,
-                    onReason = { reason = if (reason == it) null else it },
-                    onRead = { open(MainActivity.OPEN_READER) },
-                    onToday = { open(MainActivity.OPEN_TODAY) },
-                    onContinue = ::continueToApp,
-                    onOpenAnyway = { lifecycleScope.launch { if (app.lockLog.openAnyway(target)) continueToApp() } },
-                    onEmergency = { makeUp -> lifecycleScope.launch { if (app.lockLog.emergency(makeUp)) continueToApp() } },
-                    onHome = ::goHome,
-                )
+                key(shown) {
+                    GateScreen(
+                        app = app,
+                        appName = nameOf(target),
+                        hold = hold,
+                        reason = reason,
+                        onReason = { reason = if (reason == it) null else it },
+                        onRead = { open(MainActivity.OPEN_READER) },
+                        onToday = { open(MainActivity.OPEN_TODAY) },
+                        onContinue = ::continueToApp,
+                        onOpenAnyway = { lifecycleScope.launch { if (app.lockLog.openAnyway(target)) continueToApp() } },
+                        onEmergency = { makeUp -> lifecycleScope.launch { if (app.lockLog.emergency(makeUp)) continueToApp() } },
+                        onHome = ::goHome,
+                    )
+                }
             }
         }
     }
@@ -61,6 +68,7 @@ class GateActivity : AppCompatActivity() {
         target = intent.getStringExtra(EXTRA_APP).orEmpty()
         hold = Hold.entries.find { it.name == intent.getStringExtra(EXTRA_HOLD) } ?: Hold.GOALS
         reason = null
+        shown++
     }
 
     private fun nameOf(app: String): String = runCatching {
@@ -81,6 +89,8 @@ class GateActivity : AppCompatActivity() {
     }
 
     private fun continueToApp() {
+        // Whoever has just decided here is not asked a second time.
+        (application as DeenFirstApp).openPauses.used(target, SystemClock.elapsedRealtime())
         packageManager.getLaunchIntentForPackage(target)?.let { runCatching { startActivity(it) } }
         leave()
     }

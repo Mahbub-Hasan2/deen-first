@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.deenfirst.ui.quran
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -69,6 +70,7 @@ import app.deenfirst.ui.components.Note
 import app.deenfirst.ui.screens.SectionTitle
 import app.deenfirst.ui.theme.ReaderColors
 import app.deenfirst.ui.theme.Space
+import app.deenfirst.ui.theme.tight
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -115,6 +117,10 @@ private fun Reader(data: QuranData, prefs: ReaderPrefs, goals: GoalRepository, s
     /** The ayah being read, shared by both views, so that switching between them keeps the place. */
     var position by rememberSaveable { mutableIntStateOf(startIndex.coerceIn(0, data.index.total - 1)) }
     var showSettings by remember { mutableStateOf(false) }
+    /** Only the page, without anything around it. A tap brings the menu back. */
+    var full by rememberSaveable { mutableStateOf(false) }
+    val onlyPage = full && settings.pageView
+    BackHandler(onlyPage) { full = false }
     val toggleBookmark = { i: Int -> scope.launch { prefs.toggleBookmark(i) }; Unit }
     LaunchedEffect(Unit) {
         snapshotFlow { position }.distinctUntilChanged().debounce(800).collect { prefs.setLastIndex(it) }
@@ -124,9 +130,9 @@ private fun Reader(data: QuranData, prefs: ReaderPrefs, goals: GoalRepository, s
         Scaffold(
             topBar = {
                 val s = data.index.suraOf(position)
-                TopAppBar(
+                if (!onlyPage) TopAppBar(
                     title = {
-                        Column {
+                        Column(verticalArrangement = tight()) {
                             Text(if (isArabicUi()) s.name else s.transliteratedName, style = MaterialTheme.typography.titleMedium)
                             Text(
                                 stringResource(R.string.quran_page_n, localNumber(data.index.pageOf(position))) + ", " +
@@ -143,17 +149,18 @@ private fun Reader(data: QuranData, prefs: ReaderPrefs, goals: GoalRepository, s
             },
         ) { padding ->
             Column(Modifier.padding(padding).fillMaxSize()) {
-                SingleChoiceSegmentedButtonRow(Modifier.widthIn(max = Space.maxWidth).fillMaxWidth().align(Alignment.CenterHorizontally).padding(horizontal = Space.edge, vertical = 4.dp)) {
+                if (!onlyPage) SingleChoiceSegmentedButtonRow(Modifier.widthIn(max = Space.maxWidth).fillMaxWidth().align(Alignment.CenterHorizontally).padding(horizontal = Space.edge, vertical = 4.dp)) {
                     listOf(false to R.string.reader_with_translation, true to R.string.reader_only_quran).forEachIndexed { i, (page, name) ->
                         SegmentedButton(
                             selected = settings.pageView == page,
                             onClick = { scope.launch { prefs.setPageView(page) } },
                             shape = SegmentedButtonDefaults.itemShape(i, 2),
+                            border = SegmentedButtonDefaults.borderStroke(MaterialTheme.colorScheme.outlineVariant),
                         ) { Text(stringResource(name)) }
                     }
                 }
-                AnimatedVisibility(showSettings) { ReaderSettingsPanel(settings, prefs, scope) }
-                if (settings.pageView) PageReader(data, settings, goals, position, onPosition = { position = it }, onToggleBookmark = toggleBookmark)
+                AnimatedVisibility(showSettings && !onlyPage) { ReaderSettingsPanel(settings, prefs, scope) }
+                if (settings.pageView) PageReader(data, settings, goals, position, onPosition = { position = it }, onToggleBookmark = toggleBookmark, onlyPage = onlyPage) { full = !full }
                 else AyahReader(data, settings, goals, position, onPosition = { position = it }, onToggleBookmark = toggleBookmark)
             }
         }
@@ -198,7 +205,7 @@ private fun AyahReader(data: QuranData, settings: ReaderSettings, goals: GoalRep
 }
 
 @Composable
-private fun ReaderSettingsPanel(settings: ReaderSettings, prefs: ReaderPrefs, scope: kotlinx.coroutines.CoroutineScope) {
+internal fun ReaderSettingsPanel(settings: ReaderSettings, prefs: ReaderPrefs, scope: kotlinx.coroutines.CoroutineScope) {
     Group(modifier = Modifier.padding(horizontal = Space.edge, vertical = 8.dp)) {
         if (settings.pageView) {
             SwitchRow(stringResource(R.string.reader_large_page), settings.largePage) { scope.launch { prefs.setLargePage(it) } }

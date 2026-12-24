@@ -1,8 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.deenfirst.ui.lock
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -61,17 +65,14 @@ import app.deenfirst.domain.PlanUnit
 import app.deenfirst.domain.QuranGoal
 import app.deenfirst.ui.ChoiceRow
 import app.deenfirst.ui.amal.suggestions
-import app.deenfirst.ui.components.Bar
 import app.deenfirst.ui.components.Door
-import app.deenfirst.ui.components.Group
+import app.deenfirst.ui.components.GoalLine
 import app.deenfirst.ui.components.MainButton
-import app.deenfirst.ui.components.RowLine
 import app.deenfirst.ui.components.SideButton
 import app.deenfirst.ui.quran.QURAN_LINE_HEIGHT
 import app.deenfirst.ui.quran.QuranFont
 import app.deenfirst.ui.quran.localNumber
 import app.deenfirst.ui.theme.Palette
-import app.deenfirst.ui.theme.Space
 import app.deenfirst.ui.today.rememberToday
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
@@ -93,6 +94,7 @@ fun GateScreen(
     onEmergency: (MakeUpChoice) -> Unit,
     onHome: () -> Unit,
 ) {
+    if (hold == Hold.PAUSE) return PauseScreen(appName, reason, onReason, onContinue, onHome)
     val day = rememberToday()
     val status by app.lockStatus.today.collectAsStateWithLifecycle(null)
     val settings by app.lockPrefs.settings.collectAsStateWithLifecycle(null)
@@ -128,9 +130,7 @@ fun GateScreen(
                 if (done) MainButton(stringResource(R.string.gate_open, appName), onContinue, Modifier.fillMaxWidth())
                 else {
                     if (left.isNotEmpty()) {
-                        Group(stringResource(R.string.gate_remaining)) {
-                            left.forEachIndexed { i, item -> if (i > 0) RowLine(); GoalRow(app, item) }
-                        }
+                        Column(Modifier.fillMaxWidth()) { left.forEach { GoalRow(app, it) } }
                     }
                     if (left.isEmpty() || left.any { it.goal == LockGoal.QURAN || it.goal == LockGoal.KHATM }) {
                         MainButton(stringResource(R.string.today_read_now), onRead, Modifier.fillMaxWidth())
@@ -138,15 +138,12 @@ fun GateScreen(
                     if (left.any { it.goal == LockGoal.AMAL || it.goal == LockGoal.MAKE_UP }) {
                         SideButton(stringResource(R.string.gate_open_amal), onToday, Modifier.fillMaxWidth())
                     }
-                    if (left.isNotEmpty()) {
-                        Text(stringResource(R.string.gate_after), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
-                    }
                     NextAyah(app)
-                    ReasonPicker(reason, onReason)
                 }
                 SideButton(stringResource(R.string.gate_home), onHome, Modifier.fillMaxWidth())
                 val s = settings
                 val u = used
+                if (!done) ReasonPicker(reason, onReason)
                 if (!done && s != null && u != null) WaysToOpen(s, u, onOpenAnyway) { emergency = true }
                 if (!done) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -160,6 +157,35 @@ fun GateScreen(
     val s = settings
     if (emergency && s != null) {
         EmergencyDialog(app, s, onDismiss = { emergency = false }, onConfirm = { emergency = false; onEmergency(it) })
+    }
+}
+
+/** A few quiet seconds in which light fills the door. Leaving is possible at once; nothing here counts or judges. */
+@Composable
+private fun PauseScreen(appName: String, reason: OpenReason?, onReason: (OpenReason) -> Unit, onContinue: () -> Unit, onHome: () -> Unit) {
+    val light = remember { Animatable(0f) }
+    LaunchedEffect(Unit) { light.animateTo(1f, tween(LockRules.PAUSE_SECONDS * 1_000, easing = LinearEasing)) }
+    val wait = countdown(LockRules.PAUSE_SECONDS)
+    Surface(Modifier.fillMaxSize()) {
+        // In the middle of the screen; scrolls when the letters are large.
+        BoxWithConstraints(Modifier.safeDrawingPadding().fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+            Column(
+                Modifier.verticalScroll(rememberScrollState()).widthIn(max = 480.dp).fillMaxWidth().heightIn(min = maxHeight).padding(horizontal = 24.dp, vertical = 20.dp),
+                verticalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterVertically),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Door(light.value, Modifier.size(116.dp, 160.dp), frame = Palette.Mint, light = Palette.Glow, line = 3.dp)
+                Text(
+                    stringResource(R.string.pause_title, appName), Modifier.padding(vertical = 12.dp).semantics { heading() },
+                    style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center,
+                )
+                MainButton(stringResource(R.string.pause_not_now), onHome, Modifier.fillMaxWidth())
+                TextButton(enabled = wait == 0, onClick = onContinue, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                    Text(if (wait > 0) stringResource(R.string.pause_open_wait, appName, localNumber(wait)) else stringResource(R.string.gate_open, appName))
+                }
+                ReasonPicker(reason, onReason)
+            }
+        }
     }
 }
 
@@ -251,19 +277,12 @@ private fun GoalRow(app: DeenFirstApp, item: LockItem) {
         LockGoal.KHATM -> if (plan?.unit == PlanUnit.AYAHS) R.string.unit_ayahs else R.string.unit_pages
         else -> null
     }
-    Column(Modifier.fillMaxWidth().padding(horizontal = Space.inside, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(
-            item.name ?: stringResource(if (item.goal == LockGoal.KHATM) R.string.khatm_title else R.string.today_quran_title),
-            style = MaterialTheme.typography.titleMedium,
-        )
-        if (item.goal == LockGoal.MAKE_UP) Text(stringResource(R.string.make_up_label), style = MaterialTheme.typography.bodySmall)
-        val left = localNumber(p.target - p.done)
-        Text(
-            if (unit != null) stringResource(R.string.gate_left, left, stringResource(unit)) else stringResource(R.string.gate_left_times, left),
-            style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Bar(p.fraction, height = 6.dp)
-    }
+    val left = localNumber(p.target - p.done)
+    GoalLine(
+        item.name ?: stringResource(if (item.goal == LockGoal.KHATM) R.string.khatm_title else R.string.today_quran_title),
+        if (unit != null) stringResource(R.string.gate_left, left, stringResource(unit)) else stringResource(R.string.gate_left_times, left),
+        p.fraction, p.complete, note = if (item.goal == LockGoal.MAKE_UP) stringResource(R.string.make_up_label) else null,
+    )
 }
 
 /** A short pause and a personal commitment, so that an emergency unlock is a decision and not a reflex. */
