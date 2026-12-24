@@ -9,11 +9,6 @@
     <string name="settings">সেটিংস</string>
     <string name="back">ফিরে যান</string>
 
-    <string name="today_placeholder">আজকের লক্ষ্যগুলো এখানে দেখা যাবে।</string>
-    <string name="quran_placeholder">কুরআন রিডার শিগগিরই আসছে।</string>
-    <string name="amal_placeholder">আপনার আমলের তালিকা এখানে দেখা যাবে।</string>
-    <string name="progress_placeholder">আপনার অগ্রগতি এখানে দেখা যাবে।</string>
-
     <string name="settings_language">ভাষা</string>
     <string name="settings_language_system">ফোনের ভাষা</string>
     <string name="settings_theme">থিম</string>
@@ -96,4 +91,23 @@
     <string name="amal_lock_badge">লকের লক্ষ্য</string>
     <string name="amal_add_one">একটি যোগ</string>
     <string name="amal_remove_one">একটি কমান</string>
+
+    <string name="khatm_title">খতম</string>
+    <string name="khatm_percent">%1$s%%</string>
+    <string name="khatm_ayahs">%2$s আয়াতের মধ্যে %1$s</string>
+    <string name="khatm_not_started">পড়া শুরু করলেই আপনার খতম শুরু হবে।</string>
+    <string name="khatm_started">শুরু: %1$s</string>
+    <string name="khatm_completed">খতম সম্পন্ন: %1$s। আলহামদুলিল্লাহ।</string>
+    <string name="khatm_completed_count">মোট খতম সম্পন্ন: %1$s</string>
+    <string name="khatm_continue">খতম চালিয়ে যান</string>
+    <string name="khatm_new">নতুন খতম শুরু করুন</string>
+    <string name="khatm_restart">আবার শুরু</string>
+    <string name="khatm_restart_title">এই খতম আবার শুরু করবেন?</string>
+    <string name="khatm_restart_text">চলতি খতম আবার শূন্য থেকে শুরু হবে। আপনার প্রতিদিনের পড়ার হিসাব থেকে যাবে।</string>
+    <string name="khatm_note">কোনো আয়াত কয়েক সেকেন্ড স্ক্রিনে থাকলে গোনা হয়, যেকোনো ক্রমে। পারায় ট্যাপ করলে সেটি খুলবে।</string>
+    <string name="khatm_juz_progress">পারা %1$s: %3$s আয়াতের মধ্যে %2$s</string>
+    <string name="progress_week">গত ৭ দিন</string>
+    <string name="progress_reading">%1$s আয়াত · %2$s পৃষ্ঠা · %3$s মিনিট</string>
+    <string name="progress_amal_week">আমল, গত ৭ দিন</string>
+    <string name="progress_amal_days">পূরণ হয়েছে: %1$s দিন</string>
 </resources>

@@ -46,4 +46,8 @@ object DailyGoalMath {
 /** The day key used everywhere. The day starts at midnight (C31). */
 object Day {
     fun key(date: LocalDate = LocalDate.now()): String = date.toString()
+
+    /** The last [n] days, oldest first, ending with [today]. */
+    fun last(n: Int, today: LocalDate = LocalDate.now()): List<LocalDate> =
+        (n - 1 downTo 0).map { today.minusDays(it.toLong()) }
 }

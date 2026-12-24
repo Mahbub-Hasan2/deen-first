@@ -12,11 +12,6 @@
     <string name="settings">Settings</string>
     <string name="back">Back</string>
 
-    <string name="today_placeholder">Today\'s goals will appear here.</string>
-    <string name="quran_placeholder">The Quran reader is coming soon.</string>
-    <string name="amal_placeholder">Your Amal list will appear here.</string>
-    <string name="progress_placeholder">Your progress will appear here.</string>
-
     <string name="settings_language">Language</string>
     <string name="settings_language_system">Phone\'s language</string>
     <string name="settings_theme">Theme</string>
@@ -99,4 +94,23 @@
     <string name="amal_lock_badge">Lock goal</string>
     <string name="amal_add_one">Add one</string>
     <string name="amal_remove_one">Remove one</string>
+
+    <string name="khatm_title">Khatm</string>
+    <string name="khatm_percent">%1$s%%</string>
+    <string name="khatm_ayahs">%1$s of %2$s ayahs</string>
+    <string name="khatm_not_started">Your Khatm begins when you start reading.</string>
+    <string name="khatm_started">Started on %1$s</string>
+    <string name="khatm_completed">Khatm completed on %1$s. Alhamdulillah.</string>
+    <string name="khatm_completed_count">Khatms completed: %1$s</string>
+    <string name="khatm_continue">Continue Khatm</string>
+    <string name="khatm_new">Start a new Khatm</string>
+    <string name="khatm_restart">Start over</string>
+    <string name="khatm_restart_title">Start this Khatm over?</string>
+    <string name="khatm_restart_text">The current Khatm will begin again from zero. Your daily reading history stays.</string>
+    <string name="khatm_note">An ayah counts after a few seconds on screen, in any order. Tap a juz to open it.</string>
+    <string name="khatm_juz_progress">Juz %1$s: %2$s of %3$s ayahs</string>
+    <string name="progress_week">Last 7 days</string>
+    <string name="progress_reading">%1$s ayahs · %2$s pages · %3$s minutes</string>
+    <string name="progress_amal_week">Amal, last 7 days</string>
+    <string name="progress_amal_days">Days completed: %1$s</string>
 </resources>

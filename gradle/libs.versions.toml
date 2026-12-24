@@ -12,6 +12,7 @@ lifecycle = "2.11.1"
 navigationCompose = "2.10.2"
 datastore = "1.3.0"
 junit = "4.13.2"
+robolectric = "4.18.1"
 room = "2.8.5"
 ksp = "2.3.16"
 
@@ -29,6 +30,7 @@ androidx-compose-ui-tooling-preview = { module = "androidx.compose.ui:ui-tooling
 androidx-compose-ui-tooling = { module = "androidx.compose.ui:ui-tooling" }
 androidx-compose-material3 = { module = "androidx.compose.material3:material3" }
 junit = { module = "junit:junit", version.ref = "junit" }
+robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" } # tests only (MIT)
 androidx-room-runtime = { module = "androidx.room:room-runtime", version.ref = "room" }
 androidx-room-ktx = { module = "androidx.room:room-ktx", version.ref = "room" }
 androidx-room-compiler = { module = "androidx.room:room-compiler", version.ref = "room" }

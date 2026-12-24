@@ -15,6 +15,8 @@ import androidx.room.RoomDatabase
 import androidx.room.TypeConverter
 import androidx.room.TypeConverters
 import androidx.room.Upsert
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import kotlinx.coroutines.flow.Flow
 
 enum class AmalKind { COUNTER, CHECK }
@@ -48,6 +50,18 @@ data class ReadAyahEntity(val day: String, val ayah: Int)
 @Entity(tableName = "reading_time")
 data class ReadingTimeEntity(@PrimaryKey val day: String, val seconds: Int)
 
+/** One reading of the whole Quran. The newest row is the current one; [completedDay] is null until it is finished. */
+@Entity(tableName = "khatm")
+data class KhatmEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val startedDay: String,
+    val completedDay: String? = null,
+)
+
+/** An ayah (global index 0..6235) read in the unfinished Khatm. Removed once that Khatm is finished. */
+@Entity(tableName = "khatm_ayah", primaryKeys = ["khatmId", "ayah"])
+data class KhatmAyahEntity(val khatmId: Long, val ayah: Int)
+
 class Converters {
     @TypeConverter fun kindToString(k: AmalKind) = k.name
     @TypeConverter fun stringToKind(s: String) = AmalKind.valueOf(s)
@@ -75,6 +89,9 @@ interface AmalDao {
     @Query("SELECT count FROM amal_log WHERE amalId = :amalId AND day = :day")
     suspend fun countFor(amalId: Long, day: String): Int?
 
+    @Query("SELECT * FROM amal_log WHERE day >= :day")
+    fun logsSince(day: String): Flow<List<AmalLogEntity>>
+
     @Upsert
     suspend fun upsertLog(log: AmalLogEntity)
 }
@@ -90,22 +107,77 @@ interface ReadingDao {
     @Query("SELECT seconds FROM reading_time WHERE day = :day")
     fun secondsOn(day: String): Flow<Int?>
 
+    @Query("SELECT * FROM read_ayah WHERE day >= :day")
+    fun ayahsReadSince(day: String): Flow<List<ReadAyahEntity>>
+
+    @Query("SELECT * FROM reading_time WHERE day >= :day")
+    fun secondsSince(day: String): Flow<List<ReadingTimeEntity>>
+
     @Query("INSERT INTO reading_time(day, seconds) VALUES(:day, :add) ON CONFLICT(day) DO UPDATE SET seconds = seconds + :add")
     suspend fun addSeconds(day: String, add: Int)
 }
 
+@Dao
+interface KhatmDao {
+    @Query("SELECT * FROM khatm ORDER BY id DESC LIMIT 1")
+    fun latest(): Flow<KhatmEntity?>
+
+    @Query("SELECT * FROM khatm ORDER BY id DESC LIMIT 1")
+    suspend fun latestNow(): KhatmEntity?
+
+    @Query("SELECT COUNT(*) FROM khatm WHERE completedDay IS NOT NULL")
+    fun completedCount(): Flow<Int>
+
+    @Query("SELECT ayah FROM khatm_ayah WHERE khatmId = :khatmId")
+    fun ayahs(khatmId: Long): Flow<List<Int>>
+
+    @Query("SELECT COUNT(*) FROM khatm_ayah WHERE khatmId = :khatmId")
+    suspend fun ayahCount(khatmId: Long): Int
+
+    @Insert
+    suspend fun insert(khatm: KhatmEntity): Long
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun addAyahs(rows: List<KhatmAyahEntity>)
+
+    @Query("UPDATE khatm SET completedDay = :day WHERE id = :id")
+    suspend fun complete(id: Long, day: String)
+
+    @Query("DELETE FROM khatm WHERE completedDay IS NULL")
+    suspend fun deleteUnfinished()
+
+    @Query("DELETE FROM khatm_ayah")
+    suspend fun clearAyahs()
+}
+
+/** Adds the Khatm. Everything already read counts towards the first one, so nobody loses progress. */
+private val MIGRATION_1_2 = object : Migration(1, 2) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("CREATE TABLE IF NOT EXISTS `khatm` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `startedDay` TEXT NOT NULL, `completedDay` TEXT)")
+        db.execSQL("CREATE TABLE IF NOT EXISTS `khatm_ayah` (`khatmId` INTEGER NOT NULL, `ayah` INTEGER NOT NULL, PRIMARY KEY(`khatmId`, `ayah`))")
+        db.execSQL("INSERT INTO khatm(id, startedDay) SELECT 1, MIN(day) FROM read_ayah HAVING COUNT(*) > 0")
+        db.execSQL("INSERT INTO khatm_ayah(khatmId, ayah) SELECT DISTINCT 1, ayah FROM read_ayah")
+    }
+}
+
 @Database(
-    entities = [AmalEntity::class, AmalLogEntity::class, ReadAyahEntity::class, ReadingTimeEntity::class],
-    version = 1,
+    entities = [
+        AmalEntity::class, AmalLogEntity::class, ReadAyahEntity::class, ReadingTimeEntity::class,
+        KhatmEntity::class, KhatmAyahEntity::class,
+    ],
+    version = 2,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)
 abstract class UserDatabase : RoomDatabase() {
     abstract fun amal(): AmalDao
     abstract fun reading(): ReadingDao
+    abstract fun khatm(): KhatmDao
 
     companion object {
         fun create(context: Context): UserDatabase =
-            Room.databaseBuilder(context, UserDatabase::class.java, "user.db").build()
+            Room.databaseBuilder(context, UserDatabase::class.java, "user.db")
+                .addMigrations(MIGRATION_1_2)
+                .build()
     }
 }
