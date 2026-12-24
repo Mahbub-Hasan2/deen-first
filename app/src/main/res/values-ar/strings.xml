@@ -46,7 +46,7 @@
     <string name="reader_show_en">الترجمة الإنجليزية (صحيح إنترناشونال)</string>
     <string name="reader_bookmark_add">إضافة علامة</string>
     <string name="reader_bookmark_remove">إزالة العلامة</string>
-    <string name="about_sources_text">نص القرآن والبيانات الوصفية: مشروع تنزيل (tanzil.net)؛ البيانات الوصفية بترخيص CC BY. الترجمات من تنزيل، مستخدمة لأغراض غير تجارية: صحيح إنترناشونال (الإنجليزية)، محي الدين خان (البنغالية). الخط العربي: Amiri Quran، رخصة SIL للخطوط المفتوحة 1.1.</string>
+    <string name="about_sources_text">نص القرآن والبيانات الوصفية: مشروع تنزيل (tanzil.net)؛ البيانات الوصفية بترخيص CC BY. الترجمات من تنزيل، مستخدمة لأغراض غير تجارية: صحيح إنترناشونال (الإنجليزية)، محي الدين خان (البنغالية). الخط العربي: Old Madina (DigitalKhatt)، رخصة SIL للخطوط المفتوحة 1.1.</string>
     <string name="about_tanzil_link">زيارة tanzil.net</string>
 
     <string name="today_quran_title">القرآن</string>
@@ -352,9 +352,9 @@
     <string name="progress_total">الإجمالي</string>
     <string name="progress_milestone">قرأت أكثر من %1$s آية. الحمد لله.</string>
     <string name="progress_reasons">لماذا فتحت التطبيقات، آخر ٣٠ يومًا</string>
-    <string name="reader_page_note">الصفحات والأسطر كما في مصحف المدينة المطبوع (٦٠٤ صفحات). اسحب لقلب الصفحة. تُحسب الصفحة بعد ١٥ ثانية إذا ظهر آخرها.</string>
+    <string name="reader_page_note">الصفحات والأسطر كما في مصحف المدينة المطبوع (604 صفحات). تُحسب الصفحة بعد 15 ثانية إذا ظهر آخرها. اضغط على الصفحة لتظهر وحدها.</string>
     <string name="reader_theme">ألوان القراءة</string>
-    <string name="reader_theme_app">مثل التطبيق</string>
+    <string name="reader_theme_app">ورقي، وداكن ليلًا</string>
     <string name="reader_theme_sepia">بنّي فاتح</string>
     <string name="reader_theme_night">ليلي</string>
     <string name="prayer_city">ابحث عن مدينتك</string>
@@ -489,4 +489,20 @@
     <string name="reminder_soon_text">يبدأ %1$s</string>
     <string name="widget_title">اليوم</string>
     <string name="widget_text">الصلاة القادمة ومدى إنجاز أهداف اليوم</string>
+
+    <string name="reader_line_spacing">المسافة بين السطور</string>
+    <string name="reader_spacing_close">متقاربة</string>
+    <string name="reader_spacing_normal">عادية</string>
+    <string name="reader_spacing_wide">متباعدة</string>
+    <string name="reader_translation_size">حجم نص الترجمة</string>
+    <string name="reader_turn">تقليب الصفحة</string>
+    <string name="reader_turn_slide">انزلاق</string>
+    <string name="reader_turn_fold">طيّ كالورق</string>
+    <string name="reader_turn_fade">تلاشٍ هادئ</string>
+    <string name="reader_turn_scroll">تمرير لأسفل</string>
+    <string name="reader_next_page">الصفحة التالية</string>
+    <string name="reader_previous_page">الصفحة السابقة</string>
+    <string name="reader_go_to">الانتقال إلى</string>
+    <string name="reader_go_page">اذهب إلى الصفحة %1$s</string>
+    <string name="reader_tab_page">الصفحة</string>
 </resources>

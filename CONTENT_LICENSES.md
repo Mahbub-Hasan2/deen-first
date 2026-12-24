@@ -8,7 +8,7 @@ The GPL licence covers the **code only**. The content below is bundled with the 
 | Quran metadata (pages, juz, hizb, sajda) | [Tanzil Project](https://tanzil.net/docs/quran_metadata) | Creative Commons Attribution (`license="cc-by"` in the file), (C) 2008-2009 Tanzil.info |
 | English translation: Saheeh International (`en.sahih`) | [Tanzil translations](https://tanzil.net/trans/) | **Non-commercial use only**. Any other use requires permission from the translator or publisher. |
 | Bengali translation: Muhiuddin Khan (`bn.bengali`) | [Tanzil translations](https://tanzil.net/trans/) | **Non-commercial use only**. Any other use requires permission from the translator or publisher. |
-| Arabic font: Amiri Quran | The Amiri Project | SIL Open Font License 1.1 |
+| Arabic font: Old Madina, reduced to one weight and the signs of the Quran text, with the two rhombus signs of 11:41 and 12:11 added (`content/fonts/build_quran_font.py`) | DigitalKhatt (https://github.com/DigitalKhatt) | SIL Open Font License 1.1 |
 | Interface font: Anek Bangla, reduced to the normal width and weights 400–700 | Copyright 2021 The Anek Project Authors (https://github.com/EkType/Anek) | SIL Open Font License 1.1 |
 | Icons: Material Symbols Rounded | Google | Apache-2.0 |
 | Prayer-time calculation: Adhan (`adhan2` 0.0.7) | [Batoul Apps](https://github.com/batoulapps/adhan-kotlin) | MIT licence |

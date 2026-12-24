@@ -119,15 +119,25 @@ internal val GateColors: ColorScheme = DarkColors.copy(
     secondaryContainer = Color(0xFF27614C), onSecondaryContainer = Color(0xFFE0F2EB),
 )
 
+/** The reader by day: warm paper, soft black ink, the app's emerald for the signs around the text. */
+internal val PaperColors: ColorScheme = LightColors.copy(
+    primary = Color(0xFF12664A),
+    background = Color(0xFFFBF8F0), surface = Color(0xFFFBF8F0), onBackground = Color(0xFF1F1D18), onSurface = Color(0xFF1F1D18),
+    onSurfaceVariant = Color(0xFF5E5B4F), surfaceContainerLowest = Color(0xFFFFFDF8), surfaceContainerLow = Color(0xFFFFFDF8), surfaceContainer = Color(0xFFFBF8F0),
+    surfaceContainerHigh = Color(0xFFFFFDF8), surfaceContainerHighest = Color(0xFFEFEADC), surfaceDim = Color(0xFFE9E3D3),
+    secondaryContainer = Color(0xFFE6EDE2), onSecondaryContainer = Color(0xFF143F2F), outlineVariant = Color(0xFFE5DFCF),
+)
+
 internal val SepiaColors: ColorScheme = LightColors.copy(
-    primary = Color(0xFF6B4A1B),
+    primary = Color(0xFF285A41),
     background = Color(0xFFF5ECD7), surface = Color(0xFFF5ECD7), onBackground = Color(0xFF33291A), onSurface = Color(0xFF33291A),
     onSurfaceVariant = Color(0xFF5F5036), surfaceContainerLow = Color(0xFFFBF5E6), surfaceContainer = Color(0xFFFBF5E6),
     surfaceContainerHigh = Color(0xFFFBF5E6), surfaceContainerHighest = Color(0xFFE8DBBD),
     secondaryContainer = Color(0xFFE8DBBD), onSecondaryContainer = Color(0xFF3E3018), outlineVariant = Color(0xFFE0D2B3),
+    surfaceContainerLowest = Color(0xFFFBF5E6), surfaceDim = Color(0xFFDFD0AF),
 )
 
 internal val NightColors: ColorScheme = DarkColors.copy(
     background = Color.Black, surface = Color.Black, onBackground = Color(0xFFCFD8D4), onSurface = Color(0xFFCFD8D4),
-    surfaceContainerLow = Color(0xFF0F1914), surfaceContainer = Color(0xFF0F1914), outlineVariant = Color(0xFF203129),
+    surfaceContainerLow = Color(0xFF0F1914), surfaceContainer = Color(0xFF0F1914), surfaceDim = Color(0xFF0B120E), outlineVariant = Color(0xFF203129),
 )

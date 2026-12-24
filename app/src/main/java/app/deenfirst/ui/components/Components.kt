@@ -324,7 +324,7 @@ fun DoneLine(title: String, text: String?, modifier: Modifier = Modifier, action
 /** Two or three pages beside each other. The open one differs in colour and in its line. */
 @Composable
 fun Tabs(names: List<Int>, selected: Int, onSelect: (Int) -> Unit) {
-    PrimaryTabRow(selected, divider = { HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant) }) {
+    PrimaryTabRow(selected, containerColor = Color.Transparent, divider = { HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant) }) {
         names.forEachIndexed { i, name ->
             Tab(
                 selected == i, { onSelect(i) }, text = { Text(stringResource(name), style = MaterialTheme.typography.labelLarge) },

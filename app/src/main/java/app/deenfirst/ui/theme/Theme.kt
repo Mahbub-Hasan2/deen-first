@@ -70,7 +70,7 @@ private fun Themed(colors: ColorScheme, content: @Composable () -> Unit) {
 @Composable
 fun ReaderColors(theme: ReaderTheme, content: @Composable () -> Unit) {
     val colors = when (theme) {
-        ReaderTheme.APP -> MaterialTheme.colorScheme
+        ReaderTheme.APP -> MaterialTheme.colorScheme.let { if (isLight(it)) PaperColors else it }
         ReaderTheme.SEPIA -> SepiaColors
         ReaderTheme.NIGHT -> NightColors
     }

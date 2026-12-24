@@ -50,6 +50,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.deenfirst.DeenFirstApp
 import app.deenfirst.R
 import app.deenfirst.content.ayahMarker
+import app.deenfirst.content.drawn
+import app.deenfirst.data.LineSpacing
 import app.deenfirst.data.MakeUpChoice
 import app.deenfirst.data.OpenReason
 import app.deenfirst.data.db.AmalKind
@@ -69,7 +71,6 @@ import app.deenfirst.ui.components.Door
 import app.deenfirst.ui.components.GoalLine
 import app.deenfirst.ui.components.MainButton
 import app.deenfirst.ui.components.SideButton
-import app.deenfirst.ui.quran.QURAN_LINE_HEIGHT
 import app.deenfirst.ui.quran.QuranFont
 import app.deenfirst.ui.quran.localNumber
 import app.deenfirst.ui.theme.Palette
@@ -228,14 +229,14 @@ private fun NextAyah(app: DeenFirstApp) {
         value = runCatching {
             val data = app.quran.load()
             val i = app.readerPrefs.settings.first().lastIndex.coerceIn(0, data.index.total - 1)
-            (data.arabic[i] + " " + ayahMarker(data.index.ayaOf(i)))
+            (drawn(data.arabic[i]) + "\u00A0" + ayahMarker(data.index.ayaOf(i)))
                 .takeIf { it.length <= MAX_AYAH_LENGTH }?.let { it to "${data.index.suraOf(i).index}:${data.index.ayaOf(i)}" }
         }.getOrNull()
     }
     val (text, place) = ayah ?: return
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-        Text(text, Modifier.fillMaxWidth(), textAlign = TextAlign.Center, fontFamily = QuranFont, fontSize = 24.sp, lineHeight = (24 * QURAN_LINE_HEIGHT).sp)
+        Text(text, Modifier.fillMaxWidth(), textAlign = TextAlign.Center, fontFamily = QuranFont, fontSize = 24.sp, lineHeight = (24 * LineSpacing.NORMAL.factor).sp)
     }
     Text(stringResource(R.string.gate_your_place, place.split(':').map { localNumber(it.toInt()) }.joinToString(":")), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }

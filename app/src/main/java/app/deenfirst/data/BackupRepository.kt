@@ -69,7 +69,7 @@ class BackupRepository(private val context: Context, private val db: UserDatabas
         "quran_goal_unit" to "string", "quran_goal_amount" to "int", "quran_goal_lock_target" to "bool",
         "last_index" to "int", "bookmarks" to "set", "arabic_size_sp" to "float", "show_en" to "bool", "show_bn" to "bool",
         "khatm_plan" to "string", "confirmed_days" to "set",
-        "page_view" to "bool", "page_large" to "bool", "reader_theme" to "string",
+        "page_view" to "bool", "page_large" to "bool", "reader_theme" to "string", "line_spacing" to "string", "translation_size_sp" to "float", "page_turn" to "string",
         "theme_mode" to "string", "onboarded" to "bool", "count_vibrate" to "bool", "hijri_offset" to "int", "welcomed_day" to "string",
         "place_name" to "string", "place_country" to "string", "place_zone" to "string", "adjustments" to "string",
         "khatm_on" to "bool", "khatm_minute" to "int", "prayers_muted" to "set",

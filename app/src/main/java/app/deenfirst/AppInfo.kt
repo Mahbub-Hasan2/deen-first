@@ -19,7 +19,7 @@ object AppInfo {
         "Adhan (Batoul Apps)" to "MIT",
         "AndroidX, Jetpack Compose, Material 3, Room, DataStore (The Android Open Source Project)" to "Apache-2.0",
         "Kotlin, kotlinx.coroutines, kotlinx-datetime (JetBrains)" to "Apache-2.0",
-        "Amiri Quran (The Amiri Project)" to "SIL OFL 1.1",
+        "Old Madina Quran font (DigitalKhatt)" to "SIL OFL 1.1",
         "Anek Bangla (The Anek Project Authors)" to "SIL OFL 1.1",
         "Material Symbols (Google)" to "Apache-2.0",
         "GeoNames, all-the-cities" to "CC BY 4.0, MIT",

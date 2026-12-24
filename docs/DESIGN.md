@@ -38,6 +38,15 @@ Every row says what it is set to now. Language and theme open a sheet with the c
 - Buttons are at least 52 dp high, everything else that can be tapped at least 48 dp. Groups have 22 dp corners, 20 dp inside and 24 dp between them.
 - `+` is only for adding and counting on, a tick only for something done or chosen.
 
+## Reading the Quran
+
+Nothing may stand between the reader and the text.
+
+- The page has a warm paper colour, dark ink and Emerald for the ayah signs and sura panels. No cards, no shadows, no lines around the page.
+- "Only the Quran" shows the lines of the printed page; "With translation" shows ayah by ayah. The place is kept when changing between them.
+- The name at the top opens "go to": page, sura and ayah, juz, bookmarks.
+- Pages are turned by the finger, from right to left as in the printed book, or with the two buttons. Sliding is usual; folding, fading and one long page can be chosen.
+
 ## Progress
 
 Khatm and the daily history are two tabs, because they answer two questions: how far the Quran has been read, and what each day held. In the calendar a full circle is a day with all goals done, a pale one a day with some, a ring is today, and days still to come are quiet numbers. An empty day has no mark at all.
@@ -77,7 +86,7 @@ There is no red, also not for errors. A state is always written in words too. `C
 
 - Bengali and Latin: Anek Bangla, one family for both scripts.
 - Arabic interface: the phone's own Arabic font.
-- Quran: Amiri Quran only. The Quran text and the lines of the Mushaf page are content and are never restyled.
+- Quran: one font only, made from DigitalKhatt's Old Madina by `content/fonts/build_quran_font.py`. The Quran text and the lines of the Mushaf page are content and are never changed. The only thing left out when drawing is the space before a pause sign, which would push the sign onto the next letter (`QuranDisplay.kt`).
 
 Lines are higher than Material's defaults, because Bengali and Arabic have signs above and below the letters.
 
@@ -90,7 +99,7 @@ Lines are higher than Material's defaults, because Bengali and Arabic have signs
 - `MainButton` for the one main action, `SideButton` beside it, `Notice` for something worth knowing now, `Tag` for a short state, `EmptyState` for a page without anything yet, `FormSheet` for a form.
 - `Space` has the distances: 16 dp to the edge of the screen, 20 dp inside a group, 24 dp between groups, at most 640 dp wide.
 - Touch targets are at least 48 dp. A row with a switch turns as a whole.
-- Motion only answers what the user did, and is short. The Quran page has none beyond turning it.
+- Motion only answers what the user did, and is short. The Quran page has none beyond turning it, in under a quarter of a second; when the phone asks for less motion, pages change at once.
 
 ## Words
 

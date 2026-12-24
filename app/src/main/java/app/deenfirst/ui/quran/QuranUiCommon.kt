@@ -10,10 +10,15 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
@@ -21,11 +26,30 @@ import androidx.compose.ui.unit.dp
 import app.deenfirst.R
 import app.deenfirst.content.QuranData
 import app.deenfirst.content.QuranRepository
+import app.deenfirst.content.ayahMarker
+import app.deenfirst.content.drawn
 import java.text.NumberFormat
 import java.util.Locale
 
-/** Amiri Quran (SIL OFL 1.1) for all Quranic Arabic text. */
-val QuranFont = FontFamily(Font(R.font.amiri_quran))
+/** The hand of the printed Madinah Mushaf, from DigitalKhatt Old Madina (SIL OFL 1.1), for all Quranic Arabic text. */
+val QuranFont = FontFamily(Font(R.font.quran_madina))
+
+/** Ayahs in one flowing text, each with its marker in the colour of the signs. */
+@Composable
+internal fun quranText(ayahs: List<Pair<String, Int>>): AnnotatedString {
+    val ink = MaterialTheme.colorScheme.primary
+    return remember(ayahs, ink) {
+        buildAnnotatedString {
+            ayahs.forEachIndexed { i, (text, aya) ->
+                if (i > 0) append(' ')
+                append(drawn(text))
+                // The marker never starts a line of its own.
+                append('\u00A0')
+                withStyle(SpanStyle(color = ink)) { append(ayahMarker(aya)) }
+            }
+        }
+    }
+}
 
 /** True when the app UI is in Arabic: show Arabic sura names instead of transliterations. */
 @Composable

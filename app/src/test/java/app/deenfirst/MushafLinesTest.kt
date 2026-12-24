@@ -2,6 +2,7 @@
 // The page view must show every word of the Quran, unchanged, on its printed page and line.
 package app.deenfirst
 
+import app.deenfirst.content.AYAH_END
 import app.deenfirst.content.MushafLine
 import app.deenfirst.content.MushafLines
 import app.deenfirst.content.QuranIndex
@@ -27,9 +28,9 @@ class MushafLinesTest {
     /** Pages hold whole ayahs: the lines end exactly where the Tanzil page table ends the page. */
     @Test fun eachPageHoldsItsOwnAyahs() {
         pages.forEachIndexed { p, lines ->
-            val markers = lines.filterIsInstance<MushafLine.Words>().flatMap { it.parts }.filter { it.startsWith("﴿") }
+            val markers = lines.filterIsInstance<MushafLine.Words>().flatMap { it.parts }.filter { it.startsWith(AYAH_END) }
             assertEquals("page ${p + 1}", index.pageRange(p + 1).map { ayahMarker(index.ayaOf(it)) }, markers)
-            assertTrue("page ${p + 1}", (lines.last() as? MushafLine.Words)?.parts?.last()?.startsWith("﴿") ?: true)
+            assertTrue("page ${p + 1}", (lines.last() as? MushafLine.Words)?.parts?.last()?.startsWith(AYAH_END) ?: true)
         }
     }
 

@@ -48,7 +48,3 @@ class QuranIndex(val metadata: QuranMetadata) {
         return if (i >= 0) i else -i - 2
     }
 }
-
-/** Ornate ayah-end marker with Arabic-Indic digits, e.g. ﴿١٢﴾. Display only; the text itself is never changed. */
-fun ayahMarker(aya: Int): String =
-    "﴿" + aya.toString().map { ('٠' + (it - '0')) }.joinToString("") + "﴾"

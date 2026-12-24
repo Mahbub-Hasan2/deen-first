@@ -48,7 +48,7 @@
     <string name="reader_show_en">English translation (Saheeh International)</string>
     <string name="reader_bookmark_add">Add bookmark</string>
     <string name="reader_bookmark_remove">Remove bookmark</string>
-    <string name="about_sources_text">Quran text and metadata: Tanzil Project (tanzil.net); metadata under CC BY. Translations from Tanzil, used for non-commercial purposes: Saheeh International (English), Muhiuddin Khan (Bengali). Arabic font: Amiri Quran, SIL Open Font License 1.1.</string>
+    <string name="about_sources_text">Quran text and metadata: Tanzil Project (tanzil.net); metadata under CC BY. Translations from Tanzil, used for non-commercial purposes: Saheeh International (English), Muhiuddin Khan (Bengali). Arabic font: Old Madina (DigitalKhatt), SIL Open Font License 1.1.</string>
     <string name="about_tanzil_link">Visit tanzil.net</string>
 
     <string name="today_quran_title">Quran</string>
@@ -354,9 +354,9 @@
     <string name="progress_total">Altogether</string>
     <string name="progress_milestone">You have read more than %1$s ayahs. Alhamdulillah.</string>
     <string name="progress_reasons">Why you opened apps, last 30 days</string>
-    <string name="reader_page_note">Pages and lines are as in the printed Madinah Mushaf (604 pages). Swipe to turn the page. A page counts after 15 seconds, once its end is in view.</string>
+    <string name="reader_page_note">Pages and lines are as in the printed Madinah Mushaf (604 pages). A page counts after 15 seconds, once its end is in view. Tap the page to see nothing else.</string>
     <string name="reader_theme">Reading colours</string>
-    <string name="reader_theme_app">Like the app</string>
+    <string name="reader_theme_app">Paper, dark at night</string>
     <string name="reader_theme_sepia">Sepia</string>
     <string name="reader_theme_night">Night</string>
     <string name="prayer_city">Search for your city</string>
@@ -491,4 +491,20 @@
     <string name="reminder_soon_text">Begins at %1$s</string>
     <string name="widget_title">Today</string>
     <string name="widget_text">The next prayer and how far today\'s goals are</string>
+
+    <string name="reader_line_spacing">Space between lines</string>
+    <string name="reader_spacing_close">Close</string>
+    <string name="reader_spacing_normal">Normal</string>
+    <string name="reader_spacing_wide">Wide</string>
+    <string name="reader_translation_size">Translation text size</string>
+    <string name="reader_turn">Turning the page</string>
+    <string name="reader_turn_slide">Slide</string>
+    <string name="reader_turn_fold">Fold like paper</string>
+    <string name="reader_turn_fade">Soft fade</string>
+    <string name="reader_turn_scroll">Scroll down</string>
+    <string name="reader_next_page">Next page</string>
+    <string name="reader_previous_page">Previous page</string>
+    <string name="reader_go_to">Go to</string>
+    <string name="reader_go_page">Go to page %1$s</string>
+    <string name="reader_tab_page">Page</string>
 </resources>

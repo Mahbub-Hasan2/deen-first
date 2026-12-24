@@ -1,21 +1,29 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.deenfirst.ui.quran
 
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerDefaults
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,14 +31,17 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -40,64 +51,161 @@ import androidx.lifecycle.repeatOnLifecycle
 import app.deenfirst.R
 import app.deenfirst.content.QuranData
 import app.deenfirst.content.QuranIndex
-import app.deenfirst.content.ayahMarker
+import app.deenfirst.content.splitBasmala
 import app.deenfirst.data.GoalRepository
+import app.deenfirst.data.PageTurn
 import app.deenfirst.data.ReaderSettings
+import app.deenfirst.ui.components.IconAction
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-
-/** Pause marks stand high above the letters. With less room they would touch the line above and look like its dots. */
-internal const val QURAN_LINE_HEIGHT = 2.5f
 
 /** Seconds a page stays open before it counts as read. */
 private const val PAGE_SECONDS = 15
 private const val IDLE_LIMIT_MS = 5 * 60_000L
-private val FOOTER = 48.dp
 /** Marks above the first line reach a little higher than the line. */
-private val TOP = 8.dp
+private val TOP = 6.dp
+private val SIDE = 14.dp
+private val MAX_PAGE = 560.dp
 
-/** One Mushaf page at a time, turned as in a printed Quran: the next page is on the left. */
+/** What the reader needs to know about the page on show, whether pages are turned or scrolled. */
+private class OpenPage(val page: () -> Int, val moved: () -> Any?, val endSeen: () -> Boolean)
+
+/** The Mushaf page by page. [onGoTo] opens the choice of another place. */
 @Composable
-fun PageReader(data: QuranData, settings: ReaderSettings, goals: GoalRepository, start: Int, onPosition: (Int) -> Unit, onToggleBookmark: (Int) -> Unit, onlyPage: Boolean, onTap: () -> Unit) {
+fun PageReader(
+    data: QuranData, settings: ReaderSettings, goals: GoalRepository, start: Int, onPosition: (Int) -> Unit,
+    onlyPage: Boolean, onTap: () -> Unit, onGoTo: () -> Unit,
+) {
     val index = data.index
-    val tapLabel = stringResource(if (onlyPage) R.string.reader_menu else R.string.reader_full)
-    val pager = rememberPagerState(initialPage = index.pageOf(start) - 1) { index.pageCount }
     val report by rememberUpdatedState(onPosition)
-    LaunchedEffect(pager) {
-        snapshotFlow { pager.settledPage }.collect { page ->
-            // The exact ayah is kept while its own page is still open.
-            if (index.pageOf(start) != page + 1) report(index.pageStart(page + 1)) else report(start)
-        }
+    val from by rememberUpdatedState(start)
+    // The exact ayah is kept while its own page is still open.
+    val onPage = { page: Int -> report(if (index.pageOf(from) == page) from else index.pageStart(page)) }
+    val still = lessMotion()
+    if (settings.pageTurn == PageTurn.SCROLL) ScrolledPages(data, settings, goals, start, onPage, onlyPage, onTap)
+    else TurnedPages(data, settings, goals, start, if (still && settings.pageTurn == PageTurn.FOLD) PageTurn.FADE else settings.pageTurn, still, onPage, onlyPage, onTap, onGoTo)
+}
+
+/** One page at a time, turned as in a printed Quran: the next page is on the left. */
+@Composable
+private fun TurnedPages(
+    data: QuranData, settings: ReaderSettings, goals: GoalRepository, start: Int, style: PageTurn, still: Boolean,
+    onPage: (Int) -> Unit, onlyPage: Boolean, onTap: () -> Unit, onGoTo: () -> Unit,
+) {
+    val index = data.index
+    val scope = rememberCoroutineScope()
+    val pager = rememberPagerState(initialPage = index.pageOf(start) - 1) { index.pageCount }
+    LaunchedEffect(pager) { snapshotFlow { pager.settledPage }.collect { onPage(it + 1) } }
+    val scrolls = remember { HashMap<Int, ScrollState>() }
+    val open = remember(pager) { OpenPage({ pager.settledPage + 1 }, { scrolls[pager.settledPage]?.value }, { scrolls[pager.settledPage]?.canScrollForward == false }) }
+    PageTracker(open, data, goals)
+    val turn = tween<Float>(TURN_MILLIS, easing = FastOutSlowInEasing)
+    // A press while a page is still turning is not saved up for later.
+    fun turnTo(page: Int) {
+        if (pager.isScrollInProgress || page !in 0 until index.pageCount) return
+        scope.launch { if (still) pager.scrollToPage(page) else pager.animateScrollToPage(page, animationSpec = turn) }
     }
-    val scrolls = remember { HashMap<Int, androidx.compose.foundation.ScrollState>() }
-    PageTracker(pager, scrolls, data, goals)
-    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-        HorizontalPager(pager, Modifier.fillMaxSize()) { p ->
-            val scroll = rememberScrollState()
-            scrolls[p] = scroll
-            val first = index.pageStart(p + 1)
-            BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-                val pageWidth = minOf(maxWidth - 24.dp, 560.dp)
-                val pageHeight = maxHeight - FOOTER - TOP
-                Column(Modifier.fillMaxSize().clickable(null, null, onClickLabel = tapLabel, onClick = onTap).verticalScroll(scroll).padding(horizontal = (maxWidth - pageWidth) / 2).padding(top = TOP)) {
-                    if (settings.largePage) LargePage(data, settings, p + 1) else MushafPage(data, p + 1, pageWidth, pageHeight)
-                    Row(Modifier.fillMaxWidth().height(FOOTER), verticalAlignment = Alignment.CenterVertically) {
-                        CompositionLocalProvider(LocalLayoutDirection provides if (isRtlUi()) LayoutDirection.Rtl else LayoutDirection.Ltr) {
-                            Text(pageSummary(data.index, p + 1), Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
-                        }
-                        val marked = first in settings.bookmarks
-                        IconButton(onClick = { onToggleBookmark(first) }) {
-                            Icon(
-                                painterResource(if (marked) R.drawable.ic_bookmark else R.drawable.ic_bookmark_border),
-                                contentDescription = stringResource(if (marked) R.string.reader_bookmark_remove else R.string.reader_bookmark_add),
-                                tint = MaterialTheme.colorScheme.primary,
-                            )
-                        }
+    val paper = MaterialTheme.colorScheme.surface
+    val under = MaterialTheme.colorScheme.surfaceDim
+    Column(Modifier.fillMaxSize()) {
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+            HorizontalPager(
+                pager, Modifier.weight(1f).fillMaxWidth(), key = { it },
+                flingBehavior = PagerDefaults.flingBehavior(pager, snapAnimationSpec = turn, snapPositionalThreshold = 0.35f),
+            ) { p ->
+                val scroll = rememberScrollState()
+                scrolls[p] = scroll
+                BoxWithConstraints(Modifier.fillMaxSize().turning(style, pager, p, paper, under), contentAlignment = Alignment.TopCenter) {
+                    val pageWidth = minOf(maxWidth - SIDE * 2, MAX_PAGE)
+                    val pageHeight = maxHeight - TOP - if (onlyPage) RUNNING_LINE * 2 else 0.dp
+                    Column(Modifier.fillMaxSize().openPage(onlyPage, onTap).verticalScroll(scroll).padding(top = TOP), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Page(data, settings, p + 1, pageWidth, pageHeight, running = onlyPage)
                     }
                 }
             }
+            if (!onlyPage) PageBar(index, pager.currentPage + 1, onTurn = { turnTo(pager.currentPage + it) }, onGoTo)
         }
+    }
+}
+
+/** All pages below each other, for those who would rather scroll. */
+@Composable
+private fun ScrolledPages(
+    data: QuranData, settings: ReaderSettings, goals: GoalRepository, start: Int,
+    onPage: (Int) -> Unit, onlyPage: Boolean, onTap: () -> Unit,
+) {
+    val index = data.index
+    val list = rememberLazyListState(index.pageOf(start) - 1)
+    // The page across the middle of the screen is the one being read.
+    val open = remember(list) { OpenPage({ list.middlePage() + 1 }, { list.firstVisibleItemIndex to list.firstVisibleItemScrollOffset }, { list.endInView() }) }
+    LaunchedEffect(list) { snapshotFlow { list.middlePage() }.distinctUntilChanged().collect { onPage(it + 1) } }
+    PageTracker(open, data, goals)
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+            val width = minOf(maxWidth - SIDE * 2, MAX_PAGE)
+            LazyColumn(Modifier.fillMaxSize().openPage(onlyPage, onTap), list, horizontalAlignment = Alignment.CenterHorizontally) {
+                items(index.pageCount, key = { it }) { p ->
+                    Column(Modifier.fillMaxWidth().padding(top = TOP), horizontalAlignment = Alignment.CenterHorizontally) { Page(data, settings, p + 1, width, null, running = true) }
+                }
+            }
+        }
+    }
+}
+
+private fun LazyListState.middlePage(): Int {
+    val info = layoutInfo
+    val middle = (info.viewportStartOffset + info.viewportEndOffset) / 2
+    return info.visibleItemsInfo.lastOrNull { it.offset <= middle }?.index ?: firstVisibleItemIndex
+}
+
+private fun LazyListState.endInView(): Boolean {
+    val page = middlePage()
+    return layoutInfo.visibleItemsInfo.any { it.index == page && it.offset + it.size <= layoutInfo.viewportEndOffset }
+}
+
+@Composable
+private fun Modifier.openPage(onlyPage: Boolean, onTap: () -> Unit): Modifier =
+    clickable(null, null, onClickLabel = stringResource(if (onlyPage) R.string.reader_menu else R.string.reader_full), role = Role.Button, onClick = onTap)
+
+private val RUNNING_LINE = 26.dp
+
+/** One page. With [running] it carries its own sura, juz and number, as in print; otherwise the bars around it do. */
+@Composable
+private fun Page(data: QuranData, settings: ReaderSettings, page: Int, width: Dp, height: Dp?, running: Boolean) {
+    val index = data.index
+    val first = index.pageStart(page)
+    Column(Modifier.widthIn(max = width).fillMaxWidth()) {
+        if (running) {
+            Row(Modifier.fillMaxWidth().heightIn(min = RUNNING_LINE), Arrangement.SpaceBetween, Alignment.CenterVertically) {
+                val s = index.suraOf(first)
+                Quiet(if (isArabicUi()) s.name else s.transliteratedName)
+                Quiet(stringResource(R.string.quran_juz_n, localNumber(index.juzOf(first))))
+            }
+        }
+        if (settings.largePage) LargePage(data, settings, page) else MushafPage(data, page, width, height)
+        if (running) Box(Modifier.fillMaxWidth().heightIn(min = RUNNING_LINE), Alignment.Center) { Quiet(localNumber(page)) }
+    }
+}
+
+@Composable
+private fun Quiet(text: String) = Text(text, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+
+/** Previous page on the right, next page on the left, and between them where the page belongs. */
+@Composable
+private fun PageBar(index: QuranIndex, page: Int, onTurn: (Int) -> Unit, onGoTo: () -> Unit) {
+    Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
+        IconAction(R.drawable.ic_forward, stringResource(R.string.reader_previous_page), { onTurn(-1) }, Modifier.rotate(180f), enabled = page > 1, tint = MaterialTheme.colorScheme.primary)
+        CompositionLocalProvider(LocalLayoutDirection provides if (isRtlUi()) LayoutDirection.Rtl else LayoutDirection.Ltr) {
+            Text(
+                pageSummary(index, page),
+                Modifier.weight(1f).heightIn(min = 48.dp).clickable(onClickLabel = stringResource(R.string.reader_go_to), role = Role.Button, onClick = onGoTo).padding(vertical = 12.dp),
+                style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center,
+            )
+        }
+        IconAction(R.drawable.ic_forward, stringResource(R.string.reader_next_page), { onTurn(1) }, enabled = page < index.pageCount, tint = MaterialTheme.colorScheme.primary)
     }
 }
 
@@ -105,18 +213,25 @@ fun PageReader(data: QuranData, settings: ReaderSettings, goals: GoalRepository,
 @Composable
 private fun LargePage(data: QuranData, settings: ReaderSettings, page: Int) {
     val index = data.index
-    index.pageRange(page).groupBy { index.suraOf(it).index }.forEach { (sura, ayahs) ->
-        if (index.ayaOf(ayahs.first()) == 1) {
+    val parts = remember(data, page) { index.pageRange(page).groupBy { index.suraOf(it).index }.toList() }
+    parts.forEach { (sura, ayahs) ->
+        val opens = index.ayaOf(ayahs.first()) == 1
+        if (opens) {
             val outer = if (isRtlUi()) LayoutDirection.Rtl else LayoutDirection.Ltr
-            CompositionLocalProvider(LocalLayoutDirection provides outer) { SuraHeader(data, sura) }
+            CompositionLocalProvider(LocalLayoutDirection provides outer) { SuraHeader(data, sura, settings) }
         }
+        val texts = remember(data, sura, page) { ayahs.map { splitBasmala(sura, index.ayaOf(it), data.arabic[it]).second to index.ayaOf(it) } }
+        QuranLines(texts, settings, TextAlign.Justify)
+    }
+}
+
+/** Quranic text in the size and line distance the user chose, always from right to left. */
+@Composable
+internal fun QuranLines(ayahs: List<Pair<String, Int>>, settings: ReaderSettings, align: TextAlign = TextAlign.Start) {
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
         Text(
-            ayahs.joinToString(" ") { data.arabic[it] + " " + ayahMarker(index.ayaOf(it)) },
-            Modifier.fillMaxWidth(),
-            fontFamily = QuranFont,
-            fontSize = settings.arabicSizeSp.sp,
-            lineHeight = (settings.arabicSizeSp * QURAN_LINE_HEIGHT).sp,
-            textAlign = TextAlign.Justify,
+            quranText(ayahs), Modifier.fillMaxWidth(), fontFamily = QuranFont, fontSize = settings.arabicSizeSp.sp,
+            lineHeight = (settings.arabicSizeSp * settings.lineSpacing.factor).sp, textAlign = align,
         )
     }
 }
@@ -137,31 +252,31 @@ private fun isRtlUi(): Boolean =
 
 /** Counts a page once it was open for a while and its end was in view; minutes as in the ayah view (C47). */
 @Composable
-private fun PageTracker(pager: PagerState, scrolls: Map<Int, androidx.compose.foundation.ScrollState>, data: QuranData, goals: GoalRepository) {
+private fun PageTracker(open: OpenPage, data: QuranData, goals: GoalRepository) {
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    LaunchedEffect(pager) {
+    LaunchedEffect(open) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             val counted = HashSet<Int>()
             var page = -1
-            var scrolled = 0
-            var open = 0
+            var place: Any? = null
+            var time = 0
             var seconds = 0
             var touched = System.currentTimeMillis()
             try {
                 while (true) {
                     delay(1_000)
-                    val now = pager.settledPage
-                    val scroll = scrolls[now]
-                    if (now != page || scroll?.value != scrolled) {
-                        if (now != page) open = 0
+                    val now = open.page()
+                    val moved = open.moved()
+                    if (now != page || moved != place) {
+                        if (now != page) time = 0
                         page = now
-                        scrolled = scroll?.value ?: 0
+                        place = moved
                         touched = System.currentTimeMillis()
                     }
-                    open++
+                    time++
                     if (System.currentTimeMillis() - touched <= IDLE_LIMIT_MS) seconds++
-                    if (open >= PAGE_SECONDS && scroll?.canScrollForward == false && counted.add(page)) {
-                        goals.markAyahsRead(data.index.pageRange(page + 1).toList())
+                    if (time >= PAGE_SECONDS && open.endSeen() && counted.add(page)) {
+                        goals.markAyahsRead(data.index.pageRange(page).toList())
                     }
                     if (seconds >= 5) { goals.addReadingSeconds(seconds); seconds = 0 }
                 }

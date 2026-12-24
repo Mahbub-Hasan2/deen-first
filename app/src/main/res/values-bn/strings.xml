@@ -45,7 +45,7 @@
     <string name="reader_show_en">ইংরেজি অনুবাদ (Saheeh International)</string>
     <string name="reader_bookmark_add">বুকমার্ক করুন</string>
     <string name="reader_bookmark_remove">বুকমার্ক সরান</string>
-    <string name="about_sources_text">কুরআনের টেক্সট ও মেটাডেটা: Tanzil Project (tanzil.net); মেটাডেটা CC BY লাইসেন্সে। অনুবাদ Tanzil থেকে, অবাণিজ্যিক উদ্দেশ্যে ব্যবহৃত: Saheeh International (ইংরেজি), মুহিউদ্দীন খান (বাংলা)। আরবি ফন্ট: Amiri Quran, SIL Open Font License 1.1।</string>
+    <string name="about_sources_text">কুরআনের টেক্সট ও মেটাডেটা: Tanzil Project (tanzil.net); মেটাডেটা CC BY লাইসেন্সে। অনুবাদ Tanzil থেকে, অবাণিজ্যিক উদ্দেশ্যে ব্যবহৃত: Saheeh International (ইংরেজি), মুহিউদ্দীন খান (বাংলা)। আরবি ফন্ট: Old Madina (DigitalKhatt), SIL Open Font License 1.1।</string>
     <string name="about_tanzil_link">tanzil.net দেখুন</string>
 
     <string name="today_quran_title">কুরআন</string>
@@ -351,9 +351,9 @@
     <string name="progress_total">এ পর্যন্ত</string>
     <string name="progress_milestone">আপনি %1$s-এর বেশি আয়াত পড়েছেন। আলহামদুলিল্লাহ।</string>
     <string name="progress_reasons">কেন অ্যাপ খুলেছেন, গত ৩০ দিন</string>
-    <string name="reader_page_note">পৃষ্ঠা ও লাইন ছাপা মদিনা মুসহাফের মতোই (৬০৪ পৃষ্ঠা)। পৃষ্ঠা উল্টাতে পাশে সোয়াইপ করুন। পৃষ্ঠার শেষ অংশ দেখা গেলে ১৫ সেকেন্ড পরে সেটি পড়া হিসেবে গোনা হয়।</string>
+    <string name="reader_page_note">পৃষ্ঠা ও লাইন ছাপা মদিনা মুসহাফের মতোই (৬০৪ পৃষ্ঠা)। ১৫ সেকেন্ড খোলা থাকলে এবং শেষটুকু দেখা গেলে পৃষ্ঠা গোনা হয়। শুধু পাতা দেখতে পাতায় ট্যাপ করুন।</string>
     <string name="reader_theme">পড়ার রং</string>
-    <string name="reader_theme_app">অ্যাপের মতো</string>
+    <string name="reader_theme_app">কাগজ, রাতে গাঢ়</string>
     <string name="reader_theme_sepia">সেপিয়া</string>
     <string name="reader_theme_night">রাত</string>
     <string name="prayer_city">আপনার শহর খুঁজুন</string>
@@ -488,4 +488,20 @@
     <string name="reminder_soon_text">শুরু %1$s</string>
     <string name="widget_title">আজ</string>
     <string name="widget_text">পরের নামাজ আর আজকের লক্ষ্য কতটুকু হলো</string>
+
+    <string name="reader_line_spacing">লাইনের ফাঁক</string>
+    <string name="reader_spacing_close">কম</string>
+    <string name="reader_spacing_normal">স্বাভাবিক</string>
+    <string name="reader_spacing_wide">বেশি</string>
+    <string name="reader_translation_size">অনুবাদের লেখার আকার</string>
+    <string name="reader_turn">পাতা উল্টানো</string>
+    <string name="reader_turn_slide">সরে যাবে</string>
+    <string name="reader_turn_fold">কাগজের মতো ভাঁজ</string>
+    <string name="reader_turn_fade">মৃদু বদল</string>
+    <string name="reader_turn_scroll">নিচে স্ক্রল</string>
+    <string name="reader_next_page">পরের পৃষ্ঠা</string>
+    <string name="reader_previous_page">আগের পৃষ্ঠা</string>
+    <string name="reader_go_to">যেখানে যেতে চান</string>
+    <string name="reader_go_page">পৃষ্ঠা %1$s-এ যান</string>
+    <string name="reader_tab_page">পৃষ্ঠা</string>
 </resources>

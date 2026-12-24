@@ -34,6 +34,8 @@ import app.deenfirst.R
 import app.deenfirst.content.QuranData
 import app.deenfirst.content.QuranIndex
 import app.deenfirst.content.QuranRepository
+import app.deenfirst.content.drawn
+import app.deenfirst.content.splitBasmala
 import app.deenfirst.data.ReaderPrefs
 import app.deenfirst.data.ReaderSettings
 import app.deenfirst.ui.components.EmptyState
@@ -58,48 +60,69 @@ private fun QuranHome(data: QuranData, settings: ReaderSettings, onOpen: (Int) -
         ContinuePanel(index, last) { onOpen(if (last >= 0) last else 0) }
         Tabs(listOf(R.string.quran_tab_suras, R.string.quran_tab_juz, R.string.quran_tab_bookmarks), tab) { tab = it }
         when (tab) {
-            0 -> LazyColumn {
-                items(index.suras, key = { it.index }) { s ->
-                    val ar = isArabicUi()
-                    ListRow(
-                        number = localNumber(s.index),
-                        title = if (ar) s.name else s.transliteratedName,
-                        subtitle = (if (ar) "" else s.englishName + ", ") + stringResource(R.string.quran_sura_ayahs, localNumber(s.ayas)) +
-                            ", " + stringResource(if (s.type == "Meccan") R.string.quran_meccan else R.string.quran_medinan),
-                        arabic = if (ar) "" else s.name,
-                        onClick = { onOpen(s.start) },
-                    )
-                }
-            }
-            1 -> LazyColumn {
-                items((1..index.juzCount).toList(), key = { it }) { j ->
-                    val start = index.juzStart(j)
-                    val s = index.suraOf(start)
-                    ListRow(
-                        number = localNumber(j),
-                        title = stringResource(R.string.quran_juz_n, localNumber(j)),
-                        subtitle = s.transliteratedName + " " + localNumber(index.ayaOf(start)),
-                        arabic = data.arabic[start].take(24) + "…",
-                        onClick = { onOpen(start) },
-                    )
-                }
-            }
-            else -> if (settings.bookmarks.isEmpty()) {
-                EmptyState(stringResource(R.string.quran_no_bookmarks), icon = R.drawable.ic_bookmark_border)
-            } else LazyColumn {
-                items(settings.bookmarks.sorted(), key = { it }) { i ->
-                    val s = index.suraOf(i)
-                    ListRow(
-                        number = localNumber(s.index),
-                        title = s.transliteratedName + " " + localNumber(index.ayaOf(i)),
-                        subtitle = stringResource(R.string.quran_page_n, localNumber(index.pageOf(i))),
-                        arabic = data.arabic[i].take(24) + "…",
-                        onClick = { onOpen(i) },
-                    )
-                }
-            }
+            0 -> SuraList(index, onOpen)
+            1 -> JuzList(data, onOpen)
+            else -> BookmarkList(data, settings.bookmarks, onOpen)
         }
     }
+}
+
+@Composable
+internal fun SuraList(index: QuranIndex, onOpen: (Int) -> Unit) = LazyColumn {
+    items(index.suras, key = { it.index }) { s ->
+        val ar = isArabicUi()
+        ListRow(
+            number = localNumber(s.index),
+            title = if (ar) s.name else s.transliteratedName,
+            subtitle = (if (ar) "" else s.englishName + ", ") + stringResource(R.string.quran_sura_ayahs, localNumber(s.ayas)) +
+                ", " + stringResource(if (s.type == "Meccan") R.string.quran_meccan else R.string.quran_medinan),
+            arabic = if (ar) "" else s.name,
+            onClick = { onOpen(s.start) },
+        )
+    }
+}
+
+@Composable
+internal fun JuzList(data: QuranData, onOpen: (Int) -> Unit) = LazyColumn {
+    items((1..data.index.juzCount).toList(), key = { it }) { j ->
+        val start = data.index.juzStart(j)
+        ListRow(
+            number = localNumber(j),
+            title = stringResource(R.string.quran_juz_n, localNumber(j)),
+            subtitle = place(data.index, start),
+            arabic = opening(data, start),
+            onClick = { onOpen(start) },
+        )
+    }
+}
+
+@Composable
+internal fun BookmarkList(data: QuranData, bookmarks: Set<Int>, onOpen: (Int) -> Unit) {
+    if (bookmarks.isEmpty()) return EmptyState(stringResource(R.string.quran_no_bookmarks), icon = R.drawable.ic_bookmark_border)
+    LazyColumn {
+        items(bookmarks.sorted(), key = { it }) { i ->
+            ListRow(
+                number = localNumber(data.index.suraOf(i).index),
+                title = place(data.index, i),
+                subtitle = stringResource(R.string.quran_page_n, localNumber(data.index.pageOf(i))),
+                arabic = opening(data, i),
+                onClick = { onOpen(i) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun place(index: QuranIndex, i: Int): String {
+    val s = index.suraOf(i)
+    return (if (isArabicUi()) s.name else s.transliteratedName) + " " + localNumber(index.ayaOf(i))
+}
+
+/** The first words of an ayah, never cut inside a word. */
+private fun opening(data: QuranData, i: Int): String {
+    val text = splitBasmala(data.index.suraOf(i).index, data.index.ayaOf(i), data.arabic[i]).second
+    val end = text.indexOf(' ', 16).takeIf { it >= 0 } ?: return drawn(text)
+    return drawn(text.substring(0, end)) + " …"
 }
 
 /** Back to where the reading stopped, in one tap. */
@@ -142,7 +165,7 @@ private fun ListRow(number: String, title: String, subtitle: String, arabic: Str
             Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (arabic.isNotEmpty()) {
-            Text(arabic, Modifier.padding(start = 12.dp), fontFamily = QuranFont, fontSize = 21.sp, maxLines = 1)
+            Text(arabic, Modifier.padding(start = 12.dp), fontFamily = QuranFont, fontSize = 22.sp, maxLines = 1)
         }
     }
     HorizontalDivider(Modifier.padding(start = 60.dp), color = MaterialTheme.colorScheme.outlineVariant)
