@@ -36,6 +36,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.deenfirst.R
 import app.deenfirst.content.QuranRepository
 import app.deenfirst.data.GoalRepository
+import app.deenfirst.data.PrayerPrefs
 import app.deenfirst.data.ReaderPrefs
 import app.deenfirst.data.ReaderSettings
 import app.deenfirst.data.db.AmalEntity
@@ -46,6 +47,7 @@ import app.deenfirst.domain.GoalProgress
 import app.deenfirst.domain.GoalUnit
 import app.deenfirst.domain.QuranGoal
 import app.deenfirst.ui.amal.labelText
+import app.deenfirst.ui.prayer.NextPrayerCard
 import app.deenfirst.ui.quran.LoadState
 import app.deenfirst.ui.quran.localNumber
 import app.deenfirst.ui.quran.rememberQuran
@@ -69,6 +71,8 @@ fun TodayScreen(
     readerPrefs: ReaderPrefs,
     onRead: (Int) -> Unit,
     onOpenAmal: () -> Unit,
+    prayerPrefs: PrayerPrefs,
+    onOpenPrayer: () -> Unit,
 ) {
     val day = rememberToday()
     val scope = rememberCoroutineScope()
@@ -80,6 +84,7 @@ fun TodayScreen(
     val logs by remember(day) { goals.amalLogs(day) }.collectAsStateWithLifecycle(emptyMap())
     val reader by readerPrefs.settings.collectAsStateWithLifecycle(ReaderSettings())
     val quranState = rememberQuran(quran)
+    val prayer by prayerPrefs.choices.collectAsStateWithLifecycle(null)
     var editGoal by remember { mutableStateOf(false) }
 
     val quranProgress = (quranState as? LoadState.Ready)?.let {
@@ -113,6 +118,7 @@ fun TodayScreen(
                 color = MaterialTheme.colorScheme.primary,
             )
         }
+        item { NextPrayerCard(prayer, onOpenPrayer) }
         item {
             QuranGoalCard(goal, quranProgress, quranIsLock,
                 onRead = { onRead(if (reader.lastIndex >= 0) reader.lastIndex else 0) },

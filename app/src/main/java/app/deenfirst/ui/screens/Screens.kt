@@ -2,8 +2,10 @@
 package app.deenfirst.ui.screens
 
 import android.content.ActivityNotFoundException
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.provider.Settings
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.WindowInsets
@@ -32,6 +34,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import app.deenfirst.AppInfo
 import app.deenfirst.BuildConfigInfo
+import app.deenfirst.DeenFirstApp
 import app.deenfirst.R
 import app.deenfirst.data.SettingsRepository
 import app.deenfirst.data.ThemeMode
@@ -39,7 +42,7 @@ import app.deenfirst.i18n.SupportedLanguages
 import kotlinx.coroutines.launch
 
 @Composable
-private fun ChoiceRow(label: String, selected: Boolean, onClick: () -> Unit) {
+fun ChoiceRow(label: String, selected: Boolean, onClick: () -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()
@@ -53,13 +56,13 @@ private fun ChoiceRow(label: String, selected: Boolean, onClick: () -> Unit) {
 }
 
 @Composable
-private fun SectionTitle(text: String) {
+fun SectionTitle(text: String) {
     Text(text, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 16.dp, bottom = 8.dp))
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun SubScreen(title: String, onBack: () -> Unit, content: @Composable () -> Unit) {
+fun SubScreen(title: String, onBack: () -> Unit, content: @Composable () -> Unit) {
     Scaffold(
         contentWindowInsets = WindowInsets(0),
         topBar = {
@@ -77,16 +80,32 @@ private fun SubScreen(title: String, onBack: () -> Unit, content: @Composable ()
     }
 }
 
+/** Opens a page of Android's settings, or the general page where a phone lacks it. */
+fun Context.openSettings(intent: Intent) {
+    try { startActivity(intent) } catch (_: ActivityNotFoundException) {
+        runCatching { startActivity(Intent(Settings.ACTION_SETTINGS)) }
+    }
+}
+
 @Composable
 fun SettingsScreen(
+    app: DeenFirstApp,
     settings: SettingsRepository,
     themeMode: ThemeMode,
     onBack: () -> Unit,
     onAbout: () -> Unit,
+    onLock: () -> Unit,
+    onReminders: () -> Unit,
+    onPrayer: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
     val currentLang = SupportedLanguages.current()
     SubScreen(stringResource(R.string.settings), onBack) {
+        TextButton(onClick = onLock) { Text(stringResource(R.string.lock_title)) }
+        TextButton(onClick = onReminders) { Text(stringResource(R.string.reminders_title)) }
+        TextButton(onClick = onPrayer) { Text(stringResource(R.string.prayer_title)) }
+        HorizontalDivider(Modifier.padding(vertical = 8.dp))
+
         SectionTitle(stringResource(R.string.settings_language))
         ChoiceRow(stringResource(R.string.settings_language_system), currentLang == null) {
             SupportedLanguages.apply(null)
@@ -104,6 +123,9 @@ fun SettingsScreen(
         ).forEach { (mode, label) ->
             ChoiceRow(stringResource(label), themeMode == mode) { scope.launch { settings.setThemeMode(mode) } }
         }
+        HorizontalDivider(Modifier.padding(vertical = 8.dp))
+
+        DataSection(app)
         HorizontalDivider(Modifier.padding(vertical = 8.dp))
 
         TextButton(onClick = onAbout) { Text(stringResource(R.string.settings_about)) }

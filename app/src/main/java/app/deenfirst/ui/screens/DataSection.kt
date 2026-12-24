@@ -1,0 +1,117 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package app.deenfirst.ui.screens
+
+import android.content.Context
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.StringRes
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import app.deenfirst.DeenFirstApp
+import app.deenfirst.R
+import app.deenfirst.data.InvalidBackupException
+import app.deenfirst.domain.Day
+import java.io.IOException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+/** Far above any real backup; stops a wrongly chosen video from filling the memory. */
+private const val MAX_BACKUP_BYTES = 30 * 1024 * 1024
+
+/** Backup, restore and delete. Work runs in the app's scope, so leaving the screen cannot cut it short. */
+@Composable
+fun DataSection(app: DeenFirstApp) {
+    val context = LocalContext.current
+    var message by remember { mutableStateOf<Int?>(null) }
+    var restoreFrom by remember { mutableStateOf<Uri?>(null) }
+    var confirmDelete by remember { mutableStateOf(false) }
+
+    fun run(@StringRes success: Int, @StringRes failure: Int, work: suspend () -> Unit) {
+        app.scope.launch {
+            val result = try {
+                work()
+                success
+            } catch (_: InvalidBackupException) {
+                failure
+            } catch (_: IOException) {
+                failure
+            } catch (_: SecurityException) {
+                failure
+            }
+            withContext(Dispatchers.Main) { message = result }
+        }
+    }
+    val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        if (uri != null) run(R.string.backup_saved, R.string.backup_save_failed) { write(context, uri, app.backup.export()) }
+    }
+    val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { restoreFrom = it }
+
+    SectionTitle(stringResource(R.string.backup_title))
+    Text(stringResource(R.string.backup_text), style = MaterialTheme.typography.bodyMedium)
+    TextButton(onClick = { save.launch("deen-first-${Day.key()}.json") }) { Text(stringResource(R.string.backup_save)) }
+    // Many file apps do not recognise .json, so every file is shown; the content is checked instead.
+    TextButton(onClick = { pick.launch(arrayOf("*/*")) }) { Text(stringResource(R.string.backup_restore)) }
+    TextButton(onClick = { confirmDelete = true }) { Text(stringResource(R.string.delete_all)) }
+    message?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.primary) }
+
+    restoreFrom?.let { uri ->
+        Confirm(R.string.backup_restore, R.string.backup_restore_confirm, onDismiss = { restoreFrom = null }) {
+            restoreFrom = null
+            run(R.string.backup_restored, R.string.backup_invalid) {
+                app.backup.restore(read(context, uri))
+                app.dataReplaced()
+            }
+        }
+    }
+    if (confirmDelete) {
+        Confirm(R.string.delete_all, R.string.delete_all_confirm, onDismiss = { confirmDelete = false }) {
+            confirmDelete = false
+            run(R.string.delete_all_done, R.string.delete_all_done) {
+                app.backup.deleteEverything()
+                app.dataReplaced()
+            }
+        }
+    }
+}
+
+@Composable
+private fun Confirm(@StringRes action: Int, @StringRes text: Int, onDismiss: () -> Unit, onConfirm: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(action)) },
+        text = { Text(stringResource(text)) },
+        confirmButton = { TextButton(onClick = onConfirm) { Text(stringResource(action)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
+}
+
+private suspend fun write(context: Context, uri: Uri, text: String) = withContext(Dispatchers.IO) {
+    // "wt" also shortens an older, longer file that is being replaced.
+    (context.contentResolver.openOutputStream(uri, "wt") ?: throw IOException("no stream")).use { it.write(text.toByteArray()) }
+}
+
+private suspend fun read(context: Context, uri: Uri): String = withContext(Dispatchers.IO) {
+    (context.contentResolver.openInputStream(uri) ?: throw IOException("no stream")).use { input ->
+        val out = java.io.ByteArrayOutputStream()
+        val buffer = ByteArray(64 * 1024)
+        while (true) {
+            val n = input.read(buffer)
+            if (n < 0) break
+            out.write(buffer, 0, n)
+            if (out.size() > MAX_BACKUP_BYTES) throw InvalidBackupException("File is too large")
+        }
+        out.toString("UTF-8")
+    }
+}

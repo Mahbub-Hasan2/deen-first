@@ -28,7 +28,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 
-private val Context.goalStore: DataStore<Preferences> by preferencesDataStore(name = "goals")
+internal val Context.goalStore: DataStore<Preferences> by preferencesDataStore(name = "goals")
 
 /** Daily Quran goal, Amal and reading log. Everything stays on the device. */
 class GoalRepository(private val context: Context, private val db: UserDatabase) {

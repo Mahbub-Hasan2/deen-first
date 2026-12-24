@@ -1,0 +1,67 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package app.deenfirst
+
+import app.deenfirst.domain.AsrRule
+import app.deenfirst.domain.CalculationMethod
+import app.deenfirst.domain.Prayer
+import app.deenfirst.domain.PrayerSettings
+import app.deenfirst.domain.PrayerTimes
+import java.time.Duration
+import java.time.LocalDate
+import java.time.ZoneOffset
+import kotlin.math.abs
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class PrayerTimesTest {
+    /** Made with the adhan library (MIT), without its per-method minute adjustments. Minutes after 00:00 UTC. */
+    private val reference = """
+Dhaka,23.81,90.41,KARACHI,HANAFI,2026-03-20,-72,3,366,628,729,805
+Dhaka,23.81,90.41,KARACHI,HANAFI,2026-06-21,-136,-48,360,641,768,856
+Dhaka,23.81,90.41,KARACHI,HANAFI,2026-12-24,-43,38,358,582,678,759
+Makkah,21.42,39.83,MAKKAH,STANDARD,2026-03-20,129,205,568,773,932,1022
+Makkah,21.42,39.83,MAKKAH,STANDARD,2026-06-21,71,159,562,762,966,1056
+Makkah,21.42,39.83,MAKKAH,STANDARD,2026-12-24,154,235,560,744,885,975
+Cairo,30.04,31.24,EGYPT,STANDARD,2026-03-20,152,239,603,810,966,1044
+Cairo,30.04,31.24,EGYPT,STANDARD,2026-06-21,68,174,597,812,1019,1113
+Cairo,30.04,31.24,EGYPT,STANDARD,2026-12-24,195,288,595,763,901,984
+NewYork,40.71,-74.01,ISNA,STANDARD,2026-03-20,584,659,1023,1230,1388,1464
+NewYork,40.71,-74.01,ISNA,STANDARD,2026-06-21,465,565,1018,1258,1471,1571
+NewYork,40.71,-74.01,ISNA,STANDARD,2026-12-24,656,738,1016,1156,1293,1376
+Jakarta,-6.21,106.85,MWL,STANDARD,2026-03-20,-132,-63,300,490,663,728
+Jakarta,-6.21,106.85,MWL,STANDARD,2026-06-21,-134,-59,294,496,647,718
+Jakarta,-6.21,106.85,MWL,STANDARD,2026-12-24,-159,-83,292,499,667,738
+London,51.51,-0.13,MWL,HANAFI,2026-03-20,250,363,728,976,1094,1201
+London,51.51,-0.13,MWL,HANAFI,2026-06-21,91,223,722,1060,1222,1347
+London,51.51,-0.13,MWL,HANAFI,2026-12-24,361,485,720,849,955,1073
+    """.trim().lines()
+
+    @Test fun agreesWithAnEstablishedLibraryToTheMinute() {
+        reference.forEach { line ->
+            val c = line.trim().split(",")
+            val date = LocalDate.parse(c[5])
+            val s = PrayerSettings(c[1].toDouble(), c[2].toDouble(), CalculationMethod.valueOf(c[3]), AsrRule.valueOf(c[4]))
+            val times = PrayerTimes.on(date, s)!!
+            Prayer.entries.forEachIndexed { i, p ->
+                val minutes = Duration.between(date.atStartOfDay().toInstant(ZoneOffset.UTC), times.getValue(p)).toMinutes()
+                assertTrue("$line $p: $minutes", abs(minutes - c[6 + i].toLong()) <= 1)
+            }
+        }
+    }
+
+    @Test fun timesAreAlwaysInOrder() {
+        for (day in 0L until 365 step 5) for (lat in listOf(-45.0, 0.0, 23.8, 51.5, 58.0)) {
+            val t = PrayerTimes.on(LocalDate.of(2026, 1, 1).plusDays(day), PrayerSettings(lat, 90.0, CalculationMethod.MWL, AsrRule.HANAFI))!!
+            assertEquals(Prayer.entries.toList(), Prayer.entries.sortedBy { t.getValue(it) })
+        }
+    }
+
+    @Test fun noTimesAreInventedWhereTheSunDoesNotSet() {
+        val tromso = PrayerSettings(69.65, 18.96, CalculationMethod.MWL, AsrRule.STANDARD)
+        assertNull(PrayerTimes.on(LocalDate.of(2026, 6, 21), tromso))
+        assertNotNull(PrayerTimes.on(LocalDate.of(2026, 3, 21), tromso))
+    }
+}

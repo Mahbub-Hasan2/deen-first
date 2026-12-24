@@ -1,0 +1,239 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package app.deenfirst.ui.prayer
+
+import android.Manifest
+import android.content.Context
+import android.content.pm.PackageManager
+import android.location.Location
+import android.location.LocationManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.StringRes
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
+import androidx.core.location.LocationManagerCompat
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.deenfirst.DeenFirstApp
+import app.deenfirst.R
+import app.deenfirst.data.PrayerChoices
+import app.deenfirst.domain.AsrRule
+import app.deenfirst.domain.CalculationMethod
+import app.deenfirst.domain.Prayer
+import app.deenfirst.domain.PrayerSettings
+import app.deenfirst.domain.PrayerTimes
+import app.deenfirst.ui.localTime
+import app.deenfirst.ui.screens.ChoiceRow
+import app.deenfirst.ui.screens.SectionTitle
+import app.deenfirst.ui.screens.SubScreen
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import kotlin.coroutines.resume
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withTimeoutOrNull
+
+@StringRes
+fun nameOf(p: Prayer): Int = when (p) {
+    Prayer.FAJR -> R.string.prayer_fajr
+    Prayer.SUNRISE -> R.string.prayer_sunrise
+    Prayer.DHUHR -> R.string.prayer_dhuhr
+    Prayer.ASR -> R.string.prayer_asr
+    Prayer.MAGHRIB -> R.string.prayer_maghrib
+    Prayer.ISHA -> R.string.prayer_isha
+}
+
+private fun nameOf(m: CalculationMethod): Int = when (m) {
+    CalculationMethod.KARACHI -> R.string.method_karachi
+    CalculationMethod.MWL -> R.string.method_mwl
+    CalculationMethod.EGYPT -> R.string.method_egypt
+    CalculationMethod.ISNA -> R.string.method_isna
+    CalculationMethod.MAKKAH -> R.string.method_makkah
+}
+
+/** The next prayer (sunrise is not one), looking into tomorrow after Isha. */
+fun nextPrayer(now: Instant, zone: ZoneId, s: PrayerSettings): Pair<Prayer, Instant>? {
+    val today = now.atZone(zone).toLocalDate()
+    return (-1L..1L).flatMap { PrayerTimes.on(today.plusDays(it), s).orEmpty().toList() }
+        .filter { it.first != Prayer.SUNRISE && it.second > now }
+        .minByOrNull { it.second }
+}
+
+@Composable
+private fun rememberNow(): Instant {
+    var now by remember { mutableStateOf(Instant.now()) }
+    LaunchedEffect(Unit) { while (true) { delay(20_000); now = Instant.now() } }
+    return now
+}
+
+/** One line on the Today screen: the next prayer, or an invitation to set the place. */
+@Composable
+fun NextPrayerCard(choices: PrayerChoices?, onOpen: () -> Unit) {
+    if (choices == null) return // still loading
+    val zone = ZoneId.systemDefault()
+    val next = choices.toSettings()?.let { nextPrayer(rememberNow(), zone, it) }
+    Card(Modifier.fillMaxWidth().clickable(onClick = onOpen)) {
+        Row(Modifier.padding(16.dp)) {
+            Text(
+                if (next == null) stringResource(R.string.prayer_title) else stringResource(R.string.prayer_next, stringResource(nameOf(next.first))),
+                Modifier.weight(1f),
+                style = MaterialTheme.typography.titleMedium,
+            )
+            Text(
+                if (next == null) stringResource(R.string.prayer_set_place) else localTime(next.second.atZone(zone).toLocalTime()),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.primary,
+            )
+        }
+    }
+}
+
+@Composable
+fun PrayerScreen(app: DeenFirstApp, onBack: () -> Unit) {
+    val choices by app.prayerPrefs.choices.collectAsStateWithLifecycle(null)
+    val scope = rememberCoroutineScope()
+    val now = rememberNow()
+    val zone = ZoneId.systemDefault()
+    /** Saves a choice, then moves the prayer reminder to the new times. */
+    fun change(block: suspend () -> Unit) { scope.launch { block(); app.reminders.reschedule() } }
+
+    SubScreen(stringResource(R.string.prayer_title), onBack) {
+        val c = choices ?: return@SubScreen
+        val settings = c.toSettings()
+        if (settings == null) {
+            Text(stringResource(R.string.prayer_place_needed), Modifier.padding(vertical = 8.dp))
+        } else {
+            val today = now.atZone(zone).toLocalDate()
+            val times = remember(today, settings) { PrayerTimes.on(today, settings) }
+            if (times == null) Text(stringResource(R.string.prayer_unavailable), Modifier.padding(vertical = 8.dp))
+            else TimesCard(times, nextPrayer(now, zone, settings), zone)
+            Text(stringResource(R.string.prayer_note), style = MaterialTheme.typography.bodySmall)
+        }
+
+        SectionTitle(stringResource(R.string.prayer_place))
+        PlaceEditor(c) { lat, lon -> change { app.prayerPrefs.setPlace(lat, lon) } }
+
+        SectionTitle(stringResource(R.string.prayer_method))
+        CalculationMethod.entries.forEach { m ->
+            ChoiceRow(stringResource(nameOf(m)), c.method == m) { change { app.prayerPrefs.setMethod(m) } }
+        }
+        SectionTitle(stringResource(R.string.prayer_asr_rule))
+        ChoiceRow(stringResource(R.string.asr_standard), c.asr == AsrRule.STANDARD) { change { app.prayerPrefs.setAsr(AsrRule.STANDARD) } }
+        ChoiceRow(stringResource(R.string.asr_hanafi), c.asr == AsrRule.HANAFI) { change { app.prayerPrefs.setAsr(AsrRule.HANAFI) } }
+    }
+}
+
+@Composable
+private fun TimesCard(times: Map<Prayer, Instant>, next: Pair<Prayer, Instant>?, zone: ZoneId) {
+    Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            times.forEach { (p, at) ->
+                val isNext = next?.second == at
+                val weight = if (isNext) FontWeight.Bold else null
+                Row {
+                    Text(stringResource(nameOf(p)), Modifier.weight(1f), fontWeight = weight, style = MaterialTheme.typography.bodyLarge)
+                    Text(localTime(at.atZone(zone).toLocalTime()), fontWeight = weight, style = MaterialTheme.typography.bodyLarge)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PlaceEditor(c: PrayerChoices, onPlace: (Double, Double) -> Unit) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var lat by remember(c.latitude) { mutableStateOf(c.latitude?.let(::coordinate).orEmpty()) }
+    var lon by remember(c.longitude) { mutableStateOf(c.longitude?.let(::coordinate).orEmpty()) }
+    var message by remember { mutableStateOf<Int?>(null) }
+    fun find() {
+        message = R.string.prayer_finding
+        scope.launch {
+            val found = currentPlace(context)
+            message = if (found == null) R.string.prayer_not_found else null
+            if (found != null) onPlace(found.latitude, found.longitude)
+        }
+    }
+    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) find() else message = R.string.prayer_not_found
+    }
+    Text(stringResource(R.string.prayer_place_text), style = MaterialTheme.typography.bodyMedium)
+    Button(onClick = {
+        if (hasLocation(context)) find() else ask.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
+    }) { Text(stringResource(R.string.prayer_use_location)) }
+    message?.let { Text(stringResource(it), style = MaterialTheme.typography.bodyMedium) }
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        val number = KeyboardOptions(keyboardType = KeyboardType.Text)
+        OutlinedTextField(lat, { lat = it }, Modifier.weight(1f), label = { Text(stringResource(R.string.prayer_latitude)) }, singleLine = true, keyboardOptions = number)
+        OutlinedTextField(lon, { lon = it }, Modifier.weight(1f), label = { Text(stringResource(R.string.prayer_longitude)) }, singleLine = true, keyboardOptions = number)
+    }
+    val newLat = parseCoordinate(lat, 90.0)
+    val newLon = parseCoordinate(lon, 180.0)
+    TextButton(
+        enabled = newLat != null && newLon != null && (coordinate(newLat) != c.latitude?.let(::coordinate) || coordinate(newLon) != c.longitude?.let(::coordinate)),
+        onClick = { onPlace(newLat!!, newLon!!); message = null },
+    ) { Text(stringResource(R.string.save)) }
+}
+
+private fun coordinate(v: Double): String = String.format(java.util.Locale.ROOT, "%.2f", v)
+
+/** Accepts the digits of any language (e.g. ২৩.৮১) and a decimal comma. */
+internal fun parseCoordinate(text: String, limit: Double): Double? =
+    text.trim().map { ch -> Character.digit(ch, 10).let { if (it >= 0) '0' + it else if (ch == ',' || ch == '٫') '.' else ch } }
+        .joinToString("").toDoubleOrNull()?.takeIf { it in -limit..limit }
+
+private fun hasLocation(context: Context) =
+    ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
+
+/** One approximate reading; the app does not follow the user's location. */
+private suspend fun currentPlace(context: Context): Location? {
+    if (!hasLocation(context)) return null
+    val manager = context.getSystemService(LocationManager::class.java)
+    for (provider in listOf("fused", LocationManager.NETWORK_PROVIDER, LocationManager.GPS_PROVIDER)) {
+        val place = try {
+            if (!manager.isProviderEnabled(provider)) continue
+            withTimeoutOrNull(20_000) {
+                suspendCancellableCoroutine<Location?> { cont ->
+                    val cancel = android.os.CancellationSignal()
+                    cont.invokeOnCancellation { cancel.cancel() }
+                    LocationManagerCompat.getCurrentLocation(manager, provider, cancel, ContextCompat.getMainExecutor(context)) {
+                        if (cont.isActive) cont.resume(it)
+                    }
+                }
+            }
+        } catch (_: SecurityException) { // GPS alone needs a precise permission, which this app does not ask for
+            null
+        } catch (_: IllegalArgumentException) { // this phone has no such provider
+            null
+        }
+        if (place != null) return place
+    }
+    return null
+}

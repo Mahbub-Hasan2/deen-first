@@ -28,7 +28,7 @@ data class ReaderSettings(
     }
 }
 
-private val Context.readerStore: DataStore<Preferences> by preferencesDataStore(name = "reader")
+internal val Context.readerStore: DataStore<Preferences> by preferencesDataStore(name = "reader")
 
 /** Reading position, bookmarks and reader display options. Stored only on the device. */
 class ReaderPrefs(private val context: Context) {

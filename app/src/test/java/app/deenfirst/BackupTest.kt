@@ -1,0 +1,117 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package app.deenfirst
+
+import android.content.Context
+import androidx.room.Room
+import app.deenfirst.data.BackupRepository
+import app.deenfirst.data.GoalRepository
+import app.deenfirst.data.InvalidBackupException
+import app.deenfirst.data.ReaderPrefs
+import app.deenfirst.data.db.AmalEntity
+import app.deenfirst.data.db.AmalKind
+import app.deenfirst.data.db.UserDatabase
+import app.deenfirst.domain.GoalUnit
+import app.deenfirst.domain.QuranGoal
+import java.io.File
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35], application = android.app.Application::class)
+class BackupTest {
+    private val context: Context = RuntimeEnvironment.getApplication()
+    private val db = Room.inMemoryDatabaseBuilder(context, UserDatabase::class.java).build()
+    private val goals = GoalRepository(context, db)
+    private val reader = ReaderPrefs(context)
+    private val backup = BackupRepository(context, db)
+
+    @After fun tidy() { runBlocking { backup.deleteEverything() }; db.close() }
+
+    private suspend fun fill() {
+        goals.saveAmal(AmalEntity(id = 4, name = "ইস্তিগফার \"১০০\"", kind = AmalKind.COUNTER, dailyTarget = 100, lockTarget = true))
+        goals.addToAmal(goals.activeAmal.first().single(), 7, "2026-12-01")
+        goals.markAyahsRead(listOf(1, 2), "2026-12-01")
+        goals.addReadingSeconds(120, "2026-12-01")
+        goals.setQuranGoal(QuranGoal(GoalUnit.AYAHS, 20))
+        reader.toggleBookmark(55)
+        reader.setArabicSize(31.5f)
+    }
+
+    @Test fun aBackupBringsEverythingBack() = runBlocking {
+        fill()
+        val json = backup.export()
+        backup.deleteEverything()
+        backup.restore(json)
+        val amal = goals.activeAmal.first().single()
+        assertEquals("ইস্তিগফার \"১০০\"", amal.name)
+        assertTrue(amal.lockTarget)
+        assertEquals(mapOf(4L to 7), goals.amalLogs("2026-12-01").first())
+        assertEquals(setOf(1, 2), goals.khatm.first()!!.ayahs)
+        assertNull(goals.khatm.first()!!.completedDay)
+        assertEquals(120, goals.secondsOn("2026-12-01").first())
+        assertEquals(QuranGoal(GoalUnit.AYAHS, 20), goals.quranGoal.first())
+        assertEquals(setOf(55), reader.settings.first().bookmarks)
+        assertEquals(31.5f, reader.settings.first().arabicSizeSp)
+    }
+
+    @Test fun deletingRemovesEverything() = runBlocking {
+        fill()
+        backup.deleteEverything()
+        assertTrue(goals.activeAmal.first().isEmpty())
+        assertNull(goals.khatm.first())
+        assertTrue(goals.ayahsReadOn("2026-12-01").first().isEmpty())
+        assertEquals(QuranGoal.DEFAULT, goals.quranGoal.first())
+        assertTrue(reader.settings.first().bookmarks.isEmpty())
+    }
+
+    @Test fun aBadFileIsRefusedAndNothingIsLost() = runBlocking {
+        fill()
+        val good = backup.export()
+        val bad = listOf(
+            "", "hello", "{}", "[]",
+            good.replace("\"deenfirst\"", "\"other\""),
+            good.replace("\"format\":1", "\"format\":2"),
+            good.replace("COUNTER", "SOMETHING"),
+            good.replace("2026-12-01", "yesterday"),
+            good.dropLast(20),
+            good.replace("[\"int\",20]", "[\"string\",\"20\"]"),
+        )
+        bad.forEach {
+            try { backup.restore(it); fail("accepted: ${it.take(60)}") } catch (_: InvalidBackupException) {}
+        }
+        assertEquals(1, goals.activeAmal.first().size)
+        assertEquals(setOf(1, 2), goals.khatm.first()!!.ayahs)
+    }
+
+    /** Every setting must be known to the backup with its real type, or its own backups would be refused. */
+    @Test fun everySettingSurvivesABackup() = runBlocking {
+        val names = mapOf("boolean" to "bool", "int" to "int", "long" to "long", "float" to "float", "string" to "string", "stringSet" to "set")
+        val keys = File("src/main/java").walk().filter { it.extension == "kt" }.flatMap { f ->
+            Regex("""(\w+)PreferencesKey\("(\w+)"\)""").findAll(f.readText()).map { it.groupValues[2] to names.getValue(it.groupValues[1]) }
+        }.toMap()
+        assertTrue(keys.size > 15)
+        val value = mapOf("bool" to "true", "int" to "1", "long" to "1", "float" to "1.5", "string" to "\"x\"", "set" to "[]")
+        val all = keys.entries.joinToString { (k, t) -> "\"$k\":[\"$t\",${value[t]}]" }
+        backup.restore("""{"app":"deenfirst","format":1,"tables":{},"settings":{"goals":{$all}}}""")
+    }
+
+    /** Guards against a new settings file or table that backup and "delete everything" would forget. */
+    @Test fun everyStoreAndTableIsCovered() = runBlocking {
+        val src = File("src/main/java").walk().filter { it.extension == "kt" }.map { it.readText() }.toList()
+        val declared = src.flatMap { s -> Regex("""preferencesDataStore\(name = "(\w+)"\)""").findAll(s).map { it.groupValues[1] } }.toSet()
+        val json = org.json.JSONObject(backup.export())
+        assertEquals(declared, json.getJSONObject("settings").keys().asSequence().toSet())
+        val tables = src.flatMap { s -> Regex("""tableName = "(\w+)\"""").findAll(s).map { it.groupValues[1] } }.toSet()
+        assertEquals(tables, json.getJSONObject("tables").keys().asSequence().toSet())
+    }
+}
