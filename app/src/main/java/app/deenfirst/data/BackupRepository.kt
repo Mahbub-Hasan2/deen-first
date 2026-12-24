@@ -1,0 +1,240 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package app.deenfirst.data
+
+import android.content.Context
+import android.database.Cursor
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.floatPreferencesKey
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
+import androidx.room.withTransaction
+import app.deenfirst.data.db.AmalKind
+import app.deenfirst.data.db.AmalLabel
+import app.deenfirst.data.db.LockEventType
+import app.deenfirst.data.db.UserDatabase
+import app.deenfirst.domain.KhatmMath
+import java.time.LocalDate
+import kotlinx.coroutines.flow.first
+import org.json.JSONArray
+import org.json.JSONObject
+
+/** The chosen file is not a Deen First backup, is damaged, or comes from a newer app version. */
+class InvalidBackupException(message: String, cause: Throwable? = null) : Exception(message, cause)
+
+/**
+ * Exports everything the user saved into one JSON text, restores it, and deletes it.
+ * The user picks where the file goes; the app never sends it anywhere (PRD P-3).
+ */
+class BackupRepository(private val context: Context, private val db: UserDatabase) {
+    /** Tables and their columns. Values are checked on restore, so a damaged file cannot break the app. */
+    private val tables: Map<String, Map<String, (Any?) -> Boolean>> = mapOf(
+        "amal" to mapOf(
+            "id" to ::positive, "name" to ::text,
+            "kind" to { v -> AmalKind.entries.any { it.name == v } },
+            "dailyTarget" to { v -> positive(v) && count(v) },
+            "label" to { v -> AmalLabel.entries.any { it.name == v } },
+            "lockTarget" to ::flag, "active" to ::flag, "sortOrder" to ::count,
+            "reminderMinute" to { v -> v == null || (number(v) ?: -1) in 0..1439 },
+        ),
+        "amal_log" to mapOf("amalId" to ::positive, "day" to ::day, "count" to ::count),
+        "read_ayah" to mapOf("day" to ::day, "ayah" to ::ayah),
+        "reading_time" to mapOf("day" to ::day, "seconds" to ::count),
+        "khatm" to mapOf("id" to ::positive, "startedDay" to ::day, "completedDay" to { v -> v == null || day(v) }),
+        "khatm_ayah" to mapOf("khatmId" to ::positive, "ayah" to ::ayah, "day" to { v -> v == "" || day(v) }),
+        "make_up" to mapOf(
+            "id" to ::positive, "name" to ::text, "kind" to { v -> AmalKind.entries.any { it.name == v } },
+            "target" to { v -> positive(v) && count(v) }, "done" to ::count, "createdDay" to ::day,
+        ),
+        "lock_event" to mapOf(
+            "id" to ::positive, "day" to ::day, "type" to { v -> LockEventType.entries.any { it.name == v } },
+            "reason" to { v -> v == null || v is String },
+        ),
+        "pause_day" to mapOf("goalId" to ::count, "day" to ::day),
+        "day_result" to mapOf("day" to ::day, "done" to ::count, "total" to ::count),
+    )
+
+    /** Columns that a backup of the first format does not have. They get their default. */
+    private val addedLater = setOf("amal.reminderMinute", "khatm_ayah.day")
+
+    /** Belongs to the moment, not to the user's data: an old unlock or waiting change must not come back. */
+    private val momentary = setOf("emergency_until", "pass_app", "pass_until", "pending")
+
+    /** Settings and their types. A wrong type would crash the app whenever it is read. */
+    private val settingTypes: Map<String, String> = mapOf(
+        "quran_goal_unit" to "string", "quran_goal_amount" to "int", "quran_goal_lock_target" to "bool",
+        "last_index" to "int", "bookmarks" to "set", "arabic_size_sp" to "float", "show_en" to "bool", "show_bn" to "bool",
+        "khatm_plan" to "string", "confirmed_days" to "set",
+        "page_view" to "bool", "reader_theme" to "string",
+        "theme_mode" to "string", "onboarded" to "bool", "count_vibrate" to "bool", "hijri_offset" to "int", "welcomed_day" to "string",
+        "place_name" to "string", "adjustments" to "string",
+        "khatm_on" to "bool", "khatm_minute" to "int", "prayers_muted" to "set",
+        "lock_mode" to "string", "loosen_delay" to "string", "emergency_count" to "int", "emergency_minutes" to "int",
+        "pass_app" to "string", "pass_until" to "long", "limits" to "set", "focus" to "set", "pending" to "string",
+        "latitude" to "float", "longitude" to "float", "method" to "string", "asr" to "string",
+        "quran_on" to "bool", "quran_minute" to "int", "amal_on" to "bool", "amal_minute" to "int", "prayers_on" to "bool",
+        "enabled" to "bool", "packages" to "set", "emergency_until" to "long",
+    )
+
+    private val stores: Map<String, DataStore<Preferences>> get() = allStores(context)
+
+    suspend fun export(): String {
+        val out = JSONObject().put("app", APP).put("format", FORMAT)
+        val data = JSONObject()
+        db.withTransaction {
+            tables.forEach { (table, columns) ->
+                val names = columns.keys.toList()
+                val rows = JSONArray()
+                db.openHelper.writableDatabase.query("SELECT ${names.joinToString()} FROM $table").use { c ->
+                    while (c.moveToNext()) rows.put(JSONArray().apply { names.indices.forEach { put(c.value(it)) } })
+                }
+                data.put(table, JSONObject().put("columns", JSONArray(names)).put("rows", rows))
+            }
+        }
+        val prefs = JSONObject()
+        stores.forEach { (name, store) ->
+            prefs.put(name, JSONObject().apply {
+                store.data.first().asMap().filterKeys { it.name !in momentary }.forEach { (key, value) -> encode(value)?.let { put(key.name, it) } }
+            })
+        }
+        return out.put("tables", data).put("settings", prefs).toString()
+    }
+
+    /** Replaces the current data with the backup. The whole file is checked before anything changes. */
+    suspend fun restore(json: String) {
+        val (rows, prefs) = try {
+            parse(json)
+        } catch (e: InvalidBackupException) {
+            throw e
+        } catch (e: Exception) {
+            throw InvalidBackupException("Unreadable backup", e)
+        }
+        db.withTransaction {
+            val sql = db.openHelper.writableDatabase
+            tables.keys.forEach { sql.execSQL("DELETE FROM $it") }
+            rows.forEach { (table, parsed) ->
+                val marks = parsed.columns.joinToString { "?" }
+                parsed.rows.forEach {
+                    sql.execSQL("INSERT OR REPLACE INTO $table(${parsed.columns.joinToString()}) VALUES($marks)", it.toTypedArray())
+                }
+            }
+        }
+        stores.forEach { (name, store) ->
+            store.edit { p ->
+                p.clear()
+                prefs[name].orEmpty().forEach { it(p) }
+            }
+        }
+    }
+
+    /** Throws [InvalidBackupException] when [json] cannot be restored. Changes nothing. */
+    fun check(json: String) {
+        try { parse(json) } catch (e: InvalidBackupException) { throw e } catch (e: Exception) { throw InvalidBackupException("Unreadable backup", e) }
+    }
+
+    // In Balanced and Strict a restore waits like any other softer rule; its file is kept here until then.
+    private val waiting get() = java.io.File(context.filesDir, "waiting-restore.json")
+    fun keepForLater(json: String) { check(json); waiting.writeText(json) }
+    fun forgetKept() { waiting.delete() }
+    suspend fun restoreKept() {
+        val json = waiting.takeIf { it.exists() }?.readText() ?: return
+        waiting.delete()
+        restore(json)
+    }
+
+    suspend fun deleteEverything() {
+        db.withTransaction { tables.keys.forEach { db.openHelper.writableDatabase.execSQL("DELETE FROM $it") } }
+        stores.values.forEach { store -> store.edit { it.clear() } }
+        waiting.delete()
+    }
+
+    private class Rows(val columns: List<String>, val rows: List<List<Any?>>)
+
+    private fun parse(json: String): Pair<Map<String, Rows>, Map<String, List<(androidx.datastore.preferences.core.MutablePreferences) -> Unit>>> {
+        val root = JSONObject(json)
+        if (root.optString("app") != APP) throw InvalidBackupException("Not a Deen First backup")
+        if (root.getInt("format") > FORMAT) throw InvalidBackupException("Backup from a newer version")
+        val data = root.getJSONObject("tables")
+        val rows = tables.filterKeys(data::has).mapValues { (table, checks) ->
+            val columns = data.getJSONObject(table).getJSONArray("columns").let { a -> List(a.length()) { a.getString(it) } }
+            val missing = checks.keys - columns.toSet()
+            if (!checks.keys.containsAll(columns) || columns.toSet().size != columns.size || missing.any { "$table.$it" !in addedLater }) throw InvalidBackupException("Unexpected columns in $table")
+            val list = data.getJSONObject(table).getJSONArray("rows")
+            Rows(columns, List(list.length()) { r ->
+                val row = list.getJSONArray(r)
+                columns.mapIndexed { i, column ->
+                    val v = row.get(i).let { if (it == JSONObject.NULL) null else it }
+                    if (!checks.getValue(column)(v)) throw InvalidBackupException("Bad value in $table.$column")
+                    v
+                }
+            })
+        }
+        val saved = root.getJSONObject("settings")
+        val prefs = stores.keys.filter(saved::has).associateWith { name ->
+            val o = saved.getJSONObject(name)
+            o.keys().asSequence().map { key ->
+                if (o.getJSONArray(key).getString(0) != settingTypes[key]) throw InvalidBackupException("Bad setting $name.$key")
+                key to decode(key, o.getJSONArray(key))
+            }.filter { it.first !in momentary }.map { it.second }.toList()
+        }
+        return rows to prefs
+    }
+
+    private companion object {
+        const val APP = "deenfirst"
+        const val FORMAT = 2
+
+        fun number(v: Any?): Long? = (v as? Int)?.toLong() ?: v as? Long
+        fun positive(v: Any?) = (number(v) ?: 0) > 0
+        fun count(v: Any?) = (number(v) ?: -1) in 0..Int.MAX_VALUE
+        fun flag(v: Any?) = number(v) in 0L..1L
+        fun text(v: Any?) = v is String
+        fun ayah(v: Any?) = (number(v) ?: -1) in 0 until KhatmMath.TOTAL_AYAHS
+        fun day(v: Any?) = v is String && runCatching { LocalDate.parse(v).toString() == v }.getOrDefault(false)
+
+        private operator fun LongRange.contains(v: Long?): Boolean = v != null && v >= first && v <= last
+
+        fun Cursor.value(i: Int): Any = when (getType(i)) {
+            Cursor.FIELD_TYPE_NULL -> JSONObject.NULL
+            Cursor.FIELD_TYPE_INTEGER -> getLong(i)
+            else -> getString(i)
+        }
+
+        /** Preferences are stored with their type: ["int", 5]. */
+        fun encode(value: Any): JSONArray? = when (value) {
+            is Boolean -> JSONArray().put("bool").put(value)
+            is Int -> JSONArray().put("int").put(value)
+            is Long -> JSONArray().put("long").put(value)
+            is Float -> JSONArray().put("float").put(value.toDouble())
+            is String -> JSONArray().put("string").put(value)
+            is Set<*> -> JSONArray().put("set").put(JSONArray(value.toList()))
+            else -> null
+        }
+
+        fun decode(key: String, v: JSONArray): (androidx.datastore.preferences.core.MutablePreferences) -> Unit =
+            when (v.getString(0)) {
+                "bool" -> v.getBoolean(1).let { x -> { it[booleanPreferencesKey(key)] = x } }
+                "int" -> v.getInt(1).let { x -> { it[intPreferencesKey(key)] = x } }
+                "long" -> v.getLong(1).let { x -> { it[longPreferencesKey(key)] = x } }
+                "float" -> v.getDouble(1).toFloat().let { x -> { it[floatPreferencesKey(key)] = x } }
+                "string" -> v.getString(1).let { x -> { it[stringPreferencesKey(key)] = x } }
+                "set" -> v.getJSONArray(1).let { a -> List(a.length()) { a.getString(it) }.toSet() }
+                    .let { x -> { it[stringSetPreferencesKey(key)] = x } }
+                else -> throw InvalidBackupException("Unknown setting type")
+            }
+    }
+}
+
+/** Every settings file of the app. A new one must be added here, so backup and delete cover it. */
+internal fun allStores(context: Context): Map<String, DataStore<Preferences>> = mapOf(
+    "goals" to context.goalStore,
+    "reader" to context.readerStore,
+    "settings" to context.settingsStore,
+    "prayer" to context.prayerStore,
+    "reminders" to context.reminderStore,
+    "lock" to context.lockStore,
+)

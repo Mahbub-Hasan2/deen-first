@@ -4,14 +4,15 @@
 
 - **No internet permission.** The app cannot connect to the internet, so it cannot send your data anywhere. Anyone can check this in the app's source code and in Android's app info.
 - **No account**, no registration, no analytics, no ads, no tracking, no third-party SDKs.
-- **Your data stays on your phone**: reading progress, Amal, settings and app-lock rules are stored only in the app's private storage. Android cloud backup is turned off for this app.
-- **Backup is in your hands**: if you export a backup file, you choose where it is saved.
+- **Your data stays on your phone**: reading progress and plans, Amal, settings, app-lock rules, and what happens on the app-lock screen (emergency unlocks, "open anyway", the personal commitment you choose and the optional answer to "Why are you opening it?") are stored only in the app's private storage. Android cloud backup is turned off for this app.
+- **Backup is in your hands**: if you export a backup file, you choose where it is saved. It is not encrypted and includes the place used for prayer times, the apps you chose and your answers on the app-lock screen, so keep it somewhere private.
 - **Delete everything** at any time from Settings, or by uninstalling the app.
 - **Permissions** are asked only when a feature needs them, with an explanation:
-  - *Usage access* and, optionally, *Accessibility* (reliable mode): used only to see **which app is in front**, so the Deen First screen can appear for apps you chose. Screen content, messages and passwords are never read.
-  - *Location* (optional): used once to calculate prayer times; only the coordinates are stored on the phone.
-  - *Notifications*: for reminders you set.
-- **Links** (email, website) open your phone's own email app or browser.
+  - *Usage access* and, optionally, *Accessibility* (reliable mode): used only to see **which app is in front**, so the Deen First screen can appear for apps you chose. If you set a daily limit for an app, usage access also shows **how long that app was open today**; this is read from Android each time and not stored. Screen content, messages and passwords are never read. *Reliable mode* exists only in the F-Droid build.
+  - *Display over other apps*: used only to show the Deen First screen when an app you chose opens.
+  - *Approximate location* (optional): read once, when you ask, to calculate prayer times; only the coordinates, rounded to about 1 km, are stored on the phone. You can instead choose a city from the list inside the app or type the coordinates.
+  - *Notifications* and *exact alarms*: for reminders you set, and to tell you when the app lock cannot work or a change you asked for is due. The app also starts briefly after the phone restarts, to set them again and to continue the app lock.
+- **Links** (email, website) open your phone's own email app or browser. This happens only when you tap them.
 
 Contact: Munir Uddin Mahbub — mahbubdev1@gmail.com
 
@@ -21,6 +22,9 @@ Contact: Munir Uddin Mahbub — mahbubdev1@gmail.com
 **সংক্ষেপে: Deen First কিছুই সংগ্রহ করে না, কোথাও কিছু পাঠায় না।**
 - অ্যাপটির ইন্টারনেট অনুমতি নেই।
 - কোনো অ্যাকাউন্ট, অ্যানালিটিক্স, বিজ্ঞাপন বা ট্র্যাকিং নেই।
-- সব ডেটা শুধু আপনার ফোনে থাকে।
+- সব ডেটা শুধু আপনার ফোনে থাকে: পড়া, পরিকল্পনা, আমল, সেটিংস, লকের নিয়ম, আর লকের স্ক্রিনে যা করেন (জরুরি আনলক, "তবুও খুলুন", ব্যক্তিগত প্রতিশ্রুতি, "কেন খুলছেন?"-এর ঐচ্ছিক উত্তর)।
 - যেকোনো সময় সব ডেটা মুছে ফেলা যায়।
-- Usage access বা Accessibility অনুমতি শুধু দেখে কোন অ্যাপ সামনে আছে; স্ক্রিনের লেখা, মেসেজ বা পাসওয়ার্ড কখনো পড়ে না।
+- Usage access বা Accessibility অনুমতি শুধু দেখে কোন অ্যাপ সামনে আছে; স্ক্রিনের লেখা, মেসেজ বা পাসওয়ার্ড কখনো পড়ে না। কোনো অ্যাপে দৈনিক সীমা দিলে সেটি আজ কতক্ষণ খোলা ছিল তা Android থেকে দেখা হয়, জমা রাখা হয় না।
+- অন্য অ্যাপের ওপর দেখানোর অনুমতি শুধু আপনার বাছাই করা অ্যাপ খুললে Deen First স্ক্রিন দেখাতে লাগে।
+- আনুমানিক অবস্থান (ঐচ্ছিক) আপনি চাইলে একবারই নেওয়া হয়, নামাজের সময় হিসাবের জন্য; শুধু স্থানাঙ্ক ফোনে থাকে। এর বদলে তালিকা থেকে শহর বাছতে পারেন।
+- ব্যাকআপ ফাইল এনক্রিপ্ট করা নয় এবং এতে সেই স্থান, বাছাই করা অ্যাপের তালিকা ও আপনার উত্তরও থাকে; ফাইলটি নিরাপদ জায়গায় রাখুন।

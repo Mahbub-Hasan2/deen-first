@@ -10,4 +10,15 @@ object AppInfo {
     const val CONTACT_EMAIL = "mahbubdev1@gmail.com"
     const val WEBSITE_URL = "https://mahbubdev1.vercel.app/"
     const val EMAIL_SUBJECT = "Deen First"
+    const val MISTAKE_SUBJECT = "Deen First: a mistake in the content"
+    const val SOURCE_URL = "https://github.com/Mahbub-Hasan2/deen-first"
+
+    /** Bundled works other than the Quran content, with their licences (see CONTENT_LICENSES.md). */
+    val LICENCES = listOf(
+        "Adhan (Batoul Apps)" to "MIT",
+        "AndroidX, Jetpack Compose, Material 3, Room, DataStore (The Android Open Source Project)" to "Apache-2.0",
+        "Kotlin, kotlinx.coroutines, kotlinx-datetime (JetBrains)" to "Apache-2.0",
+        "Amiri Quran (The Amiri Project)" to "SIL OFL 1.1",
+        "GeoNames, all-the-cities" to "CC BY 4.0, MIT",
+    )
 }

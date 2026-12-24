@@ -1,0 +1,202 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package app.deenfirst
+
+import android.app.AlarmManager
+import android.app.AppOpsManager
+import android.app.Application
+import android.app.NotificationManager
+import android.app.usage.UsageEvents
+import android.app.usage.UsageStatsManager
+import android.content.ComponentName
+import android.content.Intent
+import android.content.IntentFilter
+import android.content.pm.PackageManager
+import android.os.Looper
+import android.os.Process
+import app.deenfirst.data.Change
+import app.deenfirst.data.db.AmalEntity
+import app.deenfirst.data.db.AmalKind
+import app.deenfirst.domain.Day
+import app.deenfirst.domain.LockMode
+import app.deenfirst.domain.GoalUnit
+import app.deenfirst.domain.QuranGoal
+import app.deenfirst.domain.ReminderKind
+import app.deenfirst.domain.ReminderSettings
+import app.deenfirst.lock.GateActivity
+import app.deenfirst.lock.LockController
+import app.deenfirst.lock.LockMonitorService
+import app.deenfirst.lock.SafeApps
+import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35])
+class AndroidPartsTest {
+    private val app = RuntimeEnvironment.getApplication() as DeenFirstApp
+    private val shadow = shadowOf(app as Application)
+
+    @After fun tidy() = runBlocking { app.backup.deleteEverything(); app.db.close() }
+
+    /** Lets the lock's background flows run until [done], at most about ten seconds. */
+    private fun waitFor(done: () -> Boolean): Boolean {
+        repeat(200) {
+            if (done()) return true
+            shadowOf(Looper.getMainLooper()).idleFor(200, TimeUnit.MILLISECONDS)
+            Thread.sleep(50)
+        }
+        return done()
+    }
+
+    /** The finished app, libraries included, may ask for these and nothing else. INTERNET must never be here. */
+    @Test fun theAppAsksOnlyForKnownPermissions() {
+        val asked = app.packageManager.getPackageInfo(app.packageName, PackageManager.GET_PERMISSIONS).requestedPermissions.orEmpty().toSet()
+        assertEquals(
+            setOf(
+                "POST_NOTIFICATIONS", "RECEIVE_BOOT_COMPLETED", "SCHEDULE_EXACT_ALARM", "ACCESS_COARSE_LOCATION",
+                "PACKAGE_USAGE_STATS", "SYSTEM_ALERT_WINDOW", "FOREGROUND_SERVICE", "FOREGROUND_SERVICE_SPECIAL_USE",
+            ).map { "android.permission.$it" }.toSet(),
+            asked.filterNot { it.endsWith("DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION") }.toSet(),
+        )
+    }
+
+    @Test fun oneAlarmFollowsTheSettings() = runBlocking {
+        val alarms = shadowOf(app.getSystemService(AlarmManager::class.java))
+        app.reminders.reschedule()
+        assertNull(alarms.peekNextScheduledAlarm())
+        app.reminderPrefs.set(ReminderSettings(quranOn = true, amalOn = true))
+        app.reminders.reschedule()
+        app.reminders.reschedule()
+        assertEquals(1, alarms.scheduledAlarms.size)
+        app.reminderPrefs.set(ReminderSettings())
+        app.reminders.reschedule()
+        assertEquals(0, alarms.scheduledAlarms.size)
+    }
+
+    @Test fun remindersSkipGoalsThatAreDone() = runBlocking {
+        shadow.grantPermissions("android.permission.POST_NOTIFICATIONS")
+        val shown = shadowOf(app.getSystemService(NotificationManager::class.java))
+        app.goals.setQuranGoal(QuranGoal(GoalUnit.AYAHS, 2))
+        app.goals.markAyahsRead(listOf(0, 1))
+        app.reminders.show(listOf(ReminderKind.QURAN, ReminderKind.AMAL))
+        assertEquals(0, shown.size())
+        app.goals.saveAmal(AmalEntity(name = "Istighfar", kind = AmalKind.COUNTER, dailyTarget = 3))
+        app.reminders.show(listOf(ReminderKind.QURAN, ReminderKind.AMAL, ReminderKind.FAJR))
+        assertEquals(2, shown.size())
+    }
+
+    private fun install(name: String, action: String, category: String? = null) {
+        val component = ComponentName(name, "$name.Main")
+        shadowOf(app.packageManager).apply {
+            addActivityIfNotPresent(component)
+            addIntentFilterForActivity(component, IntentFilter(action).apply { category?.let(::addCategory); addCategory(Intent.CATEGORY_DEFAULT) })
+        }
+    }
+
+    @Test fun launcherAndSettingsCannotBeChosen() {
+        install("a.launcher", Intent.ACTION_MAIN, Intent.CATEGORY_HOME)
+        install("a.launcher", Intent.ACTION_MAIN, Intent.CATEGORY_LAUNCHER)
+        install("a.settings", android.provider.Settings.ACTION_SETTINGS)
+        install("a.settings", Intent.ACTION_MAIN, Intent.CATEGORY_LAUNCHER)
+        install("a.video", Intent.ACTION_MAIN, Intent.CATEGORY_LAUNCHER)
+        val names = SafeApps.choosable(app).map { it.packageName }
+        assertTrue(names.toString(), "a.video" in names)
+        assertFalse("a.launcher" in names)
+        assertFalse("a.settings" in names)
+        assertFalse(app.packageName in names)
+    }
+
+    private fun allowStandardMode() {
+        shadowOf(app.getSystemService(AppOpsManager::class.java))
+            .setMode(AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), app.packageName, AppOpsManager.MODE_ALLOWED)
+        org.robolectric.shadows.ShadowSettings.setCanDrawOverlays(true)
+    }
+
+    @Test fun theMonitorRunsOnlyWhenTheLockIsOnAndAllowed() = runBlocking {
+        app.lockPrefs.setEnabled(true)
+        app.lockPrefs.setChosen("a.video", true)
+        LockController.sync(app)
+        assertNull("not allowed yet", shadow.nextStartedService)
+        allowStandardMode()
+        LockController.sync(app)
+        assertEquals(LockMonitorService::class.java.name, shadow.nextStartedService?.component?.className)
+        app.lockPrefs.setEnabled(false)
+        LockController.sync(app)
+        assertNull(shadow.nextStartedService)
+        assertNotNull(shadow.nextStoppedService)
+    }
+
+    private fun bringToFront(name: String) =
+        shadowOf(app.getSystemService(UsageStatsManager::class.java))
+            .addEvent(name, System.currentTimeMillis(), UsageEvents.Event.ACTIVITY_RESUMED)
+
+    private fun gateShown(): Boolean = shadow.nextStartedActivity?.component?.className == GateActivity::class.java.name
+
+    @Test fun aChosenAppMeetsTheDeenFirstScreenUntilTheGoalIsDone() {
+        runBlocking {
+            app.goals.setQuranGoal(QuranGoal(GoalUnit.AYAHS, 1))
+            app.lockPrefs.setEnabled(true)
+            app.lockPrefs.setChosen("a.video", true)
+        }
+        val service = Robolectric.buildService(LockMonitorService::class.java).create()
+        bringToFront("a.maps")
+        repeat(20) { shadowOf(Looper.getMainLooper()).idleFor(500, TimeUnit.MILLISECONDS); Thread.sleep(50) }
+        assertFalse(gateShown())
+        bringToFront("a.video")
+        assertTrue(waitFor(::gateShown))
+
+        runBlocking { app.goals.markAyahsRead(listOf(0), Day.key()); assertTrue(app.lockStatus.on(Day.key()).first()!!.complete) }
+        Thread.sleep(300)
+        repeat(10) { shadowOf(Looper.getMainLooper()).idleFor(500, TimeUnit.MILLISECONDS); Thread.sleep(20) }
+        while (shadow.nextStartedActivity != null) Unit
+        bringToFront("a.video")
+        repeat(20) { shadowOf(Looper.getMainLooper()).idleFor(500, TimeUnit.MILLISECONDS); Thread.sleep(20) }
+        assertFalse(gateShown())
+        service.destroy()
+    }
+
+    @Test fun aChangeThatWaitsHasItsOwnAlarm() = runBlocking {
+        val alarms = shadowOf(app.getSystemService(AlarmManager::class.java))
+        app.lockPrefs.setEnabled(true)
+        app.lockPrefs.setChosen("a.video", true)
+        app.lockPrefs.setMode(LockMode.STRICT)
+        val at = app.rules.request(Change.lock(false))
+        assertNotNull(at)
+        assertEquals(at, alarms.peekNextScheduledAlarm()!!.triggerAtTime)
+    }
+
+    @Test fun theUserIsToldWhenTheLockCannotWork() = runBlocking {
+        shadow.grantPermissions("android.permission.POST_NOTIFICATIONS")
+        val shown = shadowOf(app.getSystemService(NotificationManager::class.java))
+        app.lockPrefs.setEnabled(true)
+        app.lockPrefs.setChosen("a.video", true)
+        LockController.sync(app)
+        assertEquals(1, shown.size())
+        allowStandardMode()
+        LockController.sync(app)
+        assertEquals(0, shown.size())
+    }
+
+    @Test fun cameraAndClockCannotBeChosen() {
+        listOf("a.camera" to android.provider.MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA, "a.clock" to android.provider.AlarmClock.ACTION_SHOW_ALARMS).forEach { (name, action) ->
+            install(name, action)
+            install(name, Intent.ACTION_MAIN, Intent.CATEGORY_LAUNCHER)
+            shadowOf(app.packageManager).getInternalMutablePackageInfo(name).applicationInfo!!.flags = android.content.pm.ApplicationInfo.FLAG_SYSTEM
+        }
+        val names = SafeApps.choosable(app).map { it.packageName }
+        assertFalse(names.toString(), "a.camera" in names || "a.clock" in names)
+    }
+}

@@ -4,8 +4,10 @@ package app.deenfirst.domain
 
 import app.deenfirst.content.QuranIndex
 
-/** The current Khatm. [ayahs] are the global indices read in it, in any order. */
-data class Khatm(val startedDay: String, val completedDay: String?, val ayahs: Set<Int>)
+/** The current Khatm. [days] maps each global ayah index read in it to the day it was read (empty when unknown). */
+data class Khatm(val startedDay: String, val completedDay: String?, val days: Map<Int, String>) {
+    val ayahs: Set<Int> get() = days.keys
+}
 
 object KhatmMath {
     const val TOTAL_AYAHS = 6236

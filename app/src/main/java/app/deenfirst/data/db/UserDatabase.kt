@@ -3,6 +3,7 @@
 package app.deenfirst.data.db
 
 import android.content.Context
+import androidx.room.ColumnInfo
 import androidx.room.Dao
 import androidx.room.Database
 import androidx.room.Entity
@@ -36,6 +37,8 @@ data class AmalEntity(
     val lockTarget: Boolean = false,
     val active: Boolean = true,
     val sortOrder: Int = 0,
+    /** Its own reminder, in minutes after midnight; null for none. */
+    val reminderMinute: Int? = null,
 )
 
 /** How much of an Amal was done on a day ("yyyy-MM-dd", day resets at midnight, C31). */
@@ -60,13 +63,50 @@ data class KhatmEntity(
 
 /** An ayah (global index 0..6235) read in the unfinished Khatm. Removed once that Khatm is finished. */
 @Entity(tableName = "khatm_ayah", primaryKeys = ["khatmId", "ayah"])
-data class KhatmAyahEntity(val khatmId: Long, val ayah: Int)
+data class KhatmAyahEntity(
+    val khatmId: Long,
+    val ayah: Int,
+    /** The day it was first read in this Khatm; empty when unknown or counted as read before the Khatm began. */
+    @ColumnInfo(defaultValue = "''") val day: String = "",
+)
+
+/** A personal commitment made with an emergency unlock (C35). Later days' lock includes it until it is done (C36). */
+@Entity(tableName = "make_up")
+data class MakeUpEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val name: String,
+    val kind: AmalKind,
+    val target: Int,
+    val done: Int = 0,
+    val createdDay: String,
+)
+
+enum class LockEventType { OPEN_ANYWAY, EMERGENCY, REASON }
+
+/** What happened on the Deen First screen. [reason] is the optional answer to "Why are you opening this?" (C18). */
+@Entity(tableName = "lock_event")
+data class LockEventEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val day: String,
+    val type: LockEventType,
+    val reason: String? = null,
+)
+
+/** A goal the user paused on a day; [goalId] is the Amal, or 0 for the Quran. No reason is asked. */
+@Entity(tableName = "pause_day", primaryKeys = ["goalId", "day"])
+data class PauseDayEntity(val goalId: Long, val day: String)
+
+/** How many of the day's goals were done, as they were on that day. Later goal changes do not rewrite the past. */
+@Entity(tableName = "day_result")
+data class DayResultEntity(@PrimaryKey val day: String, val done: Int, val total: Int)
 
 class Converters {
     @TypeConverter fun kindToString(k: AmalKind) = k.name
     @TypeConverter fun stringToKind(s: String) = AmalKind.valueOf(s)
     @TypeConverter fun labelToString(l: AmalLabel) = l.name
     @TypeConverter fun stringToLabel(s: String) = AmalLabel.valueOf(s)
+    @TypeConverter fun eventToString(t: LockEventType) = t.name
+    @TypeConverter fun stringToEvent(s: String) = LockEventType.valueOf(s)
 }
 
 @Dao
@@ -76,6 +116,9 @@ interface AmalDao {
 
     @Query("SELECT COUNT(*) FROM amal")
     suspend fun count(): Int
+
+    @Query("SELECT * FROM amal WHERE id = :id")
+    suspend fun byId(id: Long): AmalEntity?
 
     @Upsert
     suspend fun upsert(amal: AmalEntity): Long
@@ -94,6 +137,36 @@ interface AmalDao {
 
     @Upsert
     suspend fun upsertLog(log: AmalLogEntity)
+
+    @Query("SELECT goalId FROM pause_day WHERE day = :day")
+    fun pausedOn(day: String): Flow<List<Long>>
+
+    @Query("SELECT * FROM pause_day WHERE day >= :day")
+    fun pausesSince(day: String): Flow<List<PauseDayEntity>>
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun pause(days: List<PauseDayEntity>)
+
+    @Query("DELETE FROM pause_day WHERE goalId = :goalId AND day >= :from")
+    suspend fun unpause(goalId: Long, from: String)
+}
+
+@Dao
+interface LockDao {
+    @Insert
+    suspend fun addEvent(e: LockEventEntity)
+
+    @Query("SELECT * FROM lock_event WHERE day >= :day")
+    fun eventsSince(day: String): Flow<List<LockEventEntity>>
+
+    @Insert
+    suspend fun addMakeUp(m: MakeUpEntity)
+
+    @Query("SELECT * FROM make_up WHERE done < target OR createdDay = :day ORDER BY id")
+    fun makeUps(day: String): Flow<List<MakeUpEntity>>
+
+    @Query("UPDATE make_up SET done = MAX(0, MIN(target, done + :delta)) WHERE id = :id")
+    suspend fun addToMakeUp(id: Long, delta: Int)
 }
 
 @Dao
@@ -113,6 +186,22 @@ interface ReadingDao {
     @Query("SELECT * FROM reading_time WHERE day >= :day")
     fun secondsSince(day: String): Flow<List<ReadingTimeEntity>>
 
+    @Query("SELECT COUNT(*) FROM read_ayah")
+    fun totalAyahs(): Flow<Int>
+
+    @Query("SELECT COALESCE(SUM(seconds), 0) FROM reading_time")
+    fun totalSeconds(): Flow<Int>
+
+    /** Days on which something was read or done. */
+    @Query("SELECT day FROM read_ayah UNION SELECT day FROM amal_log WHERE count > 0")
+    fun activeDays(): Flow<List<String>>
+
+    @Upsert
+    suspend fun saveResult(r: DayResultEntity)
+
+    @Query("SELECT * FROM day_result WHERE day >= :day")
+    fun resultsSince(day: String): Flow<List<DayResultEntity>>
+
     @Query("INSERT INTO reading_time(day, seconds) VALUES(:day, :add) ON CONFLICT(day) DO UPDATE SET seconds = seconds + :add")
     suspend fun addSeconds(day: String, add: Int)
 }
@@ -128,8 +217,8 @@ interface KhatmDao {
     @Query("SELECT COUNT(*) FROM khatm WHERE completedDay IS NOT NULL")
     fun completedCount(): Flow<Int>
 
-    @Query("SELECT ayah FROM khatm_ayah WHERE khatmId = :khatmId")
-    fun ayahs(khatmId: Long): Flow<List<Int>>
+    @Query("SELECT * FROM khatm_ayah WHERE khatmId = :khatmId")
+    fun ayahs(khatmId: Long): Flow<List<KhatmAyahEntity>>
 
     @Query("SELECT COUNT(*) FROM khatm_ayah WHERE khatmId = :khatmId")
     suspend fun ayahCount(khatmId: Long): Int
@@ -160,12 +249,29 @@ private val MIGRATION_1_2 = object : Migration(1, 2) {
     }
 }
 
+/** Lock modes, make-up Amal, pauses, day results, Amal reminders and the day of each Khatm ayah. */
+private val MIGRATION_2_3 = object : Migration(2, 3) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE amal ADD COLUMN reminderMinute INTEGER")
+        db.execSQL("ALTER TABLE khatm_ayah ADD COLUMN day TEXT NOT NULL DEFAULT ''")
+        db.execSQL(
+            "UPDATE khatm_ayah SET day = COALESCE((SELECT MIN(r.day) FROM read_ayah r WHERE r.ayah = khatm_ayah.ayah " +
+                "AND r.day >= (SELECT startedDay FROM khatm WHERE id = khatm_ayah.khatmId)), '')",
+        )
+        db.execSQL("CREATE TABLE IF NOT EXISTS `make_up` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, `kind` TEXT NOT NULL, `target` INTEGER NOT NULL, `done` INTEGER NOT NULL, `createdDay` TEXT NOT NULL)")
+        db.execSQL("CREATE TABLE IF NOT EXISTS `lock_event` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `day` TEXT NOT NULL, `type` TEXT NOT NULL, `reason` TEXT)")
+        db.execSQL("CREATE TABLE IF NOT EXISTS `pause_day` (`goalId` INTEGER NOT NULL, `day` TEXT NOT NULL, PRIMARY KEY(`goalId`, `day`))")
+        db.execSQL("CREATE TABLE IF NOT EXISTS `day_result` (`day` TEXT NOT NULL, `done` INTEGER NOT NULL, `total` INTEGER NOT NULL, PRIMARY KEY(`day`))")
+    }
+}
+
 @Database(
     entities = [
         AmalEntity::class, AmalLogEntity::class, ReadAyahEntity::class, ReadingTimeEntity::class,
         KhatmEntity::class, KhatmAyahEntity::class,
+        MakeUpEntity::class, LockEventEntity::class, PauseDayEntity::class, DayResultEntity::class,
     ],
-    version = 2,
+    version = 3,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)
@@ -173,11 +279,12 @@ abstract class UserDatabase : RoomDatabase() {
     abstract fun amal(): AmalDao
     abstract fun reading(): ReadingDao
     abstract fun khatm(): KhatmDao
+    abstract fun lock(): LockDao
 
     companion object {
         fun create(context: Context): UserDatabase =
             Room.databaseBuilder(context, UserDatabase::class.java, "user.db")
-                .addMigrations(MIGRATION_1_2)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                 .build()
     }
 }

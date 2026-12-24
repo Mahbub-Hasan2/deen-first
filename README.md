@@ -23,7 +23,7 @@ Requirements: Android Studio (or JDK 17+) and the Android SDK.
 ./gradlew testFdroidDebugUnitTest  # guardrail tests (privacy, translations)
 ```
 
-Build flavors: `fdroid` (full features) and `play` (Google Play build).
+Build flavors: `fdroid` (full features) and `play` (Google Play build, without the accessibility-based reliable mode of the app lock).
 
 ## Licences
 - Code: **GPL-3.0-or-later** — see [LICENSE](LICENSE).

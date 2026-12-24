@@ -2,9 +2,9 @@
 package app.deenfirst.ui.screens
 
 import android.content.ActivityNotFoundException
+import android.content.Context
 import android.content.Intent
-import android.net.Uri
-import android.widget.Toast
+import android.provider.Settings
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.Column
@@ -23,23 +23,28 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import app.deenfirst.AppInfo
-import app.deenfirst.BuildConfigInfo
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.deenfirst.DeenFirstApp
 import app.deenfirst.R
 import app.deenfirst.data.SettingsRepository
 import app.deenfirst.data.ThemeMode
+import app.deenfirst.domain.Hijri
 import app.deenfirst.i18n.SupportedLanguages
+import app.deenfirst.ui.AdjustRow
+import app.deenfirst.ui.SwitchRow
+import app.deenfirst.ui.hijriText
+import java.time.LocalDate
 import kotlinx.coroutines.launch
 
 @Composable
-private fun ChoiceRow(label: String, selected: Boolean, onClick: () -> Unit) {
+fun ChoiceRow(label: String, selected: Boolean, onClick: () -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()
@@ -53,13 +58,13 @@ private fun ChoiceRow(label: String, selected: Boolean, onClick: () -> Unit) {
 }
 
 @Composable
-private fun SectionTitle(text: String) {
+fun SectionTitle(text: String) {
     Text(text, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 16.dp, bottom = 8.dp))
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun SubScreen(title: String, onBack: () -> Unit, content: @Composable () -> Unit) {
+fun SubScreen(title: String, onBack: () -> Unit, content: @Composable () -> Unit) {
     Scaffold(
         contentWindowInsets = WindowInsets(0),
         topBar = {
@@ -77,16 +82,32 @@ private fun SubScreen(title: String, onBack: () -> Unit, content: @Composable ()
     }
 }
 
+/** Opens a page of Android's settings, or the general page where a phone lacks it. */
+fun Context.openSettings(intent: Intent) {
+    try { startActivity(intent) } catch (_: ActivityNotFoundException) {
+        runCatching { startActivity(Intent(Settings.ACTION_SETTINGS)) }
+    }
+}
+
 @Composable
 fun SettingsScreen(
+    app: DeenFirstApp,
     settings: SettingsRepository,
     themeMode: ThemeMode,
     onBack: () -> Unit,
     onAbout: () -> Unit,
+    onLock: () -> Unit,
+    onReminders: () -> Unit,
+    onPrayer: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
     val currentLang = SupportedLanguages.current()
     SubScreen(stringResource(R.string.settings), onBack) {
+        TextButton(onClick = onLock) { Text(stringResource(R.string.lock_title)) }
+        TextButton(onClick = onReminders) { Text(stringResource(R.string.reminders_title)) }
+        TextButton(onClick = onPrayer) { Text(stringResource(R.string.prayer_title)) }
+        HorizontalDivider(Modifier.padding(vertical = 8.dp))
+
         SectionTitle(stringResource(R.string.settings_language))
         ChoiceRow(stringResource(R.string.settings_language_system), currentLang == null) {
             SupportedLanguages.apply(null)
@@ -106,47 +127,18 @@ fun SettingsScreen(
         }
         HorizontalDivider(Modifier.padding(vertical = 8.dp))
 
-        TextButton(onClick = onAbout) { Text(stringResource(R.string.settings_about)) }
-    }
-}
-
-@Composable
-fun AboutScreen(onBack: () -> Unit) {
-    val context = LocalContext.current
-    val noEmail = stringResource(R.string.about_no_email_app)
-    val noBrowser = stringResource(R.string.about_no_browser)
-    SubScreen(stringResource(R.string.settings_about), onBack) {
-        Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineMedium)
-        Text(stringResource(R.string.tagline), style = MaterialTheme.typography.bodyLarge)
-        Text(stringResource(R.string.about_version, BuildConfigInfo.versionName(context)))
-
-        SectionTitle(stringResource(R.string.about_creator_label))
-        Text(AppInfo.CREATOR_NAME, style = MaterialTheme.typography.bodyLarge)
-
-        SectionTitle(stringResource(R.string.about_contact))
-        TextButton(onClick = {
-            val intent = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:${AppInfo.CONTACT_EMAIL}"))
-                .putExtra(Intent.EXTRA_SUBJECT, AppInfo.EMAIL_SUBJECT)
-            try { context.startActivity(intent) } catch (_: ActivityNotFoundException) {
-                Toast.makeText(context, noEmail, Toast.LENGTH_SHORT).show()
-            }
-        }) { Text(AppInfo.CONTACT_EMAIL) }
-
-        SectionTitle(stringResource(R.string.about_website))
-        TextButton(onClick = {
-            try { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(AppInfo.WEBSITE_URL))) }
-            catch (_: ActivityNotFoundException) { Toast.makeText(context, noBrowser, Toast.LENGTH_SHORT).show() }
-        }) { Text(AppInfo.WEBSITE_URL) }
-
-        SectionTitle(stringResource(R.string.about_sources))
-        Text(stringResource(R.string.about_sources_text), style = MaterialTheme.typography.bodyMedium)
-        TextButton(onClick = {
-            try { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://tanzil.net"))) }
-            catch (_: ActivityNotFoundException) { Toast.makeText(context, noBrowser, Toast.LENGTH_SHORT).show() }
-        }) { Text(stringResource(R.string.about_tanzil_link)) }
-
+        SectionTitle(stringResource(R.string.settings_counter))
+        val vibrate by settings.countVibrate.collectAsStateWithLifecycle(true)
+        SwitchRow(stringResource(R.string.settings_vibrate), vibrate) { scope.launch { settings.setCountVibrate(it) } }
+        val offset by settings.hijriOffset.collectAsStateWithLifecycle(0)
+        AdjustRow(stringResource(R.string.settings_hijri), offset, SettingsRepository.HIJRI_OFFSETS) { scope.launch { settings.setHijriOffset(it) } }
+        Hijri.of(LocalDate.now(), offset)?.let { Text(hijriText(it), style = MaterialTheme.typography.bodyMedium) }
+        Text(stringResource(R.string.settings_hijri_text), style = MaterialTheme.typography.bodySmall)
         HorizontalDivider(Modifier.padding(vertical = 8.dp))
-        Text(stringResource(R.string.about_license), style = MaterialTheme.typography.bodyMedium)
-        Text(stringResource(R.string.about_privacy), style = MaterialTheme.typography.bodyMedium)
+
+        DataSection(app)
+        HorizontalDivider(Modifier.padding(vertical = 8.dp))
+
+        TextButton(onClick = onAbout) { Text(stringResource(R.string.settings_about)) }
     }
 }

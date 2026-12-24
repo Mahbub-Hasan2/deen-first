@@ -9,7 +9,8 @@ The GPL licence covers the **code only**. The content below is bundled with the 
 | English translation: Saheeh International (`en.sahih`) | [Tanzil translations](https://tanzil.net/trans/) | **Non-commercial use only**. Any other use requires permission from the translator or publisher. |
 | Bengali translation: Muhiuddin Khan (`bn.bengali`) | [Tanzil translations](https://tanzil.net/trans/) | **Non-commercial use only**. Any other use requires permission from the translator or publisher. |
 | Arabic font: Amiri Quran | The Amiri Project | SIL Open Font License 1.1 |
-| Prayer-time calculation: Adhan | Batoul Apps | MIT licence |
+| Prayer-time calculation: Adhan (`adhan2` 0.0.7) | [Batoul Apps](https://github.com/batoulapps/adhan-kotlin) | MIT licence |
+| City names and coordinates | [GeoNames](https://www.geonames.org), taken from the npm package `all-the-cities` (MIT) and adapted | CC BY 4.0 |
 
 ## Important for forks
 Deen First uses the translations under Tanzil's **non-commercial** terms because the app is free, with no ads and no payments. If you build a commercial product from this code, you must get your own permission from the translators or publishers, or use different content.

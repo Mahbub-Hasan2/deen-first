@@ -4,7 +4,9 @@ package app.deenfirst.data
 import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
@@ -12,7 +14,7 @@ import kotlinx.coroutines.flow.map
 
 enum class ThemeMode { SYSTEM, LIGHT, DARK }
 
-private val Context.settingsStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
+internal val Context.settingsStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
 
 /** App settings, stored only on the device (PRD P-3). */
 class SettingsRepository(private val context: Context) {
@@ -20,6 +22,31 @@ class SettingsRepository(private val context: Context) {
 
     val themeMode: Flow<ThemeMode> = context.settingsStore.data.map { prefs ->
         prefs[themeKey]?.let { runCatching { ThemeMode.valueOf(it) }.getOrNull() } ?: ThemeMode.SYSTEM
+    }
+
+    private val onboardedKey = booleanPreferencesKey("onboarded")
+    private val vibrateKey = booleanPreferencesKey("count_vibrate")
+    private val hijriKey = intPreferencesKey("hijri_offset")
+    private val welcomedKey = stringPreferencesKey("welcomed_day")
+
+    /** Whether the first steps were finished or skipped. */
+    val onboarded: Flow<Boolean> = context.settingsStore.data.map { it[onboardedKey] ?: false }
+    suspend fun setOnboarded() = context.settingsStore.edit { it[onboardedKey] = true }
+
+    /** A light vibration at every 33rd and 100th count. */
+    val countVibrate: Flow<Boolean> = context.settingsStore.data.map { it[vibrateKey] ?: true }
+    suspend fun setCountVibrate(v: Boolean) = context.settingsStore.edit { it[vibrateKey] = v }
+
+    /** Days added to the calculated Hijri date, to follow the local moon sighting. */
+    val hijriOffset: Flow<Int> = context.settingsStore.data.map { (it[hijriKey] ?: 0).coerceIn(HIJRI_OFFSETS) }
+    suspend fun setHijriOffset(days: Int) = context.settingsStore.edit { it[hijriKey] = days.coerceIn(HIJRI_OFFSETS) }
+
+    /** The day on which the "welcome back" card was last closed. */
+    val welcomedDay: Flow<String> = context.settingsStore.data.map { it[welcomedKey].orEmpty() }
+    suspend fun setWelcomed(day: String) = context.settingsStore.edit { it[welcomedKey] = day }
+
+    companion object {
+        val HIJRI_OFFSETS = -2..2
     }
 
     suspend fun setThemeMode(mode: ThemeMode) {
