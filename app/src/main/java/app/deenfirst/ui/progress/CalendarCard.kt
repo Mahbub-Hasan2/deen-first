@@ -24,7 +24,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -122,6 +121,10 @@ fun CalendarCard(app: DeenFirstApp, index: QuranIndex, today: LocalDate) {
                         Text(stringResource(nameOf(s)), Modifier.padding(start = 6.dp), style = MaterialTheme.typography.bodySmall)
                     }
                 }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(12.dp).border(2.dp, MaterialTheme.colorScheme.primary, CircleShape))
+                    Text(stringResource(R.string.tab_today), Modifier.padding(start = 6.dp), style = MaterialTheme.typography.bodySmall)
+                }
             }
         }
     }
@@ -141,7 +144,7 @@ private fun Modifier.look(s: DayState): Modifier {
         when (s) {
             DayState.COMPLETE -> Modifier.background(c.primary)
             DayState.PARTIAL -> Modifier.background(c.primary.copy(alpha = 0.3f))
-            DayState.PAUSED -> Modifier.border(1.dp, c.outline, CircleShape)
+            DayState.PAUSED -> Modifier.background(c.surfaceContainerHighest)
             DayState.EMPTY -> Modifier
         },
     )
@@ -149,18 +152,23 @@ private fun Modifier.look(s: DayState): Modifier {
 
 @Composable
 private fun DayCell(date: LocalDate, state: DayState, today: LocalDate, modifier: Modifier) {
-    val label = localDate(date) + if (date > today) "" else ": " + stringResource(nameOf(state))
+    val isToday = date == today
+    val future = date > today
+    val label = listOfNotNull(if (isToday) stringResource(R.string.tab_today) else null, localDate(date)).joinToString(", ") +
+        if (future) "" else ": " + stringResource(nameOf(state))
     val colors = MaterialTheme.colorScheme
-    Box(modifier.aspectRatio(1f).padding(2.dp).look(state).semantics { contentDescription = label }, contentAlignment = Alignment.Center) {
+    // What was done fills the day; today has a ring around it, whatever its state; what is still to come is only a quiet number.
+    val ring = if (isToday) Modifier.border(2.dp, colors.primary, CircleShape).padding(4.dp) else Modifier
+    Box(modifier.aspectRatio(1f).padding(2.dp).then(ring).look(state).semantics { contentDescription = label }, contentAlignment = Alignment.Center) {
         Text(
             localNumber(date.dayOfMonth),
             Modifier.clearAndSetSemantics {},
             style = MaterialTheme.typography.bodyMedium,
-            fontWeight = if (date == today) androidx.compose.ui.text.font.FontWeight.Bold else null,
+            fontWeight = if (isToday) androidx.compose.ui.text.font.FontWeight.Bold else null,
             color = when {
                 state == DayState.COMPLETE -> colors.onPrimary
-                date > today -> colors.outline
-                else -> Color.Unspecified
+                future -> colors.outline
+                else -> colors.onSurface
             },
         )
     }

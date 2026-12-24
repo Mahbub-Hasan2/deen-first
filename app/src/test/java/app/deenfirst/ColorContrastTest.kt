@@ -3,10 +3,10 @@ package app.deenfirst
 
 import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import app.deenfirst.domain.DayPart
-import app.deenfirst.ui.theme.Badge
 import app.deenfirst.ui.theme.DarkColors
 import app.deenfirst.ui.theme.GateColors
 import app.deenfirst.ui.theme.LightColors
@@ -14,6 +14,7 @@ import app.deenfirst.ui.theme.NightColors
 import app.deenfirst.ui.theme.Palette
 import app.deenfirst.ui.theme.SepiaColors
 import app.deenfirst.ui.theme.skyOf
+import app.deenfirst.ui.today.PASSED_ALPHA
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -57,14 +58,20 @@ class ColorContrastTest {
     }
 
     @Test
-    fun whiteIconsAreVisibleOnEveryBadge() =
-        with(Badge) { listOf(Quran, Lock, Reminders, Prayer, Reading, Language, Look, Quiet) }
-            .forEach { assertTrue("${ratio(Color.White, it)}", ratio(Color.White, it) >= 4.5f) }
+    fun prayerTimesAreReadableInEveryState() = DayPart.entries.forEach { part ->
+        val (top, horizon) = skyOf(part)
+        (0..10).map { lerp(top, horizon, it / 10f) }.forEach {
+            assertTrue("next $part ${ratio(Palette.Glow, it)}", ratio(Palette.Glow, it) >= 4.5f)
+            val passed = ratio(Color.White.copy(alpha = PASSED_ALPHA).compositeOver(it), it)
+            assertTrue("passed $part $passed", passed >= 4.5f)
+        }
+    }
 
     @Test
     fun controlsAreVisible() = check(3f) { c ->
         mapOf(
             "control edge" to (c.outline to c.surfaceContainerLow),
+            "icon on its ground" to (c.primary to c.secondaryContainer),
             "bar" to (c.primary to c.surfaceContainerHighest),
             "door frame" to (Palette.Mint to c.primaryContainer),
         )

@@ -28,7 +28,7 @@ import app.deenfirst.ui.PendingCard
 import app.deenfirst.ui.components.Group
 import app.deenfirst.ui.components.LineItem
 import app.deenfirst.ui.components.Note
-import app.deenfirst.ui.theme.Badge
+import app.deenfirst.ui.components.RowLine
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -39,7 +39,7 @@ private const val MAX_BACKUP_BYTES = 30 * 1024 * 1024
 
 /** Backup, restore and delete. Work runs in the app's scope, so leaving the screen cannot cut it short. */
 @Composable
-fun DataSection(app: DeenFirstApp) {
+fun DataSection(app: DeenFirstApp, onPrivacy: () -> Unit) {
     val context = LocalContext.current
     var message by remember { mutableStateOf<Int?>(null) }
     var restoreFrom by remember { mutableStateOf<Uri?>(null) }
@@ -66,11 +66,16 @@ fun DataSection(app: DeenFirstApp) {
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { restoreFrom = it }
 
     Group(stringResource(R.string.backup_title)) {
-        Note(stringResource(R.string.backup_text))
-        LineItem(stringResource(R.string.backup_save), icon = R.drawable.ic_save, badge = Badge.Quiet, onClick = { save.launch("deen-first-${Day.key()}.json") })
+        LineItem(stringResource(R.string.privacy_title), text = stringResource(R.string.about_privacy), icon = R.drawable.ic_shield, onClick = onPrivacy)
+        RowLine()
+        LineItem(stringResource(R.string.backup_save), icon = R.drawable.ic_save, onClick = { save.launch("deen-first-${Day.key()}.json") })
         // Many file apps do not recognise .json, so every file is shown; the content is checked instead.
-        LineItem(stringResource(R.string.backup_restore), icon = R.drawable.ic_restore, badge = Badge.Quiet, onClick = { pick.launch(arrayOf("*/*")) })
-        LineItem(stringResource(R.string.delete_all), icon = R.drawable.ic_delete, badge = Badge.Quiet, onClick = { confirmDelete = true })
+        LineItem(stringResource(R.string.backup_restore), icon = R.drawable.ic_restore, onClick = { pick.launch(arrayOf("*/*")) })
+        // What is in the file, and that it can be read, stands where the file is made.
+        Note(stringResource(R.string.backup_text))
+        Note(stringResource(R.string.backup_open), color = MaterialTheme.colorScheme.onSurface)
+        RowLine()
+        LineItem(stringResource(R.string.delete_all), icon = R.drawable.ic_delete, onClick = { confirmDelete = true })
         message?.let { Note(stringResource(it), color = MaterialTheme.colorScheme.primary) }
     }
     PendingCard(app, setOf(ChangeKind.RESTORE, ChangeKind.DELETE_ALL))

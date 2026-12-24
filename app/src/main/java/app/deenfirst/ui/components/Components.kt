@@ -65,6 +65,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.deenfirst.R
+import app.deenfirst.ui.ChoiceRow
 import app.deenfirst.ui.theme.Space
 import app.deenfirst.ui.theme.tight
 
@@ -98,6 +99,26 @@ fun RowLine() = HorizontalDivider(Modifier.padding(horizontal = Space.inside), c
 fun Note(text: String, modifier: Modifier = Modifier, color: Color = MaterialTheme.colorScheme.onSurfaceVariant) =
     Text(text, modifier.padding(horizontal = Space.inside, vertical = 6.dp), style = MaterialTheme.typography.bodyMedium, color = color)
 
+/** The one way an icon stands before a name: same size, same shape, same sage ground, on every screen. */
+@Composable
+fun IconMark(@DrawableRes icon: Int, modifier: Modifier = Modifier) {
+    Box(modifier.size(40.dp).background(MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.shapes.small), contentAlignment = Alignment.Center) {
+        Icon(painterResource(icon), null, Modifier.size(22.dp), tint = MaterialTheme.colorScheme.primary)
+    }
+}
+
+/** One of several answers, chosen from a sheet within reach of the thumb. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun <T> ChoiceSheet(title: String, choices: List<Pair<T, String>>, selected: T, onDismiss: () -> Unit, onSelect: (T) -> Unit) {
+    ModalBottomSheet(onDismiss, containerColor = MaterialTheme.colorScheme.surfaceContainerHigh) {
+        Column(Modifier.verticalScroll(rememberScrollState()).selectableGroup().padding(bottom = 16.dp)) {
+            Text(title, Modifier.padding(horizontal = Space.inside).padding(bottom = 8.dp).semantics { heading() }, style = MaterialTheme.typography.titleLarge)
+            choices.forEach { (value, name) -> ChoiceRow(name, value == selected) { onDismiss(); onSelect(value) } }
+        }
+    }
+}
+
 /** One row: what it is, what it is set to, and where it leads. */
 @Composable
 fun LineItem(
@@ -105,8 +126,6 @@ fun LineItem(
     modifier: Modifier = Modifier,
     text: String? = null,
     @DrawableRes icon: Int? = null,
-    /** Its own colour behind the icon, where many rows stand below each other and each should be found quickly. */
-    badge: Color? = null,
     value: String? = null,
     onClick: (() -> Unit)? = null,
     trailing: (@Composable RowScope.() -> Unit)? = null,
@@ -116,11 +135,7 @@ fun LineItem(
             .fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = Space.inside, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (icon != null && badge != null) {
-            Box(Modifier.padding(end = 14.dp).size(38.dp).background(badge, MaterialTheme.shapes.small), contentAlignment = Alignment.Center) {
-                Icon(painterResource(icon), null, Modifier.size(22.dp), tint = Color.White)
-            }
-        } else if (icon != null) Icon(painterResource(icon), null, Modifier.padding(end = 16.dp).size(24.dp), tint = MaterialTheme.colorScheme.primary)
+        if (icon != null) IconMark(icon, Modifier.padding(end = 16.dp))
         Column(Modifier.weight(1f), tight()) {
             Text(title, style = MaterialTheme.typography.bodyLarge)
             if (text != null) Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -137,23 +152,6 @@ fun LineItem(
         }
     }
 }
-
-/** A short state in words, never by colour alone. */
-@Composable
-fun Tag(text: String, @DrawableRes icon: Int? = null) {
-    Surface(shape = MaterialTheme.shapes.extraSmall, color = MaterialTheme.colorScheme.tertiaryContainer) {
-        Row(Modifier.padding(horizontal = 8.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (icon != null) Icon(painterResource(icon), null, Modifier.padding(end = 4.dp).size(14.dp))
-            Text(text, style = MaterialTheme.typography.labelSmall)
-        }
-    }
-}
-
-@Composable
-fun LockTag() = Tag(stringResource(R.string.amal_lock_badge), R.drawable.ic_lock)
-
-@Composable
-fun PausedTag() = Tag(stringResource(R.string.paused), R.drawable.ic_pause)
 
 /** Something worth knowing now, with what can be done about it. */
 @Composable
@@ -182,11 +180,11 @@ fun Notice(
 @Composable
 fun EmptyState(text: String, modifier: Modifier = Modifier, @DrawableRes icon: Int, action: @Composable () -> Unit = {}) {
     Column(
-        modifier.fillMaxWidth().padding(horizontal = 32.dp, vertical = 40.dp),
+        modifier.fillMaxWidth().padding(horizontal = 32.dp, vertical = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Box(Modifier.size(64.dp).background(MaterialTheme.colorScheme.secondaryContainer, CircleShape), contentAlignment = Alignment.Center) {
-            Icon(painterResource(icon), null, Modifier.size(28.dp), tint = MaterialTheme.colorScheme.onSecondaryContainer)
+            Icon(painterResource(icon), null, Modifier.size(28.dp), tint = MaterialTheme.colorScheme.primary)
         }
         Text(text, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
         action()
@@ -315,7 +313,7 @@ fun DoneLine(title: String, text: String?, modifier: Modifier = Modifier, action
         Box(Modifier.size(28.dp).background(c.secondaryContainer, CircleShape), contentAlignment = Alignment.Center) {
             Icon(painterResource(R.drawable.ic_check), null, Modifier.size(18.dp), tint = c.primary)
         }
-        Column(Modifier.weight(1f).padding(horizontal = 14.dp), tight()) {
+        Column(Modifier.weight(1f).padding(start = 22.dp, end = 14.dp), tight()) {
             Text(title, style = MaterialTheme.typography.bodyLarge)
             if (text != null) Text(text, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
         }

@@ -175,8 +175,8 @@
     <string name="gate_emergency_text">تُفتح كل التطبيقات لمدة %1$s دقيقة. بعدها تعود أهدافك أولًا.</string>
     <string name="gate_emergency_confirm">فتح</string>
     <string name="gate_phone_note">الهاتف والرسائل ومكالمات الطوارئ متاحة دائمًا.</string>
-    <string name="backup_title">بياناتك</string>
-    <string name="backup_text">يحتوي ملف النسخة الاحتياطية على قراءتك وخطتك وأعمالك والتزاماتك وإجاباتك وإشاراتك وإعداداتك، بما فيها مكان مواقيت الصلاة والتطبيقات التي اخترتها. أنت تختار مكان حفظه، ويمكن لمن لديه الملف قراءته.</string>
+    <string name="backup_title">النسخ الاحتياطي والخصوصية</string>
+    <string name="backup_text">تحتوي النسخة على قراءتك وخطتك وأعمالك والتزاماتك وإجاباتك وإشاراتك وإعداداتك، مع مكان مواقيت الصلاة والتطبيقات التي اخترتها.</string>
     <string name="backup_save">حفظ نسخة احتياطية</string>
     <string name="backup_saved">حُفظت النسخة الاحتياطية.</string>
     <string name="backup_save_failed">تعذّر حفظ النسخة الاحتياطية. جرّب مكانًا آخر.</string>
@@ -230,7 +230,7 @@
     <string name="settings_counter">العدّاد والتاريخ</string>
     <string name="settings_vibrate">اهتزاز خفيف عند كل عدّة</string>
     <string name="settings_hijri">ضبط التاريخ الهجري (بالأيام)</string>
-    <string name="settings_hijri_text">التاريخ محسوب. اضبطه حسب رؤية الهلال في بلدك.</string>
+    <string name="settings_hijri_text">تاريخ محسوب. اضبطه حسب رؤية الهلال في بلدك.</string>
     <string name="plan_title">خطة الختمة</string>
     <string name="plan_make">ضع خطة</string>
     <string name="plan_edit">تعديل الخطة</string>
@@ -392,7 +392,7 @@
     <string name="privacy_7">يُنشأ ملف النسخ الاحتياطي عند طلبك فقط، وهو غير مشفّر، فاحفظه في مكان خاص.</string>
     <string name="privacy_8">يمكنك حذف كل شيء من الإعدادات في أي وقت أو بإزالة التطبيق.</string>
 
-    <string name="settings_vibrate_text">يمكنك العدّ دون النظر. ويكون الاهتزاز أقوى عند ٣٣ و١٠٠ وعند الهدف.</string>
+    <string name="settings_vibrate_text">أقوى عند ٣٣ و١٠٠ وعند الهدف</string>
     <string name="reader_with_translation">مع الترجمة</string>
     <string name="reader_only_quran">القرآن فقط</string>
     <string name="reader_large_page">حروف أكبر (تُمرَّر الصفحة)</string>
@@ -428,7 +428,7 @@
     <string name="today_goals">أهداف اليوم</string>
     <string name="prayer_in">بقي %1$s س %2$s د</string>
     <string name="prayer_in_minutes">بقي %1$s د</string>
-    <string name="progress_days_tab">الأيام</string>
+    <string name="progress_days_tab">السجل اليومي</string>
     <string name="reader_full">عرض الصفحة فقط</string>
     <string name="reader_menu">إظهار القائمة</string>
 
@@ -459,7 +459,7 @@
     <string name="settings_goal_value">%1$s %2$s في اليوم</string>
     <string name="settings_lock_on">مفعّل، التطبيقات المختارة: %1$s</string>
     <string name="settings_reading">حجم الخط والترجمات</string>
-    <string name="settings_reading_text">كيف يظهر القرآن أثناء القراءة</string>
+    <string name="settings_reading_text">كيف يظهر القرآن</string>
 
     <string name="today_next_prayer">الصلاة القادمة</string>
     <string name="today_done_of">تم %1$s من %2$s</string>
@@ -467,4 +467,14 @@
     <string name="today_read_more">تابع القراءة</string>
     <string name="today_goal_done">تم اليوم: %1$s</string>
     <string name="today_quran_place">%1$s، الآية %2$s</string>
+
+    <string name="prayer_passed">مضت</string>
+    <string name="prayer_now">الآن</string>
+    <string name="prayer_next_state">القادمة</string>
+    <string name="amal_add_own">إضافة عمل خاص بي</string>
+    <string name="khatm_juz_done">٣٠ جزءًا، المكتمل: %1$s</string>
+    <string name="plan_make_text">اختر تاريخًا، وسترى مقدار القراءة لكل يوم.</string>
+    <string name="backup_open">الملف غير مشفّر، ويمكن لمن لديه الملف قراءته. أنت تختار مكان حفظه.</string>
+
+    <string name="prayer_in_hours">بقي %1$s س</string>
 </resources>

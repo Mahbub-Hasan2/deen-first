@@ -13,10 +13,10 @@ The mark of the app is a door with a pointed arch (`ui/components/Door.kt`). Lig
 
 The first screen is a companion for the day, not a dashboard. It answers two questions and nothing else: when is the next prayer, and what is left of today's goals.
 
-- **The prayer panel** (`ui/today/Sky.kt`) has the colour of the hour, from the calculated prayer times. The next prayer is the largest thing on the page, with its time and the time left. Under it the five prayers lie on the way of the sun, with equal steps between them; the light stands where the day is now. On a low screen or with very large letters this way is left out, because the goals need the room and the prayer page has all times.
+- **The prayer panel** (`ui/today/Sky.kt`) has the colour of the hour, from the calculated prayer times. The next prayer is the largest thing on the page, with its time and the time left. Under it the five prayers lie on the way of the sun, with equal steps between them; the light stands where the day is now. A filled dot means that the time has come, a ring that it is still to come; the next prayer stands on Glow, the present time has a line around it, and passed times are quieter. This is about the clock, never about whether someone has prayed. TalkBack says the same in words. On a low screen or with very large letters this way is left out, because the goals need the room and the prayer page has all times.
 - **The day:** the words "1 of 4 done", and the door, which fills with light by the same share.
-- **Open goals first.** Reading is the only panel and has the only filled button, with the place where the reader stopped. Every other goal is a plain row with a ring; a counter has one button.
-- **What is done moves down** to its own part. It is smaller, has a tick, and has no button that looks like something is left. Reading more or counting on stays possible. Paused goals and rest days come last.
+- **Open goals first.** All open goals stand on one surface with a line between them. Reading comes first and has the only filled button, with the place where the reader stopped. Every other goal is a plain row with a ring; a counter has one button.
+- **What is done moves down** to its own part. It is smaller, has a tick, and has no button that looks like something is left. Reading more or counting on stays possible. Paused goals and rest days stand below the open ones.
 - **When a goal is reached** the row moves down, the phone gives a light touch, and the line under the title says so for six seconds, also to TalkBack and also after coming back from reading. No praise, no points.
 - A small lock beside a name means that the goal opens the chosen apps. The line under the title says it in words.
 
@@ -30,7 +30,17 @@ The app icon is a door that stands open at night: two plain leaves, golden light
 
 ## Settings
 
-Every row has an icon on its own colour (`Badge`) and says what it is set to now. The things people change most come first: Quran goal, app lock, reminders, prayer times. A setting that also exists elsewhere uses the same editor in both places.
+Every row says what it is set to now. Language and theme open a sheet with the choices. What the app does with data, and that a backup is not encrypted, stands beside the backup itself. The things people change most come first: Quran goal, app lock, reminders, prayer times. A setting that also exists elsewhere uses the same editor in both places.
+
+## Icons, sizes and spacing
+
+- An icon before a name is always an `IconMark`: 22 dp in Emerald on a 40 dp sage ground, on every screen. No icon has a colour of its own.
+- Buttons are at least 52 dp high, everything else that can be tapped at least 48 dp. Groups have 22 dp corners, 20 dp inside and 24 dp between them.
+- `+` is only for adding and counting on, a tick only for something done or chosen.
+
+## Progress
+
+Khatm and the daily history are two tabs, because they answer two questions: how far the Quran has been read, and what each day held. In the calendar a full circle is a day with all goals done, a pale one a day with some, a ring is today, and days still to come are quiet numbers. An empty day has no mark at all.
 
 ## The short pause
 

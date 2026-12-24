@@ -227,6 +227,7 @@ private fun Main(app: DeenFirstApp, themeMode: ThemeMode, open: String?, onOpene
                     onLock = { nav.navigate(ROUTE_LOCK) },
                     onReminders = { nav.navigate(ROUTE_REMINDERS) },
                     onPrayer = { nav.navigate(ROUTE_PRAYER) },
+                    onPrivacy = { nav.navigate(ROUTE_PRIVACY) },
                 )
             }
             composable(ROUTE_PRAYER) { PrayerScreen(app, onBack = { nav.popBackStack() }) }

@@ -18,8 +18,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AssistChip
+import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -57,10 +59,10 @@ import app.deenfirst.ui.components.Chips
 import app.deenfirst.ui.components.EmptyState
 import app.deenfirst.ui.components.FormSheet
 import app.deenfirst.ui.components.Group
-import app.deenfirst.ui.components.LockTag
+import app.deenfirst.ui.components.IconMark
 import app.deenfirst.ui.components.MainButton
+import app.deenfirst.ui.components.NameWithLock
 import app.deenfirst.ui.components.Note
-import app.deenfirst.ui.components.PausedTag
 import app.deenfirst.ui.components.RowLine
 import app.deenfirst.ui.components.SideButton
 import app.deenfirst.ui.digits
@@ -117,27 +119,33 @@ fun AmalScreen(app: DeenFirstApp) {
             Column(Modifier.widthIn(max = Space.maxWidth), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 PendingCard(app, setOf(ChangeKind.AMAL, ChangeKind.PAUSE))
                 Group(if (amal.isEmpty()) null else stringResource(R.string.amal_yours)) {
-                    if (amal.isEmpty()) EmptyState(stringResource(R.string.amal_empty), icon = R.drawable.ic_amal) { MainButton(stringResource(R.string.amal_add), add) }
+                    if (amal.isEmpty()) EmptyState(stringResource(R.string.amal_empty), icon = R.drawable.ic_amal)
                     amal.forEachIndexed { i, a ->
                         if (i > 0) RowLine()
                         key(a.id) { AmalRow(a, a.id in paused) { editing = a } }
                     }
                 }
-                if (amal.isNotEmpty()) SideButton(stringResource(R.string.amal_add), add, Modifier.fillMaxWidth())
             }
         }
-        // Only what is not on the list yet.
-        val more = suggestions.filter { s -> amal.none { it.name == names[s.name] } }
-        if (more.isNotEmpty()) item {
-            Group(stringResource(R.string.amal_suggestions), Modifier.widthIn(max = Space.maxWidth)) {
-                FlowRow(Modifier.padding(horizontal = Space.inside), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    more.forEach { s ->
-                        val name = names.getValue(s.name)
-                        AssistChip(
-                            { editing = AmalEntity(name = name, kind = s.kind, dailyTarget = s.target, sortOrder = amal.size) }, { Text(name) },
-                            leadingIcon = { Icon(painterResource(R.drawable.ic_add), null, Modifier.size(18.dp)) },
-                        )
+        // Everything that adds to the list stands together: first what is not on it yet, then the user's own.
+        item {
+            val more = suggestions.filter { s -> amal.none { it.name == names[s.name] } }
+            Group(stringResource(if (more.isEmpty()) R.string.amal_add else R.string.amal_suggestions), Modifier.widthIn(max = Space.maxWidth)) {
+                Column(Modifier.padding(horizontal = Space.inside, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    if (more.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        more.forEach { s ->
+                            val name = names.getValue(s.name)
+                            AssistChip(
+                                { editing = AmalEntity(name = name, kind = s.kind, dailyTarget = s.target, sortOrder = amal.size) },
+                                { Text(name, Modifier.padding(vertical = 6.dp), style = MaterialTheme.typography.bodyMedium) },
+                                leadingIcon = { Icon(painterResource(R.drawable.ic_add), null, Modifier.size(18.dp)) }, shape = CircleShape,
+                                colors = AssistChipDefaults.assistChipColors(leadingIconContentColor = MaterialTheme.colorScheme.primary),
+                                border = AssistChipDefaults.assistChipBorder(true, borderColor = MaterialTheme.colorScheme.outline),
+                            )
+                        }
                     }
+                    if (amal.isEmpty()) MainButton(stringResource(R.string.amal_add_own), add, Modifier.fillMaxWidth())
+                    else SideButton(stringResource(R.string.amal_add_own), add, Modifier.fillMaxWidth())
                 }
             }
         }
@@ -160,25 +168,23 @@ fun AmalScreen(app: DeenFirstApp) {
 private fun AmalRow(a: AmalEntity, paused: Boolean, onEdit: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().clickable(role = Role.Button, onClickLabel = stringResource(R.string.amal_edit), onClick = onEdit)
-            .heightIn(min = 64.dp).padding(horizontal = Space.inside, vertical = 10.dp),
+            .heightIn(min = 68.dp).padding(horizontal = Space.inside, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column(Modifier.weight(1f), tight()) {
-            Text(a.name, style = MaterialTheme.typography.titleMedium)
+        IconMark(if (paused) R.drawable.ic_pause else if (a.kind == AmalKind.COUNTER) R.drawable.ic_beads else R.drawable.ic_amal)
+        Column(Modifier.weight(1f).padding(horizontal = 16.dp), tight()) {
+            NameWithLock(a.name, a.lockTarget)
             Text(
                 listOfNotNull(
+                    if (paused) stringResource(R.string.paused) else null,
                     if (a.kind == AmalKind.COUNTER) stringResource(R.string.amal_per_day, localNumber(a.dailyTarget)) else stringResource(R.string.amal_once),
                     if (a.label == AmalLabel.PERSONAL) null else labelText(a.label),
                     a.reminderMinute?.let { localTime(LocalTime.ofSecondOfDay(it * 60L)) },
                 ).joinToString(", "),
-                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            if (a.lockTarget || paused) FlowRow(Modifier.padding(top = 9.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                if (a.lockTarget) LockTag()
-                if (paused) PausedTag()
-            }
         }
-        Icon(painterResource(R.drawable.ic_edit), null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        Icon(painterResource(R.drawable.ic_edit), null, Modifier.size(22.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

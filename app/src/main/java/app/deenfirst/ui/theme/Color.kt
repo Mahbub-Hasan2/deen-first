@@ -24,18 +24,6 @@ internal object Palette {
     val Gold = Color(0xFFFFB843)
 }
 
-/** One colour for each kind of setting, so that it is found without reading. White icons are readable on all of them. */
-internal object Badge {
-    val Quran = Color(0xFF0A6B4F)
-    val Lock = Color(0xFF2B5FA8)
-    val Reminders = Color(0xFFA85E00)
-    val Prayer = Color(0xFF5A54A6)
-    val Reading = Color(0xFF3F6E2F)
-    val Language = Color(0xFF1F6F8B)
-    val Look = Color(0xFF8A4B7C)
-    val Quiet = Color(0xFF56707A)
-}
-
 /** The sky above Today: from the top of the screen to the horizon. White letters are readable on both. */
 internal fun skyOf(part: DayPart): Pair<Color, Color> = when (part) {
     DayPart.NIGHT -> Color(0xFF06221B) to Color(0xFF0F4A39)

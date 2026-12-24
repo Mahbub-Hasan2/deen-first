@@ -102,6 +102,8 @@ private fun PlanEditor(app: DeenFirstApp, saved: Saved, index: QuranIndex, onBac
         }
         ValueRow(stringResource(R.string.plan_date), localDate(plan.deadline)) { pickDate = true }
     }
+    // What the chosen date means for a day, next to the date itself.
+    if (valid) PreviewCard(preview, today, remaining, unit)
 
     Group(stringResource(R.string.plan_start)) {
         if (running) ChoiceRow(stringResource(R.string.plan_start_continue), start == KhatmStart.CONTINUE) { start = KhatmStart.CONTINUE }
@@ -146,7 +148,6 @@ private fun PlanEditor(app: DeenFirstApp, saved: Saved, index: QuranIndex, onBac
         ) { editMax = true }
     }
 
-    if (valid) PreviewCard(preview, today, remaining, unit)
     Column {
     MainButton(stringResource(R.string.save), {
         val c = Change.khatm(preview, start, if (start == KhatmStart.POSITION) index.pageStart(pageNumber!!) else 0)

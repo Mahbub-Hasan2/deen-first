@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.deenfirst.ui.today
 
+import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.VisibilityThreshold
 import androidx.compose.animation.core.spring
@@ -21,9 +22,12 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilledTonalIconButton
@@ -44,6 +48,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -76,6 +81,8 @@ import app.deenfirst.ui.components.Bar
 import app.deenfirst.ui.components.DoneLine
 import app.deenfirst.ui.components.Door
 import app.deenfirst.ui.components.GoalLine
+import app.deenfirst.ui.components.Group
+import app.deenfirst.ui.components.IconMark
 import app.deenfirst.ui.components.LineItem
 import app.deenfirst.ui.components.MainButton
 import app.deenfirst.ui.components.NameWithLock
@@ -219,21 +226,19 @@ fun TodayScreen(app: DeenFirstApp, links: TodayLinks) {
                         PendingCard(app, setOf(ChangeKind.QURAN_GOAL, ChangeKind.AMAL, ChangeKind.PAUSE, ChangeKind.KHATM))
                     }
                 }
-                items(shown.filter { !it.done && !it.resting }, key = { it.key }) { it.view(Modifier.animateItem(null, move, null).widthIn(max = Space.maxWidth)) }
+                segment(shown.filter { !it.done && !it.resting } + shown.filter { it.resting }, move)
                 if (ready && finished.isNotEmpty()) {
                     item(key = "finished") {
                         Text(
                             stringResource(R.string.today_finished),
-                            Modifier.animateItem(null, move, null).widthIn(max = Space.maxWidth).fillMaxWidth().padding(horizontal = 24.dp).padding(top = 18.dp, bottom = 2.dp).semantics { heading() },
+                            Modifier.animateItem(null, move, null).widthIn(max = Space.maxWidth).fillMaxWidth().padding(horizontal = Space.inside).padding(top = Space.between, bottom = 8.dp).semantics { heading() },
                             style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                    items(finished, key = { it.key }) { it.view(Modifier.animateItem(null, move, null).widthIn(max = Space.maxWidth)) }
+                    segment(finished, move)
                 }
-                items(shown.filter { it.resting }, key = { it.key }) { it.view(Modifier.animateItem(null, move, null).widthIn(max = Space.maxWidth)) }
                 item(key = "more") {
-                    Column(Modifier.widthIn(max = Space.maxWidth).padding(top = 12.dp, bottom = Space.between)) {
-                        RowLine()
+                    Group(modifier = Modifier.widthIn(max = Space.maxWidth).padding(horizontal = Space.edge).padding(top = Space.between, bottom = Space.between)) {
                         LineItem(stringResource(R.string.today_edit_goal), icon = R.drawable.ic_edit, onClick = { editGoal = true })
                         if (amal.isEmpty()) LineItem(stringResource(R.string.amal_add), icon = R.drawable.ic_add, onClick = links.amal)
                         if (lock != null && !lockActive) {
@@ -287,6 +292,26 @@ private fun progressText(p: GoalProgress, unit: String): String =
 /** One goal of today. [resting] goals are paused or have their day off. */
 private class Line(val key: String, val name: String, val done: Boolean, val resting: Boolean, val view: @Composable (Modifier) -> Unit)
 
+/** Goals on one surface, like the groups of every other screen, while each row can still move on its own. */
+private fun LazyListScope.segment(lines: List<Line>, move: FiniteAnimationSpec<IntOffset>?) =
+    itemsIndexed(lines, key = { _, it -> it.key }) { i, line ->
+        val large = MaterialTheme.shapes.large
+        val flat = CornerSize(0.dp)
+        val first = i == 0
+        val last = i == lines.lastIndex
+        val shape = large.copy(
+            topStart = if (first) large.topStart else flat, topEnd = if (first) large.topEnd else flat,
+            bottomStart = if (last) large.bottomStart else flat, bottomEnd = if (last) large.bottomEnd else flat,
+        )
+        Column(
+            Modifier.animateItem(null, move, null).widthIn(max = Space.maxWidth).padding(horizontal = Space.edge)
+                .clip(shape).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(top = if (first) 8.dp else 0.dp, bottom = if (last) 8.dp else 0.dp),
+        ) {
+            line.view(Modifier)
+            if (!last) RowLine()
+        }
+    }
+
 /** The name of a goal for a few seconds after it was reached, also when it was reached on another page. */
 @Composable
 private fun rememberNews(day: String, finished: List<Line>, settled: Boolean): String? {
@@ -308,7 +333,7 @@ private fun rememberNews(day: String, finished: List<Line>, settled: Boolean): S
 private fun DayProgress(allDone: Boolean, done: Int, all: Int, news: String?, lockDone: Boolean?) {
     val c = MaterialTheme.colorScheme
     Row(
-        Modifier.widthIn(max = Space.maxWidth).fillMaxWidth().padding(horizontal = 24.dp).padding(top = 22.dp, bottom = 14.dp),
+        Modifier.widthIn(max = Space.maxWidth).fillMaxWidth().padding(horizontal = Space.inside).padding(top = 20.dp, bottom = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f).padding(end = 16.dp), tight()) {
@@ -333,7 +358,7 @@ private fun DayProgress(allDone: Boolean, done: Int, all: Int, news: String?, lo
     }
 }
 
-/** Reading comes first: until it is done it is the one panel of the page, with its only filled button. */
+/** Reading comes first: until it is done it has the only filled button of the page. */
 @Composable
 private fun QuranGoalView(
     goal: QuranGoal, progress: GoalProgress?, isLock: Boolean, paused: Boolean, confirmed: Boolean, place: String?,
@@ -345,7 +370,7 @@ private fun QuranGoalView(
         Column(modifier) {
             DoneLine(title, amount) { TextButton(onRead, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.today_read_more)) } }
             Row(
-                Modifier.fillMaxWidth().toggleable(confirmed, role = Role.Checkbox, onValueChange = onConfirm).heightIn(min = 48.dp).padding(start = 68.dp, end = 24.dp),
+                Modifier.fillMaxWidth().toggleable(confirmed, role = Role.Checkbox, onValueChange = onConfirm).heightIn(min = 48.dp).padding(start = 76.dp, end = Space.inside),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(stringResource(R.string.today_confirm), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -358,21 +383,19 @@ private fun QuranGoalView(
         GoalLine(title, stringResource(R.string.paused), 0f, false, modifier, lock = isLock) { TextButton(onRead, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.today_read_more)) } }
         return
     }
-    Surface(modifier.fillMaxWidth().padding(horizontal = Space.edge, vertical = 6.dp), shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerLow) {
-        Column(Modifier.padding(horizontal = Space.inside, vertical = 14.dp), Arrangement.spacedBy(10.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(painterResource(R.drawable.ic_quran_fill), null, Modifier.size(28.dp), tint = MaterialTheme.colorScheme.primary)
-                Column(Modifier.weight(1f).padding(start = 14.dp), tight()) {
-                    NameWithLock(title, isLock)
-                    if (amount != null) Text(amount, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
+    Column(modifier.padding(horizontal = Space.inside).padding(top = 8.dp, bottom = 16.dp), Arrangement.spacedBy(12.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconMark(R.drawable.ic_quran_fill)
+            Column(Modifier.weight(1f).padding(start = 16.dp), tight()) {
+                NameWithLock(title, isLock)
+                if (amount != null) Text(amount, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            if ((progress?.done ?: 0) > 0) Bar(progress?.fraction ?: 0f, height = 6.dp)
-            Button(onRead, Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = tight()) {
-                    Text(stringResource(R.string.today_read_now), textAlign = TextAlign.Center)
-                    if (place != null) Text(place, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
-                }
+        }
+        if ((progress?.done ?: 0) > 0) Bar(progress?.fraction ?: 0f, height = 6.dp)
+        Button(onRead, Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = tight()) {
+                Text(stringResource(R.string.today_read_now), textAlign = TextAlign.Center)
+                if (place != null) Text(place, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
             }
         }
     }

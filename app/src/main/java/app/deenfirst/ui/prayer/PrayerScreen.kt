@@ -39,6 +39,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.core.location.LocationManagerCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.deenfirst.DeenFirstApp
 import app.deenfirst.R
@@ -122,7 +124,9 @@ fun nextPrayer(now: Instant, zone: ZoneId, s: PrayerSettings): Pair<Prayer, Inst
 @Composable
 internal fun rememberNow(): Instant {
     var now by remember { mutableStateOf(Instant.now()) }
-    LaunchedEffect(Unit) { while (true) { delay(20_000); now = Instant.now() } }
+    // Prayer times are whole minutes, so the countdown changes with the clock. After the phone has slept it is read again at once.
+    LaunchedEffect(Unit) { while (true) { delay(60_000 - System.currentTimeMillis() % 60_000); now = Instant.now() } }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { now = Instant.now() }
     return now
 }
 

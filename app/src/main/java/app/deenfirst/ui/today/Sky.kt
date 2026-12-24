@@ -6,8 +6,10 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -38,6 +40,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -53,6 +56,7 @@ import app.deenfirst.R
 import app.deenfirst.data.PrayerChoices
 import app.deenfirst.domain.DayPart
 import app.deenfirst.domain.Prayer
+import app.deenfirst.domain.PrayerState
 import app.deenfirst.domain.PrayerTimes
 import app.deenfirst.ui.components.IconAction
 import app.deenfirst.ui.localDay
@@ -93,10 +97,10 @@ fun Sky(part: DayPart, date: LocalDate, hijri: String?, choices: PrayerChoices?,
     CompositionLocalProvider(LocalContentColor provides Color.White) {
         Column(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp))
-                .background(Brush.verticalGradient(listOf(top, horizon))).statusBarsPadding().padding(bottom = if (roomy) 18.dp else 10.dp),
+                .background(Brush.verticalGradient(listOf(top, horizon))).statusBarsPadding().padding(bottom = if (roomy) 14.dp else 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Row(Modifier.widthIn(max = Space.maxWidth).fillMaxWidth().padding(start = 24.dp, end = 8.dp, top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.widthIn(max = Space.maxWidth).fillMaxWidth().padding(start = Space.inside, end = 8.dp, top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f), tight()) {
                     Text(stringResource(R.string.greeting), style = MaterialTheme.typography.titleMedium)
                     Text(listOfNotNull(localDay(date), hijri).joinToString(", "), style = MaterialTheme.typography.bodySmall)
@@ -104,22 +108,27 @@ fun Sky(part: DayPart, date: LocalDate, hijri: String?, choices: PrayerChoices?,
                 IconAction(R.drawable.ic_settings, stringResource(R.string.settings), onSettings)
             }
             Column(
-                Modifier.widthIn(max = Space.maxWidth).fillMaxWidth().padding(horizontal = 12.dp).padding(top = if (roomy) 10.dp else 0.dp).clip(MaterialTheme.shapes.large)
-                    .clickable(role = Role.Button, onClick = onPrayer).padding(horizontal = 12.dp, vertical = 6.dp),
+                Modifier.widthIn(max = Space.maxWidth).fillMaxWidth().padding(horizontal = 8.dp).clip(MaterialTheme.shapes.large)
+                    .clickable(role = Role.Button, onClick = onPrayer).padding(horizontal = 12.dp, vertical = 4.dp),
                 verticalArrangement = tight(),
             ) {
                 if (next != null) {
-                    Text(stringResource(R.string.today_next_prayer), style = MaterialTheme.typography.bodyMedium)
+                    val minutes = (Duration.between(now, next.second).seconds + 59) / 60
+                    val hours = localNumber((minutes / 60).toInt())
+                    val rest = localNumber((minutes % 60).toInt())
+                    val left = when {
+                        minutes < 60 -> stringResource(R.string.prayer_in_minutes, rest)
+                        minutes % 60 == 0L -> stringResource(R.string.prayer_in_hours, hours)
+                        else -> stringResource(R.string.prayer_in, hours, rest)
+                    }
+                    Text(listOfNotNull(stringResource(R.string.today_next_prayer), choices?.placeName).joinToString(", "), style = MaterialTheme.typography.bodyMedium)
+                    // Name and time on one line, the time left under the time; with large letters they stand below each other.
                     FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, itemVerticalAlignment = Alignment.CenterVertically) {
                         Text(stringResource(nameOf(next.first)), Modifier.padding(end = 16.dp), style = MaterialTheme.typography.displaySmall)
-                        Text(localTime(next.second.atZone(zone).toLocalTime()), style = MaterialTheme.typography.headlineSmall)
-                    }
-                    val minutes = (Duration.between(now, next.second).seconds + 59) / 60
-                    val left = if (minutes >= 60) stringResource(R.string.prayer_in, localNumber((minutes / 60).toInt()), localNumber((minutes % 60).toInt()))
-                    else stringResource(R.string.prayer_in_minutes, localNumber(minutes.toInt()))
-                    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text(left, Modifier.padding(end = 16.dp), style = MaterialTheme.typography.titleMedium, color = Palette.Glow)
-                        choices?.placeName?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+                        Column(verticalArrangement = tight(), horizontalAlignment = Alignment.End) {
+                            Text(localTime(next.second.atZone(zone).toLocalTime()), style = MaterialTheme.typography.titleLarge)
+                            Text(left, style = MaterialTheme.typography.titleMedium, color = Palette.Glow)
+                        }
                     }
                     choices?.let { OtherClockNote(it, short = true) }
                 } else if (choices != null) {
@@ -127,16 +136,19 @@ fun Sky(part: DayPart, date: LocalDate, hijri: String?, choices: PrayerChoices?,
                     Text(stringResource(R.string.prayer_set_place), style = MaterialTheme.typography.bodyLarge, textDecoration = TextDecoration.Underline)
                 }
             }
-            if (roomy && next != null && times != null) DayWay(times, now, next.first, zone)
+            if (roomy && next != null && times != null) DayWay(times, now, zone, lerp(top, horizon, 0.7f))
         }
     }
 }
+
+/** Still readable on every sky; checked in ColorContrastTest. */
+internal const val PASSED_ALPHA = 0.85f
 
 private val PRAYERS = Prayer.entries - Prayer.SUNRISE
 
 /** The five prayers on the way of the sun, and where the day stands between them. */
 @Composable
-private fun DayWay(times: Map<Prayer, Instant>, now: Instant, next: Prayer, zone: ZoneId) {
+private fun DayWay(times: Map<Prayer, Instant>, now: Instant, zone: ZoneId, ground: Color) {
     val at = PRAYERS.map { times[it] ?: return }
     val place = DayPart.wayOf(now, at)
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
@@ -148,11 +160,20 @@ private fun DayWay(times: Map<Prayer, Instant>, now: Instant, next: Prayer, zone
 
     val names = PRAYERS.map { stringResource(nameOf(it)) }
     val clocks = at.map { it.atZone(zone).toLocalTime() }
-    val said = PRAYERS.indices.map { names[it] + " " + localTime(clocks[it]) }.joinToString(", ")
-    Column(Modifier.widthIn(max = Space.maxWidth).padding(horizontal = 16.dp).padding(top = 8.dp).clearAndSetSemantics { contentDescription = said }) {
-        Canvas(Modifier.fillMaxWidth().height(46.dp)) {
+    val states = remember(times, now) { PrayerState.of(now, times) }
+    val said = PRAYERS.indices.map { n ->
+        val state = when (states[PRAYERS[n]]) {
+            PrayerState.PASSED -> stringResource(R.string.prayer_passed)
+            PrayerState.NOW -> stringResource(R.string.prayer_now)
+            PrayerState.NEXT -> stringResource(R.string.prayer_next_state)
+            else -> null
+        }
+        listOfNotNull(names[n] + " " + localTime(clocks[n]), state).joinToString(", ")
+    }.joinToString("; ")
+    Column(Modifier.widthIn(max = Space.maxWidth).padding(horizontal = 16.dp).padding(top = 2.dp).clearAndSetSemantics { contentDescription = said }) {
+        Canvas(Modifier.fillMaxWidth().height(36.dp)) {
             val edge = size.width / PRAYERS.size / 2
-            val rise = size.height - 20.dp.toPx()
+            val rise = size.height - 18.dp.toPx()
             // From 0 (Fajr) to 1 (Isha), highest in the middle.
             fun spot(f: Float): Offset {
                 val x = edge + (size.width - 2 * edge) * f
@@ -163,21 +184,44 @@ private fun DayWay(times: Map<Prayer, Instant>, now: Instant, next: Prayer, zone
             }
             drawPath(way(0f, 1f), Color.White.copy(alpha = 0.28f), style = Stroke(1.5.dp.toPx(), cap = StrokeCap.Round))
             if (walked > 0f) drawPath(way(0f, walked), Palette.Glow, style = Stroke(2.dp.toPx(), cap = StrokeCap.Round))
-            PRAYERS.indices.forEach { n ->
-                val f = n / (PRAYERS.size - 1f)
-                drawCircle(if (f <= walked && !night || place >= 1f) Palette.Glow else Color.White, 3.dp.toPx(), spot(f))
+            // Filled: its time has come. A ring: still to come; the next one is lit.
+            PRAYERS.forEachIndexed { n, p ->
+                val at = spot(n / (PRAYERS.size - 1f))
+                when (states[p]) {
+                    PrayerState.PASSED, PrayerState.NOW -> drawCircle(Palette.Glow, 3.5.dp.toPx(), at)
+                    else -> {
+                        drawCircle(ground, 4.5.dp.toPx(), at)
+                        drawCircle(if (states[p] == PrayerState.NEXT) Palette.Glow else Color.White, 4.dp.toPx(), at, style = Stroke(1.75.dp.toPx()))
+                    }
+                }
             }
             if (!night) {
-                drawCircle(Palette.Glow.copy(alpha = 0.25f), 13.dp.toPx(), spot(walked))
-                drawCircle(Palette.Glow, 7.dp.toPx(), spot(walked))
+                drawCircle(Palette.Glow.copy(alpha = 0.25f), 11.dp.toPx(), spot(walked))
+                drawCircle(Palette.Glow, 6.dp.toPx(), spot(walked))
             }
         }
         Row(Modifier.fillMaxWidth()) {
             PRAYERS.forEachIndexed { n, p ->
-                Column(Modifier.weight(1f), tight(), horizontalAlignment = Alignment.CenterHorizontally) {
-                    val color = if (p == next) Palette.Glow else Color.White
-                    Text(names[n], style = MaterialTheme.typography.labelMedium, fontWeight = if (p == next) FontWeight.Bold else null, color = color, maxLines = 1)
-                    Text(shortTime(clocks[n]), style = MaterialTheme.typography.labelMedium, fontWeight = if (p == next) FontWeight.Bold else null, color = color, maxLines = 1)
+                val state = states[p]
+                // The next prayer stands in the light, as on the prayer page; the present time has a line around it; what has passed steps back.
+                val color = when (state) {
+                    PrayerState.NEXT -> Palette.Deep
+                    PrayerState.PASSED -> Color.White.copy(alpha = PASSED_ALPHA)
+                    else -> Color.White
+                }
+                val weight = if (state == PrayerState.NOW || state == PrayerState.NEXT) FontWeight.Bold else null
+                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                    Column(
+                        when (state) {
+                            PrayerState.NEXT -> Modifier.background(Palette.Glow, MaterialTheme.shapes.small)
+                            PrayerState.NOW -> Modifier.border(1.dp, Color.White, MaterialTheme.shapes.small)
+                            else -> Modifier
+                        }.padding(horizontal = 8.dp),
+                        tight(), Alignment.CenterHorizontally,
+                    ) {
+                        Text(names[n], style = MaterialTheme.typography.labelMedium, fontWeight = weight, color = color, maxLines = 1)
+                        Text(shortTime(clocks[n]), style = MaterialTheme.typography.labelMedium, fontWeight = weight, color = color, maxLines = 1)
+                    }
                 }
             }
         }

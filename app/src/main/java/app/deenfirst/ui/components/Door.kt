@@ -13,11 +13,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
@@ -64,9 +66,12 @@ fun Door(
             val gap = stroke * 2.6f
             val inner = doorPath(size, gap)
             onDrawBehind {
-                clipPath(inner) {
+                // The room behind the door is always there; the light is brightest where it arrives.
+                drawPath(inner, frame.copy(alpha = 0.08f))
+                if (level > 0f) clipPath(inner) {
                     val top = size.height - gap - (size.height - gap * 2.25f) * level
-                    drawRect(light, Offset(0f, top), Size(size.width, size.height - top))
+                    val fall = Brush.verticalGradient(listOf(lerp(light, Color.White, 0.55f), light), top, size.height - gap)
+                    drawRect(fall, Offset(0f, top), Size(size.width, size.height - top))
                 }
                 drawPath(outer, frame, style = Stroke(stroke, join = StrokeJoin.Round))
             }
