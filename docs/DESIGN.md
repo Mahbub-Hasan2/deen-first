@@ -19,7 +19,7 @@ The first screen answers two questions and nothing else: when is the next prayer
 
 ## Icon and opening
 
-The app icon is a door that stands open at night: two leaves with an eight-pointed star, golden light falling on the way in, and the moon. Most icons are one flat shape; this one is a place to enter. Gold is kept for this door and is used nowhere as a button.
+The app icon is a door that stands open at night: two plain leaves, golden light falling on the way in, and the moon. Nothing else belongs in it: no ornament, no outlines, no text. Gold is kept for this door and is used nowhere as a button.
 
 - Opening the app from its icon shows the same door on a dark wall; it opens and Today appears through it (`ui/components/Opening.kt`). It takes under a second, waits for nothing else, and does not come after a notification or the lock screen.
 - The sun or moon on Today rises once. A ring springs a little when its goal is reached. Nothing else moves by itself.
