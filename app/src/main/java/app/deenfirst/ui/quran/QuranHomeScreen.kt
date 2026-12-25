@@ -2,7 +2,11 @@
 package app.deenfirst.ui.quran
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -12,6 +16,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
@@ -20,9 +26,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -49,10 +54,11 @@ import app.deenfirst.ui.components.Tabs
 import app.deenfirst.ui.theme.Palette
 import app.deenfirst.ui.theme.Space
 import app.deenfirst.ui.theme.tight
+import kotlin.math.abs
 import kotlinx.coroutines.launch
 
 @Composable
-fun QuranHomeScreen(app: DeenFirstApp, onSearch: () -> Unit, onHistory: () -> Unit, onOpen: (Opening) -> Unit) {
+fun QuranHomeScreen(app: DeenFirstApp, onSearch: (Boolean) -> Unit, onHistory: () -> Unit, onOpen: (Opening) -> Unit) {
     val state = rememberQuran(app.quran)
     val settings by app.readerPrefs.settings.collectAsStateWithLifecycle(initialValue = null)
     val shelf by app.library.shelf.collectAsStateWithLifecycle(initialValue = null)
@@ -69,32 +75,41 @@ fun QuranHomeScreen(app: DeenFirstApp, onSearch: () -> Unit, onHistory: () -> Un
 @Composable
 private fun QuranHome(
     data: QuranData, settings: ReaderSettings, shelf: Shelf, opened: List<Opened>, khatm: Int, library: QuranLibrary,
-    onSearch: () -> Unit, onHistory: () -> Unit, onOpen: (Opening) -> Unit,
+    onSearch: (Boolean) -> Unit, onHistory: () -> Unit, onOpen: (Opening) -> Unit,
 ) {
-    var tab by rememberSaveable { mutableIntStateOf(0) }
+    val pager = rememberPagerState { 4 }
     val index = data.index
     val scope = rememberCoroutineScope()
     val plain = { i: Int -> onOpen(Opening(i)) }
+    // Beside each other it slides; further away it would only rush past pages nobody asked for.
+    fun go(to: Int) { scope.launch { if (abs(to - pager.currentPage) > 1) pager.scrollToPage(to) else pager.animateScrollToPage(to) } }
     Column(Modifier.fillMaxSize()) {
-        Tabs(listOf(R.string.quran_tab_mine, R.string.quran_tab_suras, R.string.quran_tab_juz, R.string.quran_tab_bookmarks), tab) { tab = it }
-        when (tab) {
-            0 -> LibraryTab(data, settings, shelf, opened, library, onOpen, onSearch, { tab = 3 }, onHistory) {
-                // It moves with the page, so that a low screen has room for the rest.
-                val last = settings.lastIndex.coerceAtMost(index.total - 1)
-                Column(Modifier.padding(top = 12.dp)) {
-                    ContinuePanel(index, last, khatm) { plain(if (last >= 0) last else 0) }
-                    shelf.sidePlace?.takeIf { it in 0 until index.total }?.let { i -> LastOpened(index, i) { onOpen(Opening(i, side = true)) } }
+        Tabs(listOf(R.string.quran_tab_mine, R.string.quran_tab_suras, R.string.quran_tab_juz, R.string.quran_tab_bookmarks), pager.targetPage, ::go)
+        HorizontalPager(pager, Modifier.weight(1f).fillMaxWidth(), verticalAlignment = Alignment.Top) { page ->
+            Box(Modifier.fillMaxSize(), Alignment.TopCenter) {
+                Box(Modifier.widthIn(max = 720.dp).fillMaxSize()) {
+                    when (page) {
+                        0 -> LibraryTab(data, settings, shelf, opened, library, onOpen, onSearch, { go(1) }, { go(3) }, onHistory) {
+                            // It moves with the page, so that a low screen has room for the rest.
+                            val last = settings.lastIndex.coerceAtMost(index.total - 1)
+                            Column(Modifier.padding(top = 16.dp)) {
+                                ContinuePanel(index, last, khatm) { plain(if (last >= 0) last else 0) }
+                                shelf.sidePlace?.takeIf { it in 0 until index.total }?.let { i -> LastOpened(index, i) { onOpen(Opening(i, side = true)) } }
+                            }
+                        }
+                        1 -> SuraList(index, shelf.favoriteSuras, { s -> scope.launch { library.toggleFavorite(s) } }, onSearch, plain)
+                        2 -> JuzList(data, plain)
+                        else -> FavoritesTab(data, settings, shelf, library, onOpen)
+                    }
                 }
             }
-            1 -> SuraList(index, shelf.favoriteSuras, { s -> scope.launch { library.toggleFavorite(s) } }, plain)
-            2 -> JuzList(data, plain)
-            else -> FavoritesTab(data, settings, shelf, library, onOpen)
         }
     }
 }
 
 @Composable
-internal fun SuraList(index: QuranIndex, favorites: List<Int> = emptyList(), onFavorite: ((Int) -> Unit)? = null, onOpen: (Int) -> Unit) = LazyColumn {
+internal fun SuraList(index: QuranIndex, favorites: List<Int> = emptyList(), onFavorite: ((Int) -> Unit)? = null, onSearch: ((Boolean) -> Unit)? = null, onOpen: (Int) -> Unit) = LazyColumn {
+    if (onSearch != null) item(key = "search") { Box(Modifier.padding(bottom = 8.dp)) { SearchEntry(onSearch) } }
     items(index.suras, key = { it.index }) { s ->
         val ar = isArabicUi()
         ListRow(
@@ -151,36 +166,42 @@ internal fun opening(data: QuranData, i: Int): String {
     return drawn(text.substring(0, end)) + " …"
 }
 
-/** Back to where the reading stopped, in one tap. */
+/** Back to where the reading stopped, in one tap. The bar shows the place in the sura; it does not say that all before it was read. */
 @Composable
 private fun ContinuePanel(index: QuranIndex, last: Int, khatm: Int, onOpen: () -> Unit) {
-    Surface(onClick = onOpen, Modifier.fillMaxWidth().padding(horizontal = Space.edge).padding(top = 4.dp, bottom = 12.dp), shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.primaryContainer) {
-        Row(Modifier.padding(horizontal = Space.inside, vertical = 18.dp), verticalAlignment = Alignment.CenterVertically) {
+    val source = remember { MutableInteractionSource() }
+    val type = MaterialTheme.typography
+    Surface(
+        onOpen, Modifier.fillMaxWidth().padding(horizontal = Space.edge).padding(bottom = 4.dp).pressed(source),
+        shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.primaryContainer, interactionSource = source,
+    ) {
+        if (last < 0) Row(Modifier.padding(horizontal = Space.inside, vertical = 20.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), tight()) {
-                if (last >= 0) {
-                    val sura = index.suraOf(last)
-                    Text(stringResource(R.string.quran_continue), style = MaterialTheme.typography.bodyMedium)
-                    Text(suraName(sura), style = MaterialTheme.typography.headlineSmall)
-                    Text(
-                        listOf(
-                            stringResource(R.string.quran_ayah_n, localNumber(index.ayaOf(last))),
-                            stringResource(R.string.quran_page_n, localNumber(index.pageOf(last))),
-                            stringResource(R.string.quran_juz_n, localNumber(index.juzOf(last))),
-                        ).joinToString(", "),
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                    if (khatm > 0) {
-                        Bar(khatm.toFloat() / index.total, Modifier.padding(top = 8.dp, bottom = 2.dp), 4.dp, track = LocalContentColor.current.copy(alpha = 0.2f), color = Palette.Mint)
-                        Text(stringResource(R.string.khatm_title) + ": " + stringResource(R.string.khatm_ayahs, localNumber(khatm), localNumber(index.total)), style = MaterialTheme.typography.bodySmall)
-                    }
-                } else {
-                    Text(stringResource(R.string.quran_start), style = MaterialTheme.typography.titleLarge)
-                    Text(stringResource(R.string.today_quran_first), Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodyMedium)
-                }
+                Text(stringResource(R.string.quran_start), style = type.headlineSmall)
+                Text(stringResource(R.string.today_quran_first), Modifier.padding(top = 6.dp), style = type.bodyMedium)
             }
-            // The name as the Mushaf writes it. In Arabic it already stands beside it.
-            if (last >= 0 && !isArabicUi()) Text(index.suraOf(last).name, Modifier.padding(start = 12.dp), fontFamily = QuranFont, fontSize = 38.sp, color = Palette.Mint, maxLines = 1)
-            else Icon(painterResource(R.drawable.ic_quran_fill), null, Modifier.padding(start = 12.dp).size(32.dp), tint = Palette.Mint)
+            Icon(painterResource(R.drawable.ic_quran_fill), null, Modifier.padding(start = 16.dp).size(36.dp), tint = Palette.Mint)
+        } else Column(Modifier.padding(horizontal = Space.inside, vertical = 20.dp)) {
+            val sura = index.suraOf(last)
+            val aya = index.ayaOf(last)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f), tight()) {
+                    Text(stringResource(R.string.quran_continue), style = type.bodyMedium)
+                    Text(suraName(sura), style = type.headlineMedium)
+                }
+                // The name as the Mushaf writes it. In Arabic it already stands beside it.
+                if (!isArabicUi()) Text(sura.name, Modifier.padding(start = 12.dp), fontFamily = QuranFont, fontSize = 36.sp, color = Palette.Mint, maxLines = 1)
+                else Icon(painterResource(R.drawable.ic_quran_fill), null, Modifier.padding(start = 12.dp).size(32.dp), tint = Palette.Mint)
+            }
+            Bar(aya.toFloat() / sura.ayas, Modifier.padding(top = 16.dp, bottom = 10.dp), 4.dp, track = LocalContentColor.current.copy(alpha = 0.2f), color = Palette.Mint)
+            FlowRow(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
+                Text(stringResource(R.string.quran_ayah_of, localNumber(aya), localNumber(sura.ayas)), Modifier.padding(end = 12.dp), style = type.labelLarge)
+                Text(stringResource(R.string.quran_page_n, localNumber(index.pageOf(last))) + ", " + stringResource(R.string.quran_juz_n, localNumber(index.juzOf(last))), style = type.bodyMedium)
+            }
+            if (khatm > 0) Text(
+                stringResource(R.string.khatm_title) + ": " + stringResource(R.string.khatm_ayahs, localNumber(khatm), localNumber(index.total)),
+                Modifier.padding(top = 4.dp), style = type.bodySmall,
+            )
         }
     }
 }

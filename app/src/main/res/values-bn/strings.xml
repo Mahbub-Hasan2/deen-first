@@ -603,14 +603,12 @@
     <string name="reminders_sound_text">Android-এর সেটিংসে, প্রতি ধরনের জন্য আলাদা</string>
 
     <string name="quran_tab_mine">আমার</string>
-    <string name="library_search">কুরআনে খুঁজুন</string>
-    <string name="library_search_hint">সূরা, ২:২৫৫, বা শব্দ</string>
-    <string name="library_search_help">সূরার নাম বা নম্বর, ২:২৫৫-এর মতো জায়গা, অথবা আরবি পাঠ ও অনুবাদের শব্দ দিয়ে খুঁজুন।</string>
+    <string name="library_search_hint">সূরা, আয়াত বা শব্দ খুঁজুন</string>
     <string name="library_search_none">কিছু পাওয়া যায়নি। অন্য বানান বা কম শব্দ দিয়ে দেখুন।</string>
     <string name="library_search_close">হুবহু পাওয়া যায়নি। এগুলোর ব্যঞ্জনবর্ণ একই।</string>
     <string name="library_search_count">পাওয়া আয়াত: %1$s</string>
     <string name="library_search_more">প্রথম %1$sটি দেখানো হচ্ছে। আরও শব্দ দিলে কমে আসবে।</string>
-    <string name="library_shortcuts">হাতের কাছে</string>
+    <string name="library_shortcuts">পরিচিত সূরা</string>
     <string name="library_edit">সাজান</string>
     <string name="library_add">যোগ করুন</string>
     <string name="library_choose_sura">সূরা বাছুন</string>
@@ -619,13 +617,10 @@
     <string name="library_remove">সরান</string>
     <string name="library_shortcuts_empty">যেসব সূরা প্রায়ই খোলেন, এখানে রাখুন।</string>
     <string name="library_daily">আমার প্রতিদিনের তিলাওয়াত</string>
-    <string name="library_daily_empty">আপনার নিজের সংগ্রহ: পুরো সূরা, একটি আয়াত বা সূরার অংশ। এতে কোনো লক্ষ্য বাঁধা নেই।</string>
+    <string name="library_daily_empty">যা প্রতিদিন পড়েন, তা হাতের কাছে থাকবে। কোনো লক্ষ্য বাঁধা নেই।</string>
     <string name="library_favorites">প্রিয়</string>
-    <string name="library_all_favorites">সব প্রিয়</string>
     <string name="library_favorite_suras">সূরা</string>
     <string name="library_favorite_ayahs">আয়াত</string>
-    <string name="library_no_favorite_suras">তালিকায় সূরার পাশের বুকমার্কে চাপ দিলে সেটি এখানে থাকবে।</string>
-    <string name="library_no_favorite_ayahs">পড়ার সময় আয়াতের পাশের বুকমার্কে চাপ দিলে সেটি এখানে থাকবে।</string>
     <string name="library_suggested">প্রস্তাবিত</string>
     <string name="library_hide_suggestions">প্রস্তাব লুকান</string>
     <string name="library_kursi">আয়াতুল কুরসি</string>
@@ -948,4 +943,27 @@
 
     <string name="focus_more">বাছাই করা অ্যাপের আগে লক্ষ্য</string>
     <string name="focus_goals_covered">সিরিয়াস খতমের পরিকল্পনা থাকলে দুটির মধ্যে বড় পরিমাণটি গণনা হয়।</string>
+
+    <string name="library_see_all">সব দেখুন</string>
+    <string name="library_daily_begin">সূরা বা আয়াত যোগ করুন</string>
+    <string name="library_favorites_none">এখনো কোনো প্রিয় নেই</string>
+    <string name="library_favorites_how">সূরা বা আয়াতের পাশের বুকমার্কে চাপ দিন।</string>
+    <string name="quran_ayah_of">আয়াত %1$s, মোট %2$s</string>
+    <string name="library_filter">কোথায় খুঁজবেন</string>
+    <string name="library_in_all">সব জায়গায়</string>
+    <string name="library_in_names">সূরার নাম</string>
+    <string name="library_in_arabic">আরবি পাঠ</string>
+    <string name="library_in_bengali">বাংলা অনুবাদ</string>
+    <string name="library_in_english">ইংরেজি অনুবাদ</string>
+    <string name="library_filter_sura">একটি সূরায়</string>
+    <string name="library_filter_all_suras">সব সূরা</string>
+    <string name="library_filter_done">হয়েছে</string>
+    <string name="library_search_everywhere">সব জায়গায় খুঁজুন</string>
+    <string name="library_search_try">যেভাবে খুঁজতে পারেন</string>
+    <string name="library_try_name">কাহফ</string>
+    <string name="library_try_name_what">নাম বা নম্বর দিয়ে সূরা</string>
+    <string name="library_try_place">বাকারা ২৫৫</string>
+    <string name="library_try_place_what">একটি আয়াত, ২:২৫৫ লিখলেও হয়</string>
+    <string name="library_try_word">ধৈর্য</string>
+    <string name="library_try_word_what">আরবি পাঠ ও অনুবাদের শব্দ</string>
 </resources>

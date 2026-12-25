@@ -52,7 +52,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -274,11 +276,15 @@ private fun PageAyahs(data: QuranData, settings: ReaderSettings, page: Int, onDi
 }
 
 @Composable
-internal fun Bookmark(on: Boolean, onClick: () -> Unit) = IconAction(
-    if (on) R.drawable.ic_bookmark else R.drawable.ic_bookmark_border,
-    stringResource(if (on) R.string.reader_bookmark_remove else R.string.reader_bookmark_add), onClick,
-    tint = if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-)
+internal fun Bookmark(on: Boolean, onClick: () -> Unit) {
+    val touch = LocalHapticFeedback.current
+    IconAction(
+        if (on) R.drawable.ic_bookmark else R.drawable.ic_bookmark_border,
+        stringResource(if (on) R.string.reader_bookmark_remove else R.string.reader_bookmark_add),
+        { touch.performHapticFeedback(if (on) HapticFeedbackType.ToggleOff else HapticFeedbackType.ToggleOn); onClick() },
+        tint = if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
 
 /** Ayah by ayah, with translations. */
 @Composable

@@ -87,3 +87,13 @@ Everything that code can do is done. The rest needs a person, a permission or a 
 | What is missing? | A comparison for Doha and Dhaka with the timetables of 2027. In Doha the ministry's Maghrib was 2 minutes later than the calculation on 25 December 2026; more days are needed to know whether that always holds |
 | Can code solve it? | No; photographs or a file of the timetable are enough |
 | Next step | Send a few days of each month; differences are then added to the tests |
+
+## 9. Quran search by topic
+
+| Question | Answer |
+|---|---|
+| What is missing? | A list that says which ayahs belong to a topic, such as patience or parents |
+| Can code solve it? | The search is ready to take one more kind of result. Until then it finds words in the Arabic text and the translations |
+| External source? Licence? | Yes: a list whose authors are named, with terms that allow its use in a free app |
+| Qualified scholar? | Yes, for the choice of the list |
+| Next step | Name a list, or a scholar who can recommend one |

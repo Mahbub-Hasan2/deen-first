@@ -604,14 +604,12 @@
     <string name="reminders_sound_text">تُضبط في أندرويد لكل نوع من التذكيرات</string>
 
     <string name="quran_tab_mine">قرآني</string>
-    <string name="library_search">البحث في القرآن</string>
-    <string name="library_search_hint">سورة أو ٢:٢٥٥ أو كلمات</string>
-    <string name="library_search_help">ابحث باسم السورة أو رقمها، أو بموضع مثل ٢:٢٥٥، أو بكلمات من النص العربي والترجمات.</string>
+    <string name="library_search_hint">ابحث عن سورة أو آية أو كلمة</string>
     <string name="library_search_none">لا نتائج. جرّب كتابة أخرى أو كلمات أقل.</string>
     <string name="library_search_close">لم يوجد مطابق تمامًا. هذه لها الحروف الأصلية نفسها.</string>
     <string name="library_search_count">الآيات الموجودة: %1$s</string>
     <string name="library_search_more">تظهر أول %1$s. أضف كلمات لتضييق البحث.</string>
-    <string name="library_shortcuts">في متناول اليد</string>
+    <string name="library_shortcuts">سور مألوفة</string>
     <string name="library_edit">تعديل</string>
     <string name="library_add">إضافة</string>
     <string name="library_choose_sura">اختر سورة</string>
@@ -620,13 +618,10 @@
     <string name="library_remove">إزالة</string>
     <string name="library_shortcuts_empty">ضع هنا السور التي تفتحها كثيرًا.</string>
     <string name="library_daily">تلاوتي اليومية</string>
-    <string name="library_daily_empty">مجموعتك الخاصة: سور كاملة أو آيات مفردة أو جزء من سورة. لا يحدد هدفًا.</string>
+    <string name="library_daily_empty">ما تتلوه كل يوم في متناول يدك، بلا هدف محدد.</string>
     <string name="library_favorites">المفضلة</string>
-    <string name="library_all_favorites">كل المفضلة</string>
     <string name="library_favorite_suras">السور</string>
     <string name="library_favorite_ayahs">الآيات</string>
-    <string name="library_no_favorite_suras">المس الإشارة بجانب السورة في القائمة لتبقى هنا.</string>
-    <string name="library_no_favorite_ayahs">المس الإشارة بجانب الآية أثناء القراءة لتبقى هنا.</string>
     <string name="library_suggested">مقترحة</string>
     <string name="library_hide_suggestions">إخفاء المقترحات</string>
     <string name="library_kursi">آية الكرسي</string>
@@ -949,4 +944,27 @@
 
     <string name="focus_more">الأهداف قبل التطبيقات المختارة</string>
     <string name="focus_goals_covered">مع خطة ختمة جادة، يُحتسب المقدار الأكبر من الاثنين.</string>
+
+    <string name="library_see_all">عرض الكل</string>
+    <string name="library_daily_begin">أضف سورة أو آيات</string>
+    <string name="library_favorites_none">لا مفضلة بعد</string>
+    <string name="library_favorites_how">المس الإشارة بجانب سورة أو آية.</string>
+    <string name="quran_ayah_of">الآية %1$s من %2$s</string>
+    <string name="library_filter">أين تبحث</string>
+    <string name="library_in_all">في كل مكان</string>
+    <string name="library_in_names">أسماء السور</string>
+    <string name="library_in_arabic">النص العربي</string>
+    <string name="library_in_bengali">الترجمة البنغالية</string>
+    <string name="library_in_english">الترجمة الإنجليزية</string>
+    <string name="library_filter_sura">في سورة واحدة</string>
+    <string name="library_filter_all_suras">كل السور</string>
+    <string name="library_filter_done">تم</string>
+    <string name="library_search_everywhere">ابحث في كل مكان</string>
+    <string name="library_search_try">جرّب مثلًا</string>
+    <string name="library_try_name">الكهف</string>
+    <string name="library_try_name_what">سورة باسمها أو رقمها</string>
+    <string name="library_try_place">البقرة ٢٥٥</string>
+    <string name="library_try_place_what">آية، ويمكن كتابتها ٢:٢٥٥</string>
+    <string name="library_try_word">الصبر</string>
+    <string name="library_try_word_what">كلمات من النص العربي والترجمات</string>
 </resources>

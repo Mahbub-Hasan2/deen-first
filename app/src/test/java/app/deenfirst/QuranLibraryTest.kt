@@ -6,6 +6,8 @@ import app.deenfirst.content.MushafLines
 import app.deenfirst.content.QuranData
 import app.deenfirst.content.QuranIndex
 import app.deenfirst.content.QuranSearch
+import app.deenfirst.content.SearchIn
+import app.deenfirst.content.SearchScope
 import app.deenfirst.content.TanzilParsers
 import app.deenfirst.content.Translation
 import app.deenfirst.domain.OpenClock
@@ -131,5 +133,56 @@ class QuranLibraryTest {
         assertTrue(text.startsWith(data.arabic[p.first] + "\n" + data.arabic[p.last]))
         assertTrue(data.translations.getValue(Translation.EN_SAHIH)[p.last] in text)
         assertTrue(text.endsWith("SOURCE\nBY"))
+    }
+
+    @Test fun aNameWithANumberIsAPlace() {
+        listOf("Al-Kahf 10", "surah kahf 10", "الكهف ١٠", "سورة الكهف ١٠").forEach { assertEquals(it, listOf(18 to 10), places(it)) }
+        assertTrue(suras("surah kahf").contains(18))
+        assertTrue(suras("سورة الكهف").contains(18))
+        // No such ayah: then it is not a place, and nothing is made up.
+        assertEquals(emptyList<Pair<Int, Int>>(), places("Al-Kahf 111"))
+    }
+
+    @Test fun bengaliLettersAreFoundHoweverTheKeyboardWritesThem() {
+        val one = "আয়াত"
+        val two = "আয়াত"
+        val found = places(one)
+        assertTrue(found.size > 100)
+        assertEquals(found, places(two))
+        val text = data.translations.getValue(Translation.BN_BENGALI)[search.find(two).ayahs.first().index]
+        QuranSearch.marks(text, two).let { m -> assertTrue(m.isNotEmpty()); m.forEach { r -> assertTrue(QuranSearch.plain(one) in QuranSearch.plain(text.substring(r))) } }
+    }
+
+    @Test fun wordsAreFoundInAnyOrderAfterThePhrase() {
+        val phrase = places("seek help through patience")
+        assertTrue(phrase.first() in listOf(2 to 45, 2 to 153))
+        assertTrue((2 to 153) in places("patience help seek"))
+        val both = search.find("patience prayer").ayahs.map { data.translations.getValue(it.translation!!)[it.index].lowercase() }
+        assertTrue(both.isNotEmpty() && both.all { "patience" in it && "prayer" in it })
+        assertTrue((2 to 153) in places("الصلاة الصبر") || (2 to 153) in places("الصبر الصلوة"))
+    }
+
+    @Test fun aLimitedSearchStaysWithinItsLimits() {
+        fun ayahs(q: String, scope: SearchScope) = search.find(q, scope).ayahs
+        assertTrue(ayahs("patience", SearchScope(SearchIn.SURAS)).isEmpty())
+        assertTrue(ayahs("patience", SearchScope(SearchIn.BENGALI)).isEmpty())
+        assertTrue(ayahs("patience", SearchScope(SearchIn.ENGLISH)).all { it.translation == Translation.EN_SAHIH })
+        assertTrue(ayahs("الله", SearchScope(SearchIn.ENGLISH)).isEmpty())
+        val inBaqara = ayahs("patience", SearchScope(sura = 2))
+        assertTrue(inBaqara.isNotEmpty() && inBaqara.all { index.suraOf(it.index).index == 2 })
+        assertEquals(listOf(at(2, 255)), ayahs("255", SearchScope(sura = 2)).map { it.index })
+        assertTrue(ayahs("287", SearchScope(sura = 2)).isEmpty())
+        assertTrue(search.find("kahf", SearchScope(SearchIn.SURAS)).suras.isNotEmpty())
+        assertTrue(search.find("kahf", SearchScope(SearchIn.ARABIC)).suras.isEmpty())
+    }
+
+    @Test fun marksStandOnTheWordsAndNowhereElse() {
+        assertEquals(listOf(0..4, 10..14), QuranSearch.marks("Mercy and mercy", "mercy"))
+        assertEquals(listOf(0..1, 4..5), QuranSearch.marks("ab, cd", "cd ab"))
+        assertEquals(emptyList<IntRange>(), QuranSearch.marks("a (b)", "("))
+        assertEquals(listOf(2..4), QuranSearch.marks("a (b)", "(b)"))
+        // A whole word, so that joined letters stay joined.
+        assertEquals(listOf(0..7), QuranSearch.marks("ধৈর্য্যর সাথে", "ধৈর্য"))
+        assertEquals(listOf(4..11), QuranSearch.marks("the merciful", "merc"))
     }
 }
