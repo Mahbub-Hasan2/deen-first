@@ -34,7 +34,7 @@ Bundled Quran content. **Never edit these files by hand.** Each file is stored e
 
 `assets/updates/v1.json` comes with the app **and** is the file that installed apps read about once a day from the `main` branch. A change on `main` reaches every user, so:
 
-- Enter a month only after a named authority announced it. No forecasts and no calculated dates. `month` is `year-month` of the Hijri calendar, `first` its first day.
+- Enter a month only after a named authority announced it and two independent reports agree on the day. No forecasts and no calculated dates. `month` is `year-month` of the Hijri calendar, `first` its first day.
 - `source` is shown to the user. `url` is where it was read, `checked` the day. Raise `updated` with every change; the app ignores an older file.
 - `times` holds published differences from the calculation, in minutes for each prayer, with the first and last day they were compared for: `{"country", "method", "from", "to", "minutes": {"MAGHRIB": 2}, "source", "url", "checked"}`. Not from a single day.
 - The app leaves out a month more than 2 days from the calculated one, and more than 10 minutes for a prayer.
