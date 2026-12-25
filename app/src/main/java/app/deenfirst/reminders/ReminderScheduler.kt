@@ -20,11 +20,13 @@ import app.deenfirst.R
 import app.deenfirst.data.GoalRepository
 import app.deenfirst.data.db.AmalEntity
 import app.deenfirst.domain.Day
+import app.deenfirst.domain.NextReminder
 import app.deenfirst.domain.Prayer
 import app.deenfirst.domain.PrayerTimes
 import app.deenfirst.domain.ReminderKind
 import app.deenfirst.domain.Reminders
 import app.deenfirst.domain.prayersAround
+import app.deenfirst.domain.runningPrayer
 import app.deenfirst.ui.clock
 import app.deenfirst.ui.prayer.nameOf
 import java.time.Instant
@@ -42,10 +44,8 @@ class ReminderScheduler(private val app: DeenFirstApp) {
     fun canBeExact(): Boolean = Build.VERSION.SDK_INT < 31 || alarms.canScheduleExactAlarms()
 
     suspend fun reschedule() {
-        val settings = app.reminderPrefs.settings.first()
         val place = app.prayerPrefs.choices.first().toSettings()
-        val own = app.goals.activeAmal.first().mapNotNull { a -> a.reminderMinute?.let { a.id to it } }.toMap()
-        val next = Reminders.next(ZonedDateTime.now(), settings, own) { date -> place?.let { PrayerTimes.on(date, it) } }
+        val next = Reminders.next(ZonedDateTime.now(), app.reminderPrefs.settings.first(), ownTimes()) { date -> place?.let { PrayerTimes.on(date, it) } }
         // The same alarm also applies a rule change whose waiting time is over.
         val change = app.rules.pending.first().minOfOrNull { it.at }
         alarms.cancel(pending(null))
@@ -65,6 +65,22 @@ class ReminderScheduler(private val app: DeenFirstApp) {
         } catch (_: SecurityException) { // the permission was withdrawn just now
             alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, intent)
         }
+    }
+
+    /** The minute of the day of every Amal with its own reminder. */
+    private suspend fun ownTimes(): Map<Long, Int> = app.goals.activeAmal.first().mapNotNull { a -> a.reminderMinute?.let { a.id to it } }.toMap()
+
+    /** Shows [due] and whatever else became due while Android held the alarm back, as far as it is still useful. */
+    suspend fun showDue(due: NextReminder, now: ZonedDateTime = ZonedDateTime.now()) {
+        val choices = app.prayerPrefs.choices.first()
+        val place = choices.toSettings()
+        val from = maxOf(due.at, now.minus(Reminders.LATEST).toInstant()).atZone(now.zone)
+        val missed = Reminders.missed(from, now, app.reminderPrefs.settings.first(), ownTimes()) { date -> place?.let { PrayerTimes.on(date, it) } }
+        val running = place?.let { runningPrayer(now.toInstant(), choices.zone, it) }
+        val useful = (listOf(due) + missed).mapNotNull { Reminders.useful(it, now, running) }
+        val soon = useful.flatMap { it.soon }.distinct()
+        if (soon.isNotEmpty()) showSoon(soon)
+        show(useful.flatMap { it.kinds }.distinct(), useful.flatMap { it.amal }.distinct())
     }
 
     private fun pending(extras: Intent?): PendingIntent {
@@ -169,8 +185,6 @@ class ReminderScheduler(private val app: DeenFirstApp) {
         const val EXTRA_KINDS = "kinds"
         const val EXTRA_AMAL = "amal"
         const val EXTRA_SOON = "soon"
-        /** After a long power-off or sleep an old reminder is skipped instead of coming hours late. */
-        const val LATE_MILLIS = 30 * 60_000L
     }
 }
 
@@ -182,14 +196,11 @@ class ReminderReceiver : BroadcastReceiver() {
         CoroutineScope(Dispatchers.Default).launch {
             try {
                 if (intent.action == ReminderScheduler.ACTION_REMIND) {
-                    val late = System.currentTimeMillis() - intent.getLongExtra(ReminderScheduler.EXTRA_AT, 0)
                     val kinds = intent.getStringArrayExtra(ReminderScheduler.EXTRA_KINDS).orEmpty()
                         .mapNotNull { n -> ReminderKind.entries.find { it.name == n } }
-                    if (late <= ReminderScheduler.LATE_MILLIS) {
-                        val soon = intent.getStringArrayExtra(ReminderScheduler.EXTRA_SOON).orEmpty().mapNotNull { n -> Prayer.entries.find { it.name == n } }
-                        if (soon.isNotEmpty()) app.reminders.showSoon(soon)
-                        app.reminders.show(kinds, intent.getLongArrayExtra(ReminderScheduler.EXTRA_AMAL)?.toList().orEmpty())
-                    }
+                    val soon = intent.getStringArrayExtra(ReminderScheduler.EXTRA_SOON).orEmpty().mapNotNull { n -> Prayer.entries.find { it.name == n } }
+                    val at = Instant.ofEpochMilli(intent.getLongExtra(ReminderScheduler.EXTRA_AT, 0))
+                    app.reminders.showDue(NextReminder(at, kinds, intent.getLongArrayExtra(ReminderScheduler.EXTRA_AMAL)?.toList().orEmpty(), soon))
                 }
                 app.rules.applyDue()
                 app.dataReplaced()

@@ -9,7 +9,6 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
-import androidx.datastore.preferences.preferencesDataStore
 import androidx.room.withTransaction
 import app.deenfirst.data.db.AmalEntity
 import app.deenfirst.data.db.AmalKind
@@ -33,7 +32,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 
-internal val Context.goalStore: DataStore<Preferences> by preferencesDataStore(name = "goals")
+internal val Context.goalStore: DataStore<Preferences> by settingsFile("goals")
 
 /** Daily Quran goal, Amal and reading log. Everything stays on the device. */
 class GoalRepository(private val context: Context, private val db: UserDatabase) {
@@ -92,8 +91,8 @@ class GoalRepository(private val context: Context, private val db: UserDatabase)
 
     suspend fun unpause(goalId: Long, from: String = Day.key()) = db.amal().unpause(goalId, from)
 
-    /** Add (or remove, with a negative delta) to today's count. Never goes below zero. */
-    suspend fun addToAmal(amal: AmalEntity, delta: Int, day: String = Day.key()) {
+    /** Add (or remove, with a negative delta) to today's count. Never goes below zero. Fast taps overlap, so each reads and writes in one step. */
+    suspend fun addToAmal(amal: AmalEntity, delta: Int, day: String = Day.key()) = db.withTransaction {
         val cur = db.amal().countFor(amal.id, day) ?: 0
         val max = if (amal.kind == AmalKind.CHECK) 1 else Int.MAX_VALUE
         db.amal().upsertLog(AmalLogEntity(amal.id, day, (cur + delta).coerceIn(0, max)))

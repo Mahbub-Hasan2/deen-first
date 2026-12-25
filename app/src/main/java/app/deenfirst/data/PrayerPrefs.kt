@@ -9,7 +9,6 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
-import androidx.datastore.preferences.preferencesDataStore
 import app.deenfirst.domain.AsrRule
 import app.deenfirst.domain.CalculationMethod
 import app.deenfirst.domain.Prayer
@@ -20,7 +19,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
-internal val Context.prayerStore: DataStore<Preferences> by preferencesDataStore(name = "prayer")
+internal val Context.prayerStore: DataStore<Preferences> by settingsFile("prayer")
 
 /** Place and calculation choices for prayer times. Null place until the user gives one. */
 data class PrayerChoices(

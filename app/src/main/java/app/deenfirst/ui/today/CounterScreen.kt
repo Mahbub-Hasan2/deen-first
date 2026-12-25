@@ -43,8 +43,9 @@ fun AmalCounter(app: DeenFirstApp, id: Long, onBack: () -> Unit) {
     val scope = rememberCoroutineScope()
     val amal by app.goals.activeAmal.collectAsStateWithLifecycle(emptyList())
     val logs by remember(day) { app.goals.amalLogs(day) }.collectAsStateWithLifecycle(emptyMap())
-    val a = amal.find { it.id == id } ?: return
-    Counter(app, a.name, logs[id] ?: 0, a.dailyTarget, onBack) { scope.launch { app.goals.addToAmal(a, it, day) } }
+    val a = amal.find { it.id == id }
+    if (a != null) Counter(app, a.name, logs[id] ?: 0, a.dailyTarget, onBack) { scope.launch { app.goals.addToAmal(a, it, day) } }
+    else OnlyBack(onBack)
 }
 
 @Composable
@@ -55,8 +56,12 @@ fun MakeUpCounter(app: DeenFirstApp, id: Long, onBack: () -> Unit) {
     val m = all.find { it.id == id }
     // An older commitment leaves the list once it is done.
     if (m != null) Counter(app, m.name, m.done, m.target, onBack) { scope.launch { app.lockLog.addToMakeUp(id, it) } }
-    else Box(Modifier.fillMaxSize().safeDrawingPadding().padding(4.dp)) { BackButton(onBack) }
+    else OnlyBack(onBack)
 }
+
+/** While the counter is being read, and when what it counted is gone. */
+@Composable
+private fun OnlyBack(onBack: () -> Unit) = Box(Modifier.fillMaxSize().safeDrawingPadding().padding(4.dp)) { BackButton(onBack) }
 
 /** The whole middle of the screen counts, so that it works without looking. */
 @Composable

@@ -10,7 +10,6 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
-import androidx.datastore.preferences.preferencesDataStore
 import app.deenfirst.domain.FocusTime
 import app.deenfirst.domain.LockMode
 import app.deenfirst.domain.LockRules
@@ -22,7 +21,7 @@ import kotlinx.coroutines.flow.map
 import org.json.JSONArray
 import org.json.JSONObject
 
-internal val Context.lockStore: DataStore<Preferences> by preferencesDataStore(name = "lock")
+internal val Context.lockStore: DataStore<Preferences> by settingsFile("lock")
 
 /** A change the user asked for that takes effect later (C40). */
 data class PendingChange(val change: Change, val at: Long)
