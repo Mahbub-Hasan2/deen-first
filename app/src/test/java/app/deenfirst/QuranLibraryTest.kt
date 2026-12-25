@@ -1,0 +1,135 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package app.deenfirst
+
+import app.deenfirst.content.ContentChecksums
+import app.deenfirst.content.MushafLines
+import app.deenfirst.content.QuranData
+import app.deenfirst.content.QuranIndex
+import app.deenfirst.content.QuranSearch
+import app.deenfirst.content.TanzilParsers
+import app.deenfirst.content.Translation
+import app.deenfirst.domain.OpenClock
+import app.deenfirst.domain.OpenHistory
+import app.deenfirst.domain.Opened
+import app.deenfirst.domain.Passage
+import app.deenfirst.domain.SuraList
+import app.deenfirst.domain.moved
+import app.deenfirst.ui.quran.copyText
+import app.deenfirst.ui.quran.favoritePassages
+import app.deenfirst.ui.quran.rangeOf
+import app.deenfirst.ui.quran.suggestedPassages
+import java.io.File
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** Rules of the personal shelf, against the bundled Quran itself. */
+class QuranLibraryTest {
+    private companion object {
+        fun lines(asset: String) = File("../content/assets/$asset").readLines().asSequence()
+        val data: QuranData by lazy {
+            fun ayahs(a: String) = TanzilParsers.parseAyahLines(lines(a)).map { it.text }.toTypedArray()
+            QuranData(
+                QuranIndex(TanzilParsers.parseMetadata(File("../content/assets/${ContentChecksums.METADATA}").readText())),
+                ayahs(ContentChecksums.QURAN_TEXT), Translation.entries.associateWith { ayahs(it.asset) }, MushafLines.parse(lines(MushafLines.ASSET)),
+            )
+        }
+        val search by lazy { QuranSearch(data) }
+    }
+
+    private val index get() = data.index
+    private fun at(sura: Int, aya: Int) = index.globalIndex(sura, aya)
+    private fun suras(q: String) = search.find(q).suras.map { it.index }
+    private fun places(q: String) = search.find(q).ayahs.map { index.suraOf(it.index).index to index.ayaOf(it.index) }
+
+    @Test fun suggestionsAreTheSurasAndAyahsTheyClaimToBe() {
+        assertEquals(
+            listOf("Al-Faatiha", "Al-Ikhlaas", "Al-Falaq", "An-Naas", "Al-Kahf", "Al-Mulk", "Ar-Rahmaan", "Yaseen"),
+            SuraList.SUGGESTED.map { index.suras[it - 1].transliteratedName },
+        )
+        assertEquals(
+            listOf("2:255-255", "2:285-286", "59:22-24"),
+            suggestedPassages(index).map { "${index.suraOf(it.first).index}:${index.ayaOf(it.first)}-${index.ayaOf(it.last)}" },
+        )
+        assertTrue(data.translations.getValue(Translation.EN_SAHIH)[suggestedPassages(index)[0].first].contains("Kursi"))
+    }
+
+    @Test fun neighbouringAyahsAreOnePassageButNeverAcrossSuras() {
+        val marks = setOf(at(2, 286), at(2, 285), at(3, 1), at(2, 255))
+        assertEquals(listOf(Passage(at(2, 255), at(2, 255)), Passage(at(2, 285), at(2, 286)), Passage(at(3, 1), at(3, 1))), favoritePassages(index, marks))
+    }
+
+    @Test fun savedListsSurviveAndDamagedPartsAreSkipped() {
+        val list = listOf(Passage(0, 6), Passage(261, 261))
+        assertEquals(list, Passage.decode(Passage.encode(list)))
+        assertEquals(list, Passage.decode("0-6,x,9-3,6235-6236,-1-2,261-261,0-6,"))
+        assertEquals(emptyList<Passage>(), Passage.decode(""))
+        assertEquals(listOf(36, 1), SuraList.decode("36,0,115,1,36,a"))
+    }
+
+    @Test fun itemsMoveWithinTheList() {
+        assertEquals(listOf(2, 1, 3), listOf(1, 2, 3).moved(0, 1))
+        assertEquals(listOf(1, 2, 3), listOf(1, 2, 3).moved(0, -1))
+        assertEquals(listOf(1, 3, 2), listOf(1, 2, 3).moved(2, -1))
+    }
+
+    @Test fun aRangeMustLieInItsSura() {
+        val mulk = index.suras[66]
+        assertEquals(Passage(at(67, 1), at(67, 30)), rangeOf(mulk, "1", "30"))
+        assertEquals(1, rangeOf(mulk, "5", "5")!!.size)
+        listOf("0" to "3", "4" to "3", "1" to "31", "" to "3").forEach { (a, b) -> assertNull(rangeOf(mulk, a, b)) }
+    }
+
+    @Test fun aSuraCountsAsOpenedOnceAndOnlyAfterAWhile() {
+        val clock = OpenClock()
+        assertFalse((1 until OpenHistory.SECONDS).any { clock.second(36) })
+        assertFalse("another sura has its own time", clock.second(37))
+        assertTrue(clock.second(36))
+        assertFalse((1..100).any { clock.second(36) })
+    }
+
+    @Test fun oftenAndRecentAreDifferentQuestions() {
+        val all = listOf(Opened(10, 18), Opened(20, 18), Opened(30, 67), Opened(40, 2, 261), Opened(50, 36), Opened(60, 36), Opened(70, 36))
+        val suras = OpenHistory.suras(all)
+        assertEquals(listOf(36, 67, 18), suras.recent.map { it.first })
+        assertEquals("once is not often", listOf(36 to 3, 18 to 2), suras.often)
+        assertEquals(listOf(261 to 40L), OpenHistory.ayahs(all).recent)
+    }
+
+    @Test fun searchFindsSurasByEveryNameAndNumber() {
+        listOf("yasin", "Ya-Sin", "Yaseen", "ya sin", "يس", "36", "৩৬", "٣٦").forEach { assertTrue(it, 36 in suras(it)) }
+        assertTrue(67 in suras("mulk") && 18 in suras("The Cave") && 55 in suras("rahman") && 112 in suras("ikhlas") && 1 in suras("fatihah"))
+        assertTrue(1 in suras("الفاتحة"))
+        assertEquals(listOf(36), search.suras("36").map { it.index })
+    }
+
+    @Test fun searchOpensPlacesInAnyDigits() {
+        listOf("2:255", "২:২৫৫", "٢:٢٥٥", "2 255").forEach { assertEquals(it, listOf(2 to 255), places(it)) }
+        listOf("2:287", "115", "0", "1:0", "99999999999", "2:255:1").forEach { assertTrue(it, search.find(it).run { suras.isEmpty() && ayahs.isEmpty() }) }
+    }
+
+    @Test fun searchFindsArabicWithoutVowelSignsAndInTodaysSpelling() {
+        assertTrue(2 to 255 in places("الحي القيوم"))
+        assertTrue(1 to 2 in places("الحمد لله رب العالمين"))
+        assertTrue(2 to 43 in places("الصلاة"))
+        assertTrue(1 to 1 in places("بسم الله الرحمن الرحيم"))
+    }
+
+    @Test fun searchFindsWordsOfTheTranslations() {
+        assertTrue(2 to 255 in places("neither drowsiness"))
+        val word = data.translations.getValue(Translation.BN_BENGALI)[at(112, 1)].split(' ').take(3).joinToString(" ")
+        assertTrue(112 to 1 in places(word))
+        listOf("", " ", "a", "zzzzqq", "ا", "ءء").forEach { assertTrue(it, places(it).isEmpty()) }
+    }
+
+    /** What is copied is the bundled text, letter for letter, with its source. */
+    @Test fun copyingNeverChangesTheText() {
+        val p = Passage(at(2, 285), at(2, 286))
+        val text = copyText(data, p, listOf(Translation.EN_SAHIH), "SOURCE", "BY")
+        assertTrue(text.startsWith(data.arabic[p.first] + "\n" + data.arabic[p.last]))
+        assertTrue(data.translations.getValue(Translation.EN_SAHIH)[p.last] in text)
+        assertTrue(text.endsWith("SOURCE\nBY"))
+    }
+}

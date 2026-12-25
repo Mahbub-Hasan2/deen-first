@@ -14,69 +14,95 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.deenfirst.DeenFirstApp
 import app.deenfirst.R
 import app.deenfirst.content.QuranData
 import app.deenfirst.content.QuranIndex
-import app.deenfirst.content.QuranRepository
 import app.deenfirst.content.drawn
 import app.deenfirst.content.splitBasmala
-import app.deenfirst.data.ReaderPrefs
+import app.deenfirst.data.QuranLibrary
 import app.deenfirst.data.ReaderSettings
+import app.deenfirst.data.Shelf
+import app.deenfirst.domain.Opened
+import app.deenfirst.ui.components.Bar
 import app.deenfirst.ui.components.EmptyState
 import app.deenfirst.ui.components.Tabs
 import app.deenfirst.ui.theme.Palette
 import app.deenfirst.ui.theme.Space
 import app.deenfirst.ui.theme.tight
+import kotlinx.coroutines.launch
 
 @Composable
-fun QuranHomeScreen(repo: QuranRepository, prefs: ReaderPrefs, onOpen: (Int) -> Unit) {
-    val state = rememberQuran(repo)
-    val settings by prefs.settings.collectAsStateWithLifecycle(initialValue = ReaderSettings())
-    WithQuran(state) { data -> QuranHome(data, settings, onOpen) }
+fun QuranHomeScreen(app: DeenFirstApp, onSearch: () -> Unit, onHistory: () -> Unit, onOpen: (Opening) -> Unit) {
+    val state = rememberQuran(app.quran)
+    val settings by app.readerPrefs.settings.collectAsStateWithLifecycle(initialValue = null)
+    val shelf by app.library.shelf.collectAsStateWithLifecycle(initialValue = null)
+    val opened by app.library.history.collectAsStateWithLifecycle(initialValue = emptyList())
+    val khatm by app.goals.khatm.collectAsStateWithLifecycle(initialValue = null)
+    WithQuran(state) { data ->
+        // Wait for the user's own shelf, rather than showing the suggestions for a moment.
+        val s = settings
+        val own = shelf
+        if (s != null && own != null) QuranHome(data, s, own, opened, khatm?.takeIf { it.completedDay == null }?.ayahs?.size ?: 0, app.library, onSearch, onHistory, onOpen)
+    }
 }
 
 @Composable
-private fun QuranHome(data: QuranData, settings: ReaderSettings, onOpen: (Int) -> Unit) {
+private fun QuranHome(
+    data: QuranData, settings: ReaderSettings, shelf: Shelf, opened: List<Opened>, khatm: Int, library: QuranLibrary,
+    onSearch: () -> Unit, onHistory: () -> Unit, onOpen: (Opening) -> Unit,
+) {
     var tab by rememberSaveable { mutableIntStateOf(0) }
     val index = data.index
+    val scope = rememberCoroutineScope()
+    val plain = { i: Int -> onOpen(Opening(i)) }
     Column(Modifier.fillMaxSize()) {
-        val last = settings.lastIndex
-        ContinuePanel(index, last) { onOpen(if (last >= 0) last else 0) }
-        Tabs(listOf(R.string.quran_tab_suras, R.string.quran_tab_juz, R.string.quran_tab_bookmarks), tab) { tab = it }
+        Tabs(listOf(R.string.quran_tab_mine, R.string.quran_tab_suras, R.string.quran_tab_juz, R.string.quran_tab_bookmarks), tab) { tab = it }
         when (tab) {
-            0 -> SuraList(index, onOpen)
-            1 -> JuzList(data, onOpen)
-            else -> BookmarkList(data, settings.bookmarks, onOpen)
+            0 -> LibraryTab(data, settings, shelf, opened, library, onOpen, onSearch, { tab = 3 }, onHistory) {
+                // It moves with the page, so that a low screen has room for the rest.
+                val last = settings.lastIndex.coerceAtMost(index.total - 1)
+                Column(Modifier.padding(top = 12.dp)) {
+                    ContinuePanel(index, last, khatm) { plain(if (last >= 0) last else 0) }
+                    shelf.sidePlace?.takeIf { it in 0 until index.total }?.let { i -> LastOpened(index, i) { onOpen(Opening(i, side = true)) } }
+                }
+            }
+            1 -> SuraList(index, shelf.favoriteSuras, { s -> scope.launch { library.toggleFavorite(s) } }, plain)
+            2 -> JuzList(data, plain)
+            else -> FavoritesTab(data, settings, shelf, library, onOpen)
         }
     }
 }
 
 @Composable
-internal fun SuraList(index: QuranIndex, onOpen: (Int) -> Unit) = LazyColumn {
+internal fun SuraList(index: QuranIndex, favorites: List<Int> = emptyList(), onFavorite: ((Int) -> Unit)? = null, onOpen: (Int) -> Unit) = LazyColumn {
     items(index.suras, key = { it.index }) { s ->
         val ar = isArabicUi()
         ListRow(
             number = localNumber(s.index),
-            title = if (ar) s.name else s.transliteratedName,
-            subtitle = (if (ar) "" else s.englishName + ", ") + stringResource(R.string.quran_sura_ayahs, localNumber(s.ayas)) +
-                ", " + stringResource(if (s.type == "Meccan") R.string.quran_meccan else R.string.quran_medinan),
+            title = suraName(s),
+            subtitle = suraDetails(s),
             arabic = if (ar) "" else s.name,
+            trailing = if (onFavorite == null) null else ({ Bookmark(s.index in favorites) { onFavorite(s.index) } }),
             onClick = { onOpen(s.start) },
         )
     }
@@ -119,7 +145,7 @@ private fun place(index: QuranIndex, i: Int): String {
 }
 
 /** The first words of an ayah, never cut inside a word. */
-private fun opening(data: QuranData, i: Int): String {
+internal fun opening(data: QuranData, i: Int): String {
     val text = splitBasmala(data.index.suraOf(i).index, data.index.ayaOf(i), data.arabic[i]).second
     val end = text.indexOf(' ', 16).takeIf { it >= 0 } ?: return drawn(text)
     return drawn(text.substring(0, end)) + " …"
@@ -127,7 +153,7 @@ private fun opening(data: QuranData, i: Int): String {
 
 /** Back to where the reading stopped, in one tap. */
 @Composable
-private fun ContinuePanel(index: QuranIndex, last: Int, onOpen: () -> Unit) {
+private fun ContinuePanel(index: QuranIndex, last: Int, khatm: Int, onOpen: () -> Unit) {
     Surface(onClick = onOpen, Modifier.fillMaxWidth().padding(horizontal = Space.edge).padding(top = 4.dp, bottom = 12.dp), shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.primaryContainer) {
         Row(Modifier.padding(horizontal = Space.inside, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), tight()) {
@@ -143,6 +169,10 @@ private fun ContinuePanel(index: QuranIndex, last: Int, onOpen: () -> Unit) {
                         ).joinToString(", "),
                         style = MaterialTheme.typography.bodyMedium,
                     )
+                    if (khatm > 0) {
+                        Bar(khatm.toFloat() / index.total, Modifier.padding(top = 8.dp, bottom = 2.dp), 4.dp, track = LocalContentColor.current.copy(alpha = 0.2f), color = Palette.Mint)
+                        Text(stringResource(R.string.khatm_title) + ": " + stringResource(R.string.khatm_ayahs, localNumber(khatm), localNumber(index.total)), style = MaterialTheme.typography.bodySmall)
+                    }
                 } else Text(stringResource(R.string.quran_start), style = MaterialTheme.typography.titleLarge)
             }
             Icon(painterResource(R.drawable.ic_quran_fill), null, Modifier.padding(start = 12.dp).size(32.dp), tint = Palette.Mint)
@@ -150,10 +180,22 @@ private fun ContinuePanel(index: QuranIndex, last: Int, onOpen: () -> Unit) {
     }
 }
 
+/** The latest visit from the shelf. The place above it stays where the main reading stopped. */
 @Composable
-private fun ListRow(number: String, title: String, subtitle: String, arabic: String, onClick: () -> Unit) {
+private fun LastOpened(index: QuranIndex, i: Int, onOpen: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().clickable(onClick = onClick).heightIn(min = 68.dp).padding(horizontal = Space.edge, vertical = 8.dp),
+        Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onOpen).heightIn(min = 48.dp).padding(horizontal = Space.edge + 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(stringResource(R.string.library_last_opened, place(index, i)), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
+        Icon(painterResource(R.drawable.ic_forward), null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.primary)
+    }
+}
+
+@Composable
+internal fun ListRow(number: String, title: String, subtitle: String, arabic: String, trailing: (@Composable () -> Unit)? = null, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clickable(onClick = onClick).heightIn(min = 68.dp).padding(start = Space.edge, end = if (trailing == null) Space.edge else 4.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
@@ -167,6 +209,7 @@ private fun ListRow(number: String, title: String, subtitle: String, arabic: Str
         if (arabic.isNotEmpty()) {
             Text(arabic, Modifier.padding(start = 12.dp), fontFamily = QuranFont, fontSize = 22.sp, maxLines = 1)
         }
+        trailing?.invoke()
     }
     HorizontalDivider(Modifier.padding(start = 60.dp), color = MaterialTheme.colorScheme.outlineVariant)
 }

@@ -53,7 +53,10 @@ import app.deenfirst.ui.prayer.PrayerScreen
 import app.deenfirst.ui.qibla.QiblaScreen
 import app.deenfirst.ui.progress.KhatmPlanScreen
 import app.deenfirst.ui.progress.ProgressScreen
+import app.deenfirst.ui.quran.Opening
+import app.deenfirst.ui.quran.QuranHistoryScreen
 import app.deenfirst.ui.quran.QuranHomeScreen
+import app.deenfirst.ui.quran.QuranSearchScreen
 import app.deenfirst.ui.quran.ReaderScreen
 import app.deenfirst.ui.reminders.RemindersScreen
 import app.deenfirst.ui.salah.SalahScreen
@@ -77,6 +80,8 @@ private enum class Tab(val route: String, @StringRes val label: Int, @DrawableRe
 private const val ROUTE_SETTINGS = "settings"
 private const val ROUTE_ABOUT = "about"
 private const val ROUTE_READER = "reader"
+private const val ROUTE_SEARCH = "quran_search"
+private const val ROUTE_HISTORY = "quran_history"
 private const val ROUTE_PRAYER = "prayer"
 private const val ROUTE_QIBLA = "qibla"
 private const val ROUTE_REMINDERS = "reminders"
@@ -208,18 +213,23 @@ private fun Main(app: DeenFirstApp, themeMode: ThemeMode, open: String?, onOpene
             composable("$ROUTE_COUNTER/{id}", arguments = id) { AmalCounter(app, it.arguments?.getLong("id") ?: 0) { nav.popBackStack() } }
             composable("$ROUTE_MAKE_UP/{id}", arguments = id) { MakeUpCounter(app, it.arguments?.getLong("id") ?: 0) { nav.popBackStack() } }
             composable(ROUTE_PLAN) { KhatmPlanScreen(app, onBack = { nav.popBackStack() }) }
+            val open = { o: Opening -> nav.navigate("$ROUTE_READER/${o.index}?side=${o.side}&ayah=${o.ayah}") }
+            composable(ROUTE_SEARCH) { QuranSearchScreen(app.quran, app.readerPrefs, onBack = { nav.popBackStack() }, onOpen = open) }
+            composable(ROUTE_HISTORY) { QuranHistoryScreen(app.quran, app.library, { nav.popBackStack() }, open) }
             composable(Tab.QURAN.route) {
-                Box(inTab) { QuranHomeScreen(app.quran, app.readerPrefs) { index -> nav.navigate("$ROUTE_READER/$index") } }
+                Box(inTab) { QuranHomeScreen(app, { nav.navigate(ROUTE_SEARCH) }, { nav.navigate(ROUTE_HISTORY) }, open) }
             }
             composable(
-                "$ROUTE_READER/{index}",
-                arguments = listOf(navArgument("index") { type = NavType.IntType }),
+                "$ROUTE_READER/{index}?side={side}&ayah={ayah}",
+                arguments = listOf(navArgument("index") { type = NavType.IntType }) +
+                    listOf("side", "ayah").map { navArgument(it) { type = NavType.BoolType; defaultValue = false } },
             ) { entry ->
                 ReaderScreen(
                     repo = app.quran,
                     prefs = app.readerPrefs,
+                    library = app.library,
                     goals = app.goals,
-                    startIndex = entry.arguments?.getInt("index") ?: 0,
+                    start = entry.arguments.let { a -> Opening(a?.getInt("index") ?: 0, a?.getBoolean("side") == true, a?.getBoolean("ayah") == true) },
                     onBack = { nav.popBackStack() },
                 )
             }

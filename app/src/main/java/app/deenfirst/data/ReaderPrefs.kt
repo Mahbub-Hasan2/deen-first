@@ -81,8 +81,6 @@ class ReaderPrefs(private val context: Context) {
         )
     }
 
-    suspend fun setLastIndex(index: Int) = context.readerStore.edit { it[lastKey] = index }
-
     suspend fun toggleBookmark(index: Int) = context.readerStore.edit { p ->
         val cur = p[bookmarksKey].orEmpty()
         p[bookmarksKey] = if (index.toString() in cur) cur - index.toString() else cur + index.toString()

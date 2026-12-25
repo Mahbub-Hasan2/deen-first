@@ -54,7 +54,7 @@ internal fun GoToSheet(data: QuranData, bookmarks: Set<Int>, position: Int, onDi
         Column(if (tab == 0) Modifier else Modifier.fillMaxHeight(0.8f)) {
             when (tab) {
                 0 -> PageChoice(data, data.index.pageOf(position)) { go(data.index.pageStart(it)) }
-                1 -> SuraList(data.index, go)
+                1 -> SuraList(data.index, onOpen = go)
                 2 -> JuzList(data, go)
                 else -> BookmarkList(data, bookmarks, go)
             }

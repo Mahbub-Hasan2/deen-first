@@ -59,6 +59,9 @@ class BackupRepository(private val context: Context, private val db: UserDatabas
         ),
         "pause_day" to mapOf("goalId" to ::count, "day" to ::day),
         "day_result" to mapOf("day" to ::day, "done" to ::count, "total" to ::count),
+        "opened" to mapOf(
+            "id" to ::positive, "at" to ::positive, "sura" to { v -> number(v) in 1L..114L }, "ayah" to { v -> v == null || ayah(v) },
+        ),
         SALAH to mapOf(
             "day" to ::day, "prayer" to { v -> Salah.PRAYERS.any { it.name == v } }, "state" to { v -> SalahState.entries.any { it.name == v } },
             "company" to { v -> v == null || SalahCompany.entries.any { it.name == v } },
@@ -75,6 +78,8 @@ class BackupRepository(private val context: Context, private val db: UserDatabas
     private val settingTypes: Map<String, String> = mapOf(
         "quran_goal_unit" to "string", "quran_goal_amount" to "int", "quran_goal_lock_target" to "bool",
         "last_index" to "int", "bookmarks" to "set", "arabic_size_sp" to "float", "show_en" to "bool", "show_bn" to "bool",
+        "sura_shortcuts" to "string", "favorite_suras" to "string", "daily_passages" to "string", "sura_places" to "string",
+        "side_index" to "int", "suggest_ayahs" to "bool", "keep_history" to "bool",
         "khatm_plan" to "string", "confirmed_days" to "set",
         "page_view" to "bool", "page_large" to "bool", "reader_theme" to "string", "line_spacing" to "string", "translation_size_sp" to "float", "page_turn" to "string",
         "theme_mode" to "string", "onboarded" to "bool", "count_vibrate" to "bool", "hijri_offset" to "int", "welcomed_day" to "string",

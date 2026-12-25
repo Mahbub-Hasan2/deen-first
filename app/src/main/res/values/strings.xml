@@ -33,8 +33,8 @@
     <string name="quran_start">Start reading</string>
     <string name="quran_tab_suras">Suras</string>
     <string name="quran_tab_juz">Juz</string>
-    <string name="quran_tab_bookmarks">Bookmarks</string>
-    <string name="quran_no_bookmarks">No bookmarks yet. Tap the bookmark icon next to an ayah.</string>
+    <string name="quran_tab_bookmarks">Favorites</string>
+    <string name="quran_no_bookmarks">No favorite ayahs yet. Touch the bookmark beside an ayah.</string>
     <string name="quran_sura_ayahs">%1$s ayahs</string>
     <string name="quran_meccan">Meccan</string>
     <string name="quran_medinan">Medinan</string>
@@ -46,8 +46,8 @@
     <string name="reader_arabic_size">Arabic text size</string>
     <string name="reader_show_bn">Bengali translation (Muhiuddin Khan)</string>
     <string name="reader_show_en">English translation (Saheeh International)</string>
-    <string name="reader_bookmark_add">Add bookmark</string>
-    <string name="reader_bookmark_remove">Remove bookmark</string>
+    <string name="reader_bookmark_add">Add to favorites</string>
+    <string name="reader_bookmark_remove">Remove from favorites</string>
     <string name="about_sources_text">Quran text and metadata: Tanzil Project (tanzil.net); metadata under CC BY. Translations from Tanzil, used for non-commercial purposes: Saheeh International (English), Muhiuddin Khan (Bengali). Arabic font: Old Madina (DigitalKhatt), SIL Open Font License 1.1.</string>
     <string name="about_tanzil_link">Visit tanzil.net</string>
 
@@ -178,7 +178,7 @@
     <string name="gate_emergency_confirm">Unlock</string>
     <string name="gate_phone_note">Phone, SMS and emergency calls are always available.</string>
     <string name="backup_title">Backup and privacy</string>
-    <string name="backup_text">The backup holds your reading, plan, Amal, commitments, answers, bookmarks and settings, with your place for prayer times and the apps you chose. You are asked about the prayer record.</string>
+    <string name="backup_text">The backup holds your reading, plan, favorites, daily recitation, the list of opened suras, Amal, commitments, answers and settings, with your place for prayer times and the apps you chose. You are asked about the prayer record.</string>
     <string name="backup_save">Save a backup file</string>
     <string name="backup_saved">Backup saved.</string>
     <string name="backup_save_failed">The backup could not be saved. Please try another place.</string>
@@ -187,7 +187,7 @@
     <string name="backup_restored">Backup restored.</string>
     <string name="backup_invalid">This file could not be restored. Nothing was changed.</string>
     <string name="delete_all">Delete all data</string>
-    <string name="delete_all_confirm">Your reading, Khatm, Amal, prayer record, bookmarks, lock rules and settings will be deleted from this phone. This cannot be undone. Save a backup first if you may need them.</string>
+    <string name="delete_all_confirm">Your reading, Khatm, favorites, daily recitation, Amal, prayer record, lock rules and settings will be deleted from this phone. This cannot be undone. Save a backup first if you may need them.</string>
     <string name="delete_all_done">All data was deleted.</string>
 
     <string name="close">Close</string>
@@ -387,7 +387,7 @@
     <string name="privacy_title">Privacy policy</string>
     <string name="privacy_1">Deen First collects nothing and sends nothing anywhere.</string>
     <string name="privacy_2">The app has no internet permission. There is no account, no advertising, no analytics and no tracking.</string>
-    <string name="privacy_3">Your reading, Amal, prayer record, commitments, answers and settings are kept only in the app\'s own storage on this phone. Android\'s cloud backup is turned off for it.</string>
+    <string name="privacy_3">Your reading, favorites, Amal, prayer record, commitments, answers and settings are kept only in the app\'s own storage on this phone. So is the list of suras and ayahs you opened in the last 90 days; you can clear it or turn it off. Android\'s cloud backup is turned off for the app.</string>
     <string name="privacy_4">Usage access, and the optional reliable mode, only show which app is in front and for how long. Screen content, messages and passwords are never read.</string>
     <string name="privacy_5">Your approximate location is read only when you ask, for prayer times and the Qibla. If you turn on \"Follow my place\", it is also read when you open the app, at most once an hour. You can choose a city from the list instead. Only the current place is kept.</string>
     <string name="privacy_6">Notifications and alarms are used only for reminders you set, for the app lock and to keep the home screen widget up to date.</string>
@@ -614,4 +614,63 @@
     <string name="reminders_quiet_to">Until</string>
     <string name="reminders_sound">Sound and vibration</string>
     <string name="reminders_sound_text">Set in Android, for each kind of reminder</string>
+
+    <string name="quran_tab_mine">My Quran</string>
+    <string name="library_search">Search the Quran</string>
+    <string name="library_search_hint">Sura, 2:255, or words</string>
+    <string name="library_search_help">Search by the name or number of a sura, by a place such as 2:255, or by words in the Arabic text and the translations.</string>
+    <string name="library_search_none">Nothing found. Try another spelling or fewer words.</string>
+    <string name="library_search_close">Not found letter for letter. These have the same consonants.</string>
+    <string name="library_search_count">Ayahs found: %1$s</string>
+    <string name="library_search_more">The first %1$s are shown. More words narrow it down.</string>
+    <string name="library_shortcuts">Close at hand</string>
+    <string name="library_edit">Edit</string>
+    <string name="library_add">Add</string>
+    <string name="library_choose_sura">Choose a sura</string>
+    <string name="library_move_up">Move up</string>
+    <string name="library_move_down">Move down</string>
+    <string name="library_remove">Remove</string>
+    <string name="library_shortcuts_empty">Put the suras you open often here.</string>
+    <string name="library_daily">My daily recitation</string>
+    <string name="library_daily_empty">Your own collection: whole suras, single ayahs or a part of a sura. It sets no target.</string>
+    <string name="library_favorites">Favorites</string>
+    <string name="library_all_favorites">All favorites</string>
+    <string name="library_favorite_suras">Suras</string>
+    <string name="library_favorite_ayahs">Ayahs</string>
+    <string name="library_no_favorite_suras">Touch the bookmark beside a sura in the list to keep it here.</string>
+    <string name="library_no_favorite_ayahs">Touch the bookmark beside an ayah while reading to keep it here.</string>
+    <string name="library_suggested">Suggested</string>
+    <string name="library_hide_suggestions">Hide suggestions</string>
+    <string name="library_kursi">Ayat al-Kursi</string>
+    <string name="library_favorite_add">Add to favorites</string>
+    <string name="library_favorite_remove">Remove from favorites</string>
+    <string name="library_open">Open in the Quran</string>
+    <string name="library_daily_add">Add to my daily recitation</string>
+    <string name="library_daily_in">In my daily recitation</string>
+    <string name="library_copy">Copy with source</string>
+    <string name="library_copied">Copied</string>
+    <string name="library_source">Quran %1$s. Text: Tanzil Project, tanzil.net</string>
+    <string name="library_translation_by">Translation: %1$s</string>
+    <string name="library_more">More for this ayah</string>
+    <string name="library_page_ayahs">Ayahs on this page</string>
+    <string name="library_range">Ayah %1$s to %2$s</string>
+    <string name="library_from">From ayah</string>
+    <string name="library_to">To ayah</string>
+    <string name="library_whole">Whole sura, %1$s ayahs</string>
+    <string name="library_from_start">From the beginning</string>
+    <string name="library_go_on">Go on from ayah %1$s</string>
+    <string name="library_last_opened">Last opened: %1$s</string>
+    <string name="library_recent">Recently opened</string>
+    <string name="library_often">Opened most often</string>
+    <string name="library_history">History</string>
+    <string name="library_history_title">What you opened</string>
+    <string name="library_history_note">This only shows what stayed open for at least %1$s seconds in the last 90 days. It does not say what was read; that is under Progress.</string>
+    <string name="library_history_keep">Keep this history</string>
+    <string name="library_history_private">It stays on this phone.</string>
+    <string name="library_history_clear">Clear the history</string>
+    <string name="library_history_clear_text">The list of opened suras and ayahs will be deleted. Your reading, favorites and Khatm stay.</string>
+    <string name="library_history_empty">Nothing here yet.</string>
+    <string name="library_times">%1$s times</string>
+
+    <string name="library_search_clear">Clear the search</string>
 </resources>

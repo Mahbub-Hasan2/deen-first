@@ -44,8 +44,21 @@ Nothing may stand between the reader and the text.
 
 - The page has a warm paper colour, dark ink and Emerald for the ayah signs and sura panels. No cards, no shadows, no lines around the page.
 - "Only the Quran" shows the lines of the printed page; "With translation" shows ayah by ayah. The place is kept when changing between them.
-- The name at the top opens "go to": page, sura and ayah, juz, bookmarks.
+- The name at the top opens "go to": page, sura and ayah, juz, favorites.
 - Pages are turned by the finger, from right to left as in the printed book, or with the two buttons. Sliding is usual; folding, fading and one long page can be chosen.
+
+## The Quran tab
+
+The tab is the reader's own shelf. The full directory stays one touch away.
+
+- **Continue reading** stands above everything and always holds the place of the main reading. A visit from the shelf, such as Al-Mulk in the evening, never moves it; that place gets a quiet line of its own.
+- **Close at hand** is a row of suras in the user's order. New users see suggestions, never a claim about what others read. Arrows put things in order, because dragging does not work for everyone.
+- **My daily recitation** is a collection, not a goal: no count, no tick, nothing that can be missed.
+- **Favorites** are whole suras and single ayahs. Ayahs that follow each other are shown as one passage. Suggested ayahs are marked as such and can be hidden.
+- **What you opened** is not what you read. It counts a sura after ten seconds, once per visit, for 90 days, and says so. Reading is counted under Progress only.
+- A sura left in the middle asks where to go on. A short one opens at once.
+- **Search** compares letters without vowel signs. What it shows is always the original text. When only the consonants match, it says so.
+- A copied ayah carries its reference, the source of the text and the name of the translator.
 
 ## Progress
 

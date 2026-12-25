@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -18,6 +19,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
@@ -25,10 +27,12 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -70,8 +74,13 @@ import app.deenfirst.content.Translation
 import app.deenfirst.content.drawn
 import app.deenfirst.content.splitBasmala
 import app.deenfirst.data.GoalRepository
+import app.deenfirst.data.QuranLibrary
 import app.deenfirst.data.ReaderPrefs
 import app.deenfirst.data.ReaderSettings
+import app.deenfirst.data.Shelf
+import app.deenfirst.domain.OpenClock
+import app.deenfirst.domain.OpenHistory
+import app.deenfirst.domain.Passage
 import app.deenfirst.ui.components.BackButton
 import app.deenfirst.ui.components.IconAction
 import app.deenfirst.ui.theme.ReaderColors
@@ -111,19 +120,19 @@ private class ReaderRows(data: QuranData) {
 }
 
 @Composable
-fun ReaderScreen(repo: QuranRepository, prefs: ReaderPrefs, goals: GoalRepository, startIndex: Int, onBack: () -> Unit) {
+fun ReaderScreen(repo: QuranRepository, prefs: ReaderPrefs, library: QuranLibrary, goals: GoalRepository, start: Opening, onBack: () -> Unit) {
     val state = rememberQuran(repo)
-    WithQuran(state) { data -> Reader(data, prefs, goals, startIndex, onBack) }
+    WithQuran(state) { data -> Reader(data, prefs, library, goals, start, onBack) }
 }
 
 @OptIn(ExperimentalMaterial3Api::class, FlowPreview::class)
 @Composable
-private fun Reader(data: QuranData, prefs: ReaderPrefs, goals: GoalRepository, startIndex: Int, onBack: () -> Unit) {
+private fun Reader(data: QuranData, prefs: ReaderPrefs, library: QuranLibrary, goals: GoalRepository, start: Opening, onBack: () -> Unit) {
     val loaded by prefs.settings.collectAsStateWithLifecycle(initialValue = null)
     val settings = loaded ?: return
     val scope = rememberCoroutineScope()
     /** The ayah being read, shared by all views, so that switching between them keeps the place. */
-    var position by rememberSaveable { mutableIntStateOf(startIndex.coerceIn(0, data.index.total - 1)) }
+    var position by rememberSaveable { mutableIntStateOf(start.index.coerceIn(0, data.index.total - 1)) }
     /** Goes up with every jump, so that the open view begins anew at [position]. */
     var jumps by rememberSaveable { mutableIntStateOf(0) }
     var showSettings by remember { mutableStateOf(false) }
@@ -135,12 +144,16 @@ private fun Reader(data: QuranData, prefs: ReaderPrefs, goals: GoalRepository, s
     val toggleBookmark = { i: Int -> scope.launch { prefs.toggleBookmark(i) }; Unit }
     LaunchedEffect(Unit) {
         try {
-            snapshotFlow { position }.distinctUntilChanged().debounce(800).collect { prefs.setLastIndex(it) }
+            snapshotFlow { position }.distinctUntilChanged().debounce(800).collect { library.setPosition(data.index, it, start.side) }
         } finally {
             // Leaving right after a page was turned must not lose that page.
-            withContext(NonCancellable) { prefs.setLastIndex(position) }
+            withContext(NonCancellable) { library.setPosition(data.index, position, start.side) }
         }
     }
+    OpenRecorder({ data.index.suraOf(position).index }, start.index.takeIf { start.ayah && it in 0 until data.index.total }, data.index, library)
+    val shelf by library.shelf.collectAsStateWithLifecycle(Shelf())
+    var chosen by remember { mutableStateOf<Int?>(null) }
+    var showPageAyahs by remember { mutableStateOf(false) }
     // With translations the bar makes room while reading on, and comes back with the first move upwards.
     val bar = TopAppBarDefaults.enterAlwaysScrollBehavior(canScroll = { !settings.pageView })
     LaunchedEffect(settings.pageView, jumps) { bar.state.heightOffset = 0f }
@@ -154,8 +167,12 @@ private fun Reader(data: QuranData, prefs: ReaderPrefs, goals: GoalRepository, s
                     navigationIcon = { BackButton(onBack) },
                     actions = {
                         if (settings.pageView) {
-                            val first = data.index.pageStart(data.index.pageOf(position))
-                            Bookmark(first in settings.bookmarks) { toggleBookmark(first) }
+                            // On a printed page the ayah is chosen from a list first.
+                            val any = data.index.pageRange(data.index.pageOf(position)).any { it in settings.bookmarks }
+                            IconAction(
+                                if (any) R.drawable.ic_bookmark else R.drawable.ic_bookmark_border, stringResource(R.string.library_page_ayahs), { showPageAyahs = true },
+                                tint = if (any) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
                         }
                         IconAction(R.drawable.ic_text_size, stringResource(R.string.reader_settings), { showSettings = true })
                     },
@@ -168,11 +185,13 @@ private fun Reader(data: QuranData, prefs: ReaderPrefs, goals: GoalRepository, s
                 if (!onlyPage) ViewSwitch(settings.pageView, Modifier.align(Alignment.CenterHorizontally)) { scope.launch { prefs.setPageView(it) } }
                 key(jumps) {
                     if (settings.pageView) PageReader(data, settings, goals, position, { position = it }, onlyPage, { full = !full }) { showGoTo = true }
-                    else AyahReader(data, settings, goals, position, onPosition = { position = it }, onToggleBookmark = toggleBookmark)
+                    else AyahReader(data, settings, goals, position, onPosition = { position = it }, onToggleBookmark = toggleBookmark, onMore = { chosen = it })
                 }
             }
         }
         if (showSettings) ReaderSettingsSheet(settings, prefs, scope) { showSettings = false }
+        if (showPageAyahs) PageAyahs(data, settings, data.index.pageOf(position), { showPageAyahs = false }, toggleBookmark) { chosen = it }
+        chosen?.let { i -> LibraryAyahSheet(data, settings, shelf, library, Passage(i, i), { chosen = null }, onOpen = null) }
         if (showGoTo) GoToSheet(data, settings.bookmarks, position, { showGoTo = false }) { position = it; jumps++ }
     }
 }
@@ -216,8 +235,46 @@ private fun ViewSwitch(pageView: Boolean, modifier: Modifier, onSelect: (Boolean
     }
 }
 
+/**
+ * Writes down which suras stayed open for a while, and the ayah that was asked for. Only while the reader is in front,
+ * and separate from what counts as reading.
+ */
 @Composable
-private fun Bookmark(on: Boolean, onClick: () -> Unit) = IconAction(
+private fun OpenRecorder(sura: () -> Int, ayah: Int?, index: QuranIndex, library: QuranLibrary) {
+    val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(Unit) {
+        val clock = OpenClock()
+        var seconds = 0
+        lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.RESUMED) {
+            while (true) {
+                kotlinx.coroutines.delay(1000)
+                val now = sura()
+                if (clock.second(now)) library.addOpened(now, null)
+                if (ayah != null && index.suraOf(ayah).index == now && ++seconds == OpenHistory.SECONDS) library.addOpened(now, ayah)
+            }
+        }
+    }
+}
+
+/** The ayahs of the open page, each with its bookmark, for the view that shows only the page. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun PageAyahs(data: QuranData, settings: ReaderSettings, page: Int, onDismiss: () -> Unit, onToggle: (Int) -> Unit, onChoose: (Int) -> Unit) {
+    ModalBottomSheet(onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = MaterialTheme.colorScheme.surfaceContainerHigh) {
+        SheetTitle(stringResource(R.string.library_page_ayahs))
+        LazyColumn {
+            items(data.index.pageRange(page).toList(), key = { it }) { i ->
+                ListRow(
+                    localNumber(data.index.ayaOf(i)), suraName(data.index.suraOf(i)), passageRef(data.index, Passage(i, i)), opening(data, i),
+                    trailing = { Bookmark(i in settings.bookmarks) { onToggle(i) } },
+                ) { onDismiss(); onChoose(i) }
+            }
+        }
+    }
+}
+
+@Composable
+internal fun Bookmark(on: Boolean, onClick: () -> Unit) = IconAction(
     if (on) R.drawable.ic_bookmark else R.drawable.ic_bookmark_border,
     stringResource(if (on) R.string.reader_bookmark_remove else R.string.reader_bookmark_add), onClick,
     tint = if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -225,7 +282,7 @@ private fun Bookmark(on: Boolean, onClick: () -> Unit) = IconAction(
 
 /** Ayah by ayah, with translations. */
 @Composable
-private fun AyahReader(data: QuranData, settings: ReaderSettings, goals: GoalRepository, start: Int, onPosition: (Int) -> Unit, onToggleBookmark: (Int) -> Unit) {
+private fun AyahReader(data: QuranData, settings: ReaderSettings, goals: GoalRepository, start: Int, onPosition: (Int) -> Unit, onToggleBookmark: (Int) -> Unit, onMore: (Int) -> Unit) {
     val model = remember(data) { ReaderRows(data) }
     val listState = rememberSaveable(saver = LazyListState.Saver) {
         val row = model.rowOfAyah[start]
@@ -258,9 +315,12 @@ private fun AyahReader(data: QuranData, settings: ReaderSettings, goals: GoalRep
                     settings = settings,
                     bookmarked = r.index in settings.bookmarks,
                     onToggleBookmark = { onToggleBookmark(r.index) },
+                    onMore = { onMore(r.index) },
                 )
             }
         }
+        // Room below the last ayah, so that a short sura at the end of the Quran can stand at the top like any other.
+        item(key = "end") { Spacer(Modifier.fillParentMaxHeight(0.9f)) }
     }
 }
 
@@ -317,6 +377,7 @@ private fun AyahItem(
     settings: ReaderSettings,
     bookmarked: Boolean,
     onToggleBookmark: () -> Unit,
+    onMore: () -> Unit,
 ) {
     val q = data.index
     val sura = q.suraOf(index)
@@ -327,6 +388,7 @@ private fun AyahItem(
         Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             val at = "${localNumber(sura.index)}:${localNumber(aya)}"
             Text(at, Modifier.weight(1f).semantics { contentDescription = at }, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            IconAction(R.drawable.ic_more, stringResource(R.string.library_more), onMore, Modifier.offset(x = 12.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
             // The sign itself, not the room around it, ends where the text ends.
             Box(Modifier.offset(x = 12.dp)) { Bookmark(bookmarked, onToggleBookmark) }
         }

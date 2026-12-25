@@ -107,6 +107,10 @@ data class DayResultEntity(@PrimaryKey val day: String, val done: Int, val total
 @Entity(tableName = "salah", primaryKeys = ["day", "prayer"])
 data class SalahEntity(val day: String, val prayer: Prayer, val state: SalahState, val company: SalahCompany? = null)
 
+/** A sura that stayed open in the reader; [ayah] when the user went to that very ayah. Not a record of reading. */
+@Entity(tableName = "opened")
+data class OpenedEntity(@PrimaryKey(autoGenerate = true) val id: Long = 0, val at: Long, val sura: Int, val ayah: Int? = null)
+
 class Converters {
     @TypeConverter fun prayerToString(p: Prayer) = p.name
     @TypeConverter fun stringToPrayer(s: String) = Prayer.valueOf(s)
@@ -267,6 +271,27 @@ interface SalahDao {
     suspend fun clear(day: String, prayer: Prayer)
 }
 
+@Dao
+interface OpenedDao {
+    @Query("SELECT * FROM opened ORDER BY at DESC")
+    fun all(): Flow<List<OpenedEntity>>
+
+    @Query("SELECT MAX(at) FROM opened WHERE sura = :sura AND ayah IS NULL")
+    suspend fun lastOfSura(sura: Int): Long?
+
+    @Query("SELECT MAX(at) FROM opened WHERE ayah = :ayah")
+    suspend fun lastOfAyah(ayah: Int): Long?
+
+    @Insert
+    suspend fun add(o: OpenedEntity)
+
+    @Query("DELETE FROM opened WHERE at < :time")
+    suspend fun forgetBefore(time: Long)
+
+    @Query("DELETE FROM opened")
+    suspend fun clear()
+}
+
 /** Adds the Khatm. Everything already read counts towards the first one, so nobody loses progress. */
 private val MIGRATION_1_2 = object : Migration(1, 2) {
     override fun migrate(db: SupportSQLiteDatabase) {
@@ -300,13 +325,20 @@ private val MIGRATION_3_4 = object : Migration(3, 4) {
     }
 }
 
+/** Which suras were opened. */
+private val MIGRATION_4_5 = object : Migration(4, 5) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("CREATE TABLE IF NOT EXISTS `opened` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `at` INTEGER NOT NULL, `sura` INTEGER NOT NULL, `ayah` INTEGER)")
+    }
+}
+
 @Database(
     entities = [
         AmalEntity::class, AmalLogEntity::class, ReadAyahEntity::class, ReadingTimeEntity::class,
         KhatmEntity::class, KhatmAyahEntity::class,
-        MakeUpEntity::class, LockEventEntity::class, PauseDayEntity::class, DayResultEntity::class, SalahEntity::class,
+        MakeUpEntity::class, LockEventEntity::class, PauseDayEntity::class, DayResultEntity::class, SalahEntity::class, OpenedEntity::class,
     ],
-    version = 4,
+    version = 5,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)
@@ -316,11 +348,12 @@ abstract class UserDatabase : RoomDatabase() {
     abstract fun khatm(): KhatmDao
     abstract fun lock(): LockDao
     abstract fun salah(): SalahDao
+    abstract fun opened(): OpenedDao
 
     companion object {
         fun create(context: Context): UserDatabase =
             Room.databaseBuilder(context, UserDatabase::class.java, "user.db")
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
                 .build()
     }
 }
