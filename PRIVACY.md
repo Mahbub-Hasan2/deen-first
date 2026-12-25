@@ -1,6 +1,6 @@
 # Privacy policy — Deen First
 
-**Short version: Deen First collects nothing and sends nothing about you anywhere.**
+**Short version: Deen First collects nothing about you. Only the country you live in can be seen by Google, as explained below, and you can turn that off.**
 
 - **Internet for one thing only: correct dates and times.** After the first steps, and about once a day, the app reads two public files. The first is this project's own on GitHub, with announced first days of Hijri months and corrections of prayer times; it is the same for everybody. The second is Google's public holiday calendar of your country, which shows when Ramadan, Eid and some other months began. **So Google can see which country's calendar was asked for.** It is read only for countries whose calendar the app knows. Your exact place, your prayers, your settings and an identifier are not sent, nor is the phone's model; there is no Google account, cookie or library involved. As with every internet connection, both see your IP address and handle it under their own statements ([GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement), [Google](https://policies.google.com/privacy)). You can turn this off in Settings; then the app does not connect at all, and everything keeps working.
 - **No account**, no registration, no analytics, no ads, no tracking, no third-party SDKs.
@@ -23,7 +23,7 @@ Contact: Munir Uddin Mahbub — mahbubdev1@gmail.com
 ---
 
 ## বাংলায়
-**সংক্ষেপে: Deen First কিছুই সংগ্রহ করে না, আপনার কোনো তথ্য কোথাও পাঠায় না।**
+**সংক্ষেপে: Deen First আপনার কোনো তথ্য সংগ্রহ করে না। শুধু আপনার দেশ কোনটি তা গুগল দেখতে পায়, নিচে লেখা আছে, আর এটা বন্ধ করা যায়।**
 - ইন্টারনেট লাগে শুধু একটি কাজে, সঠিক তারিখ ও সময়ের জন্য: দিনে একবারের মতো দুটি উন্মুক্ত ফাইল পড়া হয়। একটি GitHub-এ এই প্রকল্পের নিজের ফাইল, সবার জন্য একই। অন্যটি আপনার দেশের জন্য গুগলের উন্মুক্ত ছুটির ক্যালেন্ডার; তাই কোন দেশের ক্যালেন্ডার চাওয়া হলো তা গুগল দেখতে পায়। আপনার সঠিক অবস্থান, নামাজের হিসাব, সেটিংস বা কোনো পরিচয় পাঠানো হয় না। যেকোনো সংযোগের মতো দুই পক্ষই আপনার IP ঠিকানা দেখতে পায়। সেটিংস থেকে বন্ধ করলে অ্যাপ আর সংযোগই করে না, সব আগের মতো চলে।
 - কোনো অ্যাকাউন্ট, অ্যানালিটিক্স, বিজ্ঞাপন বা ট্র্যাকিং নেই।
 - সব ডেটা শুধু আপনার ফোনে থাকে: পড়া, পরিকল্পনা, প্রিয়, প্রতিদিনের তিলাওয়াত, আমল, নামাজ ও রোজার হিসাব, সেটিংস, লকের নিয়ম, আর লকের স্ক্রিনে যা করেন (জরুরি আনলক, "তবুও খুলুন", ব্যক্তিগত প্রতিশ্রুতি, "কেন খুলছেন?"-এর ঐচ্ছিক উত্তর)।
