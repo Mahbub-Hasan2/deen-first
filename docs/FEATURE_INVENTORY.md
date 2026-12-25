@@ -1,6 +1,6 @@
 # Feature inventory
 
-What is in the app, judged from the code and from running it, not from the existence of a screen. State at commit `7ecd7b0`; later changes are in [CHANGELOG.md](CHANGELOG.md).
+What is in the app, judged from the code and from running it, not from the existence of a screen. State at commit `7ecd7b0`; later changes are in [CHANGELOG.md](CHANGELOG.md). B1 to B4, the bar in landscape and on tablets, and its cut names have been corrected since; see the [roadmap](IMPLEMENTATION_ROADMAP.md).
 
 **How it was checked.** *Code*: the implementation was read. *Test*: an automated test runs the behaviour (Robolectric, real Room and DataStore). *Picture*: the screen was drawn in a test and looked at. Nothing here was checked on a real phone during this audit; what that leaves open is in [TESTING_REPORT.md](TESTING_REPORT.md).
 

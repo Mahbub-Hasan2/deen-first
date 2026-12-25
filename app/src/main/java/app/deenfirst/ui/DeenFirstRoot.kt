@@ -6,32 +6,48 @@ import androidx.annotation.StringRes
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailDefaults
+import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavDestination.Companion.hierarchy
@@ -50,9 +66,9 @@ import app.deenfirst.ui.amal.AmalScreen
 import app.deenfirst.ui.components.IconAction
 import app.deenfirst.ui.lock.LockScreen
 import app.deenfirst.ui.prayer.PrayerScreen
-import app.deenfirst.ui.qibla.QiblaScreen
 import app.deenfirst.ui.progress.KhatmPlanScreen
 import app.deenfirst.ui.progress.ProgressScreen
+import app.deenfirst.ui.qibla.QiblaScreen
 import app.deenfirst.ui.quran.Opening
 import app.deenfirst.ui.quran.QuranHistoryScreen
 import app.deenfirst.ui.quran.QuranHomeScreen
@@ -127,137 +143,168 @@ private fun Main(app: DeenFirstApp, themeMode: ThemeMode, open: String?, onOpene
         }
         if (open != null) onOpened()
     }
-    val onTab = Tab.entries.any { tab -> current?.hierarchy?.any { it.route == tab.route } == true }
+    fun isOpen(tab: Tab) = current?.hierarchy?.any { it.route == tab.route } == true
+    fun go(tab: Tab) = nav.navigate(tab.route) {
+        popUpTo(nav.graph.findStartDestination().id) { saveState = true }
+        launchSingleTop = true
+        restoreState = true
+    }
+    val onTab = Tab.entries.any(::isOpen)
+    // Tablets have the room beside the page; phones held in landscape lack height.
+    val wide = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() } >= 600.dp
 
-    Scaffold(
-        topBar = {
-            // Today has its own top.
-            if (onTab && current?.route != Tab.TODAY.route) {
-                TopAppBar(
-                    title = {
-                        Text(stringResource(Tab.entries.find { it.route == current?.route }?.label ?: R.string.app_name), style = MaterialTheme.typography.headlineSmall)
-                    },
-                    actions = {
-                        IconAction(R.drawable.ic_settings, stringResource(R.string.settings), { nav.navigate(ROUTE_SETTINGS) })
-                    },
-                )
-            }
-        },
-        bottomBar = {
-            if (onTab) {
-                val edge = MaterialTheme.colorScheme.outlineVariant
-                NavigationBar(
-                    // Large letters need a higher bar.
-                    Modifier.heightIn(min = if (LocalDensity.current.fontScale > 1.3f) 96.dp else 80.dp).drawBehind { drawLine(edge, Offset.Zero, Offset(size.width, 0f), 1.dp.toPx()) },
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                ) {
-                    Tab.entries.forEach { tab ->
-                        val selected = current?.hierarchy?.any { it.route == tab.route } == true
-                        NavigationBarItem(
-                            selected = selected,
-                            onClick = {
-                                nav.navigate(tab.route) {
-                                    popUpTo(nav.graph.findStartDestination().id) { saveState = true }
-                                    launchSingleTop = true
-                                    restoreState = true
-                                }
-                            },
-                            icon = { Icon(painterResource(if (selected) tab.chosen else tab.icon), contentDescription = null) },
-                            // Colour, a filled icon and heavier letters: the open page is never shown by colour alone.
-                            label = { Text(stringResource(tab.label), fontWeight = if (selected) FontWeight.Bold else null, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                            colors = NavigationBarItemDefaults.colors(
-                                selectedIconColor = MaterialTheme.colorScheme.primary, selectedTextColor = MaterialTheme.colorScheme.primary,
-                                indicatorColor = MaterialTheme.colorScheme.secondaryContainer,
-                            ),
-                        )
+    Row {
+        if (onTab && wide) TabRail(::isOpen, ::go)
+        Scaffold(
+            // The rail already keeps clear of a camera or a system bar at its edge.
+            if (onTab && wide) Modifier.weight(1f).consumeWindowInsets(NavigationRailDefaults.windowInsets.only(WindowInsetsSides.Start)) else Modifier.weight(1f),
+            topBar = {
+                // Today has its own top.
+                if (onTab && current?.route != Tab.TODAY.route) {
+                    TopAppBar(
+                        title = {
+                            Text(stringResource(Tab.entries.find { it.route == current?.route }?.label ?: R.string.app_name), style = MaterialTheme.typography.headlineSmall)
+                        },
+                        actions = {
+                            IconAction(R.drawable.ic_settings, stringResource(R.string.settings), { nav.navigate(ROUTE_SETTINGS) })
+                        },
+                    )
+                }
+            },
+            bottomBar = {
+                if (onTab && !wide) {
+                    val edge = MaterialTheme.colorScheme.outlineVariant
+                    NavigationBar(
+                        Modifier.drawBehind { drawLine(edge, Offset.Zero, Offset(size.width, 0f), 1.dp.toPx()) },
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                    ) {
+                        Tab.entries.forEach { tab ->
+                            NavigationBarItem(
+                                isOpen(tab), { go(tab) }, icon = { TabIcon(tab, isOpen(tab)) }, label = { TabName(tab, isOpen(tab)) },
+                                colors = NavigationBarItemDefaults.colors(
+                                    selectedIconColor = MaterialTheme.colorScheme.primary, selectedTextColor = MaterialTheme.colorScheme.primary,
+                                    indicatorColor = MaterialTheme.colorScheme.secondaryContainer,
+                                ),
+                            )
+                        }
                     }
                 }
+            },
+        ) { padding ->
+            // The tabs stay between the two bars, also while they fade out and the bars are already gone.
+            // Every other page looks after the edges of the screen itself.
+            val bars = remember { mutableStateOf(padding) }
+            val below = remember { mutableStateOf(padding.calculateBottomPadding()) }
+            if (onTab) {
+                below.value = padding.calculateBottomPadding()
+                if (current?.route != Tab.TODAY.route) bars.value = padding
             }
-        },
-    ) { padding ->
-        // The tabs stay between the two bars, also while they fade out and the bars are already gone.
-        // Every other page looks after the edges of the screen itself.
-        val bars = remember { mutableStateOf(padding) }
-        val below = remember { mutableStateOf(padding.calculateBottomPadding()) }
-        if (onTab) {
-            below.value = padding.calculateBottomPadding()
-            if (current?.route != Tab.TODAY.route) bars.value = padding
+            val inTab = Modifier.padding(bars.value)
+            NavHost(
+                nav, startDestination = Tab.TODAY.route,
+                enterTransition = { fadeIn(tween(180)) }, exitTransition = { fadeOut(tween(120)) },
+            ) {
+                composable(Tab.TODAY.route) {
+                    Box(Modifier.padding(bottom = below.value)) { TodayScreen(
+                        app,
+                        TodayLinks(
+                            read = { index -> nav.navigate("$ROUTE_READER/$index") },
+                            amal = { nav.navigate(Tab.AMAL.route) },
+                            prayer = { nav.navigate(ROUTE_PRAYER) },
+                            salah = { nav.navigate(ROUTE_SALAH) },
+                            qibla = { nav.navigate(ROUTE_QIBLA) },
+                            lock = { nav.navigate(ROUTE_LOCK) },
+                            plan = { nav.navigate(ROUTE_PLAN) },
+                            counter = { id -> nav.navigate("$ROUTE_COUNTER/$id") },
+                            makeUp = { id -> nav.navigate("$ROUTE_MAKE_UP/$id") },
+                            settings = { nav.navigate(ROUTE_SETTINGS) },
+                        ),
+                    ) }
+                }
+                composable(Tab.AMAL.route) { Box(inTab) { AmalScreen(app) } }
+                composable(Tab.PROGRESS.route) {
+                    Box(inTab) { ProgressScreen(app, onPlan = { nav.navigate(ROUTE_PLAN) }, onSalah = { nav.navigate(ROUTE_SALAH) }) { index -> nav.navigate("$ROUTE_READER/$index") } }
+                }
+                val id = listOf(navArgument("id") { type = NavType.LongType })
+                composable("$ROUTE_COUNTER/{id}", arguments = id) { AmalCounter(app, it.arguments?.getLong("id") ?: 0) { nav.popBackStack() } }
+                composable("$ROUTE_MAKE_UP/{id}", arguments = id) { MakeUpCounter(app, it.arguments?.getLong("id") ?: 0) { nav.popBackStack() } }
+                composable(ROUTE_PLAN) { KhatmPlanScreen(app, onBack = { nav.popBackStack() }) }
+                val open = { o: Opening -> nav.navigate("$ROUTE_READER/${o.index}?side=${o.side}&ayah=${o.ayah}") }
+                composable(ROUTE_SEARCH) { QuranSearchScreen(app.quran, app.readerPrefs, onBack = { nav.popBackStack() }, onOpen = open) }
+                composable(ROUTE_HISTORY) { QuranHistoryScreen(app.quran, app.library, { nav.popBackStack() }, open) }
+                composable(Tab.QURAN.route) {
+                    Box(inTab) { QuranHomeScreen(app, { nav.navigate(ROUTE_SEARCH) }, { nav.navigate(ROUTE_HISTORY) }, open) }
+                }
+                composable(
+                    "$ROUTE_READER/{index}?side={side}&ayah={ayah}",
+                    arguments = listOf(navArgument("index") { type = NavType.IntType }) +
+                        listOf("side", "ayah").map { navArgument(it) { type = NavType.BoolType; defaultValue = false } },
+                ) { entry ->
+                    ReaderScreen(
+                        repo = app.quran,
+                        prefs = app.readerPrefs,
+                        library = app.library,
+                        goals = app.goals,
+                        start = entry.arguments.let { a -> Opening(a?.getInt("index") ?: 0, a?.getBoolean("side") == true, a?.getBoolean("ayah") == true) },
+                        onBack = { nav.popBackStack() },
+                    )
+                }
+                composable(ROUTE_SETTINGS) {
+                    SettingsScreen(
+                        app = app,
+                        settings = settings,
+                        themeMode = themeMode,
+                        onBack = { nav.popBackStack() },
+                        onAbout = { nav.navigate(ROUTE_ABOUT) },
+                        onLock = { nav.navigate(ROUTE_LOCK) },
+                        onReminders = { nav.navigate(ROUTE_REMINDERS) },
+                        onPrayer = { nav.navigate(ROUTE_PRAYER) },
+                        onPrivacy = { nav.navigate(ROUTE_PRIVACY) },
+                    )
+                }
+                composable(ROUTE_PRAYER) { PrayerScreen(app, onBack = { nav.popBackStack() }, onQibla = { nav.navigate(ROUTE_QIBLA) }, onSalah = { nav.navigate(ROUTE_SALAH) }) }
+                composable(ROUTE_SALAH) { SalahScreen(app, onBack = { nav.popBackStack() }) }
+                composable(ROUTE_QIBLA) { QiblaScreen(app, onBack = { nav.popBackStack() }) }
+                composable(ROUTE_REMINDERS) {
+                    RemindersScreen(app, onBack = { nav.popBackStack() }, onPrayer = { nav.navigate(ROUTE_PRAYER) })
+                }
+                composable(ROUTE_LOCK) { LockScreen(app, onBack = { nav.popBackStack() }, onPrayer = { nav.navigate(ROUTE_PRAYER) }) }
+                composable(ROUTE_ABOUT) {
+                    AboutScreen(onBack = { nav.popBackStack() }, onPrivacy = { nav.navigate(ROUTE_PRIVACY) }, onLicences = { nav.navigate(ROUTE_LICENCES) })
+                }
+                composable(ROUTE_PRIVACY) { PrivacyScreen(onBack = { nav.popBackStack() }) }
+                composable(ROUTE_LICENCES) { LicencesScreen(onBack = { nav.popBackStack() }) }
+            }
         }
-        val inTab = Modifier.padding(bars.value)
-        NavHost(
-            nav, startDestination = Tab.TODAY.route,
-            enterTransition = { fadeIn(tween(180)) }, exitTransition = { fadeOut(tween(120)) },
+    }
+}
+
+@Composable
+private fun TabRail(isOpen: (Tab) -> Boolean, go: (Tab) -> Unit) {
+    val c = MaterialTheme.colorScheme
+    NavigationRail(containerColor = c.surfaceContainerLow) {
+        Column(
+            Modifier.fillMaxHeight().verticalScroll(rememberScrollState()), Arrangement.spacedBy(4.dp, Alignment.CenterVertically), Alignment.CenterHorizontally,
         ) {
-            composable(Tab.TODAY.route) {
-                Box(Modifier.padding(bottom = below.value)) { TodayScreen(
-                    app,
-                    TodayLinks(
-                        read = { index -> nav.navigate("$ROUTE_READER/$index") },
-                        amal = { nav.navigate(Tab.AMAL.route) },
-                        prayer = { nav.navigate(ROUTE_PRAYER) },
-                        salah = { nav.navigate(ROUTE_SALAH) },
-                        qibla = { nav.navigate(ROUTE_QIBLA) },
-                        lock = { nav.navigate(ROUTE_LOCK) },
-                        plan = { nav.navigate(ROUTE_PLAN) },
-                        counter = { id -> nav.navigate("$ROUTE_COUNTER/$id") },
-                        makeUp = { id -> nav.navigate("$ROUTE_MAKE_UP/$id") },
-                        settings = { nav.navigate(ROUTE_SETTINGS) },
-                    ),
-                ) }
-            }
-            composable(Tab.AMAL.route) { Box(inTab) { AmalScreen(app) } }
-            composable(Tab.PROGRESS.route) {
-                Box(inTab) { ProgressScreen(app, onPlan = { nav.navigate(ROUTE_PLAN) }, onSalah = { nav.navigate(ROUTE_SALAH) }) { index -> nav.navigate("$ROUTE_READER/$index") } }
-            }
-            val id = listOf(navArgument("id") { type = NavType.LongType })
-            composable("$ROUTE_COUNTER/{id}", arguments = id) { AmalCounter(app, it.arguments?.getLong("id") ?: 0) { nav.popBackStack() } }
-            composable("$ROUTE_MAKE_UP/{id}", arguments = id) { MakeUpCounter(app, it.arguments?.getLong("id") ?: 0) { nav.popBackStack() } }
-            composable(ROUTE_PLAN) { KhatmPlanScreen(app, onBack = { nav.popBackStack() }) }
-            val open = { o: Opening -> nav.navigate("$ROUTE_READER/${o.index}?side=${o.side}&ayah=${o.ayah}") }
-            composable(ROUTE_SEARCH) { QuranSearchScreen(app.quran, app.readerPrefs, onBack = { nav.popBackStack() }, onOpen = open) }
-            composable(ROUTE_HISTORY) { QuranHistoryScreen(app.quran, app.library, { nav.popBackStack() }, open) }
-            composable(Tab.QURAN.route) {
-                Box(inTab) { QuranHomeScreen(app, { nav.navigate(ROUTE_SEARCH) }, { nav.navigate(ROUTE_HISTORY) }, open) }
-            }
-            composable(
-                "$ROUTE_READER/{index}?side={side}&ayah={ayah}",
-                arguments = listOf(navArgument("index") { type = NavType.IntType }) +
-                    listOf("side", "ayah").map { navArgument(it) { type = NavType.BoolType; defaultValue = false } },
-            ) { entry ->
-                ReaderScreen(
-                    repo = app.quran,
-                    prefs = app.readerPrefs,
-                    library = app.library,
-                    goals = app.goals,
-                    start = entry.arguments.let { a -> Opening(a?.getInt("index") ?: 0, a?.getBoolean("side") == true, a?.getBoolean("ayah") == true) },
-                    onBack = { nav.popBackStack() },
+            Tab.entries.forEach { tab ->
+                NavigationRailItem(
+                    isOpen(tab), { go(tab) }, icon = { TabIcon(tab, isOpen(tab)) }, label = { TabName(tab, isOpen(tab)) },
+                    colors = NavigationRailItemDefaults.colors(selectedIconColor = c.primary, selectedTextColor = c.primary, indicatorColor = c.secondaryContainer),
                 )
             }
-            composable(ROUTE_SETTINGS) {
-                SettingsScreen(
-                    app = app,
-                    settings = settings,
-                    themeMode = themeMode,
-                    onBack = { nav.popBackStack() },
-                    onAbout = { nav.navigate(ROUTE_ABOUT) },
-                    onLock = { nav.navigate(ROUTE_LOCK) },
-                    onReminders = { nav.navigate(ROUTE_REMINDERS) },
-                    onPrayer = { nav.navigate(ROUTE_PRAYER) },
-                    onPrivacy = { nav.navigate(ROUTE_PRIVACY) },
-                )
-            }
-            composable(ROUTE_PRAYER) { PrayerScreen(app, onBack = { nav.popBackStack() }, onQibla = { nav.navigate(ROUTE_QIBLA) }, onSalah = { nav.navigate(ROUTE_SALAH) }) }
-            composable(ROUTE_SALAH) { SalahScreen(app, onBack = { nav.popBackStack() }) }
-            composable(ROUTE_QIBLA) { QiblaScreen(app, onBack = { nav.popBackStack() }) }
-            composable(ROUTE_REMINDERS) {
-                RemindersScreen(app, onBack = { nav.popBackStack() }, onPrayer = { nav.navigate(ROUTE_PRAYER) })
-            }
-            composable(ROUTE_LOCK) { LockScreen(app, onBack = { nav.popBackStack() }, onPrayer = { nav.navigate(ROUTE_PRAYER) }) }
-            composable(ROUTE_ABOUT) {
-                AboutScreen(onBack = { nav.popBackStack() }, onPrivacy = { nav.navigate(ROUTE_PRIVACY) }, onLicences = { nav.navigate(ROUTE_LICENCES) })
-            }
-            composable(ROUTE_PRIVACY) { PrivacyScreen(onBack = { nav.popBackStack() }) }
-            composable(ROUTE_LICENCES) { LicencesScreen(onBack = { nav.popBackStack() }) }
         }
+    }
+}
+
+// Colour, a filled icon and heavier letters: the open page is never shown by colour alone.
+@Composable
+private fun TabIcon(tab: Tab, selected: Boolean) = Icon(painterResource(if (selected) tab.chosen else tab.icon), contentDescription = null)
+
+/** Grows with Android's letter size as far as four names fit beside each other; beyond that they would be cut. */
+@Composable
+private fun TabName(tab: Tab, selected: Boolean) {
+    val d = LocalDensity.current
+    CompositionLocalProvider(LocalDensity provides Density(d.density, d.fontScale.coerceAtMost(1.3f))) {
+        Text(stringResource(tab.label), fontWeight = if (selected) FontWeight.Bold else null, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }

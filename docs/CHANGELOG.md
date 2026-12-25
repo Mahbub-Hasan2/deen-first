@@ -9,3 +9,5 @@ Changes since the audit of December 2026. Earlier history is in the pull request
 - Reminders: without permission for exact alarms, Android may bring a reminder up to an hour late or more. It is now still shown for 90 minutes, goals only on their own day and a prayer only while its time runs. Reminders that became due during the delay are shown too (B2).
 - A settings file that was damaged, for example by a full disk, no longer keeps the app from opening. That one file starts empty; the database is not touched (B3).
 - The counter page always has a way back, also when its Amal is gone (B4).
+- Tablets and phones held in landscape have the four tabs beside the page instead of below it. Phones held upright are unchanged (U1).
+- The names in the bottom bar are no longer cut when Android's letters are very large (U2).

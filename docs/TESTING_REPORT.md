@@ -17,6 +17,22 @@ New tests for suspected defects, run against the unchanged code:
 | `aReminderFortyMinutesLateIsStillShown` | Failed: nothing shown |
 | `aDamagedSettingsFileDoesNotStopTheApp` | Failed: `CorruptionException` |
 
+## After milestones 1 to 5, 25 December 2026
+
+| Check | Result |
+| --- | --- |
+| Unit tests | 210 run, 0 failed (9 new) |
+| Lint | 0 errors, the same 14 warnings |
+| Releases `fdroid`, `play` | Both build, 5.20 MB; no `INTERNET` permission in either |
+
+| Milestone | Proof |
+| --- | --- |
+| 1, count every tap | `fastTapsAreAllCounted`: 200 taps at once count 200 |
+| 2, late reminders | `RemindersTest` (3 new), `remindersThatAndroidHeldBackAreStillShown`, `aPrayerRunsUntilTheNextAndFajrOnlyUntilSunrise`. The delay itself was simulated, not seen on a phone |
+| 3, damaged settings | `aDamagedSettingsFileStartsEmptyInsteadOfStoppingTheApp`; a second test makes sure that all six files are opened this way |
+| 4, way back from the counter | `aCounterWhoseAmalIsGoneStillHasAWayBack`; fails without the change |
+| 5, rail and names | Pictures: 320, 360, 780 × 360 and 840 × 1100 dp, light and dark, Bengali, English, Arabic, letters at 200 %. Tapping the rail opened the page. No automated test |
+
 ## How things are tested
 
 - Rules: plain JUnit.
