@@ -23,12 +23,9 @@ class MushafLines(private val rows: List<List<String>>) {
         val basmala = HashMap<Int, List<String>>()
         var count = 0
         for (i in ayahs) {
-            var w = words(arabic[i])
-            val sura = index.suraOf(i).index
-            if (index.ayaOf(i) == 1 && hasOwnBasmala(sura)) {
-                basmala[count] = w.take(BASMALA_WORDS)
-                w = w.drop(BASMALA_WORDS)
-            }
+            val (opening, ayah) = splitBasmala(index.suraOf(i).index, index.ayaOf(i), arabic[i])
+            if (opening != null) basmala[count] = words(opening)
+            val w = words(ayah)
             words += w
             count += w.size
             ends[count] = ayahMarker(index.ayaOf(i))
@@ -38,7 +35,7 @@ class MushafLines(private val rows: List<List<String>>) {
             when (item) {
                 // The heading can stand at the foot of the page before its sura.
                 "S" -> MushafLine.SuraName(if (used < count) index.suraOf(ayahAt(index, ayahs, ends, used)).index else index.suraOf(ayahs.last + 1).index)
-                "B" -> MushafLine.Words(basmala[used] ?: words(arabic[ayahs.last + 1]).take(BASMALA_WORDS), centred = true)
+                "B" -> MushafLine.Words(basmala[used] ?: words(splitBasmala(index.suraOf(ayahs.last + 1).index, 1, arabic[ayahs.last + 1]).first!!), centred = true)
                 else -> {
                     val n = item.removeSuffix("c").toInt()
                     val parts = ArrayList<String>(n + 2)
@@ -58,13 +55,9 @@ class MushafLines(private val rows: List<List<String>>) {
 
     companion object {
         const val ASSET = "mushaf/madina-lines.txt"
-        private const val BASMALA_WORDS = 4
 
         fun parse(lines: Sequence<String>): MushafLines =
             MushafLines(lines.filter { it.isNotBlank() && !it.startsWith("#") }.map { it.trim().split(' ') }.toList())
-
-        /** In Al-Fatihah the basmala is an ayah of its own, and At-Tawbah has none. */
-        private fun hasOwnBasmala(sura: Int) = sura != 1 && sura != 9
 
         /** Words as printed: a pause or sajdah sign stays with the word before it, a rub-el-hizb sign with the word after it. */
         internal fun words(ayah: String): List<String> {

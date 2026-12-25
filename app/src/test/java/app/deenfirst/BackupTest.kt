@@ -6,6 +6,8 @@ import androidx.room.Room
 import app.deenfirst.data.BackupRepository
 import app.deenfirst.data.GoalRepository
 import app.deenfirst.data.InvalidBackupException
+import app.deenfirst.data.LineSpacing
+import app.deenfirst.data.PageTurn
 import app.deenfirst.data.ReaderPrefs
 import app.deenfirst.data.db.AmalEntity
 import app.deenfirst.data.db.AmalKind
@@ -45,6 +47,9 @@ class BackupTest {
         goals.setQuranGoal(QuranGoal(GoalUnit.AYAHS, 20))
         reader.toggleBookmark(55)
         reader.setArabicSize(31.5f)
+        reader.setLineSpacing(LineSpacing.WIDE)
+        reader.setTranslationSize(21f)
+        reader.setPageTurn(PageTurn.FOLD)
     }
 
     @Test fun aBackupBringsEverythingBack() = runBlocking {
@@ -62,6 +67,9 @@ class BackupTest {
         assertEquals(QuranGoal(GoalUnit.AYAHS, 20), goals.quranGoal.first())
         assertEquals(setOf(55), reader.settings.first().bookmarks)
         assertEquals(31.5f, reader.settings.first().arabicSizeSp)
+        assertEquals(LineSpacing.WIDE, reader.settings.first().lineSpacing)
+        assertEquals(21f, reader.settings.first().translationSizeSp)
+        assertEquals(PageTurn.FOLD, reader.settings.first().pageTurn)
     }
 
     @Test fun deletingRemovesEverything() = runBlocking {

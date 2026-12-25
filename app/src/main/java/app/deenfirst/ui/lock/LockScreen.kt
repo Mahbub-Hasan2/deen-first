@@ -69,6 +69,7 @@ import app.deenfirst.ui.PendingCard
 import app.deenfirst.ui.SwitchRow
 import app.deenfirst.ui.TimeDialog
 import app.deenfirst.ui.ValueRow
+import app.deenfirst.ui.components.ChoiceSheet
 import app.deenfirst.ui.components.FormSheet
 import app.deenfirst.ui.components.Group
 import app.deenfirst.ui.components.LineItem
@@ -100,15 +101,17 @@ private sealed interface Editing {
     data class Messaging(val app: AppRow) : Editing
     data class Focus(val index: Int?) : Editing
     data object Reliable : Editing
+    data object PrayerFocus : Editing
 }
 
 @Composable
-fun LockScreen(app: DeenFirstApp, onBack: () -> Unit) {
+fun LockScreen(app: DeenFirstApp, onBack: () -> Unit, onPrayer: () -> Unit) {
     val context = LocalContext.current
     val settings by app.lockPrefs.settings.collectAsStateWithLifecycle(null)
     val status by app.lockStatus.today.collectAsStateWithLifecycle(null)
     val access = rememberOnResume { LockController.access(context) }
     val hasReliable = remember { LockController.reliableModeExists(context) }
+    val prayer by app.prayerPrefs.choices.collectAsStateWithLifecycle(null)
     val change = rememberRuleChange(app)
     var editing by remember { mutableStateOf<Editing?>(null) }
     val apps by produceState<List<AppRow>?>(null) {
@@ -197,6 +200,14 @@ fun LockScreen(app: DeenFirstApp, onBack: () -> Unit) {
             }
             LineItem(stringResource(R.string.focus_add), icon = R.drawable.ic_add, onClick = { editing = Editing.Focus(null) })
         }
+        Group {
+            ValueRow(stringResource(R.string.prayer_focus), prayerFocusText(s.prayerFocus)) { editing = Editing.PrayerFocus }
+            Note(stringResource(R.string.prayer_focus_text))
+            if (s.prayerFocus > 0 && prayer != null && prayer?.toSettings() == null) {
+                RowLine()
+                LineItem(stringResource(R.string.prayer_set_place), text = stringResource(R.string.prayer_place_needed), icon = R.drawable.ic_place, onClick = onPrayer)
+            }
+        }
         Text(stringResource(R.string.lock_limits_text), Modifier.padding(horizontal = 4.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
         Dialogs(editing, s, change, hasUsage = access.usage) { editing = it }
@@ -249,6 +260,10 @@ private fun AppLine(a: AppRow, s: LockSettings, onToggle: (Boolean) -> Unit, onL
 }
 
 @Composable
+private fun prayerFocusText(minutes: Int): String =
+    if (minutes == 0) stringResource(R.string.state_off) else stringResource(R.string.minutes_value, localNumber(minutes))
+
+@Composable
 private fun focusTimes(f: FocusTime): String =
     localTime(LocalTime.ofSecondOfDay(f.start * 60L)) + " – " + localTime(LocalTime.ofSecondOfDay(f.end * 60L))
 
@@ -289,6 +304,9 @@ private fun Dialogs(editing: Editing?, s: LockSettings, change: (Change) -> Unit
             onSave = { f -> change(Change.focus(s.focus.filterIndexed { i, _ -> i != editing.index } + f)); close() },
             onDelete = editing.index?.let { index -> { change(Change.focus(s.focus.filterIndexed { i, _ -> i != index })); close() } },
         )
+        Editing.PrayerFocus -> ChoiceSheet(
+            stringResource(R.string.prayer_focus), listOf(0, 10, 15, 20, 30, 45).map { it to prayerFocusText(it) }, s.prayerFocus, close,
+        ) { change(Change.prayerFocus(it)) }
         Editing.Reliable -> ReliableExplanation(onDismiss = close) {
             close()
             context.openSettings(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))

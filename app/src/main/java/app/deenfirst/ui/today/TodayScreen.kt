@@ -118,6 +118,7 @@ class TodayLinks(
     val read: (Int) -> Unit,
     val amal: () -> Unit,
     val prayer: () -> Unit,
+    val qibla: () -> Unit,
     val lock: () -> Unit,
     val plan: () -> Unit,
     val counter: (Long) -> Unit,
@@ -157,13 +158,7 @@ fun TodayScreen(app: DeenFirstApp, links: TodayLinks) {
     val lockItems = status?.items.orEmpty()
     val allDone = quranDone && amalDone && status?.complete != false && !(quranPaused && amal.all { it.id in paused })
 
-    // A normal Khatm plan is only shown; the others are what the user asks of themselves today.
-    val parts = buildList {
-        if (!quranPaused) quranProgress?.let { add(it) }
-        plan?.takeIf { it.plan.serious && !it.today.restDay }?.let { add(it.today.progress) }
-        makeUps.forEach { add(GoalProgress(it.done, it.target)) }
-        amal.filter { it.id !in paused }.forEach { add(GoalProgress(logs?.get(it.id) ?: 0, it.dailyTarget)) }
-    }
+    val parts by remember(day) { app.lockStatus.asked(day) }.collectAsStateWithLifecycle(emptyList())
 
     val part = rememberDayPart(prayer)
     val list = rememberLazyListState()
@@ -216,7 +211,7 @@ fun TodayScreen(app: DeenFirstApp, links: TodayLinks) {
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Box {
             LazyColumn(Modifier.fillMaxSize(), list, horizontalAlignment = Alignment.CenterHorizontally) {
-                item(key = "sky") { Sky(part, date, Hijri.of(date, offset)?.let { hijriText(it) }, prayer, links.prayer, links.settings) }
+                item(key = "sky") { Sky(part, date, Hijri.of(date, offset)?.let { hijriText(it) }, prayer, links.prayer, links.qibla, links.settings) }
                 item(key = "day") {
                     DayProgress(allDone, counted, parts.size, news, if (!lockActive || lockItems.isEmpty()) null else status?.complete == true)
                 }

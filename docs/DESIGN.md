@@ -38,6 +38,15 @@ Every row says what it is set to now. Language and theme open a sheet with the c
 - Buttons are at least 52 dp high, everything else that can be tapped at least 48 dp. Groups have 22 dp corners, 20 dp inside and 24 dp between them.
 - `+` is only for adding and counting on, a tick only for something done or chosen.
 
+## Reading the Quran
+
+Nothing may stand between the reader and the text.
+
+- The page has a warm paper colour, dark ink and Emerald for the ayah signs and sura panels. No cards, no shadows, no lines around the page.
+- "Only the Quran" shows the lines of the printed page; "With translation" shows ayah by ayah. The place is kept when changing between them.
+- The name at the top opens "go to": page, sura and ayah, juz, bookmarks.
+- Pages are turned by the finger, from right to left as in the printed book, or with the two buttons. Sliding is usual; folding, fading and one long page can be chosen.
+
 ## Progress
 
 Khatm and the daily history are two tabs, because they answer two questions: how far the Quran has been read, and what each day held. In the calendar a full circle is a day with all goals done, a pale one a day with some, a ring is today, and days still to come are quiet numbers. An empty day has no mark at all.
@@ -49,6 +58,25 @@ Someone may switch on a pause of five seconds before their chosen apps open, als
 - It comes only when an app is opened, never during use, and not again within ten minutes.
 - "Not now" works at once and is the filled button. "Open" becomes available after the five seconds.
 - Nothing is counted or judged. The question "why" stays optional.
+
+## The widget (`widget/TodayWidget.kt`)
+
+The next prayer with its time, a bar and how many of today's goals are done, on the green of the sky. Without a place it shows only the goals. It follows the app's language and direction, not the phone's, and touching it opens Today.
+
+## Prayer times and the lock
+
+Focus at prayer times is off until someone turns it on. The screen then says that a prayer time has begun and nothing more: it does not ask whether anyone prayed. The ways to open an app are the same as at any other time.
+
+## Qibla (`ui/qibla`, `domain/Qibla.kt`)
+
+A direction for prayer must never look more certain than it is.
+
+- **What is calculated** (the direction from the place, by the great circle, from true north) and **what is measured** (where the phone points) are shown apart. The calculation is tested against GeographicLib and the Adhan library. The declination comes from Android's `GeomagneticField` and is added in one place only, `Pointing.trueNorth`.
+- **What the compass is worth** is only what the sensors report: the accuracy of the magnetic sensor, the phone's own estimate of the heading error if it gives one, and whether the strength of the field fits the place (0.65 to 1.5 times the expected one). No percentages, and "calibrated" is never claimed.
+- Not calibrated, something magnetic near, not flat, no compass, or a place too rough so close to the Kaaba: the page says which, says what helps, turns the Kaaba pale and confirms nothing. A phone without a magnetic sensor gets a circle with north on top, never an invented heading.
+- **Facing the Qibla** is confirmed within 4° held for 0.4 s, and ends beyond 7°, so that a trembling hand does not repeat it. The ring then turns Emerald and light rises in it, as in the door, with one light tap.
+- Two checks do not depend on magnets: a map with the user in the middle, where the straight line is the true direction, and the place of the sun.
+- The place is the one of the prayer times. Only approximate location is asked for: it moves the direction by less than a degree beyond about 120 km from the Kaaba. The sensors run only while the page is open.
 
 ## Colours: Emerald Serenity (`ui/theme/Color.kt`)
 
@@ -69,7 +97,7 @@ There is no red, also not for errors. A state is always written in words too. `C
 
 - Bengali and Latin: Anek Bangla, one family for both scripts.
 - Arabic interface: the phone's own Arabic font.
-- Quran: Amiri Quran only. The Quran text and the lines of the Mushaf page are content and are never restyled.
+- Quran: one font only, made from DigitalKhatt's Old Madina by `content/fonts/build_quran_font.py`. The Quran text and the lines of the Mushaf page are content and are never changed. The only thing left out when drawing is the space before a pause sign, which would push the sign onto the next letter (`QuranDisplay.kt`).
 
 Lines are higher than Material's defaults, because Bengali and Arabic have signs above and below the letters.
 
@@ -82,7 +110,7 @@ Lines are higher than Material's defaults, because Bengali and Arabic have signs
 - `MainButton` for the one main action, `SideButton` beside it, `Notice` for something worth knowing now, `Tag` for a short state, `EmptyState` for a page without anything yet, `FormSheet` for a form.
 - `Space` has the distances: 16 dp to the edge of the screen, 20 dp inside a group, 24 dp between groups, at most 640 dp wide.
 - Touch targets are at least 48 dp. A row with a switch turns as a whole.
-- Motion only answers what the user did, and is short. The Quran page has none beyond turning it.
+- Motion only answers what the user did, and is short. The Quran page has none beyond turning it, in under a quarter of a second; when the phone asks for less motion, pages change at once.
 
 ## Words
 

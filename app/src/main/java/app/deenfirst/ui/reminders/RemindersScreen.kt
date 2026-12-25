@@ -33,6 +33,8 @@ import app.deenfirst.domain.Prayer
 import app.deenfirst.domain.ReminderSettings
 import app.deenfirst.ui.SwitchRow
 import app.deenfirst.ui.TimeDialog
+import app.deenfirst.ui.ValueRow
+import app.deenfirst.ui.components.ChoiceSheet
 import app.deenfirst.ui.components.Group
 import app.deenfirst.ui.components.LineItem
 import app.deenfirst.ui.components.MainButton
@@ -42,6 +44,7 @@ import app.deenfirst.ui.components.RowLine
 import app.deenfirst.ui.components.SideButton
 import app.deenfirst.ui.localTime
 import app.deenfirst.ui.prayer.nameOf
+import app.deenfirst.ui.quran.localNumber
 import app.deenfirst.ui.rememberOnResume
 import app.deenfirst.ui.screens.SubScreen
 import app.deenfirst.ui.screens.openSettings
@@ -58,6 +61,7 @@ fun RemindersScreen(app: DeenFirstApp, onBack: () -> Unit, onPrayer: () -> Unit)
     val prayer by app.prayerPrefs.choices.collectAsStateWithLifecycle(null)
     var editing by remember { mutableStateOf<Editing?>(null) }
     var asked by remember { mutableStateOf(false) }
+    var editBefore by remember { mutableStateOf(false) }
     val allowed = rememberOnResume { NotificationManagerCompat.from(context).areNotificationsEnabled() }
     val exact = rememberOnResume { app.reminders.canBeExact() }
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { asked = true }
@@ -95,6 +99,8 @@ fun RemindersScreen(app: DeenFirstApp, onBack: () -> Unit, onPrayer: () -> Unit)
                         save(s.copy(mutedPrayers = if (on) s.mutedPrayers - p else s.mutedPrayers + p))
                     }
                 }
+                RowLine()
+                ValueRow(stringResource(R.string.reminders_before), beforeText(s.prayersBefore)) { editBefore = true }
             }
             if (s.prayersOn && prayer != null && prayer?.toSettings() == null) {
                 RowLine()
@@ -109,6 +115,11 @@ fun RemindersScreen(app: DeenFirstApp, onBack: () -> Unit, onPrayer: () -> Unit)
             }
         }
         Text(stringResource(R.string.reminders_text), Modifier.padding(horizontal = 4.dp), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (editBefore) {
+            ChoiceSheet(
+                stringResource(R.string.reminders_before), listOf(0, 5, 10, 15, 20, 30).map { it to beforeText(it) }, s.prayersBefore, { editBefore = false },
+            ) { save(s.copy(prayersBefore = it)) }
+        }
         editing?.let { e ->
             val minute = when (e) {
                 Editing.QURAN -> s.quranMinute
@@ -128,6 +139,10 @@ fun RemindersScreen(app: DeenFirstApp, onBack: () -> Unit, onPrayer: () -> Unit)
         }
     }
 }
+
+@Composable
+private fun beforeText(minutes: Int): String =
+    if (minutes == 0) stringResource(R.string.state_off) else stringResource(R.string.reminders_before_value, localNumber(minutes))
 
 @Composable
 private fun ReminderRow(title: String, on: Boolean, minute: Int?, onTime: () -> Unit, onChange: (Boolean) -> Unit) {

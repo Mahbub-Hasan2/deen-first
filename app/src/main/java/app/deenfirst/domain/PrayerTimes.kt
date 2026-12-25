@@ -126,3 +126,12 @@ object PrayerTimes {
         ).mapValues { Instant.ofEpochMilli(it.value.toEpochMilliseconds()) }
     }
 }
+
+/** The prayers that begin on the day of [now] and the days beside it, in order; sunrise is not one. */
+fun prayersAround(now: Instant, zone: ZoneId, s: PrayerSettings): List<Pair<Prayer, Instant>> {
+    val today = now.atZone(zone).toLocalDate()
+    return (-1L..1L).flatMap { PrayerTimes.on(today.plusDays(it), s).orEmpty().toList() }.filter { it.first != Prayer.SUNRISE }.sortedBy { it.second }
+}
+
+/** The first prayer that begins after [now]. */
+fun nextPrayer(now: Instant, zone: ZoneId, s: PrayerSettings): Pair<Prayer, Instant>? = prayersAround(now, zone, s).firstOrNull { it.second > now }

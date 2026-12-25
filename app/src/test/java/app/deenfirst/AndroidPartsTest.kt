@@ -14,11 +14,12 @@ import android.content.pm.PackageManager
 import android.os.Looper
 import android.os.Process
 import app.deenfirst.data.Change
+import app.deenfirst.data.Place
 import app.deenfirst.data.db.AmalEntity
 import app.deenfirst.data.db.AmalKind
 import app.deenfirst.domain.Day
-import app.deenfirst.domain.LockMode
 import app.deenfirst.domain.GoalUnit
+import app.deenfirst.domain.LockMode
 import app.deenfirst.domain.QuranGoal
 import app.deenfirst.domain.ReminderKind
 import app.deenfirst.domain.ReminderSettings
@@ -26,6 +27,7 @@ import app.deenfirst.lock.GateActivity
 import app.deenfirst.lock.LockController
 import app.deenfirst.lock.LockMonitorService
 import app.deenfirst.lock.SafeApps
+import app.deenfirst.widget.TodayWidget
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -96,6 +98,27 @@ class AndroidPartsTest {
         app.goals.saveAmal(AmalEntity(name = "Istighfar", kind = AmalKind.COUNTER, dailyTarget = 3))
         app.reminders.show(listOf(ReminderKind.QURAN, ReminderKind.AMAL, ReminderKind.FAJR))
         assertEquals(2, shown.size())
+    }
+
+    /** The widget says the same as Today, and the one alarm wakes it when the next prayer begins or the day ends. */
+    @Test fun theWidgetShowsTheNextPrayerAndTodaysGoals() = runBlocking {
+        val manager = shadowOf(android.appwidget.AppWidgetManager.getInstance(app))
+        assertNull("no widget, no work", app.widget.update())
+        val id = manager.createWidget(TodayWidget::class.java, R.layout.widget_today)
+        app.goals.setQuranGoal(QuranGoal(GoalUnit.AYAHS, 1))
+        app.goals.saveAmal(AmalEntity(name = "Istighfar", kind = AmalKind.COUNTER, dailyTarget = 3))
+        app.goals.markAyahsRead(listOf(0), Day.key())
+        fun text(view: Int) = manager.getViewFor(id).findViewById<android.widget.TextView>(view).text.toString()
+        val midnight = app.widget.update()!!
+        assertEquals(app.getString(R.string.today_done_of, "1", "2"), text(R.id.widget_goals))
+        assertEquals(android.view.View.GONE, manager.getViewFor(id).findViewById<android.view.View>(R.id.widget_prayer).visibility)
+        app.prayerPrefs.setPlace(Place(23.7, 90.4, "Dhaka", "BD", "Asia/Dhaka"))
+        val next = app.widget.update()!!
+        assertTrue(next <= midnight)
+        assertTrue(text(R.id.widget_name).isNotEmpty())
+        val alarms = shadowOf(app.getSystemService(AlarmManager::class.java))
+        app.reminders.reschedule()
+        assertEquals(1, alarms.scheduledAlarms.size)
     }
 
     private fun install(name: String, action: String, category: String? = null) {

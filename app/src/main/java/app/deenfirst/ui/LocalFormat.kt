@@ -20,7 +20,12 @@ import java.util.Locale
 @Composable
 fun localTime(time: LocalTime): String {
     val locale = LocalConfiguration.current.locales[0]
-    if (locale.language == "bn") return remember(locale) { bengaliClock(locale) }.format(Date(time.toSecondOfDay() * 1000L))
+    return remember(time, locale) { clock(time, locale) }
+}
+
+/** The same for notifications and the widget, which are not drawn by Compose. */
+fun clock(time: LocalTime, locale: Locale): String {
+    if (locale.language == "bn") return bengaliClock(locale).format(Date(time.toSecondOfDay() * 1000L))
     return time.format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale).withDecimalStyle(DecimalStyle.of(locale)))
 }
 

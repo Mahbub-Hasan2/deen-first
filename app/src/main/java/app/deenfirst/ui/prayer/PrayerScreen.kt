@@ -52,8 +52,8 @@ import app.deenfirst.data.PrayerPrefs
 import app.deenfirst.domain.AsrRule
 import app.deenfirst.domain.CalculationMethod
 import app.deenfirst.domain.Prayer
-import app.deenfirst.domain.PrayerSettings
 import app.deenfirst.domain.PrayerTimes
+import app.deenfirst.domain.nextPrayer
 import app.deenfirst.ui.AdjustRow
 import app.deenfirst.ui.ChoiceRow
 import app.deenfirst.ui.components.Group
@@ -113,14 +113,6 @@ private fun nameOf(m: CalculationMethod): Int = when (m) {
 @StringRes
 private fun nameOf(a: AsrRule): Int = if (a == AsrRule.HANAFI) R.string.asr_hanafi else R.string.asr_standard
 
-/** The next prayer (sunrise is not one), looking into tomorrow after Isha. */
-fun nextPrayer(now: Instant, zone: ZoneId, s: PrayerSettings): Pair<Prayer, Instant>? {
-    val today = now.atZone(zone).toLocalDate()
-    return (-1L..1L).flatMap { PrayerTimes.on(today.plusDays(it), s).orEmpty().toList() }
-        .filter { it.first != Prayer.SUNRISE && it.second > now }
-        .minByOrNull { it.second }
-}
-
 @Composable
 internal fun rememberNow(): Instant {
     var now by remember { mutableStateOf(Instant.now()) }
@@ -139,7 +131,7 @@ internal fun OtherClockNote(c: PrayerChoices, short: Boolean = false) {
 }
 
 @Composable
-fun PrayerScreen(app: DeenFirstApp, onBack: () -> Unit) {
+fun PrayerScreen(app: DeenFirstApp, onBack: () -> Unit, onQibla: () -> Unit) {
     val choices by app.prayerPrefs.choices.collectAsStateWithLifecycle(null)
     val scope = rememberCoroutineScope()
     val now = rememberNow()
@@ -166,6 +158,8 @@ fun PrayerScreen(app: DeenFirstApp, onBack: () -> Unit) {
                 }
             }
         }
+
+        Group { LineItem(stringResource(R.string.qibla_title), text = stringResource(R.string.qibla_entry), icon = R.drawable.ic_qibla, onClick = onQibla) }
 
         Group(stringResource(R.string.prayer_place)) { PlaceEditor(c) { change { app.prayerPrefs.setPlace(it) } } }
 
@@ -229,7 +223,7 @@ private fun TimesPanel(times: Map<Prayer, Instant>, next: Pair<Prayer, Instant>?
 }
 
 @Composable
-fun PlaceEditor(c: PrayerChoices, onPlace: (Place) -> Unit) {
+fun PlaceEditor(c: PrayerChoices, onReading: (Location) -> Unit = {}, onPlace: (Place) -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var lat by remember(c.latitude) { mutableStateOf(c.latitude?.let(::coordinate).orEmpty()) }
@@ -241,6 +235,7 @@ fun PlaceEditor(c: PrayerChoices, onPlace: (Place) -> Unit) {
             val found = currentPlace(context)
             message = if (found == null) R.string.prayer_not_found else null
             // The phone is there now, so its own clock is the right one.
+            if (found != null) onReading(found)
             if (found != null) onPlace(placeNear(context, found.latitude, found.longitude).copy(zone = ZoneId.systemDefault().id))
         }
     }

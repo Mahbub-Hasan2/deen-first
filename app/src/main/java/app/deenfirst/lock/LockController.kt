@@ -24,12 +24,15 @@ import app.deenfirst.DeenFirstApp
 import app.deenfirst.MainActivity
 import app.deenfirst.R
 import app.deenfirst.data.PendingChange
+import app.deenfirst.data.PrayerChoices
 import app.deenfirst.domain.Hold
 import app.deenfirst.domain.LockRules
 import app.deenfirst.domain.LockSettings
 import app.deenfirst.domain.LockStatus
 import app.deenfirst.domain.UsageStep
 import app.deenfirst.domain.UsageTime
+import app.deenfirst.domain.prayersAround
+import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZonedDateTime
@@ -114,6 +117,7 @@ class LockGuard(private val app: DeenFirstApp, scope: CoroutineScope) {
     @Volatile private var settings = LockSettings()
     @Volatile private var status: LockStatus? = null
     @Volatile private var pending: List<PendingChange> = emptyList()
+    @Volatile private var place: PrayerChoices? = null
     private var never = SafeApps.of(app)
     private var shownFor: String? = null
     private var shownAt = 0L
@@ -124,6 +128,7 @@ class LockGuard(private val app: DeenFirstApp, scope: CoroutineScope) {
         scope.launch { app.lockPrefs.settings.collect { settings = it; never = SafeApps.of(app) } }
         scope.launch { app.lockStatus.today.collect { status = it } }
         scope.launch { app.rules.pending.collect { pending = it } }
+        scope.launch { app.prayerPrefs.choices.collect { place = it } }
         scope.launch {
             // Changes that waited apply on time even while the app itself is closed.
             while (true) {
@@ -137,13 +142,26 @@ class LockGuard(private val app: DeenFirstApp, scope: CoroutineScope) {
         val s = settings
         val time = ZonedDateTime.now()
         val used = if (packageName in s.packages && packageName in s.limits) usage.seconds(packageName) else 0
-        warnBeforeEnd(packageName, s, time.toInstant().toEpochMilli(), LockRules.reason(packageName, s, status, time, used))
-        val hold = LockRules.hold(packageName, s, status, time, used, never) ?: pause(packageName, s, time.toInstant().toEpochMilli()) ?: return
+        val prayers = if (packageName in s.packages) prayersFor(s, time.toInstant()) else emptyList()
+        warnBeforeEnd(packageName, s, time.toInstant().toEpochMilli(), LockRules.reason(packageName, s, status, time, used, prayers))
+        val hold = LockRules.hold(packageName, s, status, time, used, never, prayers) ?: pause(packageName, s, time.toInstant().toEpochMilli()) ?: return
         val now = SystemClock.elapsedRealtime()
         if (shownFor == packageName && now - shownAt < 2_000) return // the screen is already on its way
         shownFor = packageName
         shownAt = now
         app.startActivity(GateActivity.intent(app, packageName, hold))
+    }
+
+    private var counted: Triple<PrayerChoices, LocalDate, List<Instant>>? = null
+
+    /** The prayer times around now, calculated once for a day and a place. */
+    private fun prayersFor(s: LockSettings, now: Instant): List<Instant> {
+        val choices = place ?: return emptyList()
+        val settings = choices.toSettings()
+        if (s.prayerFocus == 0 || settings == null) return emptyList()
+        val date = now.atZone(choices.zone).toLocalDate()
+        counted?.let { (c, d, times) -> if (c == choices && d == date) return times }
+        return prayersAround(now, choices.zone, settings).map { it.second }.also { counted = Triple(choices, date, it) }
     }
 
     /** The short pause at opening an app. While the app stays in front it counts as in use, and nothing interrupts it. */

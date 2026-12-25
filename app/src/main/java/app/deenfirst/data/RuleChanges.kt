@@ -23,7 +23,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import org.json.JSONObject
 
-enum class ChangeKind { LOCK, MODE, APP, LIMIT, FOCUS, PAUSE_FIRST, EMERGENCY_COUNT, EMERGENCY_MINUTES, DELAY, QURAN_GOAL, AMAL, PAUSE, KHATM, RESTORE, DELETE_ALL }
+enum class ChangeKind { LOCK, MODE, APP, LIMIT, FOCUS, PRAYER_FOCUS, PAUSE_FIRST, EMERGENCY_COUNT, EMERGENCY_MINUTES, DELAY, QURAN_GOAL, AMAL, PAUSE, KHATM, RESTORE, DELETE_ALL }
 
 /** Where a planned Khatm begins (PRD 3.2). */
 enum class KhatmStart { CONTINUE, BEGINNING, POSITION }
@@ -36,6 +36,7 @@ data class Change(val kind: ChangeKind, val key: String = "", val value: String 
         fun app(name: String, chosen: Boolean) = Change(ChangeKind.APP, name, chosen.toString())
         fun limit(app: String, minutes: Int?) = Change(ChangeKind.LIMIT, app, minutes?.toString().orEmpty())
         fun focus(all: List<FocusTime>) = Change(ChangeKind.FOCUS, value = all.joinToString(";", transform = LockPrefs::focusText))
+        fun prayerFocus(minutes: Int) = Change(ChangeKind.PRAYER_FOCUS, value = minutes.toString())
         fun pauseFirst(on: Boolean) = Change(ChangeKind.PAUSE_FIRST, value = on.toString())
         fun emergencyCount(n: Int) = Change(ChangeKind.EMERGENCY_COUNT, value = n.toString())
         fun emergencyMinutes(n: Int) = Change(ChangeKind.EMERGENCY_MINUTES, value = n.toString())
@@ -137,6 +138,7 @@ class RuleChanges(
         ChangeKind.APP -> c.key in s.packages && c.value == "false"
         ChangeKind.LIMIT -> LockRules.softerLimit(s.limits[c.key], c.value.toIntOrNull())
         ChangeKind.FOCUS -> LockRules.softerFocus(s.focus, Change.focusOf(c.value))
+        ChangeKind.PRAYER_FOCUS -> c.value.toInt() < s.prayerFocus
         ChangeKind.PAUSE_FIRST -> s.pauseFirst && c.value == "false"
         ChangeKind.EMERGENCY_COUNT -> c.value.toInt() > s.emergencyCount
         ChangeKind.EMERGENCY_MINUTES -> c.value.toInt() > s.emergencyMinutes
@@ -169,6 +171,7 @@ class RuleChanges(
             ChangeKind.APP -> lock.setChosen(c.key, c.value.toBoolean())
             ChangeKind.LIMIT -> lock.setLimit(c.key, c.value.toIntOrNull())
             ChangeKind.FOCUS -> lock.setFocus(Change.focusOf(c.value))
+            ChangeKind.PRAYER_FOCUS -> lock.setPrayerFocus(c.value.toInt())
             ChangeKind.PAUSE_FIRST -> lock.setPauseFirst(c.value.toBoolean())
             ChangeKind.EMERGENCY_COUNT -> lock.setEmergencyCount(c.value.toInt())
             ChangeKind.EMERGENCY_MINUTES -> lock.setEmergencyMinutes(c.value.toInt())

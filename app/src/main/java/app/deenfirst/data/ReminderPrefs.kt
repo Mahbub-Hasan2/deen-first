@@ -24,6 +24,7 @@ class ReminderPrefs(private val context: Context) {
     private val khatmOn = booleanPreferencesKey("khatm_on")
     private val khatmMinute = intPreferencesKey("khatm_minute")
     private val prayersOn = booleanPreferencesKey("prayers_on")
+    private val prayersBefore = intPreferencesKey("prayers_before")
     private val prayersMuted = stringSetPreferencesKey("prayers_muted")
 
     val settings: Flow<ReminderSettings> = context.reminderStore.data.map { p ->
@@ -37,6 +38,7 @@ class ReminderPrefs(private val context: Context) {
             khatmMinute = (p[khatmMinute] ?: d.khatmMinute).coerceIn(0, 1439),
             prayersOn = p[prayersOn] ?: d.prayersOn,
             mutedPrayers = p[prayersMuted].orEmpty().mapNotNull { n -> Prayer.entries.find { it.name == n } }.toSet(),
+            prayersBefore = (p[prayersBefore] ?: d.prayersBefore).coerceIn(0, 60),
         )
     }
 
@@ -48,6 +50,7 @@ class ReminderPrefs(private val context: Context) {
         it[khatmOn] = s.khatmOn
         it[khatmMinute] = s.khatmMinute
         it[prayersOn] = s.prayersOn
+        it[prayersBefore] = s.prayersBefore
         it[prayersMuted] = s.mutedPrayers.map { p -> p.name }.toSet()
     }
 }

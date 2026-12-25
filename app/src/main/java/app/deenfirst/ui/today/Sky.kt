@@ -58,12 +58,12 @@ import app.deenfirst.domain.DayPart
 import app.deenfirst.domain.Prayer
 import app.deenfirst.domain.PrayerState
 import app.deenfirst.domain.PrayerTimes
+import app.deenfirst.domain.nextPrayer
 import app.deenfirst.ui.components.IconAction
 import app.deenfirst.ui.localDay
 import app.deenfirst.ui.localTime
 import app.deenfirst.ui.prayer.OtherClockNote
 import app.deenfirst.ui.prayer.nameOf
-import app.deenfirst.ui.prayer.nextPrayer
 import app.deenfirst.ui.prayer.rememberNow
 import app.deenfirst.ui.quran.localNumber
 import app.deenfirst.ui.shortTime
@@ -82,7 +82,7 @@ import java.time.ZoneId
  * Nothing in it asks for anything; what the user wants to do comes below.
  */
 @Composable
-fun Sky(part: DayPart, date: LocalDate, hijri: String?, choices: PrayerChoices?, onPrayer: () -> Unit, onSettings: () -> Unit) {
+fun Sky(part: DayPart, date: LocalDate, hijri: String?, choices: PrayerChoices?, onPrayer: () -> Unit, onQibla: () -> Unit, onSettings: () -> Unit) {
     DarkTop()
     val now = rememberNow()
     val zone = choices?.zone ?: ZoneId.systemDefault()
@@ -105,6 +105,7 @@ fun Sky(part: DayPart, date: LocalDate, hijri: String?, choices: PrayerChoices?,
                     Text(stringResource(R.string.greeting), style = MaterialTheme.typography.titleMedium)
                     Text(listOfNotNull(localDay(date), hijri).joinToString(", "), style = MaterialTheme.typography.bodySmall)
                 }
+                IconAction(R.drawable.ic_qibla, stringResource(R.string.qibla_title), onQibla)
                 IconAction(R.drawable.ic_settings, stringResource(R.string.settings), onSettings)
             }
             Column(

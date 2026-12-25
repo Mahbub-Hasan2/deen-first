@@ -23,12 +23,14 @@ data class ReminderSettings(
     val prayersOn: Boolean = false,
     /** Prayers without a notification while [prayersOn]. */
     val mutedPrayers: Set<Prayer> = emptySet(),
+    /** Also tell this many minutes before a prayer time (C19); 0 is off. */
+    val prayersBefore: Int = 0,
 ) {
     val anyOn: Boolean get() = quranOn || amalOn || khatmOn || prayersOn
 }
 
-/** [amal] holds the Amal whose own reminder is due. */
-data class NextReminder(val at: Instant, val kinds: List<ReminderKind>, val amal: List<Long> = emptyList())
+/** [amal] holds the Amal whose own reminder is due, [soon] the prayers that begin in a few minutes. */
+data class NextReminder(val at: Instant, val kinds: List<ReminderKind>, val amal: List<Long> = emptyList(), val soon: List<Prayer> = emptyList())
 
 object Reminders {
     /**
@@ -50,14 +52,17 @@ object Reminders {
                 if (s.khatmOn) add(Due(at(s.khatmMinute), ReminderKind.KHATM))
                 amal.forEach { (id, minute) -> add(Due(at(minute), null, id)) }
                 if (s.prayersOn) prayerTimes(date)?.let { times ->
-                    ReminderKind.entries.forEach { k -> k.prayer?.takeIf { it !in s.mutedPrayers }?.let { add(Due(times.getValue(it), k)) } }
+                    ReminderKind.entries.forEach { k -> k.prayer?.takeIf { it !in s.mutedPrayers }?.let {
+                        add(Due(times.getValue(it), k))
+                        if (s.prayersBefore > 0) add(Due(times.getValue(it).minusSeconds(s.prayersBefore * 60L), null, soon = it))
+                    } }
                 }
             }
         }.filter { it.at > now.toInstant() }
         val at = all.minOfOrNull { it.at } ?: return null
         val due = all.filter { it.at == at }
-        return NextReminder(at, due.mapNotNull { it.kind }.distinct(), due.mapNotNull { it.amal }.distinct())
+        return NextReminder(at, due.mapNotNull { it.kind }.distinct(), due.mapNotNull { it.amal }.distinct(), due.mapNotNull { it.soon }.distinct())
     }
 
-    private class Due(val at: Instant, val kind: ReminderKind?, val amal: Long? = null)
+    private class Due(val at: Instant, val kind: ReminderKind?, val amal: Long? = null, val soon: Prayer? = null)
 }

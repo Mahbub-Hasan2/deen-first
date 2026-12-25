@@ -117,6 +117,7 @@ object ContentChecksums {
         METADATA to "8867c1d88191472adec9db694b3cd9f135b1a2ef580574d32cf888dcb22c5c7a",
         Cities.ASSET to "53e64df46329f86f258957ef74ac7c38839d66e7968c5e7885339146b5c09c48",
         MushafLines.ASSET to "660aae4aa79829c509e1c62379b598d51d885d8ff005bde034289c1ad572430f",
+        Land.ASSET to "e2e756d0ff2df343d61f6f361bab31e5ccbee3e849b6c4095e0f5b1ae18284f0",
     )
 
     fun isIntact(path: String, bytes: ByteArray): Boolean =

@@ -47,6 +47,6 @@ class QuranIndexTest {
     }
 
     @Test fun ayahMarkerUsesArabicIndicDigits() {
-        assertEquals("﴿١٢٣﴾", ayahMarker(123))
+        assertEquals("\u06DD١٢٣", ayahMarker(123))
     }
 }

@@ -12,6 +12,7 @@ import app.deenfirst.ui.theme.GateColors
 import app.deenfirst.ui.theme.LightColors
 import app.deenfirst.ui.theme.NightColors
 import app.deenfirst.ui.theme.Palette
+import app.deenfirst.ui.theme.PaperColors
 import app.deenfirst.ui.theme.SepiaColors
 import app.deenfirst.ui.theme.skyOf
 import app.deenfirst.ui.today.PASSED_ALPHA
@@ -20,7 +21,7 @@ import org.junit.Test
 
 /** WCAG AA: 4.5 for text, 3 for the parts of controls (PRD 7). */
 class ColorContrastTest {
-    private val themes = mapOf("light" to LightColors, "dark" to DarkColors, "gate" to GateColors, "sepia" to SepiaColors, "night" to NightColors)
+    private val themes = mapOf("light" to LightColors, "dark" to DarkColors, "gate" to GateColors, "paper" to PaperColors, "sepia" to SepiaColors, "night" to NightColors)
 
     private fun ratio(a: Color, b: Color): Float {
         val (hi, lo) = listOf(a.luminance(), b.luminance()).sortedDescending()

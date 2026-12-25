@@ -69,14 +69,14 @@ class BackupRepository(private val context: Context, private val db: UserDatabas
         "quran_goal_unit" to "string", "quran_goal_amount" to "int", "quran_goal_lock_target" to "bool",
         "last_index" to "int", "bookmarks" to "set", "arabic_size_sp" to "float", "show_en" to "bool", "show_bn" to "bool",
         "khatm_plan" to "string", "confirmed_days" to "set",
-        "page_view" to "bool", "page_large" to "bool", "reader_theme" to "string",
+        "page_view" to "bool", "page_large" to "bool", "reader_theme" to "string", "line_spacing" to "string", "translation_size_sp" to "float", "page_turn" to "string",
         "theme_mode" to "string", "onboarded" to "bool", "count_vibrate" to "bool", "hijri_offset" to "int", "welcomed_day" to "string",
         "place_name" to "string", "place_country" to "string", "place_zone" to "string", "adjustments" to "string",
         "khatm_on" to "bool", "khatm_minute" to "int", "prayers_muted" to "set",
         "lock_mode" to "string", "loosen_delay" to "string", "emergency_count" to "int", "emergency_minutes" to "int",
-        "pass_app" to "string", "pass_until" to "long", "limits" to "set", "focus" to "set", "pause_first" to "bool", "pending" to "string",
+        "pass_app" to "string", "pass_until" to "long", "limits" to "set", "focus" to "set", "pause_first" to "bool", "prayer_focus" to "int", "pending" to "string",
         "latitude" to "float", "longitude" to "float", "method" to "string", "asr" to "string",
-        "quran_on" to "bool", "quran_minute" to "int", "amal_on" to "bool", "amal_minute" to "int", "prayers_on" to "bool",
+        "quran_on" to "bool", "quran_minute" to "int", "amal_on" to "bool", "amal_minute" to "int", "prayers_on" to "bool", "prayers_before" to "int",
         "enabled" to "bool", "packages" to "set", "emergency_until" to "long",
     )
 

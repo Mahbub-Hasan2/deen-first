@@ -20,10 +20,14 @@ import app.deenfirst.R
 import app.deenfirst.data.GoalRepository
 import app.deenfirst.data.db.AmalEntity
 import app.deenfirst.domain.Day
+import app.deenfirst.domain.Prayer
 import app.deenfirst.domain.PrayerTimes
 import app.deenfirst.domain.ReminderKind
 import app.deenfirst.domain.Reminders
+import app.deenfirst.domain.prayersAround
+import app.deenfirst.ui.clock
 import app.deenfirst.ui.prayer.nameOf
+import java.time.Instant
 import java.time.ZonedDateTime
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -44,12 +48,15 @@ class ReminderScheduler(private val app: DeenFirstApp) {
         // The same alarm also applies a rule change whose waiting time is over.
         val change = app.rules.pending.first().minOfOrNull { it.at }
         alarms.cancel(pending(null))
-        val at = listOfNotNull(next?.at?.toEpochMilli(), change).minOrNull() ?: return
+        // The widget shows the next prayer and today's goals, so it is drawn again when either is over. It must never cost a reminder.
+        val widget = runCatching { app.widget.update() }.getOrNull()
+        val at = listOfNotNull(next?.at?.toEpochMilli(), change, widget?.toEpochMilli()).minOrNull() ?: return
         val due = next?.takeIf { it.at.toEpochMilli() == at }
         val intent = pending(
             Intent().putExtra(EXTRA_AT, at)
                 .putExtra(EXTRA_KINDS, due?.kinds.orEmpty().map { it.name }.toTypedArray())
-                .putExtra(EXTRA_AMAL, due?.amal.orEmpty().toLongArray()),
+                .putExtra(EXTRA_AMAL, due?.amal.orEmpty().toLongArray())
+                .putExtra(EXTRA_SOON, due?.soon.orEmpty().map { it.name }.toTypedArray()),
         )
         try {
             if (canBeExact()) alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, intent)
@@ -91,7 +98,23 @@ class ReminderScheduler(private val app: DeenFirstApp) {
             .forEach { notify(ReminderKind.AMAL, R.string.reminder_amal_text, MainActivity.OPEN_TODAY, it) }
     }
 
-    private fun notify(kind: ReminderKind, text: Int?, open: String, amal: AmalEntity? = null) {
+    /** Tells that a prayer time is near. Nothing is shown when the phone woke up too late for it. */
+    suspend fun showSoon(prayers: List<Prayer>) {
+        val choices = app.prayerPrefs.choices.first()
+        val settings = choices.toSettings() ?: return
+        val now = Instant.now()
+        val near = prayersAround(now, choices.zone, settings).firstOrNull { it.second > now && it.first in prayers } ?: return
+        if (near.second > now.plusSeconds(3_600)) return
+        val c = ContextCompat.getContextForLanguage(app)
+        val kind = ReminderKind.entries.first { it.prayer == near.first }
+        notify(
+            kind, null, MainActivity.OPEN_PRAYER,
+            title = c.getString(R.string.reminder_soon_title, c.getString(nameOf(near.first))),
+            detail = c.getString(R.string.reminder_soon_text, clock(near.second.atZone(choices.zone).toLocalTime(), c.resources.configuration.locales[0])),
+        )
+    }
+
+    private fun notify(kind: ReminderKind, text: Int?, open: String, amal: AmalEntity? = null, title: String? = null, detail: String? = null) {
         if (Build.VERSION.SDK_INT >= 33 &&
             ContextCompat.checkSelfPermission(app, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) return
@@ -104,7 +127,7 @@ class ReminderScheduler(private val app: DeenFirstApp) {
                 NotificationManager.IMPORTANCE_DEFAULT,
             ),
         )
-        val title = kind.prayer?.let { c.getString(R.string.reminder_prayer_title, c.getString(nameOf(it))) }
+        val name = title ?: kind.prayer?.let { c.getString(R.string.reminder_prayer_title, c.getString(nameOf(it))) }
             ?: amal?.name
             ?: c.getString(
                 when (kind) {
@@ -118,8 +141,8 @@ class ReminderScheduler(private val app: DeenFirstApp) {
         )
         val n = NotificationCompat.Builder(app, channel)
             .setSmallIcon(if (kind == ReminderKind.QURAN || kind == ReminderKind.KHATM) R.drawable.ic_quran else R.drawable.ic_today)
-            .setContentTitle(title)
-            .apply { text?.let { setContentText(c.getString(it)) } }
+            .setContentTitle(name)
+            .setContentText(detail ?: text?.let(c::getString))
             .setContentIntent(tap)
             .setAutoCancel(true)
             .build()
@@ -139,6 +162,7 @@ class ReminderScheduler(private val app: DeenFirstApp) {
         const val EXTRA_AT = "at"
         const val EXTRA_KINDS = "kinds"
         const val EXTRA_AMAL = "amal"
+        const val EXTRA_SOON = "soon"
         /** After a long power-off or sleep an old reminder is skipped instead of coming hours late. */
         const val LATE_MILLIS = 30 * 60_000L
     }
@@ -155,7 +179,11 @@ class ReminderReceiver : BroadcastReceiver() {
                     val late = System.currentTimeMillis() - intent.getLongExtra(ReminderScheduler.EXTRA_AT, 0)
                     val kinds = intent.getStringArrayExtra(ReminderScheduler.EXTRA_KINDS).orEmpty()
                         .mapNotNull { n -> ReminderKind.entries.find { it.name == n } }
-                    if (late <= ReminderScheduler.LATE_MILLIS) app.reminders.show(kinds, intent.getLongArrayExtra(ReminderScheduler.EXTRA_AMAL)?.toList().orEmpty())
+                    if (late <= ReminderScheduler.LATE_MILLIS) {
+                        val soon = intent.getStringArrayExtra(ReminderScheduler.EXTRA_SOON).orEmpty().mapNotNull { n -> Prayer.entries.find { it.name == n } }
+                        if (soon.isNotEmpty()) app.reminders.showSoon(soon)
+                        app.reminders.show(kinds, intent.getLongArrayExtra(ReminderScheduler.EXTRA_AMAL)?.toList().orEmpty())
+                    }
                 }
                 app.rules.applyDue()
                 app.dataReplaced()

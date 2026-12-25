@@ -25,6 +25,8 @@ Requirements: Android Studio (or JDK 17+) and the Android SDK.
 
 Build flavors: `fdroid` (full features) and `play` (Google Play build, without the accessibility-based reliable mode of the app lock).
 
+To publish a version, see [docs/RELEASING.md](docs/RELEASING.md).
+
 ## Licences
 - Code: **GPL-3.0-or-later** — see [LICENSE](LICENSE).
 - Name and logo: see [TRADEMARK.md](TRADEMARK.md). Forks must use a different name and icon.
