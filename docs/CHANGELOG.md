@@ -11,3 +11,10 @@ Changes since the audit of December 2026. Earlier history is in the pull request
 - The counter page always has a way back, also when its Amal is gone (B4).
 - Tablets and phones held in landscape have the four tabs beside the page instead of below it. Phones held upright are unchanged (U1).
 - The names in the bottom bar are no longer cut when Android's letters are very large (U2).
+- Backup: can be protected with a password. The content is encrypted on the phone; a forgotten password cannot be recovered. Older backups are still read.
+- Hijri calendar by month, with the Gregorian days. The dates are calculated, and the page says so.
+- Fasting record: every day is marked by the user; make-up fasts, earlier Ramadans, months and years.
+- Adhan: a recording from the phone can be played at prayer times, with its own one for Fajr. The app brings none, because none with a documented licence was found.
+- Duas from the Quran, marked as not yet reviewed by a scholar.
+- Sura names in Bengali.
+- The full report: [IMPLEMENTATION_REPORT.md](IMPLEMENTATION_REPORT.md). What still has to come from outside: [REMAINING_EXTERNAL_REQUIREMENTS.md](REMAINING_EXTERNAL_REQUIREMENTS.md).

@@ -181,7 +181,7 @@ private fun Page(data: QuranData, settings: ReaderSettings, page: Int, width: Dp
         if (running) {
             Row(Modifier.fillMaxWidth().heightIn(min = RUNNING_LINE), Arrangement.SpaceBetween, Alignment.CenterVertically) {
                 val s = index.suraOf(first)
-                Quiet(if (isArabicUi()) s.name else s.transliteratedName)
+                Quiet(suraName(s))
                 Quiet(stringResource(R.string.quran_juz_n, localNumber(index.juzOf(first))))
             }
         }

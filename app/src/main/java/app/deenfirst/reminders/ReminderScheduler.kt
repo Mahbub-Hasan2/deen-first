@@ -168,7 +168,9 @@ class ReminderScheduler(private val app: DeenFirstApp) {
     }
 
     private suspend fun notify(kind: ReminderKind, text: Int?, open: String, amal: AmalEntity? = null, title: String? = null, detail: String? = null, silent: Boolean = false) {
-        if (!mayNotify()) return
+        if (Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(app, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) return
         val c = ContextCompat.getContextForLanguage(app)
         val quiet = app.reminderPrefs.settings.first().isQuiet(LocalTime.now())
         val channel = channel(forPrayers = kind.prayer != null)

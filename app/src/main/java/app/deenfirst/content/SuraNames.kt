@@ -4,7 +4,7 @@ package app.deenfirst.content
 /** The names of the suras in one more language, from a list whose source and licence are written in the file itself. */
 data class SuraNames(val source: String, val licence: String, val checkedBy: String, val names: List<String>) {
     companion object {
-        /** Not there yet; see content/names/README.md. The app then shows the transliteration. */
+        /** Where it comes from: content/names/README.md. Without the file the app shows the transliteration. */
         const val BENGALI = "names/suras.bn.tsv"
 
         /** Refuses a list that is incomplete, in another order, or of unknown origin. */

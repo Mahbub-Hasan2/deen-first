@@ -91,9 +91,9 @@ import app.deenfirst.ui.components.RowLine
 import app.deenfirst.ui.hijriText
 import app.deenfirst.ui.localDate
 import app.deenfirst.ui.quran.LoadState
-import app.deenfirst.ui.quran.isArabicUi
 import app.deenfirst.ui.quran.localNumber
 import app.deenfirst.ui.quran.rememberQuran
+import app.deenfirst.ui.quran.suraName
 import app.deenfirst.ui.rememberRuleChange
 import app.deenfirst.ui.salah.SalahToday
 import app.deenfirst.ui.salah.rememberMarking
@@ -186,7 +186,7 @@ fun TodayScreen(app: DeenFirstApp, links: TodayLinks) {
                 val place = reader.lastIndex.takeIf { it >= 0 }?.let { at ->
                     quran?.let { q ->
                         val sura = q.suraOf(at)
-                        stringResource(R.string.today_quran_place, if (isArabicUi()) sura.name else sura.transliteratedName, localNumber(q.ayaOf(at)))
+                        stringResource(R.string.today_quran_place, suraName(sura), localNumber(q.ayaOf(at)))
                     }
                 }
                 QuranGoalView(goal, quranProgress, quranIsLock && lockActive, quranPaused, day in confirmed, place, m, read) { scope.launch { goals.setConfirmed(day, it) } }

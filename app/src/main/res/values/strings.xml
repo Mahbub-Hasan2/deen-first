@@ -387,11 +387,11 @@
     <string name="privacy_title">Privacy policy</string>
     <string name="privacy_1">Deen First collects nothing and sends nothing anywhere.</string>
     <string name="privacy_2">The app has no internet permission. There is no account, no advertising, no analytics and no tracking.</string>
-    <string name="privacy_3">Your reading, favorites, Amal, prayer record, commitments, answers and settings are kept only in the app\'s own storage on this phone. So is the list of suras and ayahs you opened in the last 90 days; you can clear it or turn it off. Android\'s cloud backup is turned off for the app.</string>
+    <string name="privacy_3">Your reading, favorites, Amal, prayer and fasting records, commitments, answers and settings are kept only in the app\'s own storage on this phone. So is the list of suras and ayahs you opened in the last 90 days; you can clear it or turn it off. Android\'s cloud backup is turned off for the app.</string>
     <string name="privacy_4">Usage access, and the optional reliable mode, only show which app is in front and for how long. Screen content, messages and passwords are never read.</string>
     <string name="privacy_5">Your approximate location is read only when you ask, for prayer times and the Qibla. If you turn on \"Follow my place\", it is also read when you open the app, at most once an hour. You can choose a city from the list instead. Only the current place is kept.</string>
-    <string name="privacy_6">Notifications and alarms are used only for reminders you set, for the app lock and to keep the home screen widget up to date.</string>
-    <string name="privacy_7">A backup file is made only when you ask, and the prayer record is added only if you say so. The file is not encrypted, so keep it somewhere private.</string>
+    <string name="privacy_6">Notifications and alarms are used only for reminders and the adhan you set, for the app lock and to keep the home screen widget up to date.</string>
+    <string name="privacy_7">A backup file is made only when you ask, and your prayer and fasting records are added only if you say so. You can protect it with a password; without one, anyone who has the file can read it. The password is not saved anywhere, so a forgotten one cannot be recovered. An adhan recording you add stays on this phone.</string>
     <string name="privacy_8">You can delete everything in Settings at any time, or by removing the app.</string>
 
     <string name="settings_vibrate_text">Stronger at 33, 100 and the target; once when you face the Qibla</string>

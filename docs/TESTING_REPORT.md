@@ -49,3 +49,24 @@ These need a real phone and are **not** claimed to work better than the code sug
 - Battery use of the standard lock mode
 - The lock on phones of different makers
 - Updating an installed app over an older version (the migrations of the database are tested)
+
+## Blocked features, branch `feature/blocked-features`, 25 December 2026
+
+| Check | Result |
+| --- | --- |
+| Unit tests | 249 run for each of the two versions, 0 failed (39 more than before) |
+| Lint | 0 errors; 15 warnings (`fdroid`), 14 (`play`). One error found on the way, a permission check that lint could not follow, was fixed |
+| Releases `fdroid`, `play` | Both build, 5.31 MB; no `INTERNET` permission in either |
+| Checksums of the content | 9 of 9 match |
+
+| Part | Proof |
+| --- | --- |
+| Protected backup | `BackupCryptoTest`: right password, wrong password, changed and cut files, limits of the key derivation. `BackupTest`: locked backup saved and restored, records only with consent, older files |
+| Database 5 to 6 | `updatingFromVersion5…`: old rows are unchanged |
+| Hijri calendar | `HijriMonthTest`: months, correction, change of year. Pictures in Bengali and English |
+| Fasting record | `FastingTest`: marks, corrections, sums, future days refused. Pictures in Bengali and Arabic |
+| Adhan | `AdhanTest`: when it may sound and when not, own recording for Fajr, stop button, unplayable file, play, pause, end, only sound files accepted, removed by "delete everything". The sound itself was simulated |
+| Duas and sura names | `VerifiedContentTest`: nothing without source and licence is shown, no review without a record, every place exists, 114 names complete and in place |
+| Pages | Drawn at 320 and 360 dp, light and dark, Bengali, English and Arabic (right to left), and looked at |
+
+Not tested: a real adhan on a phone, with the screen off and with Android 17's limits for sound from the background; TalkBack on the new pages; saving to and opening from a real file app.

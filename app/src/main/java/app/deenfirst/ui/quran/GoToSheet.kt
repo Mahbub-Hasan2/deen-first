@@ -69,7 +69,7 @@ private fun PageChoice(data: QuranData, open: Int, onGo: (Int) -> Unit) {
     var typed by rememberSaveable { mutableStateOf("") }
     val sura = index.suraOf(index.pageStart(page))
     Column(Modifier.fillMaxWidth().padding(Space.inside), Arrangement.spacedBy(12.dp), Alignment.CenterHorizontally) {
-        Text(if (isArabicUi()) sura.name else sura.transliteratedName, style = MaterialTheme.typography.titleLarge)
+        Text(suraName(sura), style = MaterialTheme.typography.titleLarge)
         Text(
             stringResource(R.string.quran_juz_n, localNumber(index.juzOf(index.pageStart(page)))) + ", " + pageSummary(index, page),
             style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center,

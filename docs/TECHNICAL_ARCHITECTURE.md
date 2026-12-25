@@ -20,13 +20,14 @@ About 13,400 lines of Kotlin in one module, `app`. Jetpack Compose and Material 
 
 ## Stored data
 
-- **Room** `UserDatabase`, version 5: Amal and their counts, ayahs read, reading time, Khatm, commitments, lock events, pauses, day results, Salah record, opened suras. Schemas are in `app/schemas`; every migration from 1 to 5 has a test. New versions add a migration and never drop data.
+- **Room** `UserDatabase`, version 6: Amal and their counts, ayahs read, reading time, Khatm, commitments, lock events, pauses, day results, Salah record, fasting record, opened suras. Schemas are in `app/schemas`; every migration from 1 to 6 has a test. New versions add a migration and never drop data.
 - **DataStore**, six files: `goals`, `reader`, `settings`, `prayer`, `reminders`, `lock`.
-- **Backup**: one JSON file, format 2, from an own list of tables, columns and types (`BackupRepository`). A file is read and checked completely before anything changes. The momentary state of the lock is left out. New columns and keys must be added to those lists.
+- **Files**: adhan recordings the user added, in `files/adhan`. They are not in a backup.
+- **Backup**: one JSON file, format 2, or format 3 when protected with a password (`BackupCrypto`: AES-256-GCM, PBKDF2-HMAC-SHA256), from an own list of tables, columns and types (`BackupRepository`). A file is read and checked completely before anything changes. The momentary state of the lock is left out. New columns and keys must be added to those lists.
 
 ## One alarm
 
-`ReminderScheduler` keeps exactly one alarm for whatever comes first: the next reminder, a rule change whose waiting time is over, or the next redraw of the widget. It is set again after a restart, an update, a change of clock or time zone, and whenever the app comes to the front. There are no periodic jobs.
+`ReminderScheduler` keeps exactly one alarm for whatever comes first: the next reminder, a rule change whose waiting time is over, or the next redraw of the widget. It is set again after a restart, an update, a change of clock or time zone, and whenever the app comes to the front. There are no periodic jobs. At a prayer time the alarm may start `AdhanService`, a foreground service of the type `mediaPlayback` that ends with the recording.
 
 ## App lock
 

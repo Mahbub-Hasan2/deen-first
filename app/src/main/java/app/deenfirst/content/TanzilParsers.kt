@@ -19,7 +19,7 @@ data class SuraInfo(
     val type: String,
     val revelationOrder: Int,
     val rukus: Int,
-    /** Only when a list with a known source and licence is bundled; see [SuraNames]. */
+    /** From a list with a known source and licence; see [SuraNames]. */
     val bengaliName: String? = null,
 )
 
@@ -120,6 +120,7 @@ object ContentChecksums {
         Cities.ASSET to "53e64df46329f86f258957ef74ac7c38839d66e7968c5e7885339146b5c09c48",
         MushafLines.ASSET to "660aae4aa79829c509e1c62379b598d51d885d8ff005bde034289c1ad572430f",
         DuaPassage.ASSET to "e70486b126789bdb58ddfed9c5e88982591b8171526f82359197b7d0161942dd",
+        SuraNames.BENGALI to "cdd5c311b9b4d8ed8a3c24a010609cf95eec9fcde727462134c7d94c43840c6b",
         Land.ASSET to "e2e756d0ff2df343d61f6f361bab31e5ccbee3e849b6c4095e0f5b1ae18284f0",
     )
 
