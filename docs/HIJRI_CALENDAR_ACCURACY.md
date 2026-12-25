@@ -11,7 +11,7 @@ One engine, `domain/Hijri.kt` (`HijriCalendar`), serves Today, the calendar, the
 | Part | How it works |
 |---|---|
 | Method | Umm al-Qura (the table in Android), as before; or the arithmetic calendar. The app never changes the choice |
-| Announced first day | For the country of the place, from the file of updates, with its source ([how](ONLINE_OFFLINE_SYNC_ARCHITECTURE.md)) |
+| Announced first day | For the country of the place, from the file of updates or Google's holiday calendar, with its source ([how](ONLINE_OFFLINE_SYNC_ARCHITECTURE.md)) |
 | First day of a month | The user enters the day announced where they live. It holds for that month only |
 | The months beside it | Move only as far as needed for every month to keep 29 or 30 days |
 | Shift of all months | Still there, for countries that are usually ahead or behind |

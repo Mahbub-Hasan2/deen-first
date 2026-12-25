@@ -4,10 +4,12 @@ Read this before changing anything. AGENTS.md points here.
 
 ## Product rules (never break)
 - Free forever: never add ads, billing, subscriptions, paid features, donation prompts in the app.
-- **Internet for one thing only** (founder's decision, 25 December 2026): `data/UpdateSource.kt` reads the project's own public file
-  `content/assets/updates/v1.json`. Never send anything about the user, never add another address, connection or networking library.
+- **Internet for one thing only** (founder's decision, 25 December 2026): `data/UpdateSource.kt` reads two public files: the project's own
+  `content/assets/updates/v1.json`, and Google's public holiday calendar of the user's country (`domain/HolidayCalendar.kt`). The country is the
+  only thing that may be seen; never send anything else about the user, never add another address, connection or networking library.
   Everything must work without internet. `ManifestPrivacyTest` enforces this.
-- That file holds only what a named authority announced, with a link and the day it was read. Never a guess, a forecast or a calculated date.
+- What comes from Google's calendar is shown as such, never as an official announcement, and never while it is marked tentative.
+- The project's file holds only what a named authority announced, with a link and the day it was read. Never a guess, a forecast or a calculated date.
 - Never add Firebase, Google Play Services, analytics, crash reporting or ad SDKs.
 - Never modify Quran text or translations; never generate religious content (Duas, Adhkar, rulings) with AI.
 - Never make the app relax a user's lock rules automatically, and never suggest it (decision C23).

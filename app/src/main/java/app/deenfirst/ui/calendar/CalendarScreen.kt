@@ -25,6 +25,7 @@ import app.deenfirst.domain.HijriCalendar
 import app.deenfirst.domain.HijriMethod
 import app.deenfirst.domain.HijriMonth
 import app.deenfirst.domain.HijriSource
+import app.deenfirst.domain.HolidayCalendar
 import app.deenfirst.ui.AdjustRow
 import app.deenfirst.ui.ChoiceRow
 import app.deenfirst.ui.components.ChoiceSheet
@@ -95,7 +96,7 @@ private fun nameOf(m: HijriMethod): Int = if (m == HijriMethod.UMM_AL_QURA) R.st
 /** What a first day rests on, in words. */
 @Composable
 internal fun sourceText(c: HijriCalendar, month: HijriMonth): String = when (val s = c.source(month)) {
-    HijriSource.ANNOUNCED -> c.announced[month]?.let { stringResource(R.string.hijri_announced, it.source, localDate(it.checked)) }.orEmpty()
+    HijriSource.ANNOUNCED -> c.announced[month]?.let { stringResource(if (it.source == HolidayCalendar.SOURCE) R.string.hijri_reported else R.string.hijri_announced, it.source, localDate(it.checked)) }.orEmpty()
     else -> stringResource(
         when (s) {
             HijriSource.SHIFTED -> R.string.hijri_shifted

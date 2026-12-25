@@ -73,7 +73,7 @@ Everything that code can do is done. The rest needs a person, a permission or a 
 
 | Question | Answer |
 |---|---|
-| What is missing? | Official timetables (Qatar, Bangladesh and others), and someone who enters each announced month in the file of updates |
+| What is missing? | Official timetables (Qatar, Bangladesh and others), and an official source of announced months that a program can read |
 | Why is it pending? | No official source with clear terms was confirmed. Announced months are read by the app, but the file is kept by hand |
 | Can code solve it? | Times are calculated and called so. The user can set the first day of a month and minutes per prayer |
 | External source? Licence? | Yes: a file or interface of the authority itself, with written terms of reuse |

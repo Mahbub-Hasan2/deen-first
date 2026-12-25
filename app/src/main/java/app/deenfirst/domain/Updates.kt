@@ -5,7 +5,7 @@ package app.deenfirst.domain
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
-/** The first day of [month] in [country], as [source] announced it. [checked]: when it was read there. */
+/** The first day of [month] in [country], as [source] announced or reported it. [checked]: when it was read there. */
 data class Announcement(val country: String, val month: HijriMonth, val first: LocalDate, val source: String, val checked: LocalDate)
 
 /** By how many [minutes] the times that [source] publishes in [country] differ from [method], on the days from [from] to [to]. */

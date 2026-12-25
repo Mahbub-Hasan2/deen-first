@@ -26,7 +26,7 @@ App lock, if you want it
 
 Free and private
 • No ads, no payments, no account
-• Your data stays on your phone. The internet is used only to read announced Hijri dates and prayer time corrections; you can turn it off
+• Your data stays on your phone. The internet is used only to read corrected dates and times, from GitHub and from Google's holiday calendar of your country; you can turn it off
 • Open source, GPL-3.0-or-later
 
 In English, Bengali and Arabic.

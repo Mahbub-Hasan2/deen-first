@@ -118,3 +118,13 @@ What was compared, and with which result: [PRAYER_SOURCE_VALIDATION.md](PRAYER_S
 | Releases `fdroid`, `play` | Both build, 5.44 MB. New permissions: `INTERNET`, `ACCESS_NETWORK_STATE` |
 | Real download | Read once from GitHub through the app's own code, on a computer. Not on a phone; the daily job was only checked to be scheduled |
 | Pages | Settings and privacy in Bengali, calendar in Bengali and English (320 dp) drawn and looked at |
+
+### With Google's holiday calendar
+
+| Check | Result |
+| --- | --- |
+| Unit tests | 310 run for each of the two versions, 0 failed (6 more) |
+| Lint, releases, permissions | As above: 0 errors, both build, no further permission |
+| Real download | The calendars of 24 countries read through the app's own code, on a computer |
+| Comparison | 58 of 59 months agree with a separate collection; the country of the other one was left out |
+| Not tested | A phone, and the days around a real sighting. The next one that the calendar can show is the start of Shaban (Bangladesh, Pakistan) and Ramadan 1448 |

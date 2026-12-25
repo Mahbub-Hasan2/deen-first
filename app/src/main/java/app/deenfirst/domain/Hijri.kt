@@ -62,7 +62,7 @@ enum class HijriMethod {
 }
 
 /**
- * What the first day of a month rests on. [ANNOUNCED] always comes with the name of who announced it; [FOLLOWS] is a
+ * What the first day of a month rests on. [ANNOUNCED] always comes with the name of who announced or reported it; [FOLLOWS] is a
  * calculated month that an announcement beside it moved.
  */
 enum class HijriSource { CALCULATED, SHIFTED, FOLLOWS, ANNOUNCED, SET_BY_USER }

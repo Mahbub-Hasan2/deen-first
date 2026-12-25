@@ -12,8 +12,10 @@ object AppInfo {
     const val EMAIL_SUBJECT = "Deen First"
     const val MISTAKE_SUBJECT = "Deen First: a mistake in the content"
     const val SOURCE_URL = "https://github.com/Mahbub-Hasan2/deen-first"
-    /** The one address the app itself reads, about once a day. See content/README.md. */
+    /** The two addresses the app itself reads, about once a day. The first is the same for everybody. See content/README.md. */
     const val UPDATES_URL = "https://raw.githubusercontent.com/Mahbub-Hasan2/deen-first/main/content/assets/updates/v1.json"
+    /** The public holiday calendar of one country; NAME comes from `HolidayCalendar`. */
+    const val HOLIDAYS_URL = "https://calendar.google.com/calendar/ical/en.NAME%23holiday%40group.v.calendar.google.com/public/basic.ics"
     const val CONTRIBUTE_URL = "$SOURCE_URL/blob/main/CONTRIBUTING.md"
 
     /** Bundled works other than the Quran content, with their licences (see CONTENT_LICENSES.md). */

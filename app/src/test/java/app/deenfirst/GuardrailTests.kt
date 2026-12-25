@@ -20,16 +20,17 @@ class ManifestPrivacyTest {
     private val sources = File("src").walk().filter { it.extension == "kt" && "/test/" !in it.invariantSeparatorsPath }.toList()
 
     @Test
-    fun onlyOneFileConnectsAndOnlyToOneAddress() {
+    fun onlyOneFileConnectsAndOnlyToTwoAddresses() {
         val network = Regex("""java\.net\.(?!URLEncoder|URI\b)|javax\.net|HttpURLConnection|Socket\b|openConnection|WebView|DownloadManager|okhttp|ktor|retrofit""")
         assertEquals(listOf("UpdateSource.kt"), sources.filter { network.containsMatchIn(it.readText()) }.map { it.name })
         val file = sources.first { it.name == "UpdateSource.kt" }.readText()
         assertEquals("one connection", 1, Regex("openConnection").findAll(file).count())
-        assertTrue(file.contains("URL(AppInfo.UPDATES_URL).openConnection()"))
-        // The request says nothing about the user: one fixed header, no query, nothing written.
+        assertTrue(file.contains("URL(address).openConnection()"))
+        assertEquals("what is read", setOf("AppInfo.UPDATES_URL", "AppInfo.HOLIDAYS_URL.replace(\"NAME\", HolidayCalendar.nameFor(it)!!)"), Regex("""[^.\w]read\((AppInfo.*?)\) \{""").findAll(file).map { it.groupValues[1] }.toSet())
+        // The request says nothing about the user but the country: one fixed header, no query, nothing written.
         assertEquals(1, Regex("setRequestProperty").findAll(file).count())
         assertFalse(Regex("doOutput|outputStream|requestMethod|prayerPrefs|PrayerChoices|latitude").containsMatchIn(file))
-        assertTrue(AppInfo.UPDATES_URL.startsWith("https://") && '?' !in AppInfo.UPDATES_URL)
+        listOf(AppInfo.UPDATES_URL, AppInfo.HOLIDAYS_URL).forEach { assertTrue(it.startsWith("https://") && '?' !in it) }
     }
 
     @Test

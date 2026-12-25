@@ -68,4 +68,4 @@ A profile per country, "Based on" and "Why these times?" below the times, a sett
 
 ## Added: updates from the internet
 
-The founder decided on 25 December 2026 that the app may read corrections when there is internet: announced first days of Hijri months, and published differences of prayer times. How, and its limits: [ONLINE_OFFLINE_SYNC_ARCHITECTURE.md](ONLINE_OFFLINE_SYNC_ARCHITECTURE.md).
+The founder decided on 25 December 2026 that the app may read corrections when there is internet: announced first days of Hijri months, and published differences of prayer times. So that nobody has to enter every month by hand, it also reads Google's public holiday calendar of the country. How, and its limits: [ONLINE_OFFLINE_SYNC_ARCHITECTURE.md](ONLINE_OFFLINE_SYNC_ARCHITECTURE.md).

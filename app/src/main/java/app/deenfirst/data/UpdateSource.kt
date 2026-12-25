@@ -13,13 +13,17 @@ import app.deenfirst.AppInfo
 import app.deenfirst.domain.Announcement
 import app.deenfirst.domain.CalculationMethod
 import app.deenfirst.domain.HijriMonth
+import app.deenfirst.domain.HolidayCalendar
 import app.deenfirst.domain.Prayer
 import app.deenfirst.domain.TimeCorrection
 import app.deenfirst.domain.Updates
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
+import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneOffset
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -32,16 +36,23 @@ import org.json.JSONObject
 
 internal val Context.updateStore: DataStore<Preferences> by settingsFile("updates")
 
-/** [checkedAt]: when the file was last read from the internet; null if never. [failed]: the last try did not work. */
+/** [checkedAt]: when everything was last read from the internet; null if never. [failed]: the last try did not work. */
 data class UpdateState(val on: Boolean = true, val checkedAt: Long? = null, val failed: Boolean = false)
 
 /**
- * One small public file, the same for everybody, is read about once a day. Nothing about the user is sent: the phone picks
- * the rows of its own country. A copy comes with the app, and the last good one is kept, so everything works without internet.
+ * Two public files are read about once a day: the project's own, the same for everybody, and Google's holiday calendar of the
+ * country where the user lives, which is kept up to date by others. Google can see which country was asked for; nothing else
+ * is sent. The last good files are kept and one comes with the app, so everything works without internet.
  */
-class UpdateSource(private val context: Context, private val load: suspend () -> String = { download() }) {
+class UpdateSource(
+    private val context: Context,
+    private val country: suspend () -> String? = { null },
+    private val load: suspend (address: String) -> String = { download(it) },
+) {
     private val onKey = booleanPreferencesKey("updates_on")
     private val fileKey = stringPreferencesKey("updates_file")
+    private val holidaysKey = stringPreferencesKey("updates_holidays")
+    private val countryKey = stringPreferencesKey("updates_country")
     private val checkedKey = longPreferencesKey("updates_checked")
     private val triedKey = longPreferencesKey("updates_tried")
 
@@ -56,47 +67,62 @@ class UpdateSource(private val context: Context, private val load: suspend () ->
     }
 
     /** The newer one of the kept file and the one that came with the app. */
-    val current: Flow<Updates> = context.updateStore.data.map { it[fileKey] }.distinctUntilChanged().map { text ->
+    private fun newer(text: String?): Updates {
+        val kept = text?.let { runCatching { parse(it) }.getOrNull() }
+        return if (kept != null && kept.updated >= bundled.updated) kept else bundled
+    }
+
+    /** With the months of the holiday calendar. The project's own file comes last and so counts first: its rows name an authority. */
+    val current: Flow<Updates> = context.updateStore.data.map { it[fileKey] to it[holidaysKey] }.distinctUntilChanged().map { (text, holidays) ->
         withContext(Dispatchers.IO) {
-            val kept = text?.let { runCatching { parse(it) }.getOrNull() }
-            if (kept != null && kept.updated >= bundled.updated) kept else bundled
+            val own = newer(text)
+            val months = holidays?.let { runCatching { months(JSONArray(it)) }.getOrNull() }.orEmpty()
+            Updates(own.updated, months + own.months, own.times)
         }
     }
 
     /**
-     * Reads the file again if it is time, or if the user [asked]. True if something changed. A file that cannot be read,
-     * or is older than the kept one, changes nothing.
+     * Reads the files again if it is time, if the country is another one, or if the user [asked]. True if something changed.
+     * A file that cannot be read, or is older than the kept one, changes nothing, and does not keep the other from being read.
      */
     suspend fun refresh(now: Long, asked: Boolean = false): Boolean {
         var may = false
+        val here = country()?.takeIf { HolidayCalendar.nameFor(it) != null }
         context.updateStore.edit { p ->
             fun long(key: Preferences.Key<Long>, ago: Long) = p[key].let { it == null || now < it || now - it >= ago }
-            may = asked || ((p[onKey] ?: true) && long(checkedKey, DAY) && long(triedKey, HOUR))
-            if (may) p[triedKey] = now
+            val moved = here != null && p[countryKey] != here
+            may = asked || ((p[onKey] ?: true) && (moved || (long(checkedKey, DAY) && long(triedKey, HOUR))))
+            if (may) {
+                p[triedKey] = now
+                here?.let { p[countryKey] = it }
+            }
         }
         if (!may) return false
-        val before = current.first().updated
-        val text = try {
-            load().also { if (parse(it).updated < before) return done(now) }
-        } catch (_: IOException) {
-            return false
-        } catch (_: JSONException) {
-            return false
-        } catch (_: RuntimeException) { // A date or number that is none.
-            return false
+        val before = context.updateStore.data.first()
+        val file = read(AppInfo.UPDATES_URL) { text -> text.takeIf { parse(it).updated >= newer(before[fileKey]).updated } ?: before[fileKey].orEmpty() }
+        val holidays = here?.let {
+            val today = Instant.ofEpochMilli(now).atZone(ZoneOffset.UTC).toLocalDate()
+            read(AppInfo.HOLIDAYS_URL.replace("NAME", HolidayCalendar.nameFor(it)!!)) { text -> write(HolidayCalendar.read(text, it, today)) }
         }
-        var changed = false
         context.updateStore.edit { p ->
-            changed = p[fileKey] != text
-            p[fileKey] = text
+            if (!file.isNullOrEmpty()) p[fileKey] = file
+            holidays?.let { p[holidaysKey] = it }
+            if (file != null && (here == null || holidays != null)) p[checkedKey] = now
         }
-        done(now)
-        return changed
+        fun days(u: Preferences) = u[fileKey] to u[holidaysKey]?.let { runCatching { months(JSONArray(it)) }.getOrNull() }?.map { Triple(it.country, it.month, it.first) }
+        return days(before) != days(context.updateStore.data.first())
     }
 
-    private suspend fun done(now: Long): Boolean {
-        context.updateStore.edit { it[checkedKey] = now }
-        return false
+    /** What [take] makes of the file at [address]; null if it could not be read or is not what it should be. */
+    private suspend fun read(address: String, take: (String) -> String): String? = try {
+        take(load(address))
+    } catch (_: IOException) {
+        null
+    } catch (_: JSONException) {
+        null
+    } catch (e: RuntimeException) { // A date or number that is none.
+        if (e is CancellationException) throw e
+        null
     }
 
     companion object {
@@ -105,7 +131,7 @@ class UpdateSource(private val context: Context, private val load: suspend () ->
 
         /** A little less than a day, so that a daily visit is always a new one. */
         private const val DAY = 20 * HOUR
-        private const val LARGEST = 256 * 1024
+        private const val LARGEST = 1024 * 1024
 
         /** Throws for a file that is not one of ours. Single rows that a later version may have added are skipped. */
         internal fun parse(text: String): Updates {
@@ -113,11 +139,7 @@ class UpdateSource(private val context: Context, private val load: suspend () ->
             if (root.getInt("format") != 1) throw JSONException("format")
             return Updates(
                 LocalDate.parse(root.getString("updated")),
-                root.getJSONArray("months").rows { r ->
-                    val (year, month) = r.getString("month").split('-').map(String::toInt)
-                    require(month in 1..12)
-                    Announcement(r.getString("country"), HijriMonth(year, month), r.date("first"), r.getString("source"), r.date("checked"))
-                },
+                months(root.getJSONArray("months")),
                 root.getJSONArray("times").rows { r ->
                     val minutes = r.getJSONObject("minutes")
                     TimeCorrection(
@@ -128,12 +150,26 @@ class UpdateSource(private val context: Context, private val load: suspend () ->
             )
         }
 
+        private fun months(rows: JSONArray): List<Announcement> = rows.rows { r ->
+            val (year, month) = r.getString("month").split('-').map(String::toInt)
+            require(month in 1..12)
+            Announcement(r.getString("country"), HijriMonth(year, month), r.date("first"), r.getString("source"), r.date("checked"))
+        }
+
+        /** Only the months are kept, in the form of the project's own file. */
+        private fun write(months: List<Announcement>): String = JSONArray(
+            months.map { a ->
+                JSONObject().put("country", a.country).put("month", "${a.month.year}-${a.month.month}").put("first", a.first.toString())
+                    .put("source", a.source).put("checked", a.checked.toString())
+            },
+        ).toString()
+
         private fun JSONObject.date(name: String): LocalDate = LocalDate.parse(getString(name))
         private fun <T> JSONArray.rows(read: (JSONObject) -> T): List<T> = (0 until length()).mapNotNull { runCatching { read(getJSONObject(it)) }.getOrNull() }
 
         /** A plain request without cookies, identifiers or the phone's model. */
-        private suspend fun download(): String = withContext(Dispatchers.IO) {
-            val c = URL(AppInfo.UPDATES_URL).openConnection() as HttpURLConnection
+        private suspend fun download(address: String): String = withContext(Dispatchers.IO) {
+            val c = URL(address).openConnection() as HttpURLConnection
             try {
                 c.connectTimeout = 15_000
                 c.readTimeout = 15_000

@@ -36,7 +36,7 @@ import kotlinx.coroutines.launch
 
 /** Simple manual dependency container (no DI framework needed yet). */
 class DeenFirstApp : Application() {
-    val updates: UpdateSource by lazy { UpdateSource(this) }
+    val updates: UpdateSource by lazy { UpdateSource(this, { prayerPrefs.choices.first().country }) }
     val settings: SettingsRepository by lazy {
         SettingsRepository(this, combine(prayerPrefs.choices.map { it.country }.distinctUntilChanged(), updates.current) { country, u -> u.monthsIn(country) })
     }

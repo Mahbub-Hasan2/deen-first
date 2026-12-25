@@ -386,7 +386,7 @@
     <string name="licences_software">Software and data</string>
     <string name="privacy_title">Privacy policy</string>
     <string name="privacy_1">Deen First collects nothing and sends nothing about you anywhere.</string>
-    <string name="privacy_2">About once a day the app reads one public file from GitHub, with announced Hijri months and corrections of prayer times. It is the same file for everybody, and your place is not sent. As with every internet connection, GitHub sees your internet address. You can turn this off in Settings; everything keeps working. There is no account, no advertising, no analytics and no tracking.</string>
+    <string name="privacy_2">About once a day the app reads two public files. One is the project’s own on GitHub, the same for everybody, with announced Hijri months and corrections of prayer times. The other is Google’s public holiday calendar of your country, to learn when Ramadan, Eid and other months began. So Google sees which country was asked for, and both see your internet address, as with every internet connection. Your exact place, your prayers and an identifier are never sent. You can turn this off in Settings; everything keeps working. There is no account, no advertising, no analytics and no tracking.</string>
     <string name="privacy_3">Your reading, favorites, Amal, prayer and fasting records, commitments, answers and settings are kept only in the app\'s own storage on this phone. So is the list of suras and ayahs you opened in the last 90 days; you can clear it or turn it off. Android\'s cloud backup is turned off for the app.</string>
     <string name="privacy_4">Usage access, and the optional reliable mode, only show which app is in front and for how long. Screen content, messages and passwords are never read.</string>
     <string name="privacy_5">Your approximate location is read only when you ask, for prayer times and the Qibla. If you turn on \"Follow my place\", it is also read when you open the app, at most once an hour. You can choose a city from the list instead. Only the current place is kept.</string>
@@ -876,10 +876,11 @@
     <string name="prayer_published_text">%1$s, %2$s: %3$s. Measured on one day only.</string>
 
     <string name="hijri_announced">Announced: %1$s (read on %2$s)</string>
+    <string name="hijri_reported">From %1$s, not an official announcement (read on %2$s)</string>
     <string name="hijri_follows">Calculated, moved by an announcement for another month</string>
     <string name="updates_title">Updates</string>
     <string name="updates_on">Read updates from the internet</string>
-    <string name="updates_text">Announced first days of Hijri months and corrections of prayer times, about once a day. Nothing about you is sent. Everything works without internet too.</string>
+    <string name="updates_text">First days of Hijri months and corrections of prayer times, about once a day, from GitHub and from Google’s holiday calendar of your country. Google sees which country is asked for; nothing else about you is sent. Everything works without internet too.</string>
     <string name="updates_now">Check now</string>
     <string name="updates_checking">Checking…</string>
     <string name="updates_last">Last checked on %1$s.</string>
