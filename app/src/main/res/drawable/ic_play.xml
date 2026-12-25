@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A plain triangle, drawn for this app. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="960"
+    android:viewportHeight="960">
+  <path
+      android:fillColor="#FF000000"
+      android:pathData="M320,687v-414q0,-17 12,-28.5t28,-11.5q5,0 10.500,1.500t10.500,4.500l326,207q9,6 13.500,15t4.500,19q0,10 -4.500,19T707,514L381,721q-5,3 -10.500,4.500T360,727q-16,0 -28,-11.500T320,687Z"/>
+</vector>

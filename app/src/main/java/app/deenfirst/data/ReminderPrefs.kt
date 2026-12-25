@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import app.deenfirst.domain.Prayer
 import app.deenfirst.domain.ReminderSettings
@@ -30,9 +31,16 @@ class ReminderPrefs(private val context: Context) {
     private val quietFrom = intPreferencesKey("quiet_from")
     private val quietTo = intPreferencesKey("quiet_to")
 
-    val settings: Flow<ReminderSettings> = context.reminderStore.data.map { p ->
+    private val adhanOn = booleanPreferencesKey("adhan_on")
+    private val adhanFile = stringPreferencesKey("adhan_file")
+    private val adhanFajr = stringPreferencesKey("adhan_fajr")
+    private val adhanVolume = intPreferencesKey("adhan_volume")
+
+    val settings: Flow<ReminderSettings> = context.reminderStore.data.map(::read)
+
+    private fun read(p: Preferences): ReminderSettings {
         val d = ReminderSettings()
-        ReminderSettings(
+        return ReminderSettings(
             quranOn = p[quranOn] ?: d.quranOn,
             quranMinute = (p[quranMinute] ?: d.quranMinute).coerceIn(0, 1439),
             amalOn = p[amalOn] ?: d.amalOn,
@@ -45,10 +53,18 @@ class ReminderPrefs(private val context: Context) {
             quietOn = p[quietOn] ?: d.quietOn,
             quietFrom = (p[quietFrom] ?: d.quietFrom).coerceIn(0, 1439),
             quietTo = (p[quietTo] ?: d.quietTo).coerceIn(0, 1439),
+            adhanOn = p[adhanOn] ?: d.adhanOn,
+            adhanFile = p[adhanFile],
+            adhanFajr = p[adhanFajr],
+            adhanVolume = (p[adhanVolume] ?: d.adhanVolume).coerceIn(5, 100),
         )
     }
 
-    suspend fun set(s: ReminderSettings) = context.reminderStore.edit {
+    suspend fun set(s: ReminderSettings) = change { s }
+
+    /** Changes what is saved now, so that two changes shortly after each other cannot undo one another. */
+    suspend fun change(change: (ReminderSettings) -> ReminderSettings) = context.reminderStore.edit {
+        val s = change(read(it))
         it[quranOn] = s.quranOn
         it[quranMinute] = s.quranMinute
         it[amalOn] = s.amalOn
@@ -60,6 +76,10 @@ class ReminderPrefs(private val context: Context) {
         it[quietOn] = s.quietOn
         it[quietFrom] = s.quietFrom
         it[quietTo] = s.quietTo
+        it[adhanOn] = s.adhanOn
+        if (s.adhanFile == null) it.remove(adhanFile) else it[adhanFile] = s.adhanFile
+        if (s.adhanFajr == null) it.remove(adhanFajr) else it[adhanFajr] = s.adhanFajr
+        it[adhanVolume] = s.adhanVolume
         it[prayersMuted] = s.mutedPrayers.map { p -> p.name }.toSet()
     }
 }

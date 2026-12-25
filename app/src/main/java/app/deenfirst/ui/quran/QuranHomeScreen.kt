@@ -141,7 +141,7 @@ internal fun BookmarkList(data: QuranData, bookmarks: Set<Int>, onOpen: (Int) ->
 @Composable
 private fun place(index: QuranIndex, i: Int): String {
     val s = index.suraOf(i)
-    return (if (isArabicUi()) s.name else s.transliteratedName) + " " + localNumber(index.ayaOf(i))
+    return suraName(s) + " " + localNumber(index.ayaOf(i))
 }
 
 /** The first words of an ayah, never cut inside a word. */
@@ -160,7 +160,7 @@ private fun ContinuePanel(index: QuranIndex, last: Int, khatm: Int, onOpen: () -
                 if (last >= 0) {
                     val sura = index.suraOf(last)
                     Text(stringResource(R.string.quran_continue), style = MaterialTheme.typography.bodyMedium)
-                    Text(if (isArabicUi()) sura.name else sura.transliteratedName, style = MaterialTheme.typography.headlineSmall)
+                    Text(suraName(sura), style = MaterialTheme.typography.headlineSmall)
                     Text(
                         listOf(
                             stringResource(R.string.quran_ayah_n, localNumber(index.ayaOf(last))),

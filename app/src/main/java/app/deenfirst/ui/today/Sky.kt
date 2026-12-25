@@ -15,10 +15,12 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.ui.res.painterResource
@@ -83,7 +85,7 @@ import java.time.ZoneId
  * Nothing in it asks for anything; what the user wants to do comes below.
  */
 @Composable
-fun Sky(part: DayPart, date: LocalDate, hijri: String?, choices: PrayerChoices?, onPrayer: () -> Unit, onQibla: () -> Unit, onSettings: () -> Unit) {
+fun Sky(part: DayPart, date: LocalDate, hijri: String?, choices: PrayerChoices?, onPrayer: () -> Unit, onQibla: () -> Unit, onCalendar: () -> Unit, onSettings: () -> Unit) {
     DarkTop()
     val now = rememberNow()
     val zone = choices?.zone ?: ZoneId.systemDefault()
@@ -102,7 +104,11 @@ fun Sky(part: DayPart, date: LocalDate, hijri: String?, choices: PrayerChoices?,
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Row(Modifier.widthIn(max = Space.maxWidth).fillMaxWidth().padding(start = Space.inside, end = 8.dp, top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f), tight()) {
+                Column(
+                    Modifier.weight(1f).clip(MaterialTheme.shapes.small).clickable(onClickLabel = stringResource(R.string.calendar_title), role = Role.Button, onClick = onCalendar)
+                        .heightIn(min = 48.dp).wrapContentHeight(),
+                    tight(),
+                ) {
                     Text(stringResource(R.string.greeting), style = MaterialTheme.typography.titleMedium)
                     Text(listOfNotNull(localDay(date), hijri).joinToString(", "), style = MaterialTheme.typography.bodySmall)
                 }

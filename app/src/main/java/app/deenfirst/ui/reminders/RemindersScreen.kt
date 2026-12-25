@@ -54,7 +54,7 @@ import kotlinx.coroutines.launch
 private enum class Editing { QURAN, AMAL, KHATM, QUIET_FROM, QUIET_TO }
 
 @Composable
-fun RemindersScreen(app: DeenFirstApp, onBack: () -> Unit, onPrayer: () -> Unit) {
+fun RemindersScreen(app: DeenFirstApp, onBack: () -> Unit, onPrayer: () -> Unit, onAdhan: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val settings by app.reminderPrefs.settings.collectAsStateWithLifecycle(null)
@@ -102,6 +102,11 @@ fun RemindersScreen(app: DeenFirstApp, onBack: () -> Unit, onPrayer: () -> Unit)
                 RowLine()
                 ValueRow(stringResource(R.string.reminders_before), beforeText(s.prayersBefore)) { editBefore = true }
             }
+            RowLine()
+            LineItem(
+                stringResource(R.string.adhan_title), icon = R.drawable.ic_play, onClick = onAdhan,
+                text = stringResource(if (s.adhanOn && s.prayersOn && app.adhan.file(s.adhanFile) != null) R.string.adhan_is_on else R.string.adhan_entry),
+            )
             if (s.prayersOn && prayer != null && prayer?.toSettings() == null) {
                 RowLine()
                 LineItem(stringResource(R.string.prayer_set_place), text = stringResource(R.string.prayer_place_needed), icon = R.drawable.ic_place, onClick = onPrayer)

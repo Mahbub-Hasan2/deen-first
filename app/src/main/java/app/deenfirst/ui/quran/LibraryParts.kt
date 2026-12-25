@@ -45,6 +45,7 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -78,7 +79,19 @@ data class Opening(val index: Int, val side: Boolean = false, val ayah: Boolean 
 internal fun SuraInfo.passage() = Passage(start, start + ayas - 1)
 
 @Composable
-internal fun suraName(s: SuraInfo): String = if (isArabicUi()) s.name else s.transliteratedName
+internal fun suraName(s: SuraInfo): String = when (LocalConfiguration.current.locales[0].language) {
+    "ar" -> s.name
+    "bn" -> s.bengaliName ?: s.transliteratedName
+    else -> s.transliteratedName
+}
+
+/** What the name means, for readers of English only: beside a name in another script the English words would be a third language. */
+@Composable
+internal fun suraMeaning(s: SuraInfo): String? = when (LocalConfiguration.current.locales[0].language) {
+    "ar" -> null
+    "bn" -> if (s.bengaliName == null) s.englishName else null
+    else -> s.englishName
+}
 
 /** "Al-Baqara 2:285–286", or only the name for a whole sura. */
 @Composable
@@ -126,10 +139,10 @@ private fun SuraCard(s: SuraInfo, favorite: Boolean, modifier: Modifier, onClick
         Column(Modifier.heightIn(min = 68.dp).padding(horizontal = 14.dp, vertical = 8.dp), Arrangement.Center) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (ar) Text(s.name, Modifier.weight(1f), fontFamily = QuranFont, fontSize = 21.sp, color = c.primary)
-                else Text(s.transliteratedName, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
+                else Text(suraName(s), Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
                 if (favorite) Icon(painterResource(R.drawable.ic_bookmark), stringResource(R.string.library_favorites), Modifier.padding(start = 4.dp).size(16.dp), tint = c.primary)
             }
-            if (!ar) Text(s.englishName, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
+            suraMeaning(s)?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant) }
             // The Arabic name takes the room it needs; it is never cut.
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.quran_sura_ayahs, localNumber(s.ayas)), Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
@@ -303,5 +316,5 @@ internal fun rangeOf(sura: SuraInfo, from: String, to: String): Passage? {
 
 @Composable
 internal fun suraDetails(s: SuraInfo): String =
-    (if (isArabicUi()) "" else s.englishName + ", ") + stringResource(R.string.quran_sura_ayahs, localNumber(s.ayas)) +
+    (suraMeaning(s)?.let { "$it, " } ?: "") + stringResource(R.string.quran_sura_ayahs, localNumber(s.ayas)) +
         ", " + stringResource(if (s.type == "Meccan") R.string.quran_meccan else R.string.quran_medinan)

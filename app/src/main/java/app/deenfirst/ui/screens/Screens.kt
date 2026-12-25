@@ -102,6 +102,7 @@ fun SettingsScreen(
     onReminders: () -> Unit,
     onPrayer: () -> Unit,
     onPrivacy: () -> Unit,
+    onCalendar: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
     val currentLang = SupportedLanguages.current()
@@ -171,7 +172,7 @@ fun SettingsScreen(
             val offset by settings.hijriOffset.collectAsStateWithLifecycle(0)
             LineItem(
                 Hijri.of(LocalDate.now(), offset)?.let { hijriText(it) }.orEmpty(), text = stringResource(R.string.settings_hijri_text),
-                icon = R.drawable.ic_calendar,
+                icon = R.drawable.ic_calendar, onClick = onCalendar,
             )
             AdjustRow(stringResource(R.string.settings_hijri), offset, SettingsRepository.HIJRI_OFFSETS) { scope.launch { settings.setHijriOffset(it) } }
         }

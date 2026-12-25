@@ -18,6 +18,7 @@ import androidx.room.TypeConverters
 import androidx.room.Upsert
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
+import app.deenfirst.domain.FastMark
 import app.deenfirst.domain.Prayer
 import app.deenfirst.domain.SalahCompany
 import app.deenfirst.domain.SalahState
@@ -111,7 +112,17 @@ data class SalahEntity(val day: String, val prayer: Prayer, val state: SalahStat
 @Entity(tableName = "opened")
 data class OpenedEntity(@PrimaryKey(autoGenerate = true) val id: Long = 0, val at: Long, val sura: Int, val ayah: Int? = null)
 
+/** What the user wrote about a day of fasting. A day without a row is simply not marked. */
+@Entity(tableName = "fast")
+data class FastEntity(@PrimaryKey val day: String, val mark: FastMark)
+
+/** Fasts from before the record began that the user still wants to make up. One row at most. */
+@Entity(tableName = "fast_older")
+data class FastOlderEntity(@PrimaryKey val id: Int = 1, val count: Int)
+
 class Converters {
+    @TypeConverter fun fastToString(m: FastMark) = m.name
+    @TypeConverter fun stringToFast(s: String) = FastMark.valueOf(s)
     @TypeConverter fun prayerToString(p: Prayer) = p.name
     @TypeConverter fun stringToPrayer(s: String) = Prayer.valueOf(s)
     @TypeConverter fun salahToString(s: SalahState) = s.name
@@ -272,6 +283,24 @@ interface SalahDao {
 }
 
 @Dao
+interface FastDao {
+    @Query("SELECT * FROM fast ORDER BY day")
+    fun all(): Flow<List<FastEntity>>
+
+    @Upsert
+    suspend fun save(mark: FastEntity)
+
+    @Query("DELETE FROM fast WHERE day = :day")
+    suspend fun clear(day: String)
+
+    @Query("SELECT MAX(count) FROM fast_older")
+    fun older(): Flow<Int?>
+
+    @Upsert
+    suspend fun saveOlder(older: FastOlderEntity)
+}
+
+@Dao
 interface OpenedDao {
     @Query("SELECT * FROM opened ORDER BY at DESC")
     fun all(): Flow<List<OpenedEntity>>
@@ -332,13 +361,22 @@ private val MIGRATION_4_5 = object : Migration(4, 5) {
     }
 }
 
+/** Adds the fasting record. Nothing that exists is touched. */
+internal val MIGRATION_5_6 = object : Migration(5, 6) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("CREATE TABLE IF NOT EXISTS `fast` (`day` TEXT NOT NULL, `mark` TEXT NOT NULL, PRIMARY KEY(`day`))")
+        db.execSQL("CREATE TABLE IF NOT EXISTS `fast_older` (`id` INTEGER NOT NULL, `count` INTEGER NOT NULL, PRIMARY KEY(`id`))")
+    }
+}
+
 @Database(
     entities = [
         AmalEntity::class, AmalLogEntity::class, ReadAyahEntity::class, ReadingTimeEntity::class,
         KhatmEntity::class, KhatmAyahEntity::class,
         MakeUpEntity::class, LockEventEntity::class, PauseDayEntity::class, DayResultEntity::class, SalahEntity::class, OpenedEntity::class,
+        FastEntity::class, FastOlderEntity::class,
     ],
-    version = 5,
+    version = 6,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)
@@ -349,11 +387,12 @@ abstract class UserDatabase : RoomDatabase() {
     abstract fun lock(): LockDao
     abstract fun salah(): SalahDao
     abstract fun opened(): OpenedDao
+    abstract fun fast(): FastDao
 
     companion object {
         fun create(context: Context): UserDatabase =
             Room.databaseBuilder(context, UserDatabase::class.java, "user.db")
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
                 .build()
     }
 }

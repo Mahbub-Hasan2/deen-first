@@ -1,0 +1,44 @@
+# Passages of the Quran for the page "Duas from the Quran". SPDX-License-Identifier: GPL-3.0-or-later
+# This file holds places only, no text: what is shown comes from the unchanged Tanzil files.
+# id | section | sura | first ayah | last ayah | hadith references for the time | source checked | licence checked | scholar
+# source, licence: "yes" or "no". scholar: "-" until a qualified scholar has reviewed the row, then "name; yyyy-mm-dd".
+# Only a person who has the written review may fill in the last column. See docs/ISLAMIC_CONTENT_VERIFICATION.md.
+me-ikhlas|morning_evening|112|1|4|abudawud:5082;tirmidhi:3575|yes|yes|-
+me-falaq|morning_evening|113|1|5|abudawud:5082;tirmidhi:3575|yes|yes|-
+me-nas|morning_evening|114|1|6|abudawud:5082;tirmidhi:3575|yes|yes|-
+n-kursi|night|2|255|255|bukhari:2311;bukhari:5010|yes|yes|-
+n-baqara-end|night|2|285|286|bukhari:5009;muslim:808|yes|yes|-
+n-ikhlas|night|112|1|4|bukhari:5017|yes|yes|-
+n-falaq|night|113|1|5|bukhari:5017|yes|yes|-
+n-nas|night|114|1|6|bukhari:5017|yes|yes|-
+q-2-127|quran|2|127|128||yes|yes|-
+q-2-201|quran|2|201|201||yes|yes|-
+q-2-250|quran|2|250|250||yes|yes|-
+q-2-286|quran|2|286|286||yes|yes|-
+q-3-8|quran|3|8|9||yes|yes|-
+q-3-16|quran|3|16|16||yes|yes|-
+q-3-53|quran|3|53|53||yes|yes|-
+q-3-147|quran|3|147|147||yes|yes|-
+q-3-191|quran|3|191|194||yes|yes|-
+q-7-23|quran|7|23|23||yes|yes|-
+q-7-126|quran|7|126|126||yes|yes|-
+q-10-85|quran|10|85|86||yes|yes|-
+q-14-38|quran|14|38|41||yes|yes|-
+q-17-24|quran|17|24|24||yes|yes|-
+q-17-80|quran|17|80|80||yes|yes|-
+q-18-10|quran|18|10|10||yes|yes|-
+q-20-25|quran|20|25|28||yes|yes|-
+q-20-114|quran|20|114|114||yes|yes|-
+q-21-87|quran|21|87|87||yes|yes|-
+q-21-89|quran|21|89|89||yes|yes|-
+q-23-97|quran|23|97|98||yes|yes|-
+q-23-109|quran|23|109|109||yes|yes|-
+q-23-118|quran|23|118|118||yes|yes|-
+q-25-65|quran|25|65|65||yes|yes|-
+q-25-74|quran|25|74|74||yes|yes|-
+q-26-83|quran|26|83|85||yes|yes|-
+q-28-16|quran|28|16|16||yes|yes|-
+q-28-24|quran|28|24|24||yes|yes|-
+q-59-10|quran|59|10|10||yes|yes|-
+q-60-5|quran|60|5|5||yes|yes|-
+q-66-8|quran|66|8|8||yes|yes|-

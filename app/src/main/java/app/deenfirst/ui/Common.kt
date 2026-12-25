@@ -264,13 +264,15 @@ fun PauseRow(paused: Boolean, onPause: (LocalDate?) -> Unit) {
 }
 
 @Composable
-fun hijriText(h: Hijri): String {
-    val months = listOf(
+fun hijriMonthName(month: Int): String = stringResource(
+    listOf(
         R.string.hijri_1, R.string.hijri_2, R.string.hijri_3, R.string.hijri_4, R.string.hijri_5, R.string.hijri_6,
         R.string.hijri_7, R.string.hijri_8, R.string.hijri_9, R.string.hijri_10, R.string.hijri_11, R.string.hijri_12,
-    )
-    return stringResource(R.string.hijri_date, localNumber(h.day), stringResource(months[h.month - 1]), localNumber(h.year))
-}
+    )[month - 1],
+)
+
+@Composable
+fun hijriText(h: Hijri): String = stringResource(R.string.hijri_date, localNumber(h.day), hijriMonthName(h.month), localNumber(h.year))
 
 /** A whole number that is moved up and down, such as minutes or days. */
 @Composable

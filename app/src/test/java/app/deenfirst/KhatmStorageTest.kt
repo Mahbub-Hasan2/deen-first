@@ -181,4 +181,26 @@ class KhatmStorageTest {
         assertEquals(1, app.deenfirst.data.SalahRepository(db!!).since(java.time.LocalDate.parse("2026-12-10")).first().size)
         assertEquals(emptyList<Any>(), db!!.opened().all().first())
     }
+
+    @Test fun updatingFromVersion5KeepsEverythingAndBeginsAnEmptyFastingRecord() = runBlocking {
+        oldDatabase(5, "user.db") {
+            it.execSQL("INSERT INTO amal VALUES(1, 'Istighfar', 'COUNTER', 100, 'PERSONAL', 1, 1, 0, NULL)")
+            it.execSQL("INSERT INTO read_ayah VALUES('2026-12-10', 5)")
+            it.execSQL("INSERT INTO salah VALUES('2026-12-10', 'FAJR', 'DONE', NULL)")
+            it.execSQL("INSERT INTO opened VALUES(1, 1000, 36, NULL)")
+        }
+        val r = repo(UserDatabase.create(context))
+        assertEquals("Istighfar", r.activeAmal.first().single().name)
+        assertEquals(setOf(5), r.ayahsReadOn("2026-12-10").first())
+        assertEquals(1, app.deenfirst.data.SalahRepository(db!!).since(java.time.LocalDate.parse("2026-12-10")).first().size)
+        assertEquals(1, db!!.opened().all().first().size)
+        val fasting = app.deenfirst.data.FastingRepository(db!!)
+        assertEquals(true, fasting.isEmpty.first())
+        val day = java.time.LocalDate.parse("2026-12-10")
+        fasting.set(day, app.deenfirst.domain.FastMark.LATER)
+        fasting.set(day, app.deenfirst.domain.FastMark.VOLUNTARY)
+        assertEquals("a mark can be corrected", mapOf(day to app.deenfirst.domain.FastMark.VOLUNTARY), fasting.marks.first())
+        fasting.set(day, null)
+        assertEquals(true, fasting.isEmpty.first())
+    }
 }

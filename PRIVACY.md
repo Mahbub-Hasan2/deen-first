@@ -4,9 +4,10 @@
 
 - **No internet permission.** The app cannot connect to the internet, so it cannot send your data anywhere. Anyone can check this in the app's source code and in Android's app info.
 - **No account**, no registration, no analytics, no ads, no tracking, no third-party SDKs.
-- **Your data stays on your phone**: reading progress and plans, favorites and your daily recitation, Amal, your prayer record, settings, app-lock rules, and what happens on the app-lock screen (emergency unlocks, "open anyway", the personal commitment you choose and the optional answer to "Why are you opening it?") are stored only in the app's private storage. Android cloud backup is turned off for this app.
+- **Your data stays on your phone**: reading progress and plans, favorites and your daily recitation, Amal, your prayer and fasting records, settings, app-lock rules, and what happens on the app-lock screen (emergency unlocks, "open anyway", the personal commitment you choose and the optional answer to "Why are you opening it?") are stored only in the app's private storage. Android cloud backup is turned off for this app.
 - **What you opened in the Quran**: to offer shortcuts, the app keeps which suras and ayahs stayed open for at least ten seconds, for 90 days, on your phone only. It is separate from your reading record. You can clear it or turn it off on the page "What you opened".
-- **Backup is in your hands**: if you export a backup file, you choose where it is saved. It is not encrypted and includes the place used for prayer times, the suras you opened, the apps you chose and your answers on the app-lock screen, so keep it somewhere private. If you have a prayer record, the app asks each time whether to add it.
+- **Backup is in your hands**: if you export a backup file, you choose where it is saved. The app offers to protect it with a password: the content is then encrypted on the phone (AES-256-GCM, with a key made from your password by PBKDF2). The password is not saved anywhere, so a forgotten one cannot be recovered. Without a password anyone who has the file can read it. It includes the place used for prayer times, the suras you opened, the apps you chose and your answers on the app-lock screen. If you have a prayer or fasting record, the app asks each time whether to add it.
+- **Adhan recordings** that you add are copied into the app's private storage, so that they can be played at prayer times. They are not part of a backup and are removed when you delete them or everything.
 - **Delete everything** at any time from Settings, or by uninstalling the app.
 - **Permissions** are asked only when a feature needs them, with an explanation:
   - *Usage access* and, optionally, *Accessibility* (reliable mode): used only to see **which app is in front**, so the Deen First screen can appear for apps you chose. If you set a daily limit for an app, usage access also shows **how long that app was open today**; this is read from Android each time and not stored. Screen content, messages and passwords are never read. *Reliable mode* exists only in the F-Droid build.
@@ -14,7 +15,7 @@
   - *Approximate location* (optional): read once, each time you ask, to calculate prayer times and the direction of the Qibla. If you turn on "Follow my place", it is also read when you open the app, at most once an hour, and never in the background. Only the coordinates, rounded to about 1 km, and the nearest listed town with its country and time zone are stored on the phone, and each new place replaces the last. You can instead choose a city from the list inside the app or type the coordinates.
   - The *compass and motion sensors* need no permission. They are read only while the Qibla page is open, and nothing of them is stored.
   - *Vibration*: a light tap in the counter, so that you can count without looking, and once when you face the Qibla. You can turn it off in Settings.
-  - *Notifications* and *exact alarms*: for reminders you set, and to tell you when the app lock cannot work or a change you asked for is due. An alarm also keeps the home screen widget up to date, if you add it. The app also starts briefly after the phone restarts, to set them again and to continue the app lock.
+  - *Notifications* and *exact alarms*: for reminders you set, and to tell you when the app lock cannot work or a change you asked for is due. An alarm also keeps the home screen widget up to date, if you add it. If you turn on the adhan, a notification with a stop button is shown while your recording plays. The app also starts briefly after the phone restarts, to set them again and to continue the app lock.
 - **Links** (email, website) open your phone's own email app or browser. This happens only when you tap them.
 
 Contact: Munir Uddin Mahbub — mahbubdev1@gmail.com
@@ -25,12 +26,13 @@ Contact: Munir Uddin Mahbub — mahbubdev1@gmail.com
 **সংক্ষেপে: Deen First কিছুই সংগ্রহ করে না, কোথাও কিছু পাঠায় না।**
 - অ্যাপটির ইন্টারনেট অনুমতি নেই।
 - কোনো অ্যাকাউন্ট, অ্যানালিটিক্স, বিজ্ঞাপন বা ট্র্যাকিং নেই।
-- সব ডেটা শুধু আপনার ফোনে থাকে: পড়া, পরিকল্পনা, প্রিয়, প্রতিদিনের তিলাওয়াত, আমল, নামাজের হিসাব, সেটিংস, লকের নিয়ম, আর লকের স্ক্রিনে যা করেন (জরুরি আনলক, "তবুও খুলুন", ব্যক্তিগত প্রতিশ্রুতি, "কেন খুলছেন?"-এর ঐচ্ছিক উত্তর)।
+- সব ডেটা শুধু আপনার ফোনে থাকে: পড়া, পরিকল্পনা, প্রিয়, প্রতিদিনের তিলাওয়াত, আমল, নামাজ ও রোজার হিসাব, সেটিংস, লকের নিয়ম, আর লকের স্ক্রিনে যা করেন (জরুরি আনলক, "তবুও খুলুন", ব্যক্তিগত প্রতিশ্রুতি, "কেন খুলছেন?"-এর ঐচ্ছিক উত্তর)।
 - কুরআনে কোন সূরা ও আয়াত অন্তত দশ সেকেন্ড খোলা ছিল, তা ৯০ দিন শুধু আপনার ফোনে থাকে। এটি পড়ার হিসাব থেকে আলাদা। "যা খুলেছেন" পাতা থেকে মুছতে বা বন্ধ করতে পারেন।
 - রিমাইন্ডার, অ্যাপ লক ও হোম স্ক্রিন উইজেটের জন্য ফোনের নিজের অ্যালার্ম ব্যবহার হয়।
 - কিবলার পাতা খোলা থাকলেই শুধু ফোনের কম্পাস পড়া হয়; তার কিছুই জমা রাখা হয় না।
+- আপনার যোগ করা আজানের রেকর্ডিং অ্যাপের নিজের জায়গায় থাকে; ব্যাকআপে যায় না।
 - যেকোনো সময় সব ডেটা মুছে ফেলা যায়।
 - Usage access বা Accessibility অনুমতি শুধু দেখে কোন অ্যাপ সামনে আছে; স্ক্রিনের লেখা, মেসেজ বা পাসওয়ার্ড কখনো পড়ে না। কোনো অ্যাপে দৈনিক সীমা দিলে সেটি আজ কতক্ষণ খোলা ছিল তা Android থেকে দেখা হয়, জমা রাখা হয় না।
 - অন্য অ্যাপের ওপর দেখানোর অনুমতি শুধু আপনার বাছাই করা অ্যাপ খুললে Deen First স্ক্রিন দেখাতে লাগে।
 - আনুমানিক অবস্থান (ঐচ্ছিক) আপনি চাইলে একবারই নেওয়া হয়, নামাজের সময় ও কিবলার জন্য। "আমার স্থান অনুসরণ করুন" চালু করলে অ্যাপ খোলার সময়ও নেওয়া হয়, ঘণ্টায় বড়জোর একবার, আড়ালে কখনো নয়। শুধু এখনকার স্থানটি ফোনে থাকে। এর বদলে তালিকা থেকে শহর বাছতে পারেন।
-- ব্যাকআপ ফাইল এনক্রিপ্ট করা নয় এবং এতে সেই স্থান, খোলা সূরার তালিকা, বাছাই করা অ্যাপের তালিকা ও আপনার উত্তরও থাকে; ফাইলটি নিরাপদ জায়গায় রাখুন। নামাজের হিসাব থাকলে সেটি ফাইলে রাখবেন কি না, প্রতিবার জিজ্ঞেস করা হয়।
+- ব্যাকআপ ফাইল পাসওয়ার্ড দিয়ে সুরক্ষিত করা যায়; তখন ফোনেই তা এনক্রিপ্ট হয়। পাসওয়ার্ড কোথাও রাখা হয় না, তাই ভুলে গেলে ফেরত পাওয়া যায় না। পাসওয়ার্ড না দিলে যার হাতে ফাইল যাবে, সে-ই পড়তে পারবে। এতে সেই স্থান, খোলা সূরার তালিকা, বাছাই করা অ্যাপের তালিকা ও আপনার উত্তরও থাকে। নামাজ বা রোজার হিসাব থাকলে সেটি ফাইলে রাখবেন কি না, প্রতিবার জিজ্ঞেস করা হয়।

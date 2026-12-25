@@ -205,7 +205,7 @@ private fun PlaceTitle(data: QuranData, position: Int, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f, fill = false), tight()) {
-            Text(if (isArabicUi()) s.name else s.transliteratedName, style = MaterialTheme.typography.titleMedium, maxLines = 1)
+            Text(suraName(s), style = MaterialTheme.typography.titleMedium, maxLines = 1)
             Text(
                 stringResource(R.string.quran_page_n, localNumber(data.index.pageOf(position))) + ", " +
                     stringResource(R.string.quran_juz_n, localNumber(data.index.juzOf(position))),
@@ -338,7 +338,7 @@ internal fun SuraHeader(data: QuranData, sura: Int, settings: ReaderSettings) {
         }
         if (!isArabicUi()) {
             Text(
-                "${localNumber(s.index)}. ${s.transliteratedName}, ${s.englishName}", Modifier.padding(top = 10.dp),
+                "${localNumber(s.index)}. ${suraName(s)}" + (suraMeaning(s)?.let { ", $it" } ?: ""), Modifier.padding(top = 10.dp),
                 style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center,
             )
         }

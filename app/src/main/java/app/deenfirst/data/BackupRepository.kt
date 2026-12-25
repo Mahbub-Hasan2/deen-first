@@ -13,10 +13,12 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.room.withTransaction
+import app.deenfirst.adhan.AdhanLibrary
 import app.deenfirst.data.db.AmalKind
 import app.deenfirst.data.db.AmalLabel
 import app.deenfirst.data.db.LockEventType
 import app.deenfirst.data.db.UserDatabase
+import app.deenfirst.domain.FastMark
 import app.deenfirst.domain.KhatmMath
 import app.deenfirst.domain.Salah
 import app.deenfirst.domain.SalahCompany
@@ -28,6 +30,9 @@ import org.json.JSONObject
 
 /** The chosen file is not a Deen First backup, is damaged, or comes from a newer app version. */
 class InvalidBackupException(message: String, cause: Throwable? = null) : Exception(message, cause)
+
+/** A record that the user adds to a backup or leaves out. */
+enum class Record { SALAH, FASTING }
 
 /**
  * Exports everything the user saved into one JSON text, restores it, and deletes it.
@@ -66,6 +71,8 @@ class BackupRepository(private val context: Context, private val db: UserDatabas
             "day" to ::day, "prayer" to { v -> Salah.PRAYERS.any { it.name == v } }, "state" to { v -> SalahState.entries.any { it.name == v } },
             "company" to { v -> v == null || SalahCompany.entries.any { it.name == v } },
         ),
+        FAST to mapOf("day" to ::day, "mark" to { v -> FastMark.entries.any { it.name == v } }),
+        FAST_OLDER to mapOf("id" to { v -> number(v) == 1L }, "count" to ::count),
     )
 
     /** Columns that a backup of the first format does not have. They get their default. */
@@ -90,17 +97,21 @@ class BackupRepository(private val context: Context, private val db: UserDatabas
         "latitude" to "float", "longitude" to "float", "method" to "string", "asr" to "string",
         "quran_on" to "bool", "quran_minute" to "int", "amal_on" to "bool", "amal_minute" to "int", "prayers_on" to "bool", "prayers_before" to "int",
         "quiet_on" to "bool", "quiet_from" to "int", "quiet_to" to "int", "follow_place" to "bool", "followed_at" to "long", "salah_on_today" to "bool",
+        "adhan_on" to "bool", "adhan_file" to "string", "adhan_fajr" to "string", "adhan_volume" to "int",
         "enabled" to "bool", "packages" to "set", "emergency_until" to "long",
     )
 
     private val stores: Map<String, DataStore<Preferences>> get() = allStores(context)
 
-    /** Without [withSalah] the prayer record is left out of the file. */
-    suspend fun export(withSalah: Boolean = true): String {
+    /** Personal records of worship. They are only in a file when the user says so. */
+    private val personal = mapOf(SALAH to Record.SALAH, FAST to Record.FASTING, FAST_OLDER to Record.FASTING)
+
+    /** The personal records that are not among [with] are left out of the file. */
+    suspend fun export(with: Set<Record> = Record.entries.toSet()): String {
         val out = JSONObject().put("app", APP).put("format", FORMAT)
         val data = JSONObject()
         db.withTransaction {
-            tables.filterKeys { withSalah || it != SALAH }.forEach { (table, columns) ->
+            tables.filterKeys { personal[it] == null || personal[it] in with }.forEach { (table, columns) ->
                 val names = columns.keys.toList()
                 val rows = JSONArray()
                 db.openHelper.writableDatabase.query("SELECT ${names.joinToString()} FROM $table").use { c ->
@@ -120,7 +131,7 @@ class BackupRepository(private val context: Context, private val db: UserDatabas
 
     /**
      * Replaces the current data with the backup. The whole file is checked before anything changes.
-     * A file without a prayer record leaves the one on this phone as it is.
+     * A file without the prayer or fasting record leaves the one on this phone as it is.
      */
     suspend fun restore(json: String) {
         val (rows, prefs) = try {
@@ -132,7 +143,7 @@ class BackupRepository(private val context: Context, private val db: UserDatabas
         }
         db.withTransaction {
             val sql = db.openHelper.writableDatabase
-            tables.keys.filter { it != SALAH || it in rows }.forEach { sql.execSQL("DELETE FROM $it") }
+            tables.keys.filter { it !in personal || it in rows }.forEach { sql.execSQL("DELETE FROM $it") }
             rows.forEach { (table, parsed) ->
                 val marks = parsed.columns.joinToString { "?" }
                 parsed.rows.forEach {
@@ -167,6 +178,7 @@ class BackupRepository(private val context: Context, private val db: UserDatabas
         db.withTransaction { tables.keys.forEach { db.openHelper.writableDatabase.execSQL("DELETE FROM $it") } }
         stores.values.forEach { store -> store.edit { it.clear() } }
         waiting.delete()
+        AdhanLibrary.folder(context).deleteRecursively()
     }
 
     private class Rows(val columns: List<String>, val rows: List<List<Any?>>)
@@ -203,6 +215,8 @@ class BackupRepository(private val context: Context, private val db: UserDatabas
 
     private companion object {
         const val SALAH = "salah"
+        const val FAST = "fast"
+        const val FAST_OLDER = "fast_older"
         const val APP = "deenfirst"
         const val FORMAT = 2
 

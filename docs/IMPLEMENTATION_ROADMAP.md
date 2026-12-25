@@ -13,12 +13,12 @@ States: Completed, In progress, Planned, Blocked, Requires approval. Each milest
 | 4 | B4: way back from an empty counter | None | Completed |
 | 5 | U1, U2: rail on wide and low screens, whole names in the bar | Medium: the frame of all tabs | Completed |
 | 6 | Correct the mention of WorkManager in `CLAUDE.md` | None | Requires approval |
-| 7 | Morning and evening Adhkar, Duas | | Blocked: licensed source and scholar's review |
+| 7 | Morning and evening Adhkar, Duas | | Duas of the Quran done; the rest blocked: licensed source and scholar's review |
 | 8 | Bengali names of the suras | | Blocked: checked list with a source |
-| 9 | Adhan sound | | Blocked: licensed recording |
-| 10 | Backup with a password | | Requires approval |
-| 11 | Hijri month view | | Requires approval |
-| 12 | Fasting record | | Requires approval |
+| 9 | Adhan sound | | Done with the user's own recording; a bundled one blocked: licence |
+| 10 | Backup with a password | | Completed |
+| 11 | Hijri month view | | Completed |
+| 12 | Fasting record | | Completed |
 | 13 | Daily limit that counts use before midnight | | Requires approval: changes a lock rule |
 | 14 | Quran recitation from files on the phone | | Requires approval, and a licence for any bundled file |
 | 15 | Release: signing key, store accounts, developer registration | | Blocked: only the owner can do this |
