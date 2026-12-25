@@ -4,6 +4,8 @@ Changes since the audit of December 2026. Earlier history is in the pull request
 
 ## Unreleased
 
+- New design, part 1 of 6 (see `design/`): white pages, or deep green ones in the dark, with lists directly on the page and hairlines between the rows; round tabs; a bar below without a mark behind the open page. The living door (`SkyDoor`) is built, and comes to Today in part 2. The colours of the reader and of the page of the app lock are unchanged.
+- An ayah is never shown in part any more. Lists name it by its sura, number and page; the results of a search show it whole.
 - Quran tab: common surahs by name only, a clearer place for going on, lighter favorites, no empty parts, pages that change with a swipe, and room for tablets.
 - Quran search: a filter for names, Arabic, each translation or one surah; "Al-Kahf 10" as a place; words in any order; the found words are marked.
 - Fixed: Bengali words with য়, ড় or ঢ় were hardly found in the translation when the keyboard wrote the letter as two signs.

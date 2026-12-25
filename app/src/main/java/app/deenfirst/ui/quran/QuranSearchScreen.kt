@@ -213,29 +213,26 @@ private fun Found(data: QuranData, settings: ReaderSettings, a: Answer, list: La
             SectionTitle(stringResource(R.string.library_search_count, localNumber(r.ayahs.size)))
             if (!r.ayahs.first().exact) Note(stringResource(R.string.library_search_close))
         }
-        items(r.ayahs.take(MOST), key = { it.index }) { f -> FoundRow(data, settings, f, a.query, only = r.ayahs.size == 1) { onOpen(Opening(f.index, side = true, ayah = true)) } }
+        items(r.ayahs.take(MOST), key = { it.index }) { f -> FoundRow(data, settings, f, a.query) { onOpen(Opening(f.index, side = true, ayah = true)) } }
         if (r.ayahs.size > MOST) item(key = "more") { Note(stringResource(R.string.library_search_more, localNumber(MOST))) }
     }
 }
 
 /** The place, the text as the Mushaf has it, and the translation with the words that were looked for. */
 @Composable
-private fun FoundRow(data: QuranData, settings: ReaderSettings, f: FoundAyah, query: String, only: Boolean, onClick: () -> Unit) {
+private fun FoundRow(data: QuranData, settings: ReaderSettings, f: FoundAyah, query: String, onClick: () -> Unit) {
     val c = MaterialTheme.colorScheme
     Column(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = Space.inside, vertical = 14.dp), Arrangement.spacedBy(8.dp)) {
         Text(passageTitle(data.index, Passage(f.index, f.index)), style = MaterialTheme.typography.titleSmall, color = c.primary)
         val aya = data.index.ayaOf(f.index)
-        QuranLines(remember(f) { listOf(splitBasmala(data.index.suraOf(f.index).index, aya, data.arabic[f.index]).second to aya) }, settings,
-            // Found by its translation, the beginning is enough to know it by; the whole ayah is one touch away.
-            maxLines = if (only || f.translation == null) Int.MAX_VALUE else 2)
+        QuranLines(remember(f) { listOf(splitBasmala(data.index.suraOf(f.index).index, aya, data.arabic[f.index]).second to aya) }, settings)
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
             val words = data.translations.getValue(f.translation ?: shownTranslations(settings).first())[f.index]
             val marks = remember(f, query) { if (f.translation == null) emptyList() else QuranSearch.marks(words, query) }
             val style = SpanStyle(color = c.onSecondaryContainer, background = c.secondaryContainer, fontWeight = FontWeight.SemiBold)
             Text(
                 buildAnnotatedString { append(words); marks.forEach { addStyle(style, it.first, it.last + 1) } },
-                // A long ayah is cut, but never before the word it was found by.
-                Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodyMedium, maxLines = if (only || (marks.firstOrNull()?.last ?: 0) > 150) Int.MAX_VALUE else 6, overflow = TextOverflow.Ellipsis,
+                Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodyMedium,
             )
         }
     }

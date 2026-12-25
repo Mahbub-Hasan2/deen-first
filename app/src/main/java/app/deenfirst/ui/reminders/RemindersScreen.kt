@@ -148,7 +148,7 @@ fun RemindersScreen(app: DeenFirstApp, onBack: () -> Unit, onPrayer: () -> Unit,
                 }, Modifier.padding(top = 8.dp))
             }
         }
-        Text(stringResource(R.string.reminders_text), Modifier.padding(horizontal = 4.dp), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(stringResource(R.string.reminders_text), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (editBefore) {
             ChoiceSheet(
                 stringResource(R.string.reminders_before), listOf(0, 5, 10, 15, 20, 30).map { it to beforeText(it) }, s.prayersBefore, { editBefore = false },

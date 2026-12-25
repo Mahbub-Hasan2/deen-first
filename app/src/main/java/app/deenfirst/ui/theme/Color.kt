@@ -4,6 +4,7 @@ package app.deenfirst.ui.theme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import app.deenfirst.domain.DayPart
 
@@ -16,8 +17,6 @@ internal object Palette {
     val Deep = Color(0xFF0B3B2E)
     val Emerald = Color(0xFF0A6B4F)
     val Mint = Color(0xFF8FD9BC)
-    /** Warm ivory: the ground of every page by day, a little deeper than the paper of the reader. */
-    val Ivory = Color(0xFFF8F5EC)
     val Ink = Color(0xFF13251E)
     val Date = Color(0xFF7A5420)
     /** The light in the door. */
@@ -25,7 +24,7 @@ internal object Palette {
     val Gold = Color(0xFFFFB843)
 }
 
-/** The sky above Today: from the top of the screen to the horizon. White letters are readable on both. */
+/** The old sky above Today, from the top of the screen to the horizon, until Today gets its door ([doorSkyOf]). White letters are readable on both. */
 internal fun skyOf(part: DayPart): Pair<Color, Color> = when (part) {
     DayPart.NIGHT -> Color(0xFF06221B) to Color(0xFF0F4A39)
     DayPart.DAWN -> Color(0xFF0D3B3A) to Color(0xFF4F6B57)
@@ -33,6 +32,41 @@ internal fun skyOf(part: DayPart): Pair<Color, Color> = when (part) {
     DayPart.AFTERNOON -> Color(0xFF0E4E3B) to Color(0xFF3E6E45)
     DayPart.DUSK -> Color(0xFF0B3A35) to Color(0xFF5B5D45)
 }
+
+/** What one hour of the day looks like in the door of light (design/SPEC.md, section 4). */
+internal class DoorSky(
+    /** The sky from the point of the arch to the horizon, at [STOPS]. No text stands below the third: the horizon is bright. */
+    val sky: List<Color>,
+    val glow: Color,
+    val glowRadius: Float,
+    val glowStrength: Float,
+    /** The middle of the glow, or null when it goes with the sun. */
+    val glowAt: Offset?,
+    val hillBack: Color,
+    val hillFront: Color,
+    val stars: Float,
+) {
+    companion object {
+        val STOPS = listOf(0f, .52f, .86f, 1f)
+    }
+}
+
+private fun sky(vararg colors: Long) = colors.map { Color(it) }
+
+/** The sky of [part], or the one without an hour while no place is set. Checked in ColorContrastTest for white and for [Palette.Glow]. */
+internal fun doorSkyOf(part: DayPart?): DoorSky = when (part) {
+    DayPart.DAWN -> DoorSky(sky(0xFF0D2140, 0xFF1F4563, 0xFF4B4A69, 0xFFFFB98A), Color(0xFFFF9F73), 72f, .55f, Offset(195f, 306f), Color(0xFF3A4A63), Color(0xFF1C3247), .45f)
+    DayPart.DAY -> DoorSky(sky(0xFF0A4C66, 0xFF0F6078, 0xFF18657A, 0xFFC9EBDD), Color(0xFFFFF3C4), 125f, .45f, null, Color(0xFF5FA08E), Color(0xFF1F6B57), 0f)
+    DayPart.AFTERNOON -> DoorSky(sky(0xFF0A4A3D, 0xFF17614B, 0xFF5A6437, 0xFFFFCB6B), Color(0xFFFFCB6B), 130f, .5f, null, Color(0xFF8A7A3C), Color(0xFF1D5440), 0f)
+    // The drawing has .55, with which the time left in the door is a little too pale (4.43 to 1).
+    DayPart.DUSK -> DoorSky(sky(0xFF2B1C4C, 0xFF672B58, 0xFF8F3C46, 0xFFFFB45F), Color(0xFFFF9A4D), 76f, .5f, Offset(250f, 306f), Color(0xFF6B2F4A), Color(0xFF331F3E), .25f)
+    DayPart.NIGHT -> DoorSky(sky(0xFF061A2C, 0xFF0A2D3B, 0xFF12443F, 0xFF3C8A70), Color(0xFFFFF1CC), 90f, .22f, Offset(195f, 92f), Color(0xFF1B5548), Color(0xFF0B3029), .95f)
+    null -> DoorSky(sky(0xFF0A4F3C, 0xFF0F664C, 0xFF1C634C, 0xFFBFE5CF), Color(0xFFFFF3C4), 66f, .35f, Offset(195f, 306f), Color(0xFF5BA083), Color(0xFF1A6149), 0f)
+}
+
+/** The ground of the few deep panels, from top to bottom. */
+internal val DeepLight = Color(0xFF0A4635) to Color(0xFF0A6B4F)
+internal val DeepDark = Color(0xFF0F4A39) to Color(0xFF0B3B2E)
 
 internal val LightColors: ColorScheme = lightColorScheme(
     primary = Palette.Emerald,
@@ -52,24 +86,26 @@ internal val LightColors: ColorScheme = lightColorScheme(
     onError = Color.White,
     errorContainer = Color(0xFFF3E8D3),
     onErrorContainer = Color(0xFF4A3110),
-    background = Palette.Ivory,
+    background = Color.White,
     onBackground = Palette.Ink,
-    surface = Palette.Ivory,
+    surface = Color.White,
     onSurface = Palette.Ink,
-    surfaceVariant = Color(0xFFE8EADF),
+    surfaceVariant = Color(0xFFE1EADC),
     onSurfaceVariant = Color(0xFF51695E),
     surfaceTint = Palette.Emerald,
     surfaceBright = Color.White,
-    surfaceDim = Color(0xFFDFE0D3),
+    surfaceDim = Color(0xFFE1EADC),
     surfaceContainerLowest = Color.White,
-    surfaceContainerLow = Color.White,
-    surfaceContainer = Color(0xFFFCFBF6),
-    surfaceContainerHigh = Color(0xFFFFFFFF),
-    surfaceContainerHighest = Color(0xFFE8EADF),
+    // The tonal ground: only for what the user acts on or has chosen.
+    surfaceContainerLow = Color(0xFFEFF4EC),
+    surfaceContainer = Color.White,
+    surfaceContainerHigh = Color.White,
+    // The track of a ring or a bar.
+    surfaceContainerHighest = Color(0xFFE1EADC),
     inverseSurface = Color(0xFF223A2F),
     inverseOnSurface = Color(0xFFECF3F0),
     outline = Color(0xFF71897E),
-    outlineVariant = Color(0xFFE2E3D7),
+    outlineVariant = Color(0xFFE6ECE3),
     scrim = Color(0xFF091611),
 )
 
@@ -83,7 +119,7 @@ internal val DarkColors: ColorScheme = darkColorScheme(
     onSecondary = Color(0xFF1B392E),
     secondaryContainer = Color(0xFF214437),
     onSecondaryContainer = Color(0xFFD6EBE3),
-    tertiary = Color(0xFFE2C391),
+    tertiary = Palette.Glow,
     onTertiary = Color(0xFF3D290C),
     tertiaryContainer = Color(0xFF45351B),
     onTertiaryContainer = Color(0xFFF1DFC0),
@@ -101,19 +137,24 @@ internal val DarkColors: ColorScheme = darkColorScheme(
     surfaceBright = Color(0xFF294739),
     surfaceDim = Color(0xFF091410),
     surfaceContainerLowest = Color(0xFF091410),
-    surfaceContainerLow = Color(0xFF15281F),
+    surfaceContainerLow = Color(0xFF1B3328),
     surfaceContainer = Color(0xFF12251E),
     surfaceContainerHigh = Color(0xFF1B3328),
-    surfaceContainerHighest = Color(0xFF274135),
+    surfaceContainerHighest = Color(0xFF274235),
     inverseSurface = Color(0xFFE1EBE6),
     inverseOnSurface = Color(0xFF192B23),
     outline = Color(0xFF7E988C),
-    outlineVariant = Color(0xFF274235),
+    outlineVariant = Color(0xFF22392E),
     scrim = Color.Black,
 )
 
+/** The reader in the app's dark theme. Its colours, and those made from them, stay as they are when the app's own change. */
+internal val DarkReaderColors: ColorScheme = DarkColors.copy(
+    tertiary = Color(0xFFE2C391), surfaceContainerLow = Color(0xFF15281F), surfaceContainerHighest = Color(0xFF274135), outlineVariant = Color(0xFF274235),
+)
+
 /** The lock screen: the same deep green by day and by night, so that it is known at a glance. */
-internal val GateColors: ColorScheme = DarkColors.copy(
+internal val GateColors: ColorScheme = DarkReaderColors.copy(
     background = Palette.Deep, surface = Palette.Deep, onSurface = Color(0xFFEDF7F3), onBackground = Color(0xFFEDF7F3),
     onSurfaceVariant = Color(0xFFBAD5C8), surfaceContainerLow = Color(0xFF1C5540), surfaceContainerHighest = Color(0xFF2D6852),
     outlineVariant = Color(0xFF588972), outline = Color(0xFF8CB6A2),
@@ -124,7 +165,7 @@ internal val GateColors: ColorScheme = DarkColors.copy(
 internal val PaperColors: ColorScheme = LightColors.copy(
     primary = Color(0xFF12664A),
     background = Color(0xFFFBF8F0), surface = Color(0xFFFBF8F0), onBackground = Color(0xFF1F1D18), onSurface = Color(0xFF1F1D18),
-    onSurfaceVariant = Color(0xFF5E5B4F), surfaceContainerLowest = Color(0xFFFFFDF8), surfaceContainerLow = Color(0xFFFFFDF8), surfaceContainer = Color(0xFFFBF8F0),
+    onSurfaceVariant = Color(0xFF5E5B4F), surfaceVariant = Color(0xFFE8EADF), surfaceContainerLowest = Color(0xFFFFFDF8), surfaceContainerLow = Color(0xFFFFFDF8), surfaceContainer = Color(0xFFFBF8F0),
     surfaceContainerHigh = Color(0xFFFFFDF8), surfaceContainerHighest = Color(0xFFEFEADC), surfaceDim = Color(0xFFE9E3D3),
     secondaryContainer = Color(0xFFE6EDE2), onSecondaryContainer = Color(0xFF143F2F), outlineVariant = Color(0xFFE5DFCF),
 )
@@ -132,13 +173,13 @@ internal val PaperColors: ColorScheme = LightColors.copy(
 internal val SepiaColors: ColorScheme = LightColors.copy(
     primary = Color(0xFF285A41),
     background = Color(0xFFF5ECD7), surface = Color(0xFFF5ECD7), onBackground = Color(0xFF33291A), onSurface = Color(0xFF33291A),
-    onSurfaceVariant = Color(0xFF5F5036), surfaceContainerLow = Color(0xFFFBF5E6), surfaceContainer = Color(0xFFFBF5E6),
+    onSurfaceVariant = Color(0xFF5F5036), surfaceVariant = Color(0xFFE8EADF), surfaceContainerLow = Color(0xFFFBF5E6), surfaceContainer = Color(0xFFFBF5E6),
     surfaceContainerHigh = Color(0xFFFBF5E6), surfaceContainerHighest = Color(0xFFE8DBBD),
     secondaryContainer = Color(0xFFE8DBBD), onSecondaryContainer = Color(0xFF3E3018), outlineVariant = Color(0xFFE0D2B3),
     surfaceContainerLowest = Color(0xFFFBF5E6), surfaceDim = Color(0xFFDFD0AF),
 )
 
-internal val NightColors: ColorScheme = DarkColors.copy(
+internal val NightColors: ColorScheme = DarkReaderColors.copy(
     background = Color.Black, surface = Color.Black, onBackground = Color(0xFFCFD8D4), onSurface = Color(0xFFCFD8D4),
     surfaceContainerLow = Color(0xFF0F1914), surfaceContainer = Color(0xFF0F1914), surfaceDim = Color(0xFF0B120E), outlineVariant = Color(0xFF203129),
 )

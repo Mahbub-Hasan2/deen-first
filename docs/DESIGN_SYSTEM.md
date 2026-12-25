@@ -4,33 +4,36 @@ The rules and the reasons are in [DESIGN.md](DESIGN.md). This page is the short 
 
 ## Colours (`ui/theme/Color.kt`)
 
-Audit first: the emerald family was kept, because it was already tested and is what people know. One colour was replaced and four quiet tones were warmed. No new colour was added.
+The approved design is in [`design/SPEC.md`](../design/SPEC.md). Light, then dark:
 
-| Token | Before | Now | Contrast |
+| Token | Light | Dark | For |
 | --- | --- | --- | --- |
-| Page | Mist `#F4F7F3` | Ivory `#F8F5EC` | Ink 14.7, Emerald 6.0 |
-| Sage ground (`secondaryContainer`) | `#DDECE5` | `#E1EADC` | Emerald 5.3 |
-| Tracks (`surfaceContainerHighest`) | `#E3EBE7` | `#E8EADF` | tested as control |
-| Lines (`outlineVariant`) | `#DAE4DF` | `#E2E3D7` | decoration only |
-| Emerald, Deep, Mint, Glow, Gold, Date | | unchanged | |
+| `background`, `surface` | `#FFFFFF` | `#0D1B16` | Every page |
+| `surfaceContainerLow` | `#EFF4EC` | `#1B3328` | The tonal ground: tabs, tiles, icons, second buttons |
+| `surfaceContainerHighest` | `#E1EADC` | `#274235` | Track of a ring or a bar |
+| `outlineVariant` | `#E6ECE3` | `#22392E` | Hairlines, decoration only |
+| `tertiary` | `#7A5420` | `#FFE7B3` | Sunrise |
+| `deepGround()` | `#0A4635` to `#0A6B4F` | `#0F4A39` to `#0B3B2E` | The one deep panel of a page (`DeepPanel`) |
+| `doorSkyOf()` | the same | the same | The skies of `SkyDoor` |
 
-Gold means light: the door, the sun, the next prayer. It is never a button. The dark theme is unchanged. `ColorContrastTest` checks all six colour schemes.
+Gold means light: the door, the sun, the next prayer. It is never a button. The reader and the page of the app lock keep colours of their own. `ColorContrastTest` checks every colour scheme, and the skies for every place of the sun.
 
 ## Letters (`ui/theme/Type.kt`)
 
 | Role | Size / line | For |
 | --- | --- | --- |
-| display | 64, 48, 38 | Counter, the next prayer |
-| headline | 32, 28, 24 | Name of a sura, state of the lock |
-| title | 21, 17, 15 | Parts, rows, small headings |
+| display | 64, 48, 42 | Counter, the next prayer |
+| headline | 30, 27, 25 | Name of a sura, state of the lock |
+| title | 21, 17, 15 | Name of a page, small headings |
+| `section`, `rowName` | 18, 16 | The heading of a group, the name of a row |
 | body | 17, 15, 14 | Text |
-| label | 16, 14, 12 | Buttons, tabs |
+| label | 16, 14, 14 | Buttons, tabs |
 
 Bengali and Latin: Anek Bangla. Arabic interface: the phone's font. Quran and sura names in Arabic: the Mushaf font only, 32 sp on Today, 38 sp on the Quran tab.
 
 ## Distance and size
 
-Edge 16, inside a surface 20, between groups 24, between related surfaces 12 dp. Width at most 640 dp. Corners 22 dp for surfaces, fully round for buttons. Buttons 52 dp, everything else that is touched at least 48 dp. Icons 24 dp alone, 22 dp in an `IconMark`, 16 dp beside a name.
+Edge 20, inside a surface 20, between groups 24, between related surfaces 12 dp. Width at most 640 dp. Corners 28 dp for panels, 20 dp for tiles, 12 dp for the ground of an icon, fully round for buttons and tabs. Rows are at least 64 dp high. Buttons 52 dp, everything else that is touched at least 48 dp. Icons 24 dp alone, 22 dp in an `IconMark`, 16 dp beside a name.
 
 ## Components
 

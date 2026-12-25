@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.Surface
@@ -32,14 +31,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.deenfirst.R
@@ -60,6 +55,8 @@ import app.deenfirst.ui.components.LineItem
 import app.deenfirst.ui.components.Note
 import app.deenfirst.ui.components.RowLine
 import app.deenfirst.ui.theme.Space
+import app.deenfirst.ui.theme.rowName
+import app.deenfirst.ui.theme.tight
 import kotlinx.coroutines.launch
 
 /** Well-known places to begin with: 2:255, 2:285–286 and 59:22–24. Only a hint; nothing is saved until the user does. */
@@ -102,7 +99,7 @@ internal fun LibraryTab(
         item(key = "search") { SearchEntry(onSearch) }
         item(key = "shortcuts") {
             SectionTitle(stringResource(R.string.library_shortcuts), stringResource(R.string.library_see_all), onEdit = { sheet = Sheet.SHORTCUTS }, onAction = onSuras)
-            if (shelf.shortcuts.isEmpty()) Note(stringResource(R.string.library_shortcuts_empty), Modifier.padding(horizontal = 4.dp))
+            if (shelf.shortcuts.isEmpty()) Note(stringResource(R.string.library_shortcuts_empty))
             SuraCards(shelf.shortcuts.map { index.suras[it - 1] }, openSura)
         }
         item(key = "daily") {
@@ -151,7 +148,7 @@ internal fun LibraryTab(
                 }
             }
         } else if (!shelf.keepHistory) item(key = "history") {
-            TextButton(onHistory, Modifier.padding(horizontal = Space.edge - 4.dp, vertical = 8.dp)) { Text(stringResource(R.string.library_history_title)) }
+            TextButton(onHistory, Modifier.padding(horizontal = Space.edge - 12.dp, vertical = 8.dp)) { Text(stringResource(R.string.library_history_title)) }
         }
     }
 
@@ -193,7 +190,7 @@ internal fun SearchEntry(onSearch: (Boolean) -> Unit) {
     }
 }
 
-/** Saved ayahs with their first words: a touch opens the place, the dots show the text with everything else. */
+/** Saved ayahs by name and place, never by a part of their text: a touch opens the place, the dots show the text with everything else. */
 @Composable
 internal fun AyahRows(data: QuranData, passages: List<Passage>, onOpen: (Passage) -> Unit, onMore: (Passage) -> Unit) {
     passages.forEachIndexed { i, p ->
@@ -202,19 +199,22 @@ internal fun AyahRows(data: QuranData, passages: List<Passage>, onOpen: (Passage
             Modifier.fillMaxWidth().clickable(role = Role.Button) { onOpen(p) }.heightIn(min = 72.dp).padding(start = Space.inside, end = 8.dp, top = 8.dp, bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Column(Modifier.weight(1f)) {
-                Text(ayahName(data.index, p), style = MaterialTheme.typography.titleSmall)
-                Text(remember(p) { opening(data, p.first) }, fontFamily = QuranFont, fontSize = 20.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    // Written from the right, but beginning under the name.
-                    textAlign = if (LocalLayoutDirection.current == LayoutDirection.Ltr) TextAlign.Left else TextAlign.Right, style = LocalTextStyle.current.copy(textDirection = TextDirection.Rtl))
+            Column(Modifier.weight(1f), tight()) {
+                Text(ayahName(data.index, p), style = MaterialTheme.typography.rowName)
+                Text(
+                    stringResource(R.string.quran_page_n, localNumber(data.index.pageOf(p.first))),
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
+            Text(arabicName(data.index.suraOf(p.first)), Modifier.padding(start = 12.dp), fontFamily = QuranFont, fontSize = 22.sp, maxLines = 1)
             IconAction(R.drawable.ic_more, stringResource(R.string.library_more), { onMore(p) }, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
 
+/** The name of an ayah that has one, otherwise its sura and number. */
 @Composable
-private fun ayahName(index: QuranIndex, p: Passage): String =
+internal fun ayahName(index: QuranIndex, p: Passage): String =
     if (p.first == index.globalIndex(2, 255) && p.size == 1) stringResource(R.string.library_kursi) + " " + passageRef(index, p) else passageTitle(index, p)
 
 /** Smaller than what the user saved, always marked as suggestions, and gone when saved or hidden. A touch shows the text. */
@@ -223,7 +223,7 @@ internal fun Suggestions(index: QuranIndex, settings: ReaderSettings, shelf: She
     val left = suggestedPassages(index).filter { p -> !(p.first..p.last).all { it in settings.bookmarks } }
     if (!shelf.suggestAyahs || left.isEmpty()) return
     val c = MaterialTheme.colorScheme
-    Row(Modifier.padding(start = Space.edge + 4.dp, end = 8.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.padding(start = Space.edge, end = 8.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(stringResource(R.string.library_suggested), Modifier.weight(1f), style = MaterialTheme.typography.labelLarge, color = c.onSurfaceVariant)
         IconAction(R.drawable.ic_close, stringResource(R.string.library_hide_suggestions), onHide, tint = c.onSurfaceVariant)
     }

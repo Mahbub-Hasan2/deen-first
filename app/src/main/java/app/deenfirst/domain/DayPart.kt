@@ -29,6 +29,16 @@ enum class DayPart {
             return (passed + step) / times.lastIndex
         }
 
+        /** Where Fajr, Dhuhr, Asr, Maghrib and Isha stand on the frame of the door: shares of its length. */
+        val ON_DOOR = floatArrayOf(0f, .318f, .5f, .682f, 1f)
+
+        /** The same place as [way] (from [wayOf]), on the frame of the door. Between two prayers it still moves evenly. */
+        fun onDoor(way: Float): Float {
+            val steps = way.coerceIn(0f, 1f) * (ON_DOOR.size - 1)
+            val n = steps.toInt().coerceAtMost(ON_DOOR.size - 2)
+            return ON_DOOR[n] + (ON_DOOR[n + 1] - ON_DOOR[n]) * (steps - n)
+        }
+
         /** Without a place there are no prayer times, so only the clock decides. */
         fun at(hour: Int): DayPart = when (hour) {
             5, 6 -> DAWN

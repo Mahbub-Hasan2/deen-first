@@ -18,7 +18,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
@@ -40,8 +39,8 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.deenfirst.DeenFirstApp
@@ -50,6 +49,7 @@ import app.deenfirst.data.Change
 import app.deenfirst.data.ChangeKind
 import app.deenfirst.data.PendingChange
 import app.deenfirst.domain.Hijri
+import app.deenfirst.ui.components.Choice
 import app.deenfirst.ui.components.IconAction
 import app.deenfirst.ui.components.LineItem
 import app.deenfirst.ui.components.Notice
@@ -208,11 +208,7 @@ fun DaysPicker(selected: Set<DayOfWeek>, onChange: (Set<DayOfWeek>) -> Unit) {
     val locale = LocalConfiguration.current.locales[0]
     FlowRow(Modifier.padding(horizontal = Space.inside), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         (0L..6L).map { DayOfWeek.SATURDAY.plus(it) }.forEach { d ->
-            FilterChip(
-                selected = d in selected,
-                onClick = { onChange(if (d in selected) selected - d else selected + d) },
-                label = { Text(d.getDisplayName(TextStyle.SHORT_STANDALONE, locale)) },
-            )
+            Choice(d in selected, d.getDisplayName(TextStyle.SHORT_STANDALONE, locale)) { onChange(if (d in selected) selected - d else selected + d) }
         }
     }
 }
@@ -253,11 +249,9 @@ fun PauseRow(paused: Boolean, onPause: (LocalDate?) -> Unit) {
     AnimatedVisibility(choosing) {
         FlowRow(Modifier.padding(horizontal = Space.inside), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(1, 3, 7).forEach { n ->
-                FilterChip(selected = false, onClick = { onPause(LocalDate.now().plusDays(n - 1L)) }, label = {
-                    Text(if (n == 1) stringResource(R.string.pause_today) else stringResource(R.string.days_n, localNumber(n)))
-                })
+                Choice(false, if (n == 1) stringResource(R.string.pause_today) else stringResource(R.string.days_n, localNumber(n))) { onPause(LocalDate.now().plusDays(n - 1L)) }
             }
-            FilterChip(selected = false, onClick = { pickDate = true }, label = { Text(stringResource(R.string.choose_date)) })
+            Choice(false, stringResource(R.string.choose_date)) { pickDate = true }
         }
     }
     if (pickDate) DateDialog(LocalDate.now(), LocalDate.now(), onDismiss = { pickDate = false }) { onPause(it) }

@@ -51,6 +51,33 @@ class ManifestPrivacyTest {
     }
 }
 
+/** A part of an ayah can say the opposite of the whole. So an ayah is shown whole, or by its name and number. */
+class WholeAyahTest {
+    private val sources = File("src/main").walk().filter { it.extension == "kt" }.associate { it.name to it.readText() }
+    private val shortens = Regex("""maxLines|TextOverflow|substring|\.take\(|\.takeWhile|\.drop|\.chunked|\.split\(|\.slice|\.truncate|\.removeRange""")
+
+    @Test
+    fun noFunctionShortensQuranText() {
+        assertEquals("three dots stand for something left out", emptyList<String>(), sources.filter { "…\"" in it.value }.keys.toList())
+        // From the place where the text of an ayah or its translation is read, to the end of what is done with it there.
+        val reads = Regex("""\.arabic\[|\barabic\[|translations\.getValue|quranText\(|QuranLines\(|QuranText\(""")
+        val found = sources.flatMap { (name, text) ->
+            val lines = text.lines()
+            lines.indices.filter { reads.containsMatchIn(lines[it]) && !lines[it].startsWith("import") }
+                .flatMap { at -> (at until minOf(at + 8, lines.size)).takeWhile { n -> n == at || lines[n].isNotBlank() && lines[n] != "}" } }
+                .distinct().filter { shortens.containsMatchIn(lines[it]) }.map { "$name:${it + 1} ${lines[it].trim()}" }
+        }
+        assertEquals(emptyList<String>(), found)
+    }
+
+    /** The only function that takes the text of an ayah apart gives back both parts; QuranDisplayTest proves it for every ayah. */
+    @Test
+    fun onlyTheBasmalaIsSetApart() {
+        val cuts = Regex("""\.substring\(""").findAll(sources.getValue("QuranDisplay.kt")).count()
+        assertEquals("the two parts of splitBasmala", 2, cuts)
+    }
+}
+
 class StringParityTest {
     @Test
     fun everyLanguageHasEveryString() {

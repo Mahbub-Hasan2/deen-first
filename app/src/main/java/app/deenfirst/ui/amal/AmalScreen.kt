@@ -135,7 +135,7 @@ fun AmalScreen(app: DeenFirstApp, onDuas: () -> Unit, onCounter: (Long) -> Unit)
                 // Paused goals are not asked for, so they are not counted either.
                 val asked = amal.filter { it.id !in paused }
                 val done = asked.count { (logs?.get(it.id) ?: 0) >= it.dailyTarget }
-                if (logs != null && asked.isNotEmpty()) Column(Modifier.padding(horizontal = 4.dp).padding(top = 8.dp), Arrangement.spacedBy(8.dp)) {
+                if (logs != null && asked.isNotEmpty()) Column(Modifier.padding(top = 8.dp), Arrangement.spacedBy(8.dp)) {
                     Text(stringResource(R.string.amal_today, localNumber(done), localNumber(asked.size)), style = MaterialTheme.typography.titleLarge)
                     Bar(done.toFloat() / asked.size, height = 6.dp)
                 }

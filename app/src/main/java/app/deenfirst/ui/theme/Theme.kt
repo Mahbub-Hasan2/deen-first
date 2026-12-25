@@ -13,10 +13,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalView
@@ -28,7 +30,7 @@ import app.deenfirst.data.ThemeMode
 /** Distances used by every screen. */
 object Space {
     /** From the edge of the screen to a group. */
-    val edge = 16.dp
+    val edge = 20.dp
     /** From the edge of a group to what is in it. */
     val inside = 20.dp
     /** Between two groups. */
@@ -37,10 +39,10 @@ object Space {
     val maxWidth = 640.dp
 }
 
-/** Large for groups, medium for things inside them, small for marks. Buttons are fully round. */
+/** Large for panels, medium for tiles, small for the ground of an icon. Buttons and tabs are fully round. */
 private val DeenShapes = Shapes(
-    extraSmall = RoundedCornerShape(6.dp), small = RoundedCornerShape(10.dp), medium = RoundedCornerShape(14.dp),
-    large = RoundedCornerShape(22.dp), extraLarge = RoundedCornerShape(28.dp),
+    extraSmall = RoundedCornerShape(6.dp), small = RoundedCornerShape(12.dp), medium = RoundedCornerShape(20.dp),
+    large = RoundedCornerShape(28.dp), extraLarge = RoundedCornerShape(28.dp),
 )
 
 @Composable
@@ -70,7 +72,7 @@ private fun Themed(colors: ColorScheme, content: @Composable () -> Unit) {
 @Composable
 fun ReaderColors(theme: ReaderTheme, content: @Composable () -> Unit) {
     val colors = when (theme) {
-        ReaderTheme.APP -> MaterialTheme.colorScheme.let { if (isLight(it)) PaperColors else it }
+        ReaderTheme.APP -> if (isLight(MaterialTheme.colorScheme)) PaperColors else DarkReaderColors
         ReaderTheme.SEPIA -> SepiaColors
         ReaderTheme.NIGHT -> NightColors
     }
@@ -114,6 +116,11 @@ fun DarkTop() = AskBarIcons(statusDark = false, navigationDark = isLight(Materia
 /** For a moment that covers the whole screen; [dark] icons on a light ground. */
 @Composable
 fun BarsOver(dark: Boolean) = AskBarIcons(statusDark = dark, navigationDark = dark)
+
+/** The deep green of a panel, from top to bottom. What stands on it takes `onPrimaryContainer`. */
+@Composable
+@ReadOnlyComposable
+internal fun deepGround(): Brush = (if (isLight(MaterialTheme.colorScheme)) DeepLight else DeepDark).let { Brush.verticalGradient(it.toList()) }
 
 private fun isLight(c: ColorScheme) = c.surface.luminance() > 0.5f
 

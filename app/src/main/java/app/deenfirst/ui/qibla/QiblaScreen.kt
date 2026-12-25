@@ -173,7 +173,7 @@ internal fun QiblaView(place: QiblaPlace, compass: CompassState, onPlace: () -> 
             )
         }
     }
-    Text(stringResource(R.string.qibla_note), Modifier.padding(horizontal = 4.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Text(stringResource(R.string.qibla_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
 /** What to do now, or why the direction cannot be relied on. It never confirms what the sensors do not support. */

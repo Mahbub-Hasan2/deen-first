@@ -2,26 +2,41 @@
 package app.deenfirst
 
 import androidx.compose.material3.ColorScheme
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import app.deenfirst.domain.DayPart
+import app.deenfirst.ui.components.DoorWay
+import app.deenfirst.ui.components.sunStrength
 import app.deenfirst.ui.theme.DarkColors
+import app.deenfirst.ui.theme.DarkReaderColors
+import app.deenfirst.ui.theme.DeepDark
+import app.deenfirst.ui.theme.DeepLight
+import app.deenfirst.ui.theme.DoorSky
 import app.deenfirst.ui.theme.GateColors
 import app.deenfirst.ui.theme.LightColors
 import app.deenfirst.ui.theme.NightColors
 import app.deenfirst.ui.theme.Palette
 import app.deenfirst.ui.theme.PaperColors
 import app.deenfirst.ui.theme.SepiaColors
+import app.deenfirst.ui.theme.doorSkyOf
 import app.deenfirst.ui.theme.skyOf
 import app.deenfirst.ui.today.PASSED_ALPHA
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 /** WCAG AA: 4.5 for text, 3 for the parts of controls (PRD 7). */
+@RunWith(RobolectricTestRunner::class) // the way of the sun is measured on a real path
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [35])
 class ColorContrastTest {
-    private val themes = mapOf("light" to LightColors, "dark" to DarkColors, "gate" to GateColors, "paper" to PaperColors, "sepia" to SepiaColors, "night" to NightColors)
+    private val themes = mapOf("light" to LightColors, "dark" to DarkColors, "gate" to GateColors, "paper" to PaperColors, "sepia" to SepiaColors, "night" to NightColors, "dark reader" to DarkReaderColors)
 
     private fun ratio(a: Color, b: Color): Float {
         val (hi, lo) = listOf(a.luminance(), b.luminance()).sortedDescending()
@@ -46,25 +61,72 @@ class ColorContrastTest {
             "accent text on a group" to (c.primary to c.surfaceContainerLow),
             "button" to (c.onPrimary to c.primary),
             "panel" to (c.onPrimaryContainer to c.primaryContainer),
-            "side button" to (c.onSecondaryContainer to c.secondaryContainer),
+            "side button" to (c.primary to c.surfaceContainerLow),
+            "chosen tab" to (c.onPrimary to c.primary),
+            "other tab" to (c.onSurfaceVariant to c.surfaceContainerLow),
+            "strong ground" to (c.onSecondaryContainer to c.secondaryContainer),
             "tag" to (c.onTertiaryContainer to c.tertiaryContainer),
             "next prayer" to (Palette.Deep to Palette.Glow),
         )
     }
 
-    @Test
-    fun whiteIsReadableOnEverySky() = DayPart.entries.forEach { part ->
-        val (top, horizon) = skyOf(part)
-        (0..10).map { lerp(top, horizon, it / 10f) }.forEach { assertTrue("$part ${ratio(Color.White, it)}", ratio(Color.White, it) >= 4.5f) }
+    /** The words in the door stand between x 115 and 275: white from y 122 to 232, the time left in [Palette.Glow] from 238 to 262. */
+    private fun lowestInDoor(part: DayPart?, sun: Offset?): Pair<Float, Float> {
+        val look = doorSkyOf(part)
+        val at = look.glowAt ?: sun!!
+        val strength = look.glowStrength * if (look.glowAt == null) sunStrength(at.y) else 1f
+        fun ground(x: Int, y: Int): Color {
+            val way = (y - 46) / 258f
+            val n = DoorSky.STOPS.indexOfLast { it <= way }.coerceAtMost(DoorSky.STOPS.size - 2)
+            // Android mixes the colours of a gradient as they are written, not as light.
+            val sky = mixed(look.sky[n], look.sky[n + 1], (way - DoorSky.STOPS[n]) / (DoorSky.STOPS[n + 1] - DoorSky.STOPS[n]))
+            val near = 1 - (Offset(x.toFloat(), y.toFloat()) - at).getDistance() / look.glowRadius
+            return look.glow.copy(alpha = strength * near.coerceAtLeast(0f)).compositeOver(sky)
+        }
+        fun lowest(color: Color, rows: IntRange) = rows.step(2).minOf { y -> (115..275 step 5).minOf { x -> ratio(color, ground(x, y)) } }
+        return lowest(Color.White, 122..232) to lowest(Palette.Glow, 238..262)
+    }
+
+    private fun mixed(a: Color, b: Color, t: Float) = Color(a.red + (b.red - a.red) * t, a.green + (b.green - a.green) * t, a.blue + (b.blue - a.blue) * t)
+
+    /** Where the sun can stand while [part] lasts; the other skies have a glow that stays in its place. */
+    private fun sunPlaces(part: DayPart?): List<Offset?> = when (part) {
+        DayPart.DAY -> 0f to .5f
+        DayPart.AFTERNOON -> .5f to .682f
+        else -> null
+    }?.let { (from, to) -> DoorWay().let { way -> (0..40).map { way.at(from + (to - from) * it / 40) } } } ?: listOf(null)
+
+    private fun checkDoor(what: String, value: (Pair<Float, Float>) -> Float) {
+        val low = (DayPart.entries + null).flatMap { part ->
+            sunPlaces(part).map { value(lowestInDoor(part, it)) to "$what ${part ?: "no place"} sun $it" }
+        }.filter { it.first < 4.5f }
+        assertTrue(low.joinToString("\n"), low.isEmpty())
     }
 
     @Test
-    fun prayerTimesAreReadableInEveryState() = DayPart.entries.forEach { part ->
+    fun whiteIsReadableInEveryDoor() = checkDoor("white") { it.first }
+
+    @Test
+    fun timeLeftIsReadableInEveryDoor() = checkDoor("time left") { it.second }
+
+    /** The top of Today keeps its old sky until it gets the door. */
+    @Test
+    fun oldSkyOfTodayStaysReadable() = DayPart.entries.forEach { part ->
         val (top, horizon) = skyOf(part)
         (0..10).map { lerp(top, horizon, it / 10f) }.forEach {
-            assertTrue("next $part ${ratio(Palette.Glow, it)}", ratio(Palette.Glow, it) >= 4.5f)
-            val passed = ratio(Color.White.copy(alpha = PASSED_ALPHA).compositeOver(it), it)
-            assertTrue("passed $part $passed", passed >= 4.5f)
+            for (color in listOf(Color.White, Palette.Glow, Color.White.copy(alpha = PASSED_ALPHA).compositeOver(it))) {
+                assertTrue("$part ${ratio(color, it)}", ratio(color, it) >= 4.5f)
+            }
+        }
+    }
+
+    @Test
+    fun deepPanelsAreReadable() = listOf(LightColors to DeepLight, DarkColors to DeepDark).forEach { (c, ground) ->
+        ground.toList().forEach {
+            assertTrue(ratio(c.onPrimaryContainer, it) >= 4.5f)
+            assertTrue(ratio(Palette.Glow, it) >= 4.5f)
+            assertTrue(ratio(Palette.Mint, it) >= 3f)
+            assertTrue(ratio(c.onPrimaryContainer.copy(alpha = PASSED_ALPHA).compositeOver(it), it) >= 4.5f)
         }
     }
 
@@ -72,7 +134,8 @@ class ColorContrastTest {
     fun controlsAreVisible() = check(3f) { c ->
         mapOf(
             "control edge" to (c.outline to c.surfaceContainerLow),
-            "icon on its ground" to (c.primary to c.secondaryContainer),
+            "icon on its ground" to (c.primary to c.surfaceContainerLow),
+            "icon on a stronger ground" to (c.primary to c.secondaryContainer),
             "bar" to (c.primary to c.surfaceContainerHighest),
             "door frame" to (Palette.Mint to c.primaryContainer),
         )

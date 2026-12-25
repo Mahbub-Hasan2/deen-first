@@ -78,6 +78,7 @@ import app.deenfirst.ui.SwitchRow
 import app.deenfirst.ui.TimeDialog
 import app.deenfirst.ui.ValueRow
 import app.deenfirst.ui.components.ChoiceSheet
+import app.deenfirst.ui.components.DeepPanel
 import app.deenfirst.ui.components.Door
 import app.deenfirst.ui.components.FormSheet
 import app.deenfirst.ui.components.Group
@@ -218,7 +219,7 @@ fun LockScreen(app: DeenFirstApp, onBack: () -> Unit, onPrayer: () -> Unit, onAm
                 LineItem(stringResource(R.string.prayer_set_place), text = stringResource(R.string.prayer_place_needed), icon = R.drawable.ic_place, onClick = onPrayer)
             }
         }
-        Text(stringResource(R.string.lock_limits_text), Modifier.padding(horizontal = 4.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(stringResource(R.string.lock_limits_text), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
         Dialogs(editing, s, change, hasUsage = access.usage) { editing = it }
     }
@@ -229,7 +230,7 @@ fun LockScreen(app: DeenFirstApp, onBack: () -> Unit, onPrayer: () -> Unit, onAm
 private fun FocusHead(s: LockSettings, works: Boolean, status: LockStatus?, onSwitch: (Boolean) -> Unit) {
     val state = FocusState.of(s, works, status)
     val items = status?.items.orEmpty()
-    Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.primaryContainer) {
+    DeepPanel {
         Column(Modifier.padding(top = 18.dp, bottom = 8.dp)) {
             if (state != null) Row(Modifier.padding(horizontal = Space.inside).padding(bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f).padding(end = 16.dp), Arrangement.spacedBy(2.dp)) {
