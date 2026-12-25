@@ -878,9 +878,6 @@
     <string name="published_use_text">%1$s: %2$s. دقائقك أدناه لها الأولوية.</string>
 
     <string name="focus_name">الدين أولًا</string>
-    <string name="focus_off_title">ابنِ عادتك اليومية في الدين</string>
-    <string name="focus_off_text">اختر الأهداف التي تأتي أولًا كل يوم، والتطبيقات التي تنتظر حتى تتمها. كل القواعد بيدك ويمكنك تغييرها لاحقًا.</string>
-    <string name="focus_set_up">إعداد الدين أولًا</string>
     <string name="focus_later">ليس الآن</string>
     <string name="focus_on">الدين أولًا مفعّل</string>
     <string name="focus_done">تمت أهدافك الأولى</string>
@@ -893,8 +890,6 @@
     <string name="focus_no_access">ينقص إذن، لذلك لا يُحجب أي تطبيق.</string>
     <string name="focus_no_apps">لم تختر أي تطبيق بعد، لذلك لا يُحجب شيء.</string>
     <string name="focus_no_goals">لم يُختر هدف يأتي أولًا اليوم، لذلك لا ينتظر أي تطبيق هدفًا.</string>
-    <string name="focus_view">عرض إعدادات القفل</string>
-    <string name="focus_finish">إكمال الإعداد</string>
     <string name="focus_off_state">الدين أولًا متوقف</string>
     <string name="focus_off_state_text">لا يُحجب أي تطبيق الآن.</string>
     <string name="focus_goals">%1$s. ما يأتي أولًا</string>
@@ -909,18 +904,16 @@
     <string name="today_first">قبل تطبيقاتك</string>
     <string name="today_also">وأيضًا اليوم</string>
     <string name="today_quran_first">ابدأ بالفاتحة أو بأي سورة، وسيُحفظ هنا موضع توقفك.</string>
-    <string name="today_adhkar">أذكار الصباح والمساء</string>
     <string name="today_adhkar_text">اقرأ المقاطع من القرآن</string>
-    <string name="today_adhkar_morning">الصباح</string>
-    <string name="today_adhkar_evening">المساء</string>
-    <string name="today_adhkar_done">تم</string>
-    <string name="today_adhkar_open">باقٍ اليوم</string>
-    <string name="today_adhkar_none">ليس في قائمتك</string>
     <string name="today_timetable">الجدول الكامل</string>
     <string name="today_calculated">حساب: %1$s</string>
     <string name="more_title">المزيد في Deen First</string>
     <string name="more_all">عرض الكل</string>
     <string name="more_less">عرض أقل</string>
+    <string name="more_salah_part">الصلاة</string>
+    <string name="more_prayer">الأوقات الخمسة وطريقة حسابها</string>
+    <string name="more_days">الأيام والصيام</string>
+    <string name="more_habits">العادات اليومية</string>
     <string name="more_qibla">اعرف الاتجاه</string>
     <string name="more_calendar">التواريخ والشهور</string>
     <string name="more_fasting">سجلك الخاص</string>

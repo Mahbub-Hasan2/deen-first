@@ -880,9 +880,6 @@
     <string name="published_use_text">%1$s: %2$s. Your own minutes below come first.</string>
 
     <string name="focus_name">Deen Focus</string>
-    <string name="focus_off_title">Build your daily Deen routine</string>
-    <string name="focus_off_text">Choose which goals come first each day and which apps wait until they are done. You set every rule, and can change it later.</string>
-    <string name="focus_set_up">Set Up Deen Focus</string>
     <string name="focus_later">Not now</string>
     <string name="focus_on">Deen Focus is on</string>
     <string name="focus_done">Your first goals are done</string>
@@ -895,8 +892,6 @@
     <string name="focus_no_access">A permission is missing, so no app is held back.</string>
     <string name="focus_no_apps">No app has been chosen yet, so none is held back.</string>
     <string name="focus_no_goals">No goal is chosen to come first today, so no app waits for one.</string>
-    <string name="focus_view">View Lock Settings</string>
-    <string name="focus_finish">Finish setting up</string>
     <string name="focus_off_state">Deen Focus is off</string>
     <string name="focus_off_state_text">No app is held back now.</string>
     <string name="focus_goals">%1$s. What comes first</string>
@@ -911,18 +906,16 @@
     <string name="today_first">Before your apps</string>
     <string name="today_also">Also today</string>
     <string name="today_quran_first">Begin with Al-Fatiha or any surah. The place where you stop is kept here.</string>
-    <string name="today_adhkar">Morning and evening adhkar</string>
     <string name="today_adhkar_text">Read the passages from the Quran</string>
-    <string name="today_adhkar_morning">Morning</string>
-    <string name="today_adhkar_evening">Evening</string>
-    <string name="today_adhkar_done">Done</string>
-    <string name="today_adhkar_open">Open today</string>
-    <string name="today_adhkar_none">Not on your list</string>
     <string name="today_timetable">Full timetable</string>
     <string name="today_calculated">Calculated: %1$s</string>
     <string name="more_title">More in Deen First</string>
     <string name="more_all">Show all</string>
     <string name="more_less">Show less</string>
+    <string name="more_salah_part">Salah</string>
+    <string name="more_prayer">The five times and their method</string>
+    <string name="more_days">Days and fasting</string>
+    <string name="more_habits">Daily habits</string>
     <string name="more_qibla">Find the direction</string>
     <string name="more_calendar">Dates and months</string>
     <string name="more_fasting">Your private record</string>

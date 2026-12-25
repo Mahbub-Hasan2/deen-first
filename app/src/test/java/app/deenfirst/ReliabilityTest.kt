@@ -9,6 +9,7 @@ import android.os.SystemClock
 import android.view.MotionEvent
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.core.view.WindowCompat
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import app.deenfirst.data.ThemeMode
@@ -20,6 +21,8 @@ import app.deenfirst.domain.NextReminder
 import app.deenfirst.domain.ReminderKind
 import app.deenfirst.ui.theme.DeenFirstTheme
 import app.deenfirst.ui.today.AmalCounter
+import app.deenfirst.ui.today.TodayLinks
+import app.deenfirst.ui.today.TodayScreen
 import java.io.File
 import java.time.LocalDate
 import java.time.ZoneId
@@ -31,6 +34,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -92,6 +96,29 @@ class ReliabilityTest {
             shadowOf(Looper.getMainLooper()).idleFor(50, TimeUnit.MILLISECONDS)
         }
         assertEquals(1, back)
+    }
+
+    /** The top of Today is dark in both themes, so the phone's clock must be drawn light, also when the list has moved up under it. */
+    @Test @Config(sdk = [35], qualifiers = "en-w360dp-h700dp-xhdpi") fun theClockStaysReadableWhileTodayIsScrolled() {
+        val go = {}
+        val links = TodayLinks({}, go, go, go, go, go, go, {}, {}, go, go, go, go, go, go, go, go, go, go)
+        val activity = Robolectric.buildActivity(ComponentActivity::class.java).setup().get()
+        activity.setContent { DeenFirstTheme(ThemeMode.LIGHT) { TodayScreen(app, links) } }
+        fun wait(times: Int) = repeat(times) { shadowOf(Looper.getMainLooper()).idleFor(30, TimeUnit.MILLISECONDS); Thread.sleep(10) }
+        fun dark() = WindowCompat.getInsetsController(activity.window, activity.window.decorView).isAppearanceLightStatusBars
+        wait(40)
+        assertFalse("at the top", dark())
+        val view = activity.window.decorView
+        repeat(4) {
+            val start = SystemClock.uptimeMillis()
+            for (step in 0..10) {
+                val what = when (step) { 0 -> MotionEvent.ACTION_DOWN; 10 -> MotionEvent.ACTION_UP; else -> MotionEvent.ACTION_MOVE }
+                view.dispatchTouchEvent(MotionEvent.obtain(start, start + step * 16L, what, 20f, 1200f - step * 100f, 0))
+                shadowOf(Looper.getMainLooper()).idleFor(16, TimeUnit.MILLISECONDS)
+            }
+            wait(20)
+        }
+        assertFalse("further down", dark())
     }
 }
 

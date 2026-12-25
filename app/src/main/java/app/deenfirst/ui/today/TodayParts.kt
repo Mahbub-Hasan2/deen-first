@@ -10,29 +10,23 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -42,23 +36,25 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.deenfirst.R
 import app.deenfirst.content.QuranIndex
-import app.deenfirst.data.db.AmalEntity
 import app.deenfirst.domain.GoalProgress
 import app.deenfirst.domain.QuranGoal
 import app.deenfirst.i18n.SupportedLanguages
 import app.deenfirst.ui.components.Bar
 import app.deenfirst.ui.components.Group
 import app.deenfirst.ui.components.IconAction
+import app.deenfirst.ui.components.LineItem
 import app.deenfirst.ui.components.NameWithLock
+import app.deenfirst.ui.components.RowLine
+import app.deenfirst.ui.components.TickMark
 import app.deenfirst.ui.quran.QuranFont
 import app.deenfirst.ui.quran.isArabicUi
 import app.deenfirst.ui.quran.localNumber
 import app.deenfirst.ui.quran.suraName
+import app.deenfirst.ui.screens.SubScreen
 import app.deenfirst.ui.theme.Space
 import app.deenfirst.ui.theme.tight
 import java.util.Locale
@@ -74,8 +70,9 @@ internal fun QuranCompanion(
 ) {
     val c = MaterialTheme.colorScheme
     val done = progress?.complete == true && !paused
+    if (done) return QuranRead(index, last, goal, progress, isLock, confirmed, modifier, onRead, onEdit, onConfirm)
     Surface(modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large, color = c.surfaceContainerLow) {
-        Column(Modifier.padding(bottom = if (done) 4.dp else 18.dp)) {
+        Column(Modifier.padding(bottom = 18.dp)) {
             Row(Modifier.padding(start = Space.inside, end = 8.dp, top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) { NameWithLock(stringResource(R.string.today_quran_title), isLock) }
                 IconAction(R.drawable.ic_edit, stringResource(R.string.today_edit_goal), onEdit, tint = c.onSurfaceVariant)
@@ -100,20 +97,43 @@ internal fun QuranCompanion(
                 if (paused) Text(stringResource(R.string.paused), style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
                 else if (progress != null) {
                     if (progress.done > 0) Bar(progress.fraction, height = 6.dp)
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        if (done) Icon(painterResource(R.drawable.ic_check), null, Modifier.padding(end = 6.dp).size(20.dp), tint = c.primary)
-                        Text(
-                            progressText(progress, unitText(goal.unit)), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium,
-                            color = if (done) c.primary else c.onSurfaceVariant,
-                        )
-                        if (done) TextButton(onRead, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.today_read_more)) }
-                    }
+                    Text(progressText(progress, unitText(goal.unit)), style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
                 }
-                if (!done) Button(onRead, Modifier.fillMaxWidth().padding(top = 4.dp).heightIn(min = 52.dp)) {
+                Button(onRead, Modifier.fillMaxWidth().padding(top = 4.dp).heightIn(min = 52.dp)) {
                     Text(stringResource(if (last >= 0) R.string.quran_continue else R.string.quran_start))
                 }
             }
-            if (done) Row(
+        }
+    }
+}
+
+/** The same place when today's share is read: smaller, with nothing that looks as if something were left. Reading on stays one touch away. */
+@Composable
+private fun QuranRead(
+    index: QuranIndex?, last: Int, goal: QuranGoal, progress: GoalProgress, isLock: Boolean, confirmed: Boolean,
+    modifier: Modifier, onRead: () -> Unit, onEdit: () -> Unit, onConfirm: (Boolean) -> Unit,
+) {
+    val c = MaterialTheme.colorScheme
+    Surface(modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large, color = c.surfaceContainerLow) {
+        Column(Modifier.padding(vertical = 6.dp)) {
+            Row(Modifier.heightIn(min = 56.dp).padding(start = Space.inside, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                TickMark()
+                Column(Modifier.weight(1f).padding(start = 16.dp), tight()) {
+                    NameWithLock(stringResource(R.string.today_quran_title), isLock)
+                    Text(progressText(progress, unitText(goal.unit)), style = MaterialTheme.typography.bodySmall, color = c.primary)
+                }
+                IconAction(R.drawable.ic_edit, stringResource(R.string.today_edit_goal), onEdit, tint = c.onSurfaceVariant)
+            }
+            RowLine()
+            Row(
+                Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onRead).heightIn(min = 48.dp).padding(horizontal = Space.inside),
+                horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically,
+            ) {
+                val place = if (last >= 0) index?.let { suraName(it.suraOf(last)) + ", " + stringResource(R.string.quran_ayah_n, localNumber(it.ayaOf(last))) } else null
+                Text(place.orEmpty(), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(R.string.today_read_more), style = MaterialTheme.typography.labelLarge, color = c.primary)
+            }
+            Row(
                 Modifier.fillMaxWidth().toggleable(confirmed, role = Role.Checkbox, onValueChange = onConfirm).heightIn(min = 48.dp).padding(horizontal = Space.inside),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -129,70 +149,84 @@ internal fun namesOf(context: Context, @StringRes name: Int): Set<String> = Supp
     context.createConfigurationContext(Configuration(context.resources.configuration).apply { setLocale(Locale.forLanguageTag(l.tag)) }).getString(name)
 }.toSet()
 
-/** Morning and evening: what the user noted today, and the way to the passages. It says nothing about who has not added them. */
+/** All names under which the adhkar of the morning and the evening can stand on the user's list. */
 @Composable
-internal fun AdhkarPreview(amal: List<AmalEntity>, logs: Map<Long, Int>, modifier: Modifier, onOpen: () -> Unit) {
+internal fun rememberAdhkarNames(): Set<String> {
     val context = LocalContext.current
-    val c = MaterialTheme.colorScheme
-    val language = LocalConfiguration.current.locales[0]
-    val parts = remember(language) { listOf(R.string.today_adhkar_morning to namesOf(context, R.string.sugg_morning), R.string.today_adhkar_evening to namesOf(context, R.string.sugg_evening)) }
-    Column(modifier.fillMaxWidth()) {
-        Surface(shape = MaterialTheme.shapes.large, color = c.surfaceContainerLow) {
-            Column(Modifier.clickable(role = Role.Button, onClick = onOpen).semantics(mergeDescendants = true) {}.padding(horizontal = Space.inside, vertical = 14.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f), tight()) {
-                        Text(stringResource(R.string.today_adhkar), style = MaterialTheme.typography.titleMedium)
-                        Text(stringResource(R.string.today_adhkar_text), style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
-                    }
-                    Icon(painterResource(R.drawable.ic_forward), null, Modifier.size(20.dp), tint = c.onSurfaceVariant)
-                }
-                Row(Modifier.padding(top = 12.dp).height(IntrinsicSize.Min)) {
-                    parts.forEachIndexed { i, (title, names) ->
-                        if (i > 0) VerticalDivider(Modifier.padding(horizontal = 16.dp), color = c.outlineVariant)
-                        val mine = amal.find { it.name in names }
-                        val done = mine != null && (logs[mine.id] ?: 0) >= mine.dailyTarget
-                        Column(Modifier.weight(1f), tight()) {
-                            Text(stringResource(title), style = MaterialTheme.typography.bodyLarge)
-                            Text(
-                                stringResource(if (mine == null) R.string.today_adhkar_none else if (done) R.string.today_adhkar_done else R.string.today_adhkar_open),
-                                style = MaterialTheme.typography.bodyMedium, color = if (done) c.primary else c.onSurfaceVariant,
-                            )
-                        }
-                    }
-                }
-            }
-        }
-    }
+    return remember(LocalConfiguration.current.locales[0]) { namesOf(context, R.string.sugg_morning) + namesOf(context, R.string.sugg_evening) }
 }
 
 /** One part of the app that is not on Today itself. */
 internal class More(@param:DrawableRes val icon: Int, @param:StringRes val title: Int, @param:StringRes val text: Int, val open: () -> Unit)
 
-/** What else the app can do: a few at first, all of it on request. Two beside each other, on one surface, with lines and no boxes. */
+/** Everything the app can do beside its four tabs, by subject. */
+private fun allParts(links: TodayLinks): List<Pair<Int, List<More>>> = listOf(
+    R.string.more_salah_part to listOf(
+        More(R.drawable.ic_salah, R.string.prayer_title, R.string.more_prayer, links.prayer),
+        More(R.drawable.ic_check, R.string.salah_title, R.string.more_salah, links.salah),
+        More(R.drawable.ic_qibla, R.string.qibla_title, R.string.more_qibla, links.qibla),
+        More(R.drawable.ic_play, R.string.adhan_title, R.string.more_adhan, links.adhan),
+    ),
+    R.string.tab_quran to listOf(
+        More(R.drawable.ic_bookmark_border, R.string.more_quran_title, R.string.more_quran, links.quran),
+        More(R.drawable.ic_search, R.string.more_search_title, R.string.more_search, links.search),
+        More(R.drawable.ic_quran, R.string.dua_title, R.string.more_duas, links.duas),
+        More(R.drawable.ic_flag, R.string.plan_title, R.string.more_plan, links.plan),
+    ),
+    R.string.more_days to listOf(
+        More(R.drawable.ic_calendar, R.string.calendar_title, R.string.more_calendar, links.calendar),
+        More(R.drawable.ic_clock, R.string.ramadan_title, R.string.more_ramadan, links.ramadan),
+        More(R.drawable.ic_today, R.string.fasting_title, R.string.more_fasting, links.fasting),
+    ),
+    R.string.more_habits to listOf(
+        More(R.drawable.ic_beads, R.string.more_tasbih_title, R.string.more_tasbih, links.amal),
+        More(R.drawable.ic_bell, R.string.reminders_title, R.string.more_reminders, links.reminders),
+        More(R.drawable.ic_lock, R.string.focus_name, R.string.focus_more, links.lock),
+    ),
+)
+
+/** The page behind "Show all" on Today. */
 @Composable
-internal fun MoreToFind(all: List<More>, modifier: Modifier) {
-    var open by rememberSaveable { mutableStateOf(false) }
+fun MoreScreen(links: TodayLinks, onBack: () -> Unit) = SubScreen(stringResource(R.string.more_title), onBack) {
+    allParts(links).forEach { (title, parts) ->
+        Group(stringResource(title)) { parts.forEach { LineItem(stringResource(it.title), text = stringResource(it.text), icon = it.icon, onClick = it.open) } }
+    }
+}
+
+/** Four things that are not on Today and not in the bar below; the others have a page of their own. */
+@Composable
+internal fun MoreToFind(links: TodayLinks, modifier: Modifier) {
     val c = MaterialTheme.colorScheme
+    val few = listOf(
+        More(R.drawable.ic_beads, R.string.more_tasbih_title, R.string.more_tasbih, links.amal),
+        More(R.drawable.ic_quran, R.string.dua_title, R.string.more_duas, links.duas),
+        More(R.drawable.ic_calendar, R.string.calendar_title, R.string.more_calendar, links.calendar),
+        More(R.drawable.ic_today, R.string.fasting_title, R.string.more_fasting, links.fasting),
+    )
     val columns = if (LocalDensity.current.fontScale > 1.3f || LocalConfiguration.current.screenWidthDp < 340) 1 else 2
     Group(stringResource(R.string.more_title), modifier) {
-        (if (open) all else all.take(4)).chunked(columns).forEachIndexed { i, row ->
-            if (i > 0) HorizontalDivider(Modifier.padding(horizontal = Space.inside), color = c.outlineVariant)
+        few.chunked(columns).forEachIndexed { i, row ->
+            if (i > 0) RowLine()
             Row(Modifier.height(IntrinsicSize.Min)) {
                 row.forEachIndexed { n, m ->
                     if (n > 0) VerticalDivider(Modifier.padding(vertical = 14.dp), color = c.outlineVariant)
-                    Column(
-                        Modifier.weight(1f).fillMaxHeight().clickable(role = Role.Button, onClick = m.open).semantics(mergeDescendants = true) {}
-                            .heightIn(min = 56.dp).padding(horizontal = Space.inside, vertical = 14.dp),
-                        tight(),
+                    Row(
+                        Modifier.weight(1f).fillMaxHeight().clickable(role = Role.Button, onClick = m.open).heightIn(min = 60.dp).padding(start = if (n > 0) 16.dp else Space.inside, end = 6.dp, top = 10.dp, bottom = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Icon(painterResource(m.icon), null, Modifier.padding(bottom = 10.dp).size(24.dp), tint = c.primary)
-                        Text(stringResource(m.title), style = MaterialTheme.typography.titleMedium)
-                        Text(stringResource(m.text), style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
+                        Icon(painterResource(m.icon), null, Modifier.padding(end = 10.dp).size(24.dp), tint = c.primary)
+                        Text(stringResource(m.title), style = MaterialTheme.typography.bodyMedium)
                     }
                 }
-                if (row.size < columns) Spacer(Modifier.weight(1f).width(1.dp))
             }
         }
-        TextButton({ open = !open }, Modifier.padding(horizontal = 8.dp).heightIn(min = 48.dp)) { Text(stringResource(if (open) R.string.more_less else R.string.more_all)) }
+        RowLine()
+        Row(
+            Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = links.more).heightIn(min = 48.dp).padding(horizontal = Space.inside),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(stringResource(R.string.more_all), Modifier.weight(1f), style = MaterialTheme.typography.labelLarge, color = c.primary)
+            Icon(painterResource(R.drawable.ic_forward), null, Modifier.size(20.dp), tint = c.primary)
+        }
     }
 }

@@ -307,15 +307,19 @@ fun NameWithLock(name: String, lock: Boolean) = Row(verticalAlignment = Alignmen
     }
 }
 
+/** The quiet tick before something that is done. It takes the width of a [Ring], so that all names stand below each other. */
+@Composable
+fun TickMark() = Box(Modifier.padding(horizontal = 6.dp).size(28.dp).background(MaterialTheme.colorScheme.secondaryContainer, CircleShape), contentAlignment = Alignment.Center) {
+    Icon(painterResource(R.drawable.ic_check), null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
+}
+
 /** A goal that is reached: smaller and quieter than what is still open, and it asks for nothing. */
 @Composable
 fun DoneLine(title: String, text: String?, modifier: Modifier = Modifier, action: @Composable () -> Unit = {}) {
     val c = MaterialTheme.colorScheme
-    Row(modifier.fillMaxWidth().heightIn(min = 52.dp).padding(start = 26.dp, end = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(28.dp).background(c.secondaryContainer, CircleShape), contentAlignment = Alignment.Center) {
-            Icon(painterResource(R.drawable.ic_check), null, Modifier.size(18.dp), tint = c.primary)
-        }
-        Column(Modifier.weight(1f).padding(start = 22.dp, end = 14.dp), tight()) {
+    Row(modifier.fillMaxWidth().heightIn(min = 52.dp).padding(start = Space.inside, end = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+        TickMark()
+        Column(Modifier.weight(1f).padding(start = 16.dp, end = 14.dp), tight()) {
             Text(title, style = MaterialTheme.typography.bodyLarge)
             if (text != null) Text(text, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
         }

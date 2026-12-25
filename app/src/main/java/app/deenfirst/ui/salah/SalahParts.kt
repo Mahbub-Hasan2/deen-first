@@ -2,6 +2,7 @@
 package app.deenfirst.ui.salah
 
 import androidx.annotation.StringRes
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -55,6 +56,7 @@ import app.deenfirst.domain.SalahMark
 import app.deenfirst.domain.SalahState
 import app.deenfirst.ui.ChoiceRow
 import app.deenfirst.ui.components.Chips
+import app.deenfirst.ui.components.TickMark
 import app.deenfirst.ui.localDay
 import app.deenfirst.ui.prayer.nameOf
 import app.deenfirst.ui.prayer.rememberNow
@@ -167,14 +169,15 @@ internal fun Modifier.markable(prayer: Prayer, mark: SalahMark?, onMark: (Prayer
 
 /** The five prayers of the day in one quiet line on Today. */
 @Composable
-fun SalahToday(day: LocalDate, date: LocalDate, marks: Map<Prayer, SalahMark>, modifier: Modifier = Modifier, onOpen: () -> Unit, onMark: (Prayer) -> Unit) {
+fun SalahToday(day: LocalDate, date: LocalDate, marks: Map<Prayer, SalahMark>, modifier: Modifier = Modifier, folded: Boolean = false, onOpen: () -> Unit, onMark: (Prayer) -> Unit) {
     val c = MaterialTheme.colorScheme
     val open = stringResource(R.string.salah_open)
-    Column(modifier.clip(MaterialTheme.shapes.large).background(c.surfaceContainerLow)) {
+    Column(modifier.clip(MaterialTheme.shapes.large).background(c.surfaceContainerLow).animateContentSize()) {
         Row(
-            Modifier.fillMaxWidth().clickable(onClickLabel = open, role = Role.Button, onClick = onOpen).heightIn(min = 48.dp).padding(start = Space.inside, end = 16.dp, top = 12.dp, bottom = 4.dp),
+            Modifier.fillMaxWidth().clickable(onClickLabel = open, role = Role.Button, onClick = onOpen).heightIn(min = 48.dp).padding(start = Space.inside, end = 16.dp, top = 12.dp, bottom = if (folded) 12.dp else 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            if (folded) Box(Modifier.padding(end = 16.dp)) { TickMark() }
             Column(Modifier.weight(1f), tight()) {
                 // Between midnight and Fajr these are still the prayers of the evening before.
                 Text(if (day == date) stringResource(R.string.salah_today) else stringResource(R.string.salah_title), style = MaterialTheme.typography.titleMedium)
@@ -186,6 +189,8 @@ fun SalahToday(day: LocalDate, date: LocalDate, marks: Map<Prayer, SalahMark>, m
             }
             Icon(painterResource(R.drawable.ic_forward), null, Modifier.size(20.dp), tint = c.onSurfaceVariant)
         }
+        // All five are noted: one row is enough, and a touch leads to the record, where each can be changed.
+        if (folded) return@Column
         if (LocalDensity.current.fontScale <= 1.3f) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp).padding(bottom = 8.dp)) {
                 Salah.PRAYERS.forEach { p ->

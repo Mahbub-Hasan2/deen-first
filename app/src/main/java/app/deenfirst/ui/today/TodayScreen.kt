@@ -77,12 +77,14 @@ import app.deenfirst.domain.LockGoal
 import app.deenfirst.domain.PlanUnit
 import app.deenfirst.domain.QuranGoal
 import app.deenfirst.domain.RamadanState
+import app.deenfirst.domain.Salah
 import app.deenfirst.lock.LockController
 import app.deenfirst.ui.PendingCard
 import app.deenfirst.ui.amal.labelText
 import app.deenfirst.ui.components.Bar
 import app.deenfirst.ui.components.DoneLine
 import app.deenfirst.ui.components.GoalLine
+import app.deenfirst.ui.components.IconAction
 import app.deenfirst.ui.components.MainButton
 import app.deenfirst.ui.components.Notice
 import app.deenfirst.ui.components.RowLine
@@ -99,6 +101,7 @@ import app.deenfirst.ui.rememberRuleChange
 import app.deenfirst.ui.salah.SalahToday
 import app.deenfirst.ui.salah.rememberMarking
 import app.deenfirst.ui.salah.rememberSalahDay
+import app.deenfirst.ui.theme.DarkTop
 import app.deenfirst.ui.theme.Space
 import app.deenfirst.ui.theme.skyOf
 import app.deenfirst.ui.theme.tight
@@ -137,10 +140,13 @@ class TodayLinks(
     val fasting: () -> Unit,
     val reminders: () -> Unit,
     val adhan: () -> Unit,
+    val more: () -> Unit,
 )
 
 @Composable
 fun TodayScreen(app: DeenFirstApp, links: TodayLinks) {
+    // Asked for by the page and not by the panel, which leaves the list when it is moved away.
+    DarkTop()
     val goals = app.goals
     val day = rememberToday()
     val scope = rememberCoroutineScope()
@@ -162,6 +168,7 @@ fun TodayScreen(app: DeenFirstApp, links: TodayLinks) {
     val salahOn by app.settings.salahOnToday.collectAsStateWithLifecycle(null)
     val salahDay = rememberSalahDay(prayer)
     val salah by remember(salahDay) { app.salah.since(salahDay) }.collectAsStateWithLifecycle(null)
+    val salahFolded = rememberFolded(salahDay, salah?.let { it[salahDay].orEmpty().size == Salah.PRAYERS.size })
     val markSalah = rememberMarking(app, salahDay, salah?.get(salahDay).orEmpty())
     var editGoal by remember { mutableStateOf(false) }
     val quran = (rememberQuran(app.quran) as? LoadState.Ready)?.data?.index
@@ -188,6 +195,7 @@ fun TodayScreen(app: DeenFirstApp, links: TodayLinks) {
     val focus = lock?.let { FocusState.of(it, access.works, status) }
     val focusClosed by app.settings.focusHintClosed.collectAsStateWithLifecycle(true)
     val khatmTitle = stringResource(R.string.khatm_title)
+    val adhkar = rememberAdhkarNames()
 
     // One list, in the user's own order. What is done moves to its own part below.
     val lines = buildList {
@@ -204,7 +212,7 @@ fun TodayScreen(app: DeenFirstApp, links: TodayLinks) {
         amal.forEach { a ->
             val count = logs?.get(a.id) ?: 0
             add(Line("a${a.id}", a.name, count >= a.dailyTarget && a.id !in paused, a.id in paused, a.lockTarget && lockActive) { mod ->
-                CountLine(app, a.name, if (a.label == AmalLabel.PERSONAL) null else labelText(a.label), a.lockTarget && lockActive, a.id in paused, a.kind, count, a.dailyTarget, mod, { links.counter(a.id) }) {
+                CountLine(app, a.name, if (a.label == AmalLabel.PERSONAL) null else labelText(a.label), a.lockTarget && lockActive, a.id in paused, a.kind, count, a.dailyTarget, mod, { links.counter(a.id) }, links.duas.takeIf { a.name in adhkar }) {
                     scope.launch { goals.addToAmal(a, it, day) }
                 }
             })
@@ -235,7 +243,7 @@ fun TodayScreen(app: DeenFirstApp, links: TodayLinks) {
                 if (salahOn == true && prayer != null) item(key = "salah") {
                     SalahToday(
                         salahDay, rememberNow().atZone(prayer?.zone ?: ZoneId.systemDefault()).toLocalDate(), salah?.get(salahDay).orEmpty(),
-                        Modifier.widthIn(max = Space.maxWidth).padding(horizontal = Space.edge).padding(top = 12.dp), links.salah,
+                        Modifier.widthIn(max = Space.maxWidth).padding(horizontal = Space.edge).padding(top = 12.dp), salahFolded, links.salah,
                     ) { if (salah != null) markSalah(it) }
                 }
                 prayer?.let { c ->
@@ -244,10 +252,6 @@ fun TodayScreen(app: DeenFirstApp, links: TodayLinks) {
                     }
                 }
                 if (fasting) item(key = "ramadan") { hijri?.let { RamadanToday(it, prayer, part12, links.ramadan) } }
-                // Put aside, the invitation is still found under "More".
-                if (focus != null && !(focus == FocusState.OFF && focusClosed)) item(key = "focus") {
-                    lock?.let { FocusPanel(focus, it, status, part12, links.lock) { scope.launch { app.settings.closeFocusHint() } } }
-                }
                 item(key = "day") { DayProgress(allDone, counted, parts.size, news) }
                 item(key = "notices") {
                     Column(Modifier.widthIn(max = Space.maxWidth).padding(horizontal = Space.edge), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -275,25 +279,13 @@ fun TodayScreen(app: DeenFirstApp, links: TodayLinks) {
                     }
                     segment(finished, move)
                 }
-                if (ready) item(key = "adhkar") { AdhkarPreview(amal, logs.orEmpty(), part24, links.duas) }
+                // Put aside, the invitation is still found behind "Show all".
+                if (ready && focus != null && !(focus == FocusState.OFF && focusClosed)) item(key = "focus") {
+                    lock?.let { FocusPanel(focus, it, status, part24, links.lock) { scope.launch { app.settings.closeFocusHint() } } }
+                }
                 if (!fasting) item(key = "ramadan") { hijri?.let { RamadanToday(it, prayer, part12, links.ramadan) } }
                 item(key = "more") {
-                    val more = buildList {
-                        add(More(R.drawable.ic_qibla, R.string.qibla_title, R.string.more_qibla, links.qibla))
-                        add(More(R.drawable.ic_calendar, R.string.calendar_title, R.string.more_calendar, links.calendar))
-                        add(More(R.drawable.ic_beads, R.string.more_tasbih_title, R.string.more_tasbih, links.amal))
-                        if (focus == FocusState.OFF && focusClosed) add(More(R.drawable.ic_lock, R.string.focus_name, R.string.focus_more, links.lock))
-                        add(More(R.drawable.ic_today, R.string.fasting_title, R.string.more_fasting, links.fasting))
-                        add(More(R.drawable.ic_quran, R.string.dua_title, R.string.more_duas, links.duas))
-                        add(More(R.drawable.ic_salah, R.string.salah_title, R.string.more_salah, links.salah))
-                        add(More(R.drawable.ic_bookmark_border, R.string.more_quran_title, R.string.more_quran, links.quran))
-                        add(More(R.drawable.ic_search, R.string.more_search_title, R.string.more_search, links.search))
-                        add(More(R.drawable.ic_flag, R.string.plan_title, R.string.more_plan, links.plan))
-                        add(More(R.drawable.ic_clock, R.string.ramadan_title, R.string.more_ramadan, links.ramadan))
-                        add(More(R.drawable.ic_bell, R.string.reminders_title, R.string.more_reminders, links.reminders))
-                        add(More(R.drawable.ic_play, R.string.adhan_title, R.string.more_adhan, links.adhan))
-                    }
-                    MoreToFind(more, Modifier.widthIn(max = Space.maxWidth).padding(horizontal = Space.edge).padding(vertical = Space.between))
+                    MoreToFind(links, Modifier.widthIn(max = Space.maxWidth).padding(horizontal = Space.edge).padding(vertical = Space.between))
                 }
             }
             // The phone's clock stays readable when the list has moved up under it.
@@ -304,6 +296,23 @@ fun TodayScreen(app: DeenFirstApp, links: TodayLinks) {
     if (editGoal) {
         QuranGoalEditor(app) { editGoal = false }
     }
+}
+
+/**
+ * Whether something that is complete takes less room. What was complete before is small at once; what is completed here
+ * stays for a moment, so that a wrong touch can be taken back.
+ */
+@Composable
+private fun rememberFolded(day: LocalDate, complete: Boolean?): Boolean {
+    var folded by rememberSaveable(day) { mutableStateOf(false) }
+    var seen by rememberSaveable(day) { mutableStateOf(false) }
+    LaunchedEffect(day, complete) {
+        if (complete == null) return@LaunchedEffect
+        if (complete && seen && !folded) delay(5_000)
+        folded = complete
+        seen = true
+    }
+    return folded && complete == true
 }
 
 /** After some days away: a warm start, without counting what was missed (C11). */
@@ -443,7 +452,7 @@ fun PlanNotes(p: ActivePlan) {
 @Composable
 private fun CountLine(
     app: DeenFirstApp, name: String, note: String?, lock: Boolean, paused: Boolean, kind: AmalKind, count: Int, target: Int,
-    modifier: Modifier, onOpen: () -> Unit, onChange: (Int) -> Unit,
+    modifier: Modifier, onOpen: () -> Unit, onPassages: (() -> Unit)? = null, onChange: (Int) -> Unit,
 ) {
     val done = count >= target
     val feel = rememberCountHaptics(app, target)
@@ -451,11 +460,13 @@ private fun CountLine(
     val open = if (counter) modifier.clickable(onClickLabel = stringResource(R.string.counter_open), onClick = onOpen)
     else modifier.toggleable(done, role = Role.Checkbox) { onChange(if (it) 1 else -1); if (it) feel(target) }
     val amount = if (counter) stringResource(R.string.counter_of, localNumber(count), localNumber(target)) else null
-    if (done && !paused) DoneLine(name, amount ?: note, open)
+    // The adhkar of the morning and the evening lead to their passages from the Quran.
+    val passages = @Composable { onPassages?.let { IconAction(R.drawable.ic_quran, stringResource(R.string.today_adhkar_text), it, tint = MaterialTheme.colorScheme.primary) }; Unit }
+    if (done && !paused) DoneLine(name, amount ?: note, open, passages)
     else GoalLine(name, if (paused) stringResource(R.string.paused) else amount, GoalProgress(count, target).fraction, false, open, note = note, lock = lock) {
         if (counter) FilledTonalIconButton(onClick = { onChange(1); feel(count + 1) }, Modifier.size(48.dp)) {
             val addOne = stringResource(R.string.amal_add_one)
             Text("+" + localNumber(1), Modifier.semantics { contentDescription = addOne }, style = MaterialTheme.typography.titleMedium)
-        }
+        } else passages()
     }
 }

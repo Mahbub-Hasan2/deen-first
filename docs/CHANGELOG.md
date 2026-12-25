@@ -4,6 +4,9 @@ Changes since the audit of December 2026. Earlier history is in the pull request
 
 ## Unreleased
 
+- Today is shorter: Deen Focus is one row below the goals, finished Salah and Quran take less room, adhkar stand in one place, and "Show all" opens a page of its own.
+- Fixed: the phone's clock and battery were hardly visible on Today after scrolling down.
+- After Isha the line of the day is quiet, and sunrise is named at its place.
 - Quran tab: common surahs by name only, a clearer place for going on, lighter favorites, no empty parts, pages that change with a swipe, and room for tablets.
 - Quran search: a filter for names, Arabic, each translation or one surah; "Al-Kahf 10" as a place; words in any order; the found words are marked.
 - Fixed: Bengali words with য়, ড় or ঢ় were hardly found in the translation when the keyboard wrote the letter as two signs.

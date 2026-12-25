@@ -877,9 +877,6 @@
     <string name="published_use_text">%1$s: %2$s। নিচে আপনার বসানো মিনিট থাকলে সেটাই আগে।</string>
 
     <string name="focus_name">দ্বীন ফোকাস</string>
-    <string name="focus_off_title">প্রতিদিনের দ্বীনের রুটিন গড়ুন</string>
-    <string name="focus_off_text">প্রতিদিন কোন লক্ষ্য আগে আসবে আর কোন অ্যাপ ততক্ষণ অপেক্ষা করবে, তা আপনি বেছে নেবেন। সব নিয়ম আপনার, পরে বদলানোও যায়।</string>
-    <string name="focus_set_up">দ্বীন ফোকাস চালু করুন</string>
     <string name="focus_later">এখন না</string>
     <string name="focus_on">দ্বীন ফোকাস চালু আছে</string>
     <string name="focus_done">আগের লক্ষ্যগুলো পূরণ হয়েছে</string>
@@ -892,8 +889,6 @@
     <string name="focus_no_access">একটি অনুমতি বাকি, তাই কোনো অ্যাপ আটকানো হচ্ছে না।</string>
     <string name="focus_no_apps">এখনো কোনো অ্যাপ বাছাই করা হয়নি, তাই কিছুই আটকানো হচ্ছে না।</string>
     <string name="focus_no_goals">আজ আগে আসার মতো কোনো লক্ষ্য বাছাই করা নেই, তাই লক্ষ্যের জন্য কোনো অ্যাপ অপেক্ষা করছে না।</string>
-    <string name="focus_view">লকের সেটিংস দেখুন</string>
-    <string name="focus_finish">বাকি ধাপ শেষ করুন</string>
     <string name="focus_off_state">দ্বীন ফোকাস বন্ধ আছে</string>
     <string name="focus_off_state_text">এখন কোনো অ্যাপ আটকানো হচ্ছে না।</string>
     <string name="focus_goals">%1$s. যা আগে আসবে</string>
@@ -908,18 +903,16 @@
     <string name="today_first">আপনার অ্যাপের আগে</string>
     <string name="today_also">আজকের আরও</string>
     <string name="today_quran_first">ফাতিহা বা যেকোনো সূরা দিয়ে শুরু করুন। যেখানে থামবেন, জায়গাটা এখানে থাকবে।</string>
-    <string name="today_adhkar">সকাল-সন্ধ্যার আযকার</string>
     <string name="today_adhkar_text">কুরআনের অংশগুলো পড়ুন</string>
-    <string name="today_adhkar_morning">সকাল</string>
-    <string name="today_adhkar_evening">সন্ধ্যা</string>
-    <string name="today_adhkar_done">হয়েছে</string>
-    <string name="today_adhkar_open">আজ বাকি</string>
-    <string name="today_adhkar_none">তালিকায় নেই</string>
     <string name="today_timetable">পুরো সময়সূচি</string>
     <string name="today_calculated">হিসাব করা: %1$s</string>
     <string name="more_title">Deen First-এ আরও যা আছে</string>
     <string name="more_all">সব দেখুন</string>
     <string name="more_less">কম দেখুন</string>
+    <string name="more_salah_part">নামাজ</string>
+    <string name="more_prayer">পাঁচ ওয়াক্তের সময় ও হিসাবের নিয়ম</string>
+    <string name="more_days">দিন ও রোজা</string>
+    <string name="more_habits">প্রতিদিনের অভ্যাস</string>
     <string name="more_qibla">দিক খুঁজে নিন</string>
     <string name="more_calendar">তারিখ ও মাস</string>
     <string name="more_fasting">আপনার নিজের হিসাব</string>
