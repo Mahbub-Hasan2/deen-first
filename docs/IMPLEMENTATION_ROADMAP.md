@@ -7,7 +7,7 @@ States: Completed, In progress, Planned, Blocked, Requires approval. Each milest
 | No. | Milestone | Risk | State |
 | --- | --- | --- | --- |
 | 0 | Backup, baseline, audit | None | Completed |
-| 1 | B1: count every tap | Low: one query, no migration | Planned |
+| 1 | B1: count every tap | Low: one transaction, no migration | Completed |
 | 2 | B2: show reminders that Android delivers late | Low: only what is late changes | Planned |
 | 3 | B3: open the app when a settings file is damaged | Low: only damaged files | Planned |
 | 4 | B4: way back from an empty counter | None | Planned |

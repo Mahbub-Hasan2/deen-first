@@ -92,8 +92,8 @@ class GoalRepository(private val context: Context, private val db: UserDatabase)
 
     suspend fun unpause(goalId: Long, from: String = Day.key()) = db.amal().unpause(goalId, from)
 
-    /** Add (or remove, with a negative delta) to today's count. Never goes below zero. */
-    suspend fun addToAmal(amal: AmalEntity, delta: Int, day: String = Day.key()) {
+    /** Add (or remove, with a negative delta) to today's count. Never goes below zero. Fast taps overlap, so each reads and writes in one step. */
+    suspend fun addToAmal(amal: AmalEntity, delta: Int, day: String = Day.key()) = db.withTransaction {
         val cur = db.amal().countFor(amal.id, day) ?: 0
         val max = if (amal.kind == AmalKind.CHECK) 1 else Int.MAX_VALUE
         db.amal().upsertLog(AmalLogEntity(amal.id, day, (cur + delta).coerceIn(0, max)))

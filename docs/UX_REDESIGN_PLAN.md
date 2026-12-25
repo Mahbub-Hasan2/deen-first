@@ -4,7 +4,7 @@ The rules of the design are in [DESIGN.md](DESIGN.md). This plan says what the r
 
 ## Outcome
 
-No redesign is recommended. Every screen was redrawn in the last two months, the owner looked at the result on a phone and accepted it, and the review found no reason to start over. What is left are details at the edges: wide screens, low screens and very large letters.
+No redesign is recommended. The screens were redrawn recently, the owner looked at the result on a phone and accepted it, and the review found no reason to start over. What is left are details at the edges: wide screens, low screens and very large letters.
 
 ## What was reviewed
 
