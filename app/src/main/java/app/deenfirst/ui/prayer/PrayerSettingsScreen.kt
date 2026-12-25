@@ -4,8 +4,10 @@ package app.deenfirst.ui.prayer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -16,6 +18,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.deenfirst.DeenFirstApp
@@ -95,6 +98,13 @@ fun PrayerSettingsScreen(app: DeenFirstApp, onBack: () -> Unit, onCompare: () ->
         Group(stringResource(R.string.prayer_adjust)) {
             Note(stringResource(R.string.prayer_adjust_text))
             val today = now.atZone(c.zone).toLocalDate()
+            c.copy(usePublished = true).toSettings()?.correction(today)?.let { p ->
+                LineItem(
+                    stringResource(R.string.published_use), Modifier.toggleable(c.usePublished, role = Role.Switch) { change { app.prayerPrefs.setUsePublished(it) } },
+                    text = stringResource(R.string.published_use_text, p.source, p.minutes.map { (prayer, m) -> stringResource(nameOf(prayer)) + " " + signed(m) }.joinToString()),
+                    icon = R.drawable.ic_web,
+                ) { Switch(checked = c.usePublished, onCheckedChange = null, Modifier.padding(start = 12.dp)) }
+            }
             // Measured, not guessed, but on one day only: so it is offered and never taken by itself.
             RegionalProfile.of(c.country)?.takeIf { it.method == c.method }?.check?.let { check ->
                 if (check.published.isNotEmpty() && check.published.any { (p, m) -> c.adjustments[p] != m }) LineItem(

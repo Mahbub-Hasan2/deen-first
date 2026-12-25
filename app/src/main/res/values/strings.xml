@@ -25,7 +25,7 @@
     <string name="about_website">Website</string>
     <string name="about_version">Version %1$s</string>
     <string name="about_license">Free and open source (GPL-3.0-or-later). No ads, no accounts, no tracking.</string>
-    <string name="about_privacy">Your data stays on your phone. This app has no internet permission.</string>
+    <string name="about_privacy">Your data stays on your phone. The internet is used only to read corrected dates and times.</string>
     <string name="about_no_email_app">No email app found</string>
     <string name="about_no_browser">No browser found</string>
 
@@ -232,7 +232,7 @@
     <string name="settings_counter">Counter and date</string>
     <string name="settings_vibrate">Vibrate lightly at every count</string>
     <string name="settings_hijri">Move every month (days)</string>
-    <string name="settings_hijri_text">Calculated. Set the first day of a month here if yours was announced differently.</string>
+    <string name="settings_hijri_text">If another day was announced where you live, set the first day of the month here.</string>
     <string name="plan_title">Khatm plan</string>
     <string name="plan_make">Make a plan</string>
     <string name="plan_edit">Edit the plan</string>
@@ -320,7 +320,7 @@
     <string name="reliable_what">Reliable mode uses Android\'s accessibility service. It is optional; the lock also works without it on most phones.</string>
     <string name="reliable_sees">It sees one thing only: the name of the app that comes to the front.</string>
     <string name="reliable_never_reads">It never reads what is on your screen, your messages, your passwords or what you type.</string>
-    <string name="reliable_never_sends">Nothing is stored about it or sent anywhere. The app has no internet permission.</string>
+    <string name="reliable_never_sends">Nothing is stored about it or sent anywhere.</string>
     <string name="reliable_off">You can turn it off at any time in Android\'s accessibility settings.</string>
     <string name="reliable_agree">I understand, open settings</string>
     <string name="battery_title">Keep the lock running</string>
@@ -369,7 +369,7 @@
     <string name="onboarding_step">Step %1$s of %2$s</string>
     <string name="onboarding_promise_order">First your Quran and Amal for today, then the apps you choose.</string>
     <string name="onboarding_promise_free">Free forever. No ads, no account.</string>
-    <string name="onboarding_promise_private">Everything stays on your phone. The app cannot use the internet.</string>
+    <string name="onboarding_promise_private">Your data stays on your phone. The internet is used only to read corrected dates and times, and you can turn that off in Settings.</string>
     <string name="onboarding_promise_kind">You choose your own goals, and you can start again on any day.</string>
     <string name="onboarding_quran">How much Quran each day?</string>
     <string name="onboarding_pages">Pages a day: %1$s</string>
@@ -385,8 +385,8 @@
     <string name="licences_title">Licences and sources</string>
     <string name="licences_software">Software and data</string>
     <string name="privacy_title">Privacy policy</string>
-    <string name="privacy_1">Deen First collects nothing and sends nothing anywhere.</string>
-    <string name="privacy_2">The app has no internet permission. There is no account, no advertising, no analytics and no tracking.</string>
+    <string name="privacy_1">Deen First collects nothing and sends nothing about you anywhere.</string>
+    <string name="privacy_2">About once a day the app reads one public file from GitHub, with announced Hijri months and corrections of prayer times. It is the same file for everybody, and your place is not sent. As with every internet connection, GitHub sees your internet address. You can turn this off in Settings; everything keeps working. There is no account, no advertising, no analytics and no tracking.</string>
     <string name="privacy_3">Your reading, favorites, Amal, prayer and fasting records, commitments, answers and settings are kept only in the app\'s own storage on this phone. So is the list of suras and ayahs you opened in the last 90 days; you can clear it or turn it off. Android\'s cloud backup is turned off for the app.</string>
     <string name="privacy_4">Usage access, and the optional reliable mode, only show which app is in front and for how long. Screen content, messages and passwords are never read.</string>
     <string name="privacy_5">Your approximate location is read only when you ask, for prayer times and the Qibla. If you turn on \"Follow my place\", it is also read when you open the app, at most once an hour. You can choose a city from the list instead. Only the current place is kept.</string>
@@ -691,8 +691,8 @@
 
     <string name="calendar_title">Hijri calendar</string>
     <string name="calendar_to_today">Back to today</string>
-    <string name="calendar_calculated">Calculated, not announced</string>
-    <string name="calendar_calculated_text">These dates are calculated. The real month begins with the sighting of the moon or the announcement in your country, and can differ by a day or two. For Ramadan, Eid and other important days, follow your local authority.</string>
+    <string name="calendar_calculated">How dates are calculated</string>
+    <string name="calendar_calculated_text">Where no announcement is known, the date is calculated. The real month begins with the sighting of the moon or the announcement in your country, and can differ by a day or two. For Ramadan, Eid and other important days, follow your local authority.</string>
     <string name="calendar_not_shifted">You have not moved the dates.</string>
     <string name="calendar_shifted">You have moved the dates yourself. The whole app uses them this way.</string>
     <string name="fasting_title">Fasting record</string>
@@ -833,7 +833,7 @@
     <string name="based_change">Change</string>
     <string name="based_why">Why these times?</string>
     <string name="based_why_close">Close</string>
-    <string name="why_calculated">The app works out where the sun stands at your place on this day. It does this on the phone, without internet, so there is no timetable to update.</string>
+    <string name="why_calculated">The app works out where the sun stands at your place on this day. It does this on the phone, also without internet. When a published difference for your country is known, it is added and shown above.</string>
     <string name="why_usual">For %1$s the app starts with this method: %2$s.</string>
     <string name="why_checked">It was compared with published times (%1$s, year %2$s, days compared: %3$s). Largest difference in minutes: %4$s. Compared on %5$s.</string>
     <string name="why_no_profile">The app knows no usual method for this place. It starts with a widely used one: %1$s. Ask your mosque which method it follows.</string>
@@ -874,4 +874,18 @@
     <string name="unusual_keep">Keep mine</string>
     <string name="prayer_published">Use the published difference</string>
     <string name="prayer_published_text">%1$s, %2$s: %3$s. Measured on one day only.</string>
+
+    <string name="hijri_announced">Announced: %1$s (read on %2$s)</string>
+    <string name="hijri_follows">Calculated, moved by an announcement for another month</string>
+    <string name="updates_title">Updates</string>
+    <string name="updates_on">Read updates from the internet</string>
+    <string name="updates_text">Announced first days of Hijri months and corrections of prayer times, about once a day. Nothing about you is sent. Everything works without internet too.</string>
+    <string name="updates_now">Check now</string>
+    <string name="updates_checking">Checking…</string>
+    <string name="updates_last">Last checked on %1$s.</string>
+    <string name="updates_never">Not checked yet. The information that came with the app is used.</string>
+    <string name="updates_failed">Could not be reached. The app keeps working and tries again later.</string>
+    <string name="based_published">Published difference</string>
+    <string name="published_use">Use published differences</string>
+    <string name="published_use_text">%1$s: %2$s. Your own minutes below come first.</string>
 </resources>

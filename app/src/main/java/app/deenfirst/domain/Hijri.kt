@@ -61,31 +61,41 @@ enum class HijriMethod {
     }
 }
 
-/** What the first day of a month rests on. The app never says "announced officially": it cannot check that. */
-enum class HijriSource { CALCULATED, SHIFTED, SET_BY_USER }
+/**
+ * What the first day of a month rests on. [ANNOUNCED] always comes with the name of who announced it; [FOLLOWS] is a
+ * calculated month that an announcement beside it moved.
+ */
+enum class HijriSource { CALCULATED, SHIFTED, FOLLOWS, ANNOUNCED, SET_BY_USER }
 
 /**
  * A calculated calendar with the user's own changes. [offsetDays] moves every month, for a country that is usually ahead
  * or behind. [starts] are the first days that the user entered after an announcement; each holds for its month only,
- * and the months beside it follow so that every month keeps 29 or 30 days.
+ * and the months beside it follow so that every month keeps 29 or 30 days. [announced] works the same way, for the
+ * country of the user; where the two cannot both be true, what the user entered counts.
  */
 data class HijriCalendar(
     val method: HijriMethod = HijriMethod.UMM_AL_QURA,
     val offsetDays: Int = 0,
     val starts: Map<HijriMonth, LocalDate> = emptyMap(),
+    val announced: Map<HijriMonth, Announcement> = emptyMap(),
 ) {
     /** The entered days in order, without any that cannot be true together, e.g. from a damaged file. */
-    private val fixed: List<Pair<HijriMonth, LocalDate>> = buildList {
+    private val own: List<Pair<HijriMonth, LocalDate>> = buildList {
         starts.toSortedMap().forEach { (m, day) ->
             val near = method.start(m)?.let { Math.abs(ChronoUnit.DAYS.between(it, day)) <= FARTHEST } == true
             if (near && (isEmpty() || day in range(last(), m))) add(m to day)
         }
     }
 
+    /** Those of the user, and the announced ones that fit between them. */
+    private val fixed: List<Pair<HijriMonth, LocalDate>> = announced.toSortedMap().entries.fold(own) { all, (m, a) ->
+        if (all.any { it.first == m } || a.first.within(m, all) != a.first) all else (all + (m to a.first)).sortedBy { it.first }
+    }
+
     /** The first day of [m], or null outside the years that can be calculated. */
     fun start(m: HijriMonth): LocalDate? {
         fixed.find { it.first == m }?.let { return it.second }
-        return (method.start(m) ?: return null).minusDays(offsetDays.toLong()).within(m)
+        return (method.start(m) ?: return null).minusDays(offsetDays.toLong()).within(m, fixed)
     }
 
     fun days(m: HijriMonth): List<LocalDate>? {
@@ -110,23 +120,25 @@ data class HijriCalendar(
     }
 
     fun source(m: HijriMonth): HijriSource = when {
-        fixed.any { it.first == m } -> HijriSource.SET_BY_USER
+        own.any { it.first == m } -> HijriSource.SET_BY_USER
+        fixed.any { it.first == m } -> HijriSource.ANNOUNCED
+        start(m) != copy(announced = emptyMap()).start(m) -> HijriSource.FOLLOWS
         start(m) != method.start(m) -> HijriSource.SHIFTED
         else -> HijriSource.CALCULATED
     }
 
-    /** The days on which [m] can have begun: at most two from the calculated one, and possible beside the other entered months. */
+    /** The days on which [m] can have begun: at most two from the calculated one, and possible beside the other months that the user entered. */
     fun possibleStarts(m: HijriMonth): List<LocalDate> {
         val middle = method.start(m) ?: return emptyList()
-        val others = copy(starts = fixed.toMap() - m)
+        val others = copy(starts = own.toMap() - m, announced = emptyMap())
         return (-CHOICES..CHOICES).map { middle.plusDays(it) }.filter { it.within(m, others.fixed) == it }
     }
 
     /** The same calendar with the first day of [m] entered, or with [day] null calculated again. */
-    fun with(m: HijriMonth, day: LocalDate?): HijriCalendar = copy(starts = fixed.toMap().let { if (day == null) it - m else it + (m to day) })
+    fun with(m: HijriMonth, day: LocalDate?): HijriCalendar = copy(starts = own.toMap().let { if (day == null) it - m else it + (m to day) })
 
     /** Bounds that grow by 29 and 30 days a month keep every month between them at 29 or 30 days as well. */
-    private fun LocalDate.within(m: HijriMonth, among: List<Pair<HijriMonth, LocalDate>> = fixed): LocalDate {
+    private fun LocalDate.within(m: HijriMonth, among: List<Pair<HijriMonth, LocalDate>>): LocalDate {
         var day = this
         among.lastOrNull { it.first < m }?.let { day = day.coerceIn(range(it, m)) }
         among.firstOrNull { it.first > m }?.let { day = day.coerceIn(range(it, m)) }

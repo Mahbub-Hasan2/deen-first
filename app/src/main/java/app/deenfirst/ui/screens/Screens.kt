@@ -5,6 +5,7 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.provider.Settings
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,7 +15,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
@@ -43,6 +43,7 @@ import app.deenfirst.DeenFirstApp
 import app.deenfirst.R
 import app.deenfirst.data.SettingsRepository
 import app.deenfirst.data.ThemeMode
+import app.deenfirst.data.UpdateState
 import app.deenfirst.domain.GoalUnit
 import app.deenfirst.domain.HijriCalendar
 import app.deenfirst.i18n.SupportedLanguages
@@ -52,12 +53,15 @@ import app.deenfirst.ui.components.ChoiceSheet
 import app.deenfirst.ui.components.Group
 import app.deenfirst.ui.components.LineItem
 import app.deenfirst.ui.hijriText
+import app.deenfirst.ui.localDate
 import app.deenfirst.ui.quran.ReaderSettingsPanel
 import app.deenfirst.ui.quran.localNumber
 import app.deenfirst.ui.theme.Space
 import app.deenfirst.ui.today.QuranGoalEditor
 import app.deenfirst.ui.today.unitText
+import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 import kotlinx.coroutines.launch
 
 /** A heading inside a group or a sheet. */
@@ -173,6 +177,22 @@ fun SettingsScreen(
             LineItem(
                 hijri.of(LocalDate.now())?.let { hijriText(it) }.orEmpty(), text = stringResource(R.string.settings_hijri_text),
                 icon = R.drawable.ic_calendar, onClick = onCalendar,
+            )
+        }
+
+        Group(stringResource(R.string.updates_title)) {
+            val updates by app.updates.state.collectAsStateWithLifecycle(UpdateState())
+            var checking by remember { mutableStateOf(false) }
+            LineItem(
+                stringResource(R.string.updates_on), Modifier.toggleable(updates.on, role = Role.Switch) { on -> app.scope.launch { app.updates.setOn(on); if (on) app.refreshUpdates() } },
+                text = stringResource(R.string.updates_text), icon = R.drawable.ic_web,
+            ) { Switch(checked = updates.on, onCheckedChange = null, Modifier.padding(start = 12.dp)) }
+            val last = updates.checkedAt?.let { stringResource(R.string.updates_last, localDate(Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault()).toLocalDate())) }
+                ?: stringResource(R.string.updates_never)
+            LineItem(
+                stringResource(R.string.updates_now), icon = R.drawable.ic_restore,
+                text = if (checking) stringResource(R.string.updates_checking) else if (updates.failed) stringResource(R.string.updates_failed) + " " + last else last,
+                onClick = { if (!checking) { checking = true; scope.launch { try { app.refreshUpdates(true) } finally { checking = false } } } },
             )
         }
 

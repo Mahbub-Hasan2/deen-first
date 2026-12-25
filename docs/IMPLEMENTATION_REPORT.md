@@ -64,4 +64,8 @@ The database was not changed. Settings only gain new keys.
 
 ## Added: sources by region
 
-A profile per country, "Based on" and "Why these times?" below the times, a settings page, and a comparison of methods: [REGIONAL_PRAYER_SOURCE_SYSTEM.md](REGIONAL_PRAYER_SOURCE_SYSTEM.md). The difference from Google is explained in [GOOGLE_TIME_COMPARISON.md](GOOGLE_TIME_COMPARISON.md), the ministry of Qatar in [QATAR_PRAYER_PROFILE.md](QATAR_PRAYER_PROFILE.md), all comparisons in [PRAYER_SOURCE_VALIDATION.md](PRAYER_SOURCE_VALIDATION.md). Online synchronisation was not built.
+A profile per country, "Based on" and "Why these times?" below the times, a settings page, and a comparison of methods: [REGIONAL_PRAYER_SOURCE_SYSTEM.md](REGIONAL_PRAYER_SOURCE_SYSTEM.md). The difference from Google is explained in [GOOGLE_TIME_COMPARISON.md](GOOGLE_TIME_COMPARISON.md), the ministry of Qatar in [QATAR_PRAYER_PROFILE.md](QATAR_PRAYER_PROFILE.md), all comparisons in [PRAYER_SOURCE_VALIDATION.md](PRAYER_SOURCE_VALIDATION.md). 
+
+## Added: updates from the internet
+
+The founder decided on 25 December 2026 that the app may read corrections when there is internet: announced first days of Hijri months, and published differences of prayer times. How, and its limits: [ONLINE_OFFLINE_SYNC_ARCHITECTURE.md](ONLINE_OFFLINE_SYNC_ARCHITECTURE.md).

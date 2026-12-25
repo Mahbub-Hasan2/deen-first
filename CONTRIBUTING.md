@@ -4,7 +4,7 @@ JazakAllahu khairan for wanting to help. Contributions of every kind are welcome
 
 ## Ground rules (never broken)
 1. **Free forever**: no ads, payments, subscriptions or paid features.
-2. **Privacy**: no INTERNET permission, analytics, tracking, Firebase, Google Play Services or third-party SDKs that send data.
+2. **Privacy**: the internet is used only to read the project's own file of corrections (`data/UpdateSource.kt`), and nothing about the user is sent; no analytics, tracking, Firebase, Google Play Services or third-party SDKs that send data.
 3. **Quran text and translations are never modified.** They are imported verbatim from their sources (see CONTENT_LICENSES.md).
 4. **No AI-generated religious content.** Duas, Adhkar and rulings come only from referenced, reviewed sources.
 5. **No guilt or shame** in wording, and no public comparison or leaderboards.

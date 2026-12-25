@@ -89,9 +89,14 @@ data class PrayerSettings(
     /** The clock of the place; it decides which day a date means near the date line. */
     val zone: ZoneId? = null,
     val highLatitude: HighLatitude = HighLatitude.ANGLE,
+    /** Known differences of the published times in this country. The user's own minutes for a prayer replace them. */
+    val published: List<TimeCorrection> = emptyList(),
 ) {
-    /** The same without the user's own minutes, so that both can be shown. */
-    val calculated: PrayerSettings get() = copy(adjustments = emptyMap())
+    /** The plain calculation, without the user's own minutes and published differences, so that both can be shown. */
+    val calculated: PrayerSettings get() = copy(adjustments = emptyMap(), published = emptyList())
+
+    /** The published difference that holds on [date] for this method. */
+    fun correction(date: LocalDate): TimeCorrection? = published.lastOrNull { it.method == method && date in it.from..it.to }
 }
 
 object PrayerTimes {
@@ -106,7 +111,8 @@ object PrayerTimes {
     private fun calculate(date: LocalDate, s: PrayerSettings): Map<Prayer, Instant>? {
         // The Umm al-Qura calendar has Isha two hours after Maghrib in Ramadan instead of an hour and a half.
         val ramadan = if (s.method == CalculationMethod.MAKKAH && Hijri.ummAlQura(date)?.month == Hijri.RAMADAN) 30 else 0
-        fun minutes(p: Prayer) = (s.adjustments[p] ?: 0) + (if (p == Prayer.ISHA) ramadan else 0)
+        val published = s.correction(date)?.minutes.orEmpty()
+        fun minutes(p: Prayer) = (s.adjustments[p]?.takeIf { it != 0 } ?: published[p] ?: 0) + (if (p == Prayer.ISHA) ramadan else 0)
         val parameters = s.method.parameters.copy(
             madhab = if (s.asr == AsrRule.HANAFI) Madhab.HANAFI else Madhab.SHAFI,
             highLatitudeRule = s.highLatitude.rule,

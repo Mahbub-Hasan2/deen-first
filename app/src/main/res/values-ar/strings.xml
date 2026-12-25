@@ -23,7 +23,7 @@
     <string name="about_website">الموقع</string>
     <string name="about_version">الإصدار %1$s</string>
     <string name="about_license">مجاني بالكامل ومفتوح المصدر (GPL-3.0-or-later). بلا إعلانات ولا حسابات ولا تتبّع.</string>
-    <string name="about_privacy">بياناتك تبقى على هاتفك فقط. هذا التطبيق لا يملك إذن الإنترنت.</string>
+    <string name="about_privacy">بياناتك تبقى على هاتفك. يُستعمل الإنترنت فقط لقراءة تصحيحات التواريخ والأوقات.</string>
     <string name="about_no_email_app">لم يُعثر على تطبيق بريد</string>
     <string name="about_no_browser">لم يُعثر على متصفح</string>
 
@@ -230,7 +230,7 @@
     <string name="settings_counter">العدّاد والتاريخ</string>
     <string name="settings_vibrate">اهتزاز خفيف عند كل عدّة</string>
     <string name="settings_hijri">تعديل كل الأشهر (أيام)</string>
-    <string name="settings_hijri_text">محسوب. حدد هنا أول الشهر إذا أُعلن في بلدك يوم آخر.</string>
+    <string name="settings_hijri_text">إذا أُعلن يوم آخر حيث تعيش فاضبط أول الشهر هنا.</string>
     <string name="plan_title">خطة الختمة</string>
     <string name="plan_make">ضع خطة</string>
     <string name="plan_edit">تعديل الخطة</string>
@@ -318,7 +318,7 @@
     <string name="reliable_what">يستخدم الوضع الموثوق خدمة إمكانية الوصول في أندرويد. وهو اختياري، ويعمل القفل بدونه على معظم الهواتف.</string>
     <string name="reliable_sees">ترى شيئًا واحدًا فقط: اسم التطبيق الذي يظهر في الواجهة.</string>
     <string name="reliable_never_reads">لا تقرأ أبدًا محتوى شاشتك أو رسائلك أو كلمات مرورك أو ما تكتبه.</string>
-    <string name="reliable_never_sends">لا يُخزَّن شيء عنها ولا يُرسل إلى أي مكان. ليس للتطبيق إذن الإنترنت.</string>
+    <string name="reliable_never_sends">لا يُخزَّن شيء عنها ولا يُرسل إلى أي مكان.</string>
     <string name="reliable_off">يمكنك إيقافها في أي وقت من إعدادات إمكانية الوصول في أندرويد.</string>
     <string name="reliable_agree">فهمت، افتح الإعدادات</string>
     <string name="battery_title">إبقاء القفل يعمل</string>
@@ -367,7 +367,7 @@
     <string name="onboarding_step">الخطوة %1$s من %2$s</string>
     <string name="onboarding_promise_order">قرآنك وأعمالك لليوم أولًا، ثم التطبيقات التي تختارها.</string>
     <string name="onboarding_promise_free">مجاني دائمًا. بلا إعلانات وبلا حساب.</string>
-    <string name="onboarding_promise_private">كل شيء يبقى في هاتفك. لا يستطيع التطبيق استخدام الإنترنت.</string>
+    <string name="onboarding_promise_private">بياناتك تبقى في هاتفك. يُستعمل الإنترنت فقط لقراءة تصحيحات التواريخ والأوقات، ويمكنك إيقافه من الإعدادات.</string>
     <string name="onboarding_promise_kind">أنت تختار أهدافك، ويمكنك البدء من جديد في أي يوم.</string>
     <string name="onboarding_quran">كم تقرأ من القرآن يوميًا؟</string>
     <string name="onboarding_pages">الصفحات يوميًا: %1$s</string>
@@ -383,8 +383,8 @@
     <string name="licences_title">التراخيص والمصادر</string>
     <string name="licences_software">البرمجيات والبيانات</string>
     <string name="privacy_title">سياسة الخصوصية</string>
-    <string name="privacy_1">لا يجمع Deen First أي شيء ولا يرسل أي شيء.</string>
-    <string name="privacy_2">ليس للتطبيق إذن الإنترنت. لا حساب ولا إعلانات ولا تحليلات ولا تتبّع.</string>
+    <string name="privacy_1">لا يجمع Deen First شيئًا ولا يرسل عنك شيئًا إلى أي مكان.</string>
+    <string name="privacy_2">يقرأ التطبيق مرة في اليوم تقريبًا ملفًا عامًا واحدًا من GitHub فيه الأشهر الهجرية المعلنة وتصحيحات أوقات الصلاة. الملف واحد للجميع ولا يُرسل مكانك. وكأي اتصال بالإنترنت، يرى GitHub عنوانك على الإنترنت. يمكنك إيقاف ذلك من الإعدادات ويبقى كل شيء يعمل. لا حساب ولا إعلانات ولا تحليلات ولا تتبّع.</string>
     <string name="privacy_3">تُحفظ قراءتك ومفضلتك وأعمالك وسجلا صلاتك وصيامك والتزاماتك وإجاباتك وإعداداتك في مساحة التطبيق على هذا الهاتف فقط. وكذلك قائمة السور والآيات التي فتحتها خلال آخر ٩٠ يومًا، ويمكنك مسحها أو إيقافها. النسخ السحابي في أندرويد متوقف للتطبيق.</string>
     <string name="privacy_4">إذن الاستخدام والوضع الموثوق الاختياري يبيّنان فقط أي تطبيق في الواجهة ومدة ذلك. لا يُقرأ محتوى الشاشة أو الرسائل أو كلمات المرور أبدًا.</string>
     <string name="privacy_5">يُقرأ موقعك التقريبي عندما تطلب ذلك فقط، لمواقيت الصلاة والقبلة. وإن فعّلت «متابعة موقعي» فإنه يُقرأ أيضًا عند فتح التطبيق، مرة كل ساعة على الأكثر. ويمكنك اختيار مدينة من القائمة بدلًا من ذلك. لا يُحفظ إلا المكان الحالي.</string>
@@ -689,8 +689,8 @@
 
     <string name="calendar_title">التقويم الهجري</string>
     <string name="calendar_to_today">العودة إلى اليوم</string>
-    <string name="calendar_calculated">محسوب وليس معلنًا</string>
-    <string name="calendar_calculated_text">هذه التواريخ محسوبة. يبدأ الشهر فعليًا برؤية الهلال أو بالإعلان في بلدك، وقد يختلف يومًا أو يومين. في رمضان والعيد والأيام المهمة اتبع الجهة المختصة في بلدك.</string>
+    <string name="calendar_calculated">كيف تُحسب التواريخ</string>
+    <string name="calendar_calculated_text">حيث لا يُعرف إعلان يُحسب التاريخ. يبدأ الشهر الحقيقي برؤية الهلال أو بالإعلان في بلدك، وقد يختلف بيوم أو يومين. في رمضان والعيد وغيرهما من الأيام المهمة اتبع الجهة المختصة في بلدك.</string>
     <string name="calendar_not_shifted">لم تغيّر التواريخ.</string>
     <string name="calendar_shifted">غيّرت التواريخ بنفسك، والتطبيق كله يستخدمها هكذا.</string>
     <string name="fasting_title">سجل الصيام</string>
@@ -831,7 +831,7 @@
     <string name="based_change">تغيير</string>
     <string name="based_why">لماذا هذه الأوقات؟</string>
     <string name="based_why_close">إغلاق</string>
-    <string name="why_calculated">يحسب التطبيق موضع الشمس في مكانك في هذا اليوم. يتم ذلك على الهاتف دون إنترنت، فلا يوجد جدول يحتاج إلى تحديث.</string>
+    <string name="why_calculated">يحسب التطبيق موضع الشمس في مكانك في هذا اليوم. يتم ذلك على الهاتف، وبلا إنترنت أيضًا. وإذا عُرف فرق منشور لبلدك أُضيف وظهر أعلاه.</string>
     <string name="why_usual">يبدأ التطبيق في %1$s بهذه الطريقة: %2$s.</string>
     <string name="why_checked">قورنت بأوقات منشورة (%1$s، سنة %2$s، عدد الأيام: %3$s). أكبر فرق بالدقائق: %4$s. تاريخ المقارنة: %5$s.</string>
     <string name="why_no_profile">لا يعرف التطبيق طريقة معتادة لهذا المكان، فيبدأ بطريقة واسعة الاستعمال: %1$s. اسأل مسجدك عن الطريقة التي يتبعها.</string>
@@ -872,4 +872,18 @@
     <string name="unusual_keep">إبقاء اختياري</string>
     <string name="prayer_published">استعمال فرق الأوقات المنشورة</string>
     <string name="prayer_published_text">%1$s، %2$s: %3$s. قيس في يوم واحد فقط.</string>
+
+    <string name="hijri_announced">معلن: %1$s (قُرئ في %2$s)</string>
+    <string name="hijri_follows">محسوب، ومعدّل بإعلان لشهر آخر</string>
+    <string name="updates_title">التحديثات</string>
+    <string name="updates_on">قراءة التحديثات من الإنترنت</string>
+    <string name="updates_text">بدايات الأشهر الهجرية المعلنة وتصحيحات أوقات الصلاة، مرة في اليوم تقريبًا. لا يُرسل عنك شيء. ويعمل كل شيء بلا إنترنت أيضًا.</string>
+    <string name="updates_now">تحقق الآن</string>
+    <string name="updates_checking">جارٍ التحقق…</string>
+    <string name="updates_last">آخر تحقق في %1$s.</string>
+    <string name="updates_never">لم يتم التحقق بعد. تُستعمل المعلومات التي جاءت مع التطبيق.</string>
+    <string name="updates_failed">تعذّر الوصول. يستمر التطبيق في العمل ويحاول لاحقًا.</string>
+    <string name="based_published">فرق منشور</string>
+    <string name="published_use">استعمال الفروق المنشورة</string>
+    <string name="published_use_text">%1$s: %2$s. دقائقك أدناه لها الأولوية.</string>
 </resources>

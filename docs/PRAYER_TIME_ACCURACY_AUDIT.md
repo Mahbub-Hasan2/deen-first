@@ -42,7 +42,7 @@ The tables are in `app/src/test/resources/published-prayer-times.csv`, most of t
 
 ## Online and offline
 
-The app has no internet access. Every time is calculated on the phone, and the page says that. See [ONLINE_OFFLINE_SYNC_ARCHITECTURE.md](ONLINE_OFFLINE_SYNC_ARCHITECTURE.md).
+Every time is calculated on the phone, and the page says that. A published difference can come from the internet and is then shown; there is none yet. See [ONLINE_OFFLINE_SYNC_ARCHITECTURE.md](ONLINE_OFFLINE_SYNC_ARCHITECTURE.md).
 
 ## What is left
 

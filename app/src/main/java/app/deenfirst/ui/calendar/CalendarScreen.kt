@@ -21,7 +21,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.deenfirst.DeenFirstApp
 import app.deenfirst.R
 import app.deenfirst.data.SettingsRepository
+import app.deenfirst.domain.HijriCalendar
 import app.deenfirst.domain.HijriMethod
+import app.deenfirst.domain.HijriMonth
 import app.deenfirst.domain.HijriSource
 import app.deenfirst.ui.AdjustRow
 import app.deenfirst.ui.ChoiceRow
@@ -40,7 +42,7 @@ import app.deenfirst.ui.today.rememberToday
 import java.time.LocalDate
 import kotlinx.coroutines.launch
 
-/** The Hijri month beside the common calendar. Everything here is calculated and says so. */
+/** The Hijri month beside the common calendar. Every month says what its first day rests on. */
 @Composable
 fun CalendarScreen(app: DeenFirstApp, onBack: () -> Unit, onFasting: () -> Unit) {
     val scope = rememberCoroutineScope()
@@ -68,7 +70,7 @@ fun CalendarScreen(app: DeenFirstApp, onBack: () -> Unit, onFasting: () -> Unit)
         var editStart by remember { mutableStateOf(false) }
         val name = hijriMonthName(month.month) + " " + localNumber(month.year)
         Group(stringResource(R.string.calendar_first_day)) {
-            LineItem(name, text = sourceText(calendar.source(month)), value = localDate(days.first()), onClick = { editStart = true })
+            LineItem(name, text = sourceText(calendar, month), value = localDate(days.first()), onClick = { editStart = true })
             Note(stringResource(R.string.calendar_first_day_text))
         }
         Group(stringResource(R.string.calendar_calculated)) {
@@ -92,10 +94,14 @@ private fun nameOf(m: HijriMethod): Int = if (m == HijriMethod.UMM_AL_QURA) R.st
 
 /** What a first day rests on, in words. */
 @Composable
-internal fun sourceText(s: HijriSource): String = stringResource(
-    when (s) {
-        HijriSource.CALCULATED -> R.string.hijri_calculated
-        HijriSource.SHIFTED -> R.string.hijri_shifted
-        HijriSource.SET_BY_USER -> R.string.hijri_set
-    },
-)
+internal fun sourceText(c: HijriCalendar, month: HijriMonth): String = when (val s = c.source(month)) {
+    HijriSource.ANNOUNCED -> c.announced[month]?.let { stringResource(R.string.hijri_announced, it.source, localDate(it.checked)) }.orEmpty()
+    else -> stringResource(
+        when (s) {
+            HijriSource.SHIFTED -> R.string.hijri_shifted
+            HijriSource.FOLLOWS -> R.string.hijri_follows
+            HijriSource.SET_BY_USER -> R.string.hijri_set
+            else -> R.string.hijri_calculated
+        },
+    )
+}

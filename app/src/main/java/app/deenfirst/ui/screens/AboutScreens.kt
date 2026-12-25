@@ -90,7 +90,7 @@ fun AboutScreen(onBack: () -> Unit, onPrivacy: () -> Unit, onLicences: () -> Uni
     }
 }
 
-/** The whole policy inside the app, because the app itself has no internet. */
+/** The whole policy inside the app, so that it can be read without internet. */
 @Composable
 fun PrivacyScreen(onBack: () -> Unit) {
     SubScreen(stringResource(R.string.privacy_title), onBack) {

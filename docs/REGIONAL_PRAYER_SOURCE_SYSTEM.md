@@ -44,4 +44,4 @@ Ramadan, Suhoor, Iftar and all reminders read the same settings. The Ramadan pag
 
 ## Online
 
-Not built. The app has no internet permission; changing that is the owner's decision, and no reusable official source was confirmed. The plan and its limits: [ONLINE_OFFLINE_SYNC_ARCHITECTURE.md](ONLINE_OFFLINE_SYNC_ARCHITECTURE.md). As nothing is downloaded, there is no cache that could be stale and no "last updated"; the app shows the day it calculated for.
+Published differences can come with the file of updates; there are none yet. They are shown under "Based on" with source and date. See [ONLINE_OFFLINE_SYNC_ARCHITECTURE.md](ONLINE_OFFLINE_SYNC_ARCHITECTURE.md).

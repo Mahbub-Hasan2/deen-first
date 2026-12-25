@@ -1,8 +1,8 @@
 # Privacy policy — Deen First
 
-**Short version: Deen First collects nothing and sends nothing anywhere.**
+**Short version: Deen First collects nothing and sends nothing about you anywhere.**
 
-- **No internet permission.** The app cannot connect to the internet, so it cannot send your data anywhere. Anyone can check this in the app's source code and in Android's app info.
+- **Internet for one thing only.** After the first steps, and about once a day, the app reads one public file from GitHub with announced first days of Hijri months and corrections of prayer times. The file is the same for everybody; your phone picks the rows of your country itself. Your place, your settings and an identifier are not sent, nor is the phone's model. As with every internet connection, GitHub sees your IP address and handles it under [its own privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement). You can turn this off in Settings; then the app does not connect at all, and everything keeps working.
 - **No account**, no registration, no analytics, no ads, no tracking, no third-party SDKs.
 - **Your data stays on your phone**: reading progress and plans, favorites and your daily recitation, Amal, your prayer and fasting records, settings, app-lock rules, and what happens on the app-lock screen (emergency unlocks, "open anyway", the personal commitment you choose and the optional answer to "Why are you opening it?") are stored only in the app's private storage. Android cloud backup is turned off for this app.
 - **What you opened in the Quran**: to offer shortcuts, the app keeps which suras and ayahs stayed open for at least ten seconds, for 90 days, on your phone only. It is separate from your reading record. You can clear it or turn it off on the page "What you opened".
@@ -23,8 +23,8 @@ Contact: Munir Uddin Mahbub — mahbubdev1@gmail.com
 ---
 
 ## বাংলায়
-**সংক্ষেপে: Deen First কিছুই সংগ্রহ করে না, কোথাও কিছু পাঠায় না।**
-- অ্যাপটির ইন্টারনেট অনুমতি নেই।
+**সংক্ষেপে: Deen First কিছুই সংগ্রহ করে না, আপনার কোনো তথ্য কোথাও পাঠায় না।**
+- ইন্টারনেট লাগে শুধু একটি কাজে: দিনে একবারের মতো GitHub থেকে একটি উন্মুক্ত ফাইল পড়া হয়, যাতে হিজরি মাস শুরুর ঘোষণা ও নামাজের সময়ের সংশোধন থাকে। ফাইলটি সবার জন্য একই; আপনার স্থান, সেটিংস বা কোনো পরিচয় পাঠানো হয় না। যেকোনো সংযোগের মতো GitHub আপনার IP ঠিকানা দেখতে পায়। সেটিংস থেকে বন্ধ করলে অ্যাপ আর সংযোগই করে না, সব আগের মতো চলে।
 - কোনো অ্যাকাউন্ট, অ্যানালিটিক্স, বিজ্ঞাপন বা ট্র্যাকিং নেই।
 - সব ডেটা শুধু আপনার ফোনে থাকে: পড়া, পরিকল্পনা, প্রিয়, প্রতিদিনের তিলাওয়াত, আমল, নামাজ ও রোজার হিসাব, সেটিংস, লকের নিয়ম, আর লকের স্ক্রিনে যা করেন (জরুরি আনলক, "তবুও খুলুন", ব্যক্তিগত প্রতিশ্রুতি, "কেন খুলছেন?"-এর ঐচ্ছিক উত্তর)।
 - কুরআনে কোন সূরা ও আয়াত অন্তত দশ সেকেন্ড খোলা ছিল, তা ৯০ দিন শুধু আপনার ফোনে থাকে। এটি পড়ার হিসাব থেকে আলাদা। "যা খুলেছেন" পাতা থেকে মুছতে বা বন্ধ করতে পারেন।

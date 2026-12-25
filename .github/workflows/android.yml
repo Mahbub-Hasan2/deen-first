@@ -25,7 +25,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Build and run guardrail tests
         run: ./gradlew assemble${{ matrix.flavor }}Debug test${{ matrix.flavor }}DebugUnitTest lint${{ matrix.flavor }}Debug --no-configuration-cache
-      - name: Build the release and check that it cannot reach the internet
+      - name: Build the release and check its permissions
         run: |
           ./gradlew assemble${{ matrix.flavor }}Release --no-configuration-cache
           apk=$(find app/build/outputs/apk -path '*elease*' -name '*.apk')
@@ -33,7 +33,8 @@ jobs:
           aapt2=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)
           permissions=$("$aapt2" dump permissions "$apk")
           echo "$permissions"
-          if echo "$permissions" | grep -q 'android.permission.INTERNET'; then echo "INTERNET permission found"; exit 1; fi
+          # The internet is for data/UpdateSource.kt only (see ManifestPrivacyTest); these would mean tracking or more.
+          if echo "$permissions" | grep -qE 'AD_ID|ACCESS_FINE_LOCATION|ACCESS_BACKGROUND_LOCATION|READ_CONTACTS|READ_PHONE_STATE'; then echo "Unexpected permission found"; exit 1; fi
 
   sign-off:
     if: github.event_name == 'pull_request'

@@ -1,30 +1,32 @@
 # Online and offline
 
-## As it is
+The app calculates everything on the phone and works without internet. Since 25 December 2026, by the founder's decision, it also reads one small public file when there is internet.
 
-The app works offline only. It does not ask for the `INTERNET` permission, and `CLAUDE.md`, the privacy text and three tests hold it to that.
+## Why it is needed
 
-| Data | Where it comes from | Shown as |
-|---|---|---|
-| Prayer times | Calculated on the phone | "Calculated on this phone, without internet" |
-| Hijri dates | Calculated on the phone, first day of a month set by the user if wanted | "Calculated" or "Set by you" |
-| Quran, translations, cities, sura names | In the app, with checksums | In "Sources" |
+A Hijri month begins with the sighting of the moon. That cannot be calculated. Rajab 1448 began on [11 December 2026 in Bangladesh](https://www.tbsnews.net/bangladesh/rajab-moon-sighted-shab-e-meraj-5-january-1629666); the calculation has 10 December.
 
-There is nothing to synchronise, so there is no "last updated".
+## How it works
 
-## Why synchronisation was not built
+| Step | |
+|---|---|
+| File | [`content/assets/updates/v1.json`](../content/assets/updates/v1.json) in this repository; a copy comes with the app |
+| When | About once a day, when Android reports a connection (`JobScheduler`), or when the app is opened. After a failure not again for an hour. "Check now" in Settings |
+| What is sent | A plain request, the same from every phone. No place, no country, no identifier |
+| Check | Format, dates, and every row by itself: a month at most 2 days from the calculated one, a prayer at most 10 minutes. An older or damaged file changes nothing |
+| Without internet | The last good file, otherwise the copy in the app, otherwise the calculation |
+| Off | A switch in Settings. The app then does not connect |
 
-1. **It breaks a rule of the project** that is promised to users: no internet permission. Only the owner can change that.
-2. **No source was confirmed.** In Qatar the ministry shows the times of the day on its page, without terms that allow reuse and without a documented interface ([QATAR_PRAYER_PROFILE.md](QATAR_PRAYER_PROFILE.md)). The official pages of qatarch.com, data.gov.qa, Bangladesh (islamicfoundation.gov.bd), Malaysia (e-solat.gov.my) and Singapore (data.gov.sg) could not be opened from where this was built. The one clear hit was Singapore, where MUIS [publishes its timetable as open data](https://data.gov.sg/collections/2312/view). General services such as Aladhan calculate too; they are not official.
-3. **It would gain little.** The calculation is within 2 minutes of every published table compared. Those 2 minutes can matter at Iftar; the app names them where they are known.
+## What comes first
 
-## If the owner decides for it
+- **First day of a month:** what the user entered, then the announcement for the country of their place, then the calculation. The page of the calendar names the source and the day it was read.
+- **Prayer times:** the user's own minutes, then a published difference for the country and method, then the calculation. A difference is shown under "Based on" and can be turned off.
 
-It should be a separate step with these limits:
+Without a place, the country is that of the phone's time zone, as for the method.
 
-- Off until the user turns it on, with a clear explanation. The privacy text, the store texts and the tests change first.
-- One plain download per country and year of a file, over HTTPS. The place is never sent; the phone picks its own rows.
-- Only sources with a named authority and written terms.
-- A file is checked before it is kept: complete year, times in order, each within a few minutes of the calculation. If it fails, the old one stays.
-- Without a valid file, or for another place, the calculation is used and says so. The user's own minutes stay visible on top.
-- States to show: official timetable of *authority* with date, or calculated.
+## Limits
+
+- The file is kept by hand. It is only as new as its last change on `main`; nobody announces a month to the app by itself.
+- It has Rajab 1448 for Bangladesh, Pakistan, Saudi Arabia and Qatar. Three were read in the press; Qatar's from the date on the ministry's page.
+- `times` is empty. For Qatar one day was compared, which is not enough to change everybody's Iftar ([QATAR_PRAYER_PROFILE.md](QATAR_PRAYER_PROFILE.md)).
+- No official timetable is downloaded: none was found that may be reused for the main countries. General services such as AlAdhan calculate, as the app does.

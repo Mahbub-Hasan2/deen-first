@@ -1,0 +1,19 @@
+{
+  "format": 1,
+  "updated": "2026-12-25",
+  "months": [
+    { "country": "BD", "month": "1448-07", "first": "2026-12-11", "checked": "2026-12-25",
+      "source": "National Moon Sighting Committee, Bangladesh",
+      "url": "https://www.tbsnews.net/bangladesh/rajab-moon-sighted-shab-e-meraj-5-january-1629666" },
+    { "country": "PK", "month": "1448-07", "first": "2026-12-11", "checked": "2026-12-25",
+      "source": "Central Ruet-e-Hilal Committee, Pakistan",
+      "url": "https://www.app.com.pk/national/rajab-moon-sighted-first-rajab-on-friday/" },
+    { "country": "SA", "month": "1448-07", "first": "2026-12-10", "checked": "2026-12-25",
+      "source": "Saudi Arabia, reported by Siasat",
+      "url": "https://www.siasat.com/rajab-crescent-sighted-in-saudi-two-months-to-ramzan-3597540/" },
+    { "country": "QA", "month": "1448-07", "first": "2026-12-10", "checked": "2026-12-25",
+      "source": "Ministry of Awqaf, Qatar",
+      "url": "https://www.islam.gov.qa/" }
+  ],
+  "times": []
+}

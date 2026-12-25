@@ -9,7 +9,7 @@
 | Is there a default city? | No. Without a place there are no times |
 | Is the user followed? | Only if "Follow my place" is on: when the app is opened, at most once an hour, never in the background. The place changes after 10 km or in another time zone |
 | What is kept? | Coordinates to two decimals (about 1 km), name, country and time zone, on the phone |
-| Does it leave the phone? | No. The app cannot use the internet. It is in a backup file, which the user makes and keeps |
+| Does it leave the phone? | No. The app reads one public file from the internet and sends nothing about the user. The place is in a backup file, which the user makes and keeps |
 | Time zone | That of the place, not of the phone; both are compared and a difference is told |
 
 New in this step: the chosen Hijri method, the first days of months, minutes of care, the rule for short nights and the Ramadan reminders. They are settings on the phone and part of the backup. A version of the app from before this step refuses a backup made with them. No new permission.

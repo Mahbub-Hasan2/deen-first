@@ -73,12 +73,12 @@ Everything that code can do is done. The rest needs a person, a permission or a 
 
 | Question | Answer |
 |---|---|
-| What is missing? | Official timetables (Qatar, Bangladesh and others) and the announced first day of each month |
-| Why is it pending? | The app has no internet access by design, and no official source with clear terms was confirmed |
+| What is missing? | Official timetables (Qatar, Bangladesh and others), and someone who enters each announced month in the file of updates |
+| Why is it pending? | No official source with clear terms was confirmed. Announced months are read by the app, but the file is kept by hand |
 | Can code solve it? | Times are calculated and called so. The user can set the first day of a month and minutes per prayer |
 | External source? Licence? | Yes: a file or interface of the authority itself, with written terms of reuse |
 | Qualified scholar? | No |
-| Next step | The owner decides whether the app may ever use the internet. If so: ask the ministry in Qatar and the Islamic Foundation for their timetable as a file and for permission. See [ONLINE_OFFLINE_SYNC_ARCHITECTURE.md](ONLINE_OFFLINE_SYNC_ARCHITECTURE.md) |
+| Next step | Ask the ministry in Qatar and the Islamic Foundation for their timetable as a file and for permission. See [ONLINE_OFFLINE_SYNC_ARCHITECTURE.md](ONLINE_OFFLINE_SYNC_ARCHITECTURE.md) |
 
 ## 8. This year's printed timetables
 

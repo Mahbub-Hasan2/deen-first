@@ -60,6 +60,9 @@ internal fun BasedOn(c: PrayerChoices, now: Instant, onChange: () -> Unit) = Gro
             val parts = c.adjustments.filterValues { it != 0 }.map { (p, m) -> stringResource(nameOf(p)) + " " + signed(m) }
             Fact(R.string.based_own, parts.joinToString())
         }
+        c.toSettings()?.correction(now.atZone(c.zone).toLocalDate())?.let { p ->
+            Fact(R.string.based_published, p.minutes.map { (prayer, m) -> stringResource(nameOf(prayer)) + " " + signed(m) }.joinToString() + "\n" + p.source + ", " + localDate(p.checked))
+        }
         if (why) Column(Modifier.padding(top = 6.dp), Arrangement.spacedBy(10.dp)) { Why(c) }
     }
     FlowRow(Modifier.fillMaxWidth().padding(horizontal = 8.dp)) {
