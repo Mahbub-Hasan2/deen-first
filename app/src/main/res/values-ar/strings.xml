@@ -149,11 +149,9 @@
     <string name="reminder_quran_text">وقت مناسب لقراءة اليوم.</string>
     <string name="reminder_amal_text">وقت مناسب لأعمال اليوم.</string>
     <string name="reminder_prayer_title">حان وقت %1$s</string>
-    <string name="lock_title">قفل التطبيقات</string>
-    <string name="lock_text">قبل فتح التطبيقات التي تختارها، تأتي أهداف القفل لليوم أولًا. وبعد إتمامها تبقى التطبيقات مفتوحة حتى منتصف الليل، ولا يبقى إلا ما حددته أنت من وقت تركيز أو حد يومي أو توقف قصير.</string>
+    <string name="lock_title">الدين أولًا (قفل التطبيقات)</string>
     <string name="lock_enable">استخدام قفل التطبيقات</string>
-    <string name="lock_no_goals">لا يوجد هدف للقفل بعد، لذلك لن يُحجب أي تطبيق. فعّل احتساب هدف القرآن أو أحد الأعمال لقفل التطبيقات.</string>
-    <string name="lock_access">الأذونات</string>
+    <string name="lock_access">%1$s. الأذونات</string>
     <string name="lock_access_text">يبدأ القفل بالعمل بعد السماح بما يلي.</string>
     <string name="lock_ready">قفل التطبيقات جاهز.</string>
     <string name="lock_allowed">مسموح</string>
@@ -163,7 +161,7 @@
     <string name="lock_overlay_text">لإظهار شاشة Deen First عند فتح تطبيق اخترته.</string>
     <string name="lock_reliable">الوضع الموثوق (اختياري)</string>
     <string name="lock_reliable_text">يستخدم خدمة إمكانية الوصول في Android لمعرفة التطبيق الظاهر فقط، ليستمر القفل على الهواتف التي توقف تطبيقات الخلفية. ولا يقرأ محتوى الشاشة أو الرسائل أو كلمات المرور أبدًا.</string>
-    <string name="lock_apps">التطبيقات التي تنتظر</string>
+    <string name="lock_apps">%1$s. التطبيقات التي تنتظر</string>
     <string name="lock_apps_text">تبقى تطبيقات الهاتف والرسائل والإعدادات والشاشة الرئيسية والطوارئ مفتوحة دائمًا، ولا تظهر في القائمة.</string>
     <string name="lock_running">أهدافك أولًا اليوم.</string>
     <string name="gate_text">أهدافك لهذا اليوم أولًا، ثم %1$s.</string>
@@ -199,7 +197,6 @@
     <string name="days_n">%1$s يومًا</string>
     <string name="every_day">كل يوم</string>
     <string name="today_confirm">قرأتُ كما نويت (اختياري)</string>
-    <string name="today_lock_card">الدين قبل الشاشة: فعّل قفل التطبيقات</string>
     <string name="welcome_back">أهلًا بعودتك</string>
     <string name="welcome_back_text">سعداء برؤيتك من جديد. يمكنك المتابعة من حيث توقفت.</string>
     <string name="paused">متوقف مؤقتًا</string>
@@ -265,7 +262,7 @@
     <string name="plan_lighter_title">هل تريد تخفيف هذه الخطة؟</string>
     <string name="plan_lighter_text">اخترتَ خطة جادّة. قد يسري التغيير لاحقًا حسب وضع القفل.</string>
     <string name="pending_title">بانتظار التطبيق</string>
-    <string name="pending_toast">سيسري هذا التغيير لاحقًا كما اخترت. يمكنك رؤيته في قفل التطبيقات.</string>
+    <string name="pending_toast">سيسري هذا التغيير لاحقًا كما اخترت. يمكنك رؤيته في صفحة الدين أولًا.</string>
     <string name="pending_at">يسري عند %1$s</string>
     <string name="pending_cancel">أبقه كما هو</string>
     <string name="pending_lock_off">إيقاف قفل التطبيقات</string>
@@ -451,8 +448,6 @@
     <string name="state_off">متوقف</string>
 
     <string name="greeting">السلام عليكم</string>
-    <string name="today_lock_first">أولًا الأهداف ذات القفل، ثم تطبيقاتك.</string>
-    <string name="today_lock_done">تمت كل الأهداف ذات القفل.</string>
     <string name="settings_daily">كل يوم</string>
     <string name="settings_look">اللغة والمظهر</string>
     <string name="settings_quran_goal">هدف القرآن</string>
@@ -466,7 +461,6 @@
     <string name="today_finished">تم</string>
     <string name="today_read_more">تابع القراءة</string>
     <string name="today_goal_done">تم اليوم: %1$s</string>
-    <string name="today_quran_place">%1$s، الآية %2$s</string>
 
     <string name="prayer_passed">مضت</string>
     <string name="prayer_now">الآن</string>
@@ -887,4 +881,72 @@
     <string name="based_published">فرق منشور</string>
     <string name="published_use">استعمال الفروق المنشورة</string>
     <string name="published_use_text">%1$s: %2$s. دقائقك أدناه لها الأولوية.</string>
+
+    <string name="focus_name">الدين أولًا</string>
+    <string name="focus_off_title">ابنِ عادتك اليومية في الدين</string>
+    <string name="focus_off_text">اختر الأهداف التي تأتي أولًا كل يوم، والتطبيقات التي تنتظر حتى تتمها. كل القواعد بيدك ويمكنك تغييرها لاحقًا.</string>
+    <string name="focus_set_up">إعداد الدين أولًا</string>
+    <string name="focus_later">ليس الآن</string>
+    <string name="focus_on">الدين أولًا مفعّل</string>
+    <string name="focus_done">تمت أهدافك الأولى</string>
+    <string name="focus_count">تم %1$s من %2$s من الأهداف الأولى</string>
+    <string name="focus_next">التالي: %1$s</string>
+    <string name="focus_waiting">التطبيقات المنتظرة حتى ذلك: %1$s</string>
+    <string name="focus_open">لن تُحجب تطبيقاتك بسبب أهداف اليوم حتى منتصف الليل.</string>
+    <string name="focus_open_rules">وتبقى الأوقات والحدود التي حددتها سارية.</string>
+    <string name="focus_no_access_title">الدين أولًا لا يعمل بعد</string>
+    <string name="focus_no_access">ينقص إذن، لذلك لا يُحجب أي تطبيق.</string>
+    <string name="focus_no_apps">لم تختر أي تطبيق بعد، لذلك لا يُحجب شيء.</string>
+    <string name="focus_no_goals">لم يُختر هدف يأتي أولًا اليوم، لذلك لا ينتظر أي تطبيق هدفًا.</string>
+    <string name="focus_view">عرض إعدادات القفل</string>
+    <string name="focus_finish">إكمال الإعداد</string>
+    <string name="focus_off_state">الدين أولًا متوقف</string>
+    <string name="focus_off_state_text">لا يُحجب أي تطبيق الآن.</string>
+    <string name="focus_goals">%1$s. ما يأتي أولًا</string>
+    <string name="focus_goals_text">الأهداف المفعّلة تُنجز قبل فتح التطبيقات المختارة.</string>
+    <string name="focus_goals_plan">يُحدد في خطة الختمة: الجادة تُحتسب، والعادية لا تُحتسب.</string>
+    <string name="focus_goals_amal">أضف هدفًا آخر في الأعمال</string>
+    <string name="focus_how">كيف يعمل</string>
+    <string name="focus_how_1">تفتح تطبيقًا مختارًا، فإن بقي هدف أول يعرضه Deen First قبل التطبيق.</string>
+    <string name="focus_how_2">بعد إتمام الأهداف الأولى تُفتح التطبيقات كالمعتاد حتى منتصف الليل.</string>
+    <string name="focus_how_3">لا تُحجب المكالمات والرسائل والإعدادات ومكالمات الطوارئ أبدًا.</string>
+    <string name="focus_how_4">يمكنك إيقافه من هنا. في الوضعين المتوازن والصارم يسري التخفيف بعد مدة الانتظار التي اخترتها.</string>
+    <string name="today_first">قبل تطبيقاتك</string>
+    <string name="today_also">وأيضًا اليوم</string>
+    <string name="today_quran_first">ابدأ بالفاتحة أو بأي سورة، وسيُحفظ هنا موضع توقفك.</string>
+    <string name="today_adhkar">أذكار الصباح والمساء</string>
+    <string name="today_adhkar_text">اقرأ المقاطع من القرآن</string>
+    <string name="today_adhkar_morning">الصباح</string>
+    <string name="today_adhkar_evening">المساء</string>
+    <string name="today_adhkar_done">تم</string>
+    <string name="today_adhkar_open">باقٍ اليوم</string>
+    <string name="today_adhkar_none">ليس في قائمتك</string>
+    <string name="today_timetable">الجدول الكامل</string>
+    <string name="today_calculated">حساب: %1$s</string>
+    <string name="more_title">المزيد في Deen First</string>
+    <string name="more_all">عرض الكل</string>
+    <string name="more_less">عرض أقل</string>
+    <string name="more_qibla">اعرف الاتجاه</string>
+    <string name="more_calendar">التواريخ والشهور</string>
+    <string name="more_fasting">سجلك الخاص</string>
+    <string name="more_duas">مع الترجمة</string>
+    <string name="more_salah">أسبوعك وشهرك</string>
+    <string name="more_quran">المفضلة والتلاوة اليومية</string>
+    <string name="more_quran_title">رف القرآن</string>
+    <string name="more_search">ابحث عن كلمة أو آية</string>
+    <string name="more_search_title">البحث في القرآن</string>
+    <string name="more_tasbih">عدّ الأذكار والأعمال</string>
+    <string name="more_tasbih_title">عدّاد التسبيح</string>
+    <string name="more_plan">أتمها في موعد</string>
+    <string name="more_reminders">في أوقاتك</string>
+    <string name="more_adhan">تسجيلك الخاص</string>
+    <string name="more_ramadan">أوقات السحور والإفطار</string>
+    <string name="amal_today">تم اليوم %1$s من %2$s</string>
+    <string name="amal_not_yet">لم يتم اليوم</string>
+    <string name="amal_done">تم اليوم</string>
+
+    <string name="focus_how_show">عرض</string>
+
+    <string name="focus_more">الأهداف قبل التطبيقات المختارة</string>
+    <string name="focus_goals_covered">مع خطة ختمة جادة، يُحتسب المقدار الأكبر من الاثنين.</string>
 </resources>

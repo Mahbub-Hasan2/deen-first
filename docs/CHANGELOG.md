@@ -4,6 +4,10 @@ Changes since the audit of December 2026. Earlier history is in the pull request
 
 ## Unreleased
 
+- Redesign: warm ivory pages, a new order on Today, and "More in Deen First" for features that were hard to find. See [UI_UX_IMPLEMENTATION_REPORT.md](UI_UX_IMPLEMENTATION_REPORT.md).
+- The app lock is now called Deen Focus. Today and its page say what it does at this moment, also when a permission is missing, and its goals can be chosen in one place. How it blocks is unchanged.
+- Prayer times as a line through the day; Amal shows what is done today; the Quran tab shows the Arabic name of the sura.
+
 - Audit of the whole project: [PROJECT_AUDIT.md](PROJECT_AUDIT.md), [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md), [PRODUCT_GAP_ANALYSIS.md](PRODUCT_GAP_ANALYSIS.md), [UX_REDESIGN_PLAN.md](UX_REDESIGN_PLAN.md), [TECHNICAL_ARCHITECTURE.md](TECHNICAL_ARCHITECTURE.md), [IMPLEMENTATION_ROADMAP.md](IMPLEMENTATION_ROADMAP.md), [TESTING_AND_VALIDATION_REPORT.md](TESTING_AND_VALIDATION_REPORT.md).
 - Counter and Today: every tap is counted, also when they come very fast (B1).
 - Reminders: without permission for exact alarms, Android may bring a reminder up to an hour late or more. It is now still shown for 90 minutes, goals only on their own day and a prayer only while its time runs. Reminders that became due during the delay are shown too (B2).

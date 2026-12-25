@@ -1,24 +1,27 @@
 # Design system
 
+The tokens and components in short: [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md). Why it looks as it does: [PREMIUM_DESIGN_DIRECTION.md](PREMIUM_DESIGN_DIRECTION.md).
+
 Deen First puts the user's own Quran and Amal goals for the day before the apps they chose. The design has one job: to make that order clear, and then to get out of the way.
 
 ## The door
 
-The mark of the app is a door with a pointed arch (`ui/components/Door.kt`). Light rises in it as the goals of the day are done. It appears where the order matters: on the lock screen, in the counter, in the first steps, on About and as the app icon.
+The mark of the app is a door with a pointed arch (`ui/components/Door.kt`). Light rises in it as the goals of the day are done. It appears where the order matters: on the lock screen, in Deen Focus, in the counter, in the first steps, on About and as the app icon.
 
 - It shows how far the user's own list is. It never measures worship, and no text may suggest that it does.
 - It is a shape, not calligraphy. Quran text is never used as decoration.
 
 ## Today
 
-The first screen is a companion for the day, not a dashboard. It answers two questions and nothing else: when is the next prayer, and what is left of today's goals.
+The first screen is a companion for the day, not a dashboard. It answers in this order: when is the next prayer, what comes before my apps, and what is left of today's goals. What else the app can do stands at the end. The parts are listed in [HOME_DASHBOARD_REDESIGN.md](HOME_DASHBOARD_REDESIGN.md).
 
 - **The prayer panel** (`ui/today/Sky.kt`) has the colour of the hour, from the calculated prayer times. The next prayer is the largest thing on the page, with its time and the time left. Under it the five prayers lie on the way of the sun, with equal steps between them; the light stands where the day is now. A filled dot means that the time has come, a ring that it is still to come; the next prayer stands on Glow, the present time has a line around it, and passed times are quieter. This is about the clock, never about whether someone has prayed. TalkBack says the same in words. On a low screen or with very large letters this way is left out, because the goals need the room and the prayer page has all times.
-- **The day:** the words "1 of 4 done", and the door, which fills with light by the same share.
-- **Open goals first.** All open goals stand on one surface with a line between them. Reading comes first and has the only filled button, with the place where the reader stopped. Every other goal is a plain row with a ring; a counter has one button.
+- **Deen Focus** (`FocusPanel.kt`) says what the app lock does at this moment. Its door fills with the share of the goals that come first. It never calls the lock active while nothing could be held back.
+- **The day:** the words "1 of 4 done" and a line of the same length.
+- **Open goals first.** Reading has a place of its own with the only filled button and the place where the reader stopped. The goals that come before the apps follow under their own heading, then the others: plain rows with a ring; a counter has one button.
 - **What is done moves down** to its own part. It is smaller, has a tick, and has no button that looks like something is left. Reading more or counting on stays possible. Paused goals and rest days stand below the open ones.
 - **When a goal is reached** the row moves down, the phone gives a light touch, and the line under the title says so for six seconds, also to TalkBack and also after coming back from reading. No praise, no points.
-- A small lock beside a name means that the goal opens the chosen apps. The line under the title says it in words.
+- A small lock beside a name means that the lock asks for this goal. It is shown only while the lock works.
 
 ## Icon and opening
 
@@ -108,14 +111,14 @@ A direction for prayer must never look more certain than it is.
 
 ## Colours: Emerald Serenity (`ui/theme/Color.kt`)
 
-Emerald carries the app, mist gives it room, and warm light stands only for light: the sun, the next prayer and what is done.
+Emerald carries the app, warm ivory gives it room, and warm light stands only for light: the sun, the next prayer and what is done.
 
 | Name | Value | Used for |
 | --- | --- | --- |
 | Deep | `#0B3B2E` | Lock screen, panels |
 | Emerald | `#0A6B4F` | Actions and progress in the light theme |
 | Mint | `#8FD9BC` | Actions and progress in the dark theme, frame of the door |
-| Mist | `#F4F7F3` | Light background |
+| Ivory | `#F8F5EC` | Light background |
 | Glow | `#FFE7B3` | The sun, the light in the door, the next prayer |
 | Date | `#7A5420` | Waiting changes, lock goals |
 

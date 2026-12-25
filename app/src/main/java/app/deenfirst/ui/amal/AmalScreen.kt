@@ -9,15 +9,19 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AssistChip
@@ -32,6 +36,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -55,15 +60,18 @@ import app.deenfirst.ui.PendingCard
 import app.deenfirst.ui.SwitchRow
 import app.deenfirst.ui.TimeDialog
 import app.deenfirst.ui.ValueRow
+import app.deenfirst.ui.components.Bar
 import app.deenfirst.ui.components.Chips
 import app.deenfirst.ui.components.EmptyState
 import app.deenfirst.ui.components.FormSheet
 import app.deenfirst.ui.components.Group
+import app.deenfirst.ui.components.IconAction
 import app.deenfirst.ui.components.IconMark
 import app.deenfirst.ui.components.LineItem
 import app.deenfirst.ui.components.MainButton
 import app.deenfirst.ui.components.NameWithLock
 import app.deenfirst.ui.components.Note
+import app.deenfirst.ui.components.Ring
 import app.deenfirst.ui.components.RowLine
 import app.deenfirst.ui.components.SideButton
 import app.deenfirst.ui.digits
@@ -73,9 +81,11 @@ import app.deenfirst.ui.rememberRuleChange
 import app.deenfirst.ui.screens.SectionTitle
 import app.deenfirst.ui.theme.Space
 import app.deenfirst.ui.theme.tight
+import app.deenfirst.ui.today.rememberTap
 import app.deenfirst.ui.today.rememberToday
 import java.time.LocalDate
 import java.time.LocalTime
+import kotlinx.coroutines.launch
 
 @Composable
 fun labelText(label: AmalLabel): String = stringResource(
@@ -99,11 +109,14 @@ internal val suggestions = listOf(
 )
 
 @Composable
-fun AmalScreen(app: DeenFirstApp, onDuas: () -> Unit) {
+fun AmalScreen(app: DeenFirstApp, onDuas: () -> Unit, onCounter: (Long) -> Unit) {
     val change = rememberRuleChange(app)
     val day = rememberToday()
     val paused by remember(day) { app.goals.pausedOn(day) }.collectAsStateWithLifecycle(emptySet())
     val amal by app.goals.activeAmal.collectAsStateWithLifecycle(emptyList())
+    val logs by remember(day) { app.goals.amalLogs(day) }.collectAsStateWithLifecycle(null)
+    val scope = rememberCoroutineScope()
+    val tap = rememberTap(app)
     var editing by remember { mutableStateOf<AmalEntity?>(null) }
 
     val add = { editing = AmalEntity(name = "", kind = AmalKind.COUNTER, dailyTarget = 33, sortOrder = amal.size) }
@@ -119,11 +132,24 @@ fun AmalScreen(app: DeenFirstApp, onDuas: () -> Unit) {
         item {
             Column(Modifier.widthIn(max = Space.maxWidth), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 PendingCard(app, setOf(ChangeKind.AMAL, ChangeKind.PAUSE))
+                // Paused goals are not asked for, so they are not counted either.
+                val asked = amal.filter { it.id !in paused }
+                val done = asked.count { (logs?.get(it.id) ?: 0) >= it.dailyTarget }
+                if (logs != null && asked.isNotEmpty()) Column(Modifier.padding(horizontal = 4.dp).padding(top = 8.dp), Arrangement.spacedBy(8.dp)) {
+                    Text(stringResource(R.string.amal_today, localNumber(done), localNumber(asked.size)), style = MaterialTheme.typography.titleLarge)
+                    Bar(done.toFloat() / asked.size, height = 6.dp)
+                }
                 Group(if (amal.isEmpty()) null else stringResource(R.string.amal_yours)) {
                     if (amal.isEmpty()) EmptyState(stringResource(R.string.amal_empty), icon = R.drawable.ic_amal)
                     amal.forEachIndexed { i, a ->
                         if (i > 0) RowLine()
-                        key(a.id) { AmalRow(a, a.id in paused) { editing = a } }
+                        key(a.id) {
+                            val count = logs?.get(a.id) ?: 0
+                            AmalRow(a, count, a.id in paused, {
+                                if (a.kind == AmalKind.COUNTER) onCounter(a.id)
+                                else { tap(); scope.launch { app.goals.addToAmal(a, if (count > 0) -1 else 1, day) } }
+                            }) { editing = a }
+                        }
                     }
                 }
             }
@@ -133,7 +159,7 @@ fun AmalScreen(app: DeenFirstApp, onDuas: () -> Unit) {
             val more = suggestions.filter { s -> amal.none { it.name == names[s.name] } }
             Group(stringResource(if (more.isEmpty()) R.string.amal_add else R.string.amal_suggestions), Modifier.widthIn(max = Space.maxWidth)) {
                 Column(Modifier.padding(horizontal = Space.inside, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    if (more.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (more.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         more.forEach { s ->
                             val name = names.getValue(s.name)
                             AssistChip(
@@ -169,28 +195,31 @@ fun AmalScreen(app: DeenFirstApp, onDuas: () -> Unit) {
     }
 }
 
-/** What it is, how much a day, and how it is set. Tapping it opens the form. */
+/** How far it is today, and how it is set. Touching it counts or marks; the pencil opens the form. */
 @Composable
-private fun AmalRow(a: AmalEntity, paused: Boolean, onEdit: () -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().clickable(role = Role.Button, onClickLabel = stringResource(R.string.amal_edit), onClick = onEdit)
-            .heightIn(min = 68.dp).padding(horizontal = Space.inside, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        IconMark(if (paused) R.drawable.ic_pause else if (a.kind == AmalKind.COUNTER) R.drawable.ic_beads else R.drawable.ic_amal)
-        Column(Modifier.weight(1f).padding(horizontal = 16.dp), tight()) {
-            NameWithLock(a.name, a.lockTarget)
-            Text(
-                listOfNotNull(
-                    if (paused) stringResource(R.string.paused) else null,
-                    if (a.kind == AmalKind.COUNTER) stringResource(R.string.amal_per_day, localNumber(a.dailyTarget)) else stringResource(R.string.amal_once),
-                    if (a.label == AmalLabel.PERSONAL) null else labelText(a.label),
-                    a.reminderMinute?.let { localTime(LocalTime.ofSecondOfDay(it * 60L)) },
-                ).joinToString(", "),
-                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+private fun AmalRow(a: AmalEntity, count: Int, paused: Boolean, onDo: () -> Unit, onEdit: () -> Unit) {
+    val counter = a.kind == AmalKind.COUNTER
+    val done = count >= a.dailyTarget && !paused
+    val act = if (counter) Modifier.clickable(role = Role.Button, onClickLabel = stringResource(R.string.counter_open), onClick = onDo)
+    else Modifier.toggleable(done, enabled = !paused, role = Role.Checkbox) { onDo() }
+    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), verticalAlignment = Alignment.CenterVertically) {
+        Row(act.weight(1f).fillMaxHeight().heightIn(min = 72.dp).padding(start = Space.inside, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (paused) IconMark(R.drawable.ic_pause) else Ring(count.toFloat() / a.dailyTarget, done)
+            Column(Modifier.weight(1f).padding(start = 16.dp, end = 8.dp), tight()) {
+                NameWithLock(a.name, a.lockTarget)
+                Text(
+                    when {
+                        paused -> stringResource(R.string.paused)
+                        counter -> stringResource(R.string.counter_of, localNumber(count), localNumber(a.dailyTarget))
+                        else -> stringResource(if (done) R.string.amal_done else R.string.amal_not_yet)
+                    },
+                    style = MaterialTheme.typography.bodyMedium, color = if (done) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                val set = listOfNotNull(if (a.label == AmalLabel.PERSONAL) null else labelText(a.label), a.reminderMinute?.let { localTime(LocalTime.ofSecondOfDay(it * 60L)) })
+                if (set.isNotEmpty()) Text(set.joinToString(", "), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
         }
-        Icon(painterResource(R.drawable.ic_edit), null, Modifier.size(22.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        IconAction(R.drawable.ic_edit, stringResource(R.string.amal_edit) + ": " + a.name, onEdit, Modifier.padding(end = 8.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

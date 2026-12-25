@@ -224,7 +224,7 @@ private fun Main(app: DeenFirstApp, themeMode: ThemeMode, open: String?, onOpene
                         app,
                         TodayLinks(
                             read = { index -> nav.navigate("$ROUTE_READER/$index") },
-                            amal = { nav.navigate(Tab.AMAL.route) },
+                            amal = { go(Tab.AMAL) },
                             prayer = { nav.navigate(ROUTE_PRAYER) },
                             salah = { nav.navigate(ROUTE_SALAH) },
                             qibla = { nav.navigate(ROUTE_QIBLA) },
@@ -235,10 +235,16 @@ private fun Main(app: DeenFirstApp, themeMode: ThemeMode, open: String?, onOpene
                             settings = { nav.navigate(ROUTE_SETTINGS) },
                             calendar = { nav.navigate(ROUTE_CALENDAR) },
                             ramadan = { nav.navigate(ROUTE_RAMADAN) },
+                            quran = { go(Tab.QURAN) },
+                            search = { nav.navigate(ROUTE_SEARCH) },
+                            duas = { nav.navigate(ROUTE_DUAS) },
+                            fasting = { nav.navigate(ROUTE_FASTING) },
+                            reminders = { nav.navigate(ROUTE_REMINDERS) },
+                            adhan = { nav.navigate(ROUTE_ADHAN) },
                         ),
                     ) }
                 }
-                composable(Tab.AMAL.route) { Box(inTab) { AmalScreen(app, onDuas = { nav.navigate(ROUTE_DUAS) }) } }
+                composable(Tab.AMAL.route) { Box(inTab) { AmalScreen(app, onDuas = { nav.navigate(ROUTE_DUAS) }, onCounter = { id -> nav.navigate("$ROUTE_COUNTER/$id") }) } }
                 composable(Tab.PROGRESS.route) {
                     Box(inTab) {
                         ProgressScreen(
@@ -305,7 +311,7 @@ private fun Main(app: DeenFirstApp, themeMode: ThemeMode, open: String?, onOpene
                     RemindersScreen(app, onBack = { nav.popBackStack() }, onPrayer = { nav.navigate(ROUTE_PRAYER) }, onAdhan = { nav.navigate(ROUTE_ADHAN) })
                 }
                 composable(ROUTE_ADHAN) { AdhanScreen(app, onBack = { nav.popBackStack() }) }
-                composable(ROUTE_LOCK) { LockScreen(app, onBack = { nav.popBackStack() }, onPrayer = { nav.navigate(ROUTE_PRAYER) }) }
+                composable(ROUTE_LOCK) { LockScreen(app, onBack = { nav.popBackStack() }, onPrayer = { nav.navigate(ROUTE_PRAYER) }, onAmal = { go(Tab.AMAL) }) }
                 composable(ROUTE_ABOUT) {
                     AboutScreen(onBack = { nav.popBackStack() }, onPrivacy = { nav.navigate(ROUTE_PRIVACY) }, onLicences = { nav.navigate(ROUTE_LICENCES) })
                 }

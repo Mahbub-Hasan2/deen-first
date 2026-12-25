@@ -16,7 +16,8 @@ internal object Palette {
     val Deep = Color(0xFF0B3B2E)
     val Emerald = Color(0xFF0A6B4F)
     val Mint = Color(0xFF8FD9BC)
-    val Mist = Color(0xFFF4F7F3)
+    /** Warm ivory: the ground of every page by day, a little deeper than the paper of the reader. */
+    val Ivory = Color(0xFFF8F5EC)
     val Ink = Color(0xFF13251E)
     val Date = Color(0xFF7A5420)
     /** The light in the door. */
@@ -41,7 +42,7 @@ internal val LightColors: ColorScheme = lightColorScheme(
     inversePrimary = Palette.Mint,
     secondary = Color(0xFF466959),
     onSecondary = Color.White,
-    secondaryContainer = Color(0xFFDDECE5),
+    secondaryContainer = Color(0xFFE1EADC),
     onSecondaryContainer = Color(0xFF0F3E2D),
     tertiary = Palette.Date,
     onTertiary = Color.White,
@@ -51,24 +52,24 @@ internal val LightColors: ColorScheme = lightColorScheme(
     onError = Color.White,
     errorContainer = Color(0xFFF3E8D3),
     onErrorContainer = Color(0xFF4A3110),
-    background = Palette.Mist,
+    background = Palette.Ivory,
     onBackground = Palette.Ink,
-    surface = Palette.Mist,
+    surface = Palette.Ivory,
     onSurface = Palette.Ink,
-    surfaceVariant = Color(0xFFE3EBE7),
+    surfaceVariant = Color(0xFFE8EADF),
     onSurfaceVariant = Color(0xFF51695E),
     surfaceTint = Palette.Emerald,
     surfaceBright = Color.White,
-    surfaceDim = Color(0xFFD8E2DD),
+    surfaceDim = Color(0xFFDFE0D3),
     surfaceContainerLowest = Color.White,
     surfaceContainerLow = Color.White,
-    surfaceContainer = Color(0xFFFAFCFB),
+    surfaceContainer = Color(0xFFFCFBF6),
     surfaceContainerHigh = Color(0xFFFFFFFF),
-    surfaceContainerHighest = Color(0xFFE3EBE7),
+    surfaceContainerHighest = Color(0xFFE8EADF),
     inverseSurface = Color(0xFF223A2F),
     inverseOnSurface = Color(0xFFECF3F0),
     outline = Color(0xFF71897E),
-    outlineVariant = Color(0xFFDAE4DF),
+    outlineVariant = Color(0xFFE2E3D7),
     scrim = Color(0xFF091611),
 )
 

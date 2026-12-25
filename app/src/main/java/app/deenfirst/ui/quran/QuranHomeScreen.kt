@@ -155,7 +155,7 @@ internal fun opening(data: QuranData, i: Int): String {
 @Composable
 private fun ContinuePanel(index: QuranIndex, last: Int, khatm: Int, onOpen: () -> Unit) {
     Surface(onClick = onOpen, Modifier.fillMaxWidth().padding(horizontal = Space.edge).padding(top = 4.dp, bottom = 12.dp), shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.primaryContainer) {
-        Row(Modifier.padding(horizontal = Space.inside, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.padding(horizontal = Space.inside, vertical = 18.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), tight()) {
                 if (last >= 0) {
                     val sura = index.suraOf(last)
@@ -173,9 +173,14 @@ private fun ContinuePanel(index: QuranIndex, last: Int, khatm: Int, onOpen: () -
                         Bar(khatm.toFloat() / index.total, Modifier.padding(top = 8.dp, bottom = 2.dp), 4.dp, track = LocalContentColor.current.copy(alpha = 0.2f), color = Palette.Mint)
                         Text(stringResource(R.string.khatm_title) + ": " + stringResource(R.string.khatm_ayahs, localNumber(khatm), localNumber(index.total)), style = MaterialTheme.typography.bodySmall)
                     }
-                } else Text(stringResource(R.string.quran_start), style = MaterialTheme.typography.titleLarge)
+                } else {
+                    Text(stringResource(R.string.quran_start), style = MaterialTheme.typography.titleLarge)
+                    Text(stringResource(R.string.today_quran_first), Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodyMedium)
+                }
             }
-            Icon(painterResource(R.drawable.ic_quran_fill), null, Modifier.padding(start = 12.dp).size(32.dp), tint = Palette.Mint)
+            // The name as the Mushaf writes it. In Arabic it already stands beside it.
+            if (last >= 0 && !isArabicUi()) Text(index.suraOf(last).name, Modifier.padding(start = 12.dp), fontFamily = QuranFont, fontSize = 38.sp, color = Palette.Mint, maxLines = 1)
+            else Icon(painterResource(R.drawable.ic_quran_fill), null, Modifier.padding(start = 12.dp).size(32.dp), tint = Palette.Mint)
         }
     }
 }

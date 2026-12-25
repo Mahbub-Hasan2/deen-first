@@ -2,7 +2,7 @@
 <!-- Only what Android itself draws before Compose starts. The app's colours are in ui/theme/Color.kt. -->
 <resources>
     <color name="forest">#0B3B2E</color>
-    <color name="window">#F4F7F3</color>
+    <color name="window">#F8F5EC</color>
     <!-- The first moment: a dark wall with a door of light, in both themes. -->
     <color name="splash_ground">#06332A</color>
 </resources>

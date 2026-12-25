@@ -89,7 +89,7 @@ class BackupRepository(private val context: Context, private val db: UserDatabas
         "side_index" to "int", "suggest_ayahs" to "bool", "keep_history" to "bool",
         "khatm_plan" to "string", "confirmed_days" to "set",
         "page_view" to "bool", "page_large" to "bool", "reader_theme" to "string", "line_spacing" to "string", "translation_size_sp" to "float", "page_turn" to "string",
-        "theme_mode" to "string", "onboarded" to "bool", "count_vibrate" to "bool", "hijri_offset" to "int", "hijri_method" to "string", "hijri_starts" to "set", "welcomed_day" to "string",
+        "theme_mode" to "string", "onboarded" to "bool", "count_vibrate" to "bool", "hijri_offset" to "int", "hijri_method" to "string", "hijri_starts" to "set", "welcomed_day" to "string", "focus_hint_closed" to "bool",
         "place_name" to "string", "place_country" to "string", "place_zone" to "string", "adjustments" to "string", "high_latitude" to "string", "suhoor_before" to "int", "iftar_after" to "int",
         "khatm_on" to "bool", "khatm_minute" to "int", "prayers_muted" to "set",
         "lock_mode" to "string", "loosen_delay" to "string", "emergency_count" to "int", "emergency_minutes" to "int",

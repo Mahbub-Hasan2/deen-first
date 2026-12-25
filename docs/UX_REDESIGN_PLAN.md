@@ -1,5 +1,7 @@
 # UX plan
 
+This plan was followed by a larger redesign in December 2026; where they differ, [UI_UX_IMPLEMENTATION_REPORT.md](UI_UX_IMPLEMENTATION_REPORT.md) holds.
+
 The rules of the design are in [DESIGN.md](DESIGN.md). This plan says what the review found and what follows from it.
 
 ## Outcome
