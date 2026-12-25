@@ -7,3 +7,5 @@ Changes since the audit of December 2026. Earlier history is in the pull request
 - Audit of the whole project: [PROJECT_AUDIT.md](PROJECT_AUDIT.md), [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md), [PRODUCT_GAP_ANALYSIS.md](PRODUCT_GAP_ANALYSIS.md), [UX_REDESIGN_PLAN.md](UX_REDESIGN_PLAN.md), [TECHNICAL_ARCHITECTURE.md](TECHNICAL_ARCHITECTURE.md), [IMPLEMENTATION_ROADMAP.md](IMPLEMENTATION_ROADMAP.md), [TESTING_REPORT.md](TESTING_REPORT.md).
 - Counter and Today: every tap is counted, also when they come very fast (B1).
 - Reminders: without permission for exact alarms, Android may bring a reminder up to an hour late or more. It is now still shown for 90 minutes, goals only on their own day and a prayer only while its time runs. Reminders that became due during the delay are shown too (B2).
+- A settings file that was damaged, for example by a full disk, no longer keeps the app from opening. That one file starts empty; the database is not touched (B3).
+- The counter page always has a way back, also when its Amal is gone (B4).

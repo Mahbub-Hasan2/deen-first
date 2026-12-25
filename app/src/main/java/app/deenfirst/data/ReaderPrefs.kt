@@ -10,7 +10,6 @@ import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
-import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -49,7 +48,7 @@ data class ReaderSettings(
     }
 }
 
-internal val Context.readerStore: DataStore<Preferences> by preferencesDataStore(name = "reader")
+internal val Context.readerStore: DataStore<Preferences> by settingsFile("reader")
 
 /** Reading position, bookmarks and reader display options. Stored only on the device. */
 class ReaderPrefs(private val context: Context) {

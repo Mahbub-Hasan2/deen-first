@@ -9,7 +9,6 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
-import androidx.datastore.preferences.preferencesDataStore
 import androidx.room.withTransaction
 import app.deenfirst.data.db.AmalEntity
 import app.deenfirst.data.db.AmalKind
@@ -33,7 +32,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 
-internal val Context.goalStore: DataStore<Preferences> by preferencesDataStore(name = "goals")
+internal val Context.goalStore: DataStore<Preferences> by settingsFile("goals")
 
 /** Daily Quran goal, Amal and reading log. Everything stays on the device. */
 class GoalRepository(private val context: Context, private val db: UserDatabase) {

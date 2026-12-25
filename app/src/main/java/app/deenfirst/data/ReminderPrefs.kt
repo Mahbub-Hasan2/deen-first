@@ -8,13 +8,12 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
-import androidx.datastore.preferences.preferencesDataStore
 import app.deenfirst.domain.Prayer
 import app.deenfirst.domain.ReminderSettings
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-internal val Context.reminderStore: DataStore<Preferences> by preferencesDataStore(name = "reminders")
+internal val Context.reminderStore: DataStore<Preferences> by settingsFile("reminders")
 
 class ReminderPrefs(private val context: Context) {
     private val quranOn = booleanPreferencesKey("quran_on")

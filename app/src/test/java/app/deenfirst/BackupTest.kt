@@ -171,7 +171,7 @@ class BackupTest {
     /** Guards against a new settings file or table that backup and "delete everything" would forget. */
     @Test fun everyStoreAndTableIsCovered() = runBlocking {
         val src = File("src/main/java").walk().filter { it.extension == "kt" }.map { it.readText() }.toList()
-        val declared = src.flatMap { s -> Regex("""preferencesDataStore\(name = "(\w+)"\)""").findAll(s).map { it.groupValues[1] } }.toSet()
+        val declared = src.flatMap { s -> Regex("""by settingsFile\("(\w+)"\)""").findAll(s).map { it.groupValues[1] } }.toSet()
         val json = org.json.JSONObject(backup.export())
         assertEquals(declared, json.getJSONObject("settings").keys().asSequence().toSet())
         val tables = src.flatMap { s -> Regex("""tableName = "(\w+)\"""").findAll(s).map { it.groupValues[1] } }.toSet()

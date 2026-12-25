@@ -9,8 +9,8 @@ States: Completed, In progress, Planned, Blocked, Requires approval. Each milest
 | 0 | Backup, baseline, audit | None | Completed |
 | 1 | B1: count every tap | Low: one transaction, no migration | Completed |
 | 2 | B2: show reminders that Android delivers late | Low: only what is late changes | Completed |
-| 3 | B3: open the app when a settings file is damaged | Low: only damaged files | Planned |
-| 4 | B4: way back from an empty counter | None | Planned |
+| 3 | B3: open the app when a settings file is damaged | Low: only damaged files | Completed |
+| 4 | B4: way back from an empty counter | None | Completed |
 | 5 | U1, U2: rail on wide and low screens, whole names in the bar | Medium: the frame of all tabs | Planned |
 | 6 | Correct the mention of WorkManager in `CLAUDE.md` | None | Requires approval |
 | 7 | Morning and evening Adhkar, Duas | | Blocked: licensed source and scholar's review |
