@@ -92,6 +92,10 @@ internal fun suraName(s: SuraInfo): String = when (LocalConfiguration.current.lo
     else -> s.transliteratedName
 }
 
+/** The whole Arabic name for the end of a row. In Arabic the row already begins with it. */
+@Composable
+internal fun arabicName(s: SuraInfo): String = if (isArabicUi()) "" else s.name
+
 /** What the name means, for readers of English only: beside a name in another script the English words would be a third language. */
 @Composable
 internal fun suraMeaning(s: SuraInfo): String? = when (LocalConfiguration.current.locales[0].language) {
@@ -118,7 +122,7 @@ internal fun passageRef(index: QuranIndex, p: Passage): String {
 /** The name of a part of the page, with at most one word to touch and one small sign for changing it. */
 @Composable
 internal fun SectionTitle(text: String, action: String? = null, onEdit: (() -> Unit)? = null, onAction: () -> Unit = {}) {
-    Row(Modifier.fillMaxWidth().padding(start = Space.edge + 4.dp, end = Space.edge - 8.dp).padding(top = 12.dp).heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().padding(start = Space.edge, end = Space.edge - 12.dp).padding(top = 12.dp).heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(text, Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
         if (onEdit != null) IconAction(R.drawable.ic_edit, stringResource(R.string.library_edit) + ", " + text, onEdit, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         if (action != null) TextButton(onAction) { Text(action) }

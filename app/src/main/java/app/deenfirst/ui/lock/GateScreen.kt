@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -67,6 +66,7 @@ import app.deenfirst.domain.PlanUnit
 import app.deenfirst.domain.QuranGoal
 import app.deenfirst.ui.ChoiceRow
 import app.deenfirst.ui.amal.suggestions
+import app.deenfirst.ui.components.Choice
 import app.deenfirst.ui.components.Door
 import app.deenfirst.ui.components.GoalLine
 import app.deenfirst.ui.components.MainButton
@@ -249,7 +249,7 @@ private fun ReasonPicker(selected: OpenReason?, onSelect: (OpenReason) -> Unit) 
         Text(stringResource(R.string.gate_why), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
             OpenReason.entries.forEach { r ->
-                FilterChip(selected = selected == r, onClick = { onSelect(r) }, label = { Text(reasonText(r)) })
+                Choice(selected == r, reasonText(r)) { onSelect(r) }
             }
         }
     }

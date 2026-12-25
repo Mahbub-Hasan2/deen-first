@@ -46,10 +46,10 @@ import app.deenfirst.ui.quran.Opening
 import app.deenfirst.ui.quran.QuranFont
 import app.deenfirst.ui.quran.QuranLines
 import app.deenfirst.ui.quran.WithQuran
+import app.deenfirst.ui.quran.arabicName
+import app.deenfirst.ui.quran.ayahName
 import app.deenfirst.ui.quran.localNumber
-import app.deenfirst.ui.quran.opening
 import app.deenfirst.ui.quran.passageRef
-import app.deenfirst.ui.quran.passageTitle
 import app.deenfirst.ui.quran.rememberQuran
 import app.deenfirst.ui.screens.SubScreen
 import app.deenfirst.ui.theme.Space
@@ -84,15 +84,15 @@ fun DuaScreen(app: DeenFirstApp, onBack: () -> Unit, onOpen: (Opening) -> Unit) 
 private fun DuaRow(d: DuaPassage, data: QuranData, settings: ReaderSettings, open: Boolean, onToggle: () -> Unit, onOpen: (Opening) -> Unit) {
     val p = Passage(data.index.globalIndex(d.sura, d.first), data.index.globalIndex(d.sura, d.last))
     val state = stringResource(if (open) R.string.dua_open else R.string.dua_closed)
-    val title = passageTitle(data.index, p)
-    // Its first words, so that a known supplication is found without opening each one.
-    val begins = opening(data, p.first)
+    // By name and place. A part of the text would say something else than the whole; one touch shows all of it.
+    val title = ayahName(data.index, p)
+    val place = listOfNotNull(passageRef(data.index, p).takeIf { it !in title }, stringResource(R.string.quran_page_n, localNumber(data.index.pageOf(p.first))))
     // The arrow is mirrored in Arabic, so it has to turn the other way there.
     val down = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -90f else 90f
     LineItem(
-        title, Modifier.semantics { stateDescription = state }, text = passageRef(data.index, p).takeIf { it !in title }, onClick = onToggle,
+        title, Modifier.semantics { stateDescription = state }, text = place.joinToString(", "), onClick = onToggle,
         trailing = {
-            if (!open) Text(begins, Modifier.padding(start = 12.dp), fontFamily = QuranFont, fontSize = 20.sp, maxLines = 1)
+            if (!open) Text(arabicName(data.index.suraOf(p.first)), Modifier.padding(start = 12.dp), fontFamily = QuranFont, fontSize = 20.sp, maxLines = 1)
             Icon(painterResource(R.drawable.ic_forward), null, Modifier.padding(start = 8.dp).rotate(if (open) -down else down), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         },
     )

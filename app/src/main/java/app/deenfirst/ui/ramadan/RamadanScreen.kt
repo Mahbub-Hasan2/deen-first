@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -40,6 +39,7 @@ import app.deenfirst.domain.PrayerTimes
 import app.deenfirst.domain.RamadanState
 import app.deenfirst.ui.AdjustRow
 import app.deenfirst.ui.calendar.sourceText
+import app.deenfirst.ui.components.DeepPanel
 import app.deenfirst.ui.components.Group
 import app.deenfirst.ui.components.LineItem
 import app.deenfirst.ui.components.Note
@@ -91,7 +91,7 @@ fun RamadanToday(calendar: HijriCalendar, choices: PrayerChoices?, modifier: Mod
     val state = remember(today, calendar) { RamadanState.on(today, calendar) }?.takeIf { it.onToday() } ?: return
     val fast = remember(choices, today) { choices.fastOn(today) }
     if (state is RamadanState.Running && fast != null) {
-        Surface(modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.primaryContainer) {
+        DeepPanel(modifier) {
             Column(Modifier.clickable(role = Role.Button, onClick = onOpen).semantics(mergeDescendants = true) {}.padding(horizontal = Space.inside, vertical = 14.dp), Arrangement.spacedBy(8.dp)) {
                 FastPanel(state, now, today, choices, fast)
             }
@@ -146,7 +146,7 @@ fun RamadanScreen(app: DeenFirstApp, onBack: () -> Unit, onPrayer: () -> Unit, o
         val fast = remember(c, today) { c.fastOn(today) }
 
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Surface(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.primaryContainer) {
+            DeepPanel {
                 Column(Modifier.padding(horizontal = Space.inside, vertical = 18.dp), Arrangement.spacedBy(10.dp)) {
                     if (state is RamadanState.Running && fast != null) FastPanel(state, now, today, c, fast)
                     else words(state).let { (title, text) ->
@@ -156,7 +156,7 @@ fun RamadanScreen(app: DeenFirstApp, onBack: () -> Unit, onPrayer: () -> Unit, o
                     }
                 }
             }
-            Column(Modifier.padding(horizontal = 4.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 c.placeName?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
                 OtherClockNote(c)
                 if (c.toSettings() != null) Text(stringResource(R.string.prayer_used, stringResource(nameOf(c.method)), stringResource(nameOf(c.asr))), style = MaterialTheme.typography.bodyMedium)

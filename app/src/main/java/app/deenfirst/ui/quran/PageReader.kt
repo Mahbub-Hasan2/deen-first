@@ -40,7 +40,6 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -225,14 +224,13 @@ private fun LargePage(data: QuranData, settings: ReaderSettings, page: Int) {
     }
 }
 
-/** Quranic text in the size and line distance the user chose, always from right to left. */
+/** Quranic text in the size and line distance the user chose, always from right to left, and always all of it. */
 @Composable
-internal fun QuranLines(ayahs: List<Pair<String, Int>>, settings: ReaderSettings, align: TextAlign = TextAlign.Start, maxLines: Int = Int.MAX_VALUE) {
+internal fun QuranLines(ayahs: List<Pair<String, Int>>, settings: ReaderSettings, align: TextAlign = TextAlign.Start) {
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
         Text(
             quranText(ayahs), Modifier.fillMaxWidth(), fontFamily = QuranFont, fontSize = settings.arabicSizeSp.sp,
             lineHeight = (settings.arabicSizeSp * settings.lineSpacing.factor).sp, textAlign = align,
-            maxLines = maxLines, overflow = TextOverflow.Ellipsis,
         )
     }
 }

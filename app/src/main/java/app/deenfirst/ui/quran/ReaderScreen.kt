@@ -267,7 +267,7 @@ private fun PageAyahs(data: QuranData, settings: ReaderSettings, page: Int, onDi
         LazyColumn {
             items(data.index.pageRange(page).toList(), key = { it }) { i ->
                 ListRow(
-                    localNumber(data.index.ayaOf(i)), suraName(data.index.suraOf(i)), passageRef(data.index, Passage(i, i)), opening(data, i),
+                    localNumber(data.index.ayaOf(i)), ayahName(data.index, Passage(i, i)), stringResource(R.string.quran_page_n, localNumber(page)), arabicName(data.index.suraOf(i)),
                     trailing = { Bookmark(i in settings.bookmarks) { onToggle(i) } },
                 ) { onDismiss(); onChoose(i) }
             }

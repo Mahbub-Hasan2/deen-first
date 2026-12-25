@@ -7,11 +7,13 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -23,29 +25,35 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.PrimaryScrollableTabRow
-import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -55,6 +63,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -63,34 +72,49 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.offset
 import app.deenfirst.R
 import app.deenfirst.ui.ChoiceRow
 import app.deenfirst.ui.theme.Space
+import app.deenfirst.ui.theme.deepGround
+import app.deenfirst.ui.theme.rowName
+import app.deenfirst.ui.theme.section
 import app.deenfirst.ui.theme.tight
 
-/** Things that belong together, on one surface, with their name above it. Rows inside bring their own padding. */
+/**
+ * Things that belong together: their name, and below it rows on the page itself. There is no surface around them.
+ * Rows bring their own padding of [Space.inside]. The group gives them that much more room on both sides,
+ * so that their words begin exactly below the heading while a touch lights up the whole row.
+ */
 @Composable
-fun Group(
-    title: String? = null,
-    modifier: Modifier = Modifier,
-    color: Color = MaterialTheme.colorScheme.surfaceContainerLow,
-    content: @Composable ColumnScope.() -> Unit,
-) {
+fun Group(title: String? = null, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     Column(modifier.fillMaxWidth()) {
         if (title != null) {
             Text(
-                title, Modifier.padding(start = 4.dp, bottom = 8.dp).semantics { heading() },
-                style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                title, Modifier.heightIn(min = 40.dp).wrapContentHeight().semantics { heading() },
+                style = MaterialTheme.typography.section, color = MaterialTheme.colorScheme.onSurface,
             )
         }
-        Surface(shape = MaterialTheme.shapes.large, color = color) {
-            Column(Modifier.fillMaxWidth().padding(vertical = 8.dp), content = content)
-        }
+        Column(Modifier.outset(Space.inside).fillMaxWidth(), content = content)
     }
 }
+
+/** Wider than its place by [by] at the start and at the end. */
+private fun Modifier.outset(by: Dp) = layout { measurable, constraints ->
+    val more = by.roundToPx()
+    val placed = measurable.measure(constraints.offset(horizontal = 2 * more))
+    layout((placed.width - 2 * more).coerceAtLeast(0), placed.height) { placed.place(-more, 0) }
+}
+
+/** One of the few deep green panels, for the one thing a page is about. */
+@Composable
+fun DeepPanel(modifier: Modifier = Modifier, content: @Composable () -> Unit) = Box(
+    modifier.fillMaxWidth().clip(MaterialTheme.shapes.large).background(deepGround()), propagateMinConstraints = true,
+) { CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onPrimaryContainer, content = content) }
 
 /** A thin line between two rows of a group. */
 @Composable
@@ -101,10 +125,10 @@ fun RowLine() = HorizontalDivider(Modifier.padding(horizontal = Space.inside), c
 fun Note(text: String, modifier: Modifier = Modifier, color: Color = MaterialTheme.colorScheme.onSurfaceVariant) =
     Text(text, modifier.padding(horizontal = Space.inside, vertical = 6.dp), style = MaterialTheme.typography.bodyMedium, color = color)
 
-/** The one way an icon stands before a name: same size, same shape, same sage ground, on every screen. */
+/** The one way an icon stands before a name: same size, same shape, same tonal ground, on every screen. */
 @Composable
 fun IconMark(@DrawableRes icon: Int, modifier: Modifier = Modifier) {
-    Box(modifier.size(40.dp).background(MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.shapes.small), contentAlignment = Alignment.Center) {
+    Box(modifier.size(40.dp).background(MaterialTheme.colorScheme.surfaceContainerLow, MaterialTheme.shapes.small), contentAlignment = Alignment.Center) {
         Icon(painterResource(icon), null, Modifier.size(22.dp), tint = MaterialTheme.colorScheme.primary)
     }
 }
@@ -134,12 +158,12 @@ fun LineItem(
 ) {
     Row(
         (if (onClick != null) modifier.clickable(role = Role.Button, onClick = onClick) else modifier)
-            .fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = Space.inside, vertical = 8.dp),
+            .fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = Space.inside, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (icon != null) IconMark(icon, Modifier.padding(end = 16.dp))
+        if (icon != null) IconMark(icon, Modifier.padding(end = 14.dp))
         Column(Modifier.weight(1f), tight()) {
-            Text(title, style = MaterialTheme.typography.bodyLarge)
+            Text(title, style = MaterialTheme.typography.rowName)
             if (text != null) Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (value != null) {
@@ -202,8 +226,10 @@ fun MainButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier,
 
 /** An action beside or instead of the main one. */
 @Composable
-fun SideButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) =
-    FilledTonalButton(onClick, modifier.heightIn(min = 52.dp), enabled, contentPadding = ButtonPadding) { Text(text, textAlign = TextAlign.Center) }
+fun SideButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) = FilledTonalButton(
+    onClick, modifier.heightIn(min = 52.dp), enabled, contentPadding = ButtonPadding,
+    colors = MaterialTheme.colorScheme.let { ButtonDefaults.filledTonalButtonColors(it.surfaceContainerLow, it.primary) },
+) { Text(text, textAlign = TextAlign.Center) }
 
 @Composable
 fun IconAction(@DrawableRes icon: Int, label: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, tint: Color = LocalContentColor.current) =
@@ -269,7 +295,7 @@ fun Ring(fraction: Float, done: Boolean, modifier: Modifier = Modifier) {
             else {
                 val area = Size(size.width - line, size.height - line)
                 val start = Offset(line / 2, line / 2)
-                drawArc(c.outlineVariant, 0f, 360f, false, start, area, style = Stroke(line))
+                drawArc(c.surfaceContainerHighest, 0f, 360f, false, start, area, style = Stroke(line))
                 if (shown > 0f) drawArc(c.primary, -90f, 360f * shown, false, start, area, style = Stroke(line, cap = StrokeCap.Round))
             }
         },
@@ -323,25 +349,52 @@ fun DoneLine(title: String, text: String?, modifier: Modifier = Modifier, action
     }
 }
 
-/** A few pages beside each other. The open one differs in colour and in its line. With large letters the row can be moved sideways. */
+/**
+ * A few pages beside each other, on one round tonal ground; the open one is filled.
+ * With large letters, or names too long for the screen, the row can be moved sideways.
+ */
 @Composable
 fun Tabs(names: List<Int>, selected: Int, onSelect: (Int) -> Unit) {
-    val line: @Composable () -> Unit = { HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant) }
-    val tabs: @Composable () -> Unit = {
-        names.forEachIndexed { i, name ->
-            Tab(selected == i, { onSelect(i) }, Modifier.heightIn(min = 48.dp), unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant) {
-                Text(stringResource(name), Modifier.padding(horizontal = 4.dp), style = MaterialTheme.typography.labelLarge, maxLines = 1)
-            }
+    val c = MaterialTheme.colorScheme
+    val large = LocalDensity.current.fontScale > (if (names.size > 3) 1.15f else 1.5f)
+    val tab: @Composable (Int, Modifier) -> Unit = { i, modifier ->
+        val open = selected == i
+        val view = remember { BringIntoViewRequester() }
+        if (large) LaunchedEffect(open) { if (open) view.bringIntoView() }
+        Box(
+            modifier.bringIntoViewRequester(view).fillMaxHeight().clip(CircleShape).background(if (open) c.primary else Color.Transparent)
+                .selectable(open, role = Role.Tab, onClick = { onSelect(i) }).padding(horizontal = if (large) 18.dp else 4.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                stringResource(names[i]), style = MaterialTheme.typography.bodyMedium, fontWeight = if (open) FontWeight.Bold else FontWeight.Medium,
+                color = if (open) c.onPrimary else c.onSurfaceVariant, maxLines = 1, softWrap = false,
+            )
         }
     }
-    if (names.size > 3 && LocalDensity.current.fontScale > 1.15f) PrimaryScrollableTabRow(selected, containerColor = Color.Transparent, edgePadding = 8.dp, divider = line, tabs = tabs)
-    else PrimaryTabRow(selected, containerColor = Color.Transparent, divider = line, tabs = tabs)
+    Box(Modifier.fillMaxWidth().padding(horizontal = Space.edge, vertical = 4.dp), contentAlignment = Alignment.Center) {
+        Row(
+            Modifier.widthIn(max = Space.maxWidth).fillMaxWidth().clip(CircleShape).background(c.surfaceContainerLow).selectableGroup()
+                .then(if (large) Modifier.horizontalScroll(rememberScrollState()) else Modifier).padding(4.dp).heightIn(min = 44.dp).height(IntrinsicSize.Min),
+        ) { names.indices.forEach { tab(it, if (large) Modifier else Modifier.weight(1f)) } }
+    }
 }
 
 /** A few short choices beside each other. */
 @Composable
 fun <T> Chips(choices: List<Pair<T, String>>, selected: T, modifier: Modifier = Modifier, onSelect: (T) -> Unit) {
     FlowRow(modifier.selectableGroup().padding(horizontal = Space.inside), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        choices.forEach { (value, name) -> FilterChip(selected == value, { onSelect(value) }, { Text(name) }) }
+        choices.forEach { (value, name) -> Choice(selected == value, name) { onSelect(value) } }
     }
+}
+
+/** One short choice: an outline, filled when it is chosen. */
+@Composable
+fun Choice(selected: Boolean, name: String, onClick: () -> Unit) {
+    val c = MaterialTheme.colorScheme
+    FilterChip(
+        selected, onClick, { Text(name, Modifier.padding(horizontal = 4.dp, vertical = 8.dp), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium) },
+        shape = CircleShape, colors = FilterChipDefaults.filterChipColors(labelColor = c.onSurface, selectedContainerColor = c.primary, selectedLabelColor = c.onPrimary),
+        border = FilterChipDefaults.filterChipBorder(true, selected, borderColor = c.outline),
+    )
 }

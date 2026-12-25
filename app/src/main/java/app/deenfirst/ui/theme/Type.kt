@@ -35,6 +35,12 @@ private val anekLanguages = setOf("bn", "as", "en", "ms", "id", "fr", "es", "de"
 fun tight(): Arrangement.Vertical =
     if (LocalConfiguration.current.locales[0].language in anekLanguages) Arrangement.spacedBy((-5).dp) else Arrangement.Top
 
+/** What a row is called. */
+val Typography.rowName: TextStyle get() = titleMedium.copy(fontSize = 16.sp, lineHeight = 24.sp)
+
+/** The heading above the rows of a part of a page. */
+val Typography.section: TextStyle get() = titleLarge.copy(fontSize = 18.sp, lineHeight = 27.sp)
+
 /** Lines are higher than in Material's defaults: Bengali and Arabic have signs above and below the letters. */
 internal fun typographyFor(language: String): Typography {
     val family = if (language in anekLanguages) Anek else FontFamily.Default
@@ -43,10 +49,10 @@ internal fun typographyFor(language: String): Typography {
         lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None),
     )
     return Typography(
-        displayLarge = style(64, 76, 600), displayMedium = style(48, 60, 600), displaySmall = style(38, 50, 600),
-        headlineLarge = style(32, 44, 600), headlineMedium = style(28, 40, 600), headlineSmall = style(24, 34, 600),
+        displayLarge = style(64, 76, 600), displayMedium = style(48, 60, 600), displaySmall = style(42, 52, 600),
+        headlineLarge = style(30, 41, 600), headlineMedium = style(27, 38, 600), headlineSmall = style(25, 35, 600),
         titleLarge = style(21, 31, 600), titleMedium = style(17, 26, 500), titleSmall = style(15, 23, 600),
         bodyLarge = style(17, 27, 400), bodyMedium = style(15, 24, 400), bodySmall = style(14, 21, 400),
-        labelLarge = style(16, 23, 600), labelMedium = style(14, 20, 500), labelSmall = style(12, 18, 500),
+        labelLarge = style(16, 23, 600), labelMedium = style(14, 20, 500), labelSmall = style(14, 18, 500),
     )
 }

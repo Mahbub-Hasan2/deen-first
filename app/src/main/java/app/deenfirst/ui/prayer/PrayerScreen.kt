@@ -67,6 +67,7 @@ import app.deenfirst.domain.PrayerState
 import app.deenfirst.domain.PrayerTimes
 import app.deenfirst.domain.nextPrayer
 import app.deenfirst.ui.SwitchRow
+import app.deenfirst.ui.components.DeepPanel
 import app.deenfirst.ui.components.Group
 import app.deenfirst.ui.components.LineItem
 import app.deenfirst.ui.components.Note
@@ -167,7 +168,7 @@ fun PrayerScreen(app: DeenFirstApp, onBack: () -> Unit, onSettings: () -> Unit, 
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (times == null) Notice(null, stringResource(R.string.prayer_unavailable), icon = R.drawable.ic_info)
                 else TimesPanel(now, times, nextPrayer(now, zone, settings), zone, c.placeName, localDate(today), c.adjustments)
-                Column(Modifier.padding(horizontal = 4.dp)) { OtherClockNote(c) }
+                OtherClockNote(c)
             }
             UnusualChoice(app, c, today)
             BasedOn(c, now, onSettings)
@@ -191,7 +192,7 @@ fun PrayerScreen(app: DeenFirstApp, onBack: () -> Unit, onSettings: () -> Unit, 
 internal fun TimesPanel(now: Instant, times: Map<Prayer, Instant>, next: Pair<Prayer, Instant>?, zone: ZoneId, place: String?, date: String, adjusted: Map<Prayer, Int> = emptyMap()) {
     val c = MaterialTheme.colorScheme
     val states = remember(now, times) { PrayerState.of(now, times) }
-    Surface(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large, color = c.primaryContainer) {
+    DeepPanel {
         Column(Modifier.padding(vertical = 16.dp)) {
             Column(Modifier.padding(horizontal = Space.inside).padding(bottom = 10.dp)) {
                 if (place != null) Text(place, style = MaterialTheme.typography.titleLarge)

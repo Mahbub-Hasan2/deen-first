@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.deenfirst.ui.quran
 
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -22,7 +23,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -31,6 +31,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -42,13 +43,13 @@ import app.deenfirst.DeenFirstApp
 import app.deenfirst.R
 import app.deenfirst.content.QuranData
 import app.deenfirst.content.QuranIndex
-import app.deenfirst.content.drawn
-import app.deenfirst.content.splitBasmala
 import app.deenfirst.data.QuranLibrary
 import app.deenfirst.data.ReaderSettings
 import app.deenfirst.data.Shelf
 import app.deenfirst.domain.Opened
+import app.deenfirst.domain.Passage
 import app.deenfirst.ui.components.Bar
+import app.deenfirst.ui.components.DeepPanel
 import app.deenfirst.ui.components.EmptyState
 import app.deenfirst.ui.components.Tabs
 import app.deenfirst.ui.theme.Palette
@@ -111,12 +112,11 @@ private fun QuranHome(
 internal fun SuraList(index: QuranIndex, favorites: List<Int> = emptyList(), onFavorite: ((Int) -> Unit)? = null, onSearch: ((Boolean) -> Unit)? = null, onOpen: (Int) -> Unit) = LazyColumn {
     if (onSearch != null) item(key = "search") { Box(Modifier.padding(bottom = 8.dp)) { SearchEntry(onSearch) } }
     items(index.suras, key = { it.index }) { s ->
-        val ar = isArabicUi()
         ListRow(
             number = localNumber(s.index),
             title = suraName(s),
             subtitle = suraDetails(s),
-            arabic = if (ar) "" else s.name,
+            arabic = arabicName(s),
             trailing = if (onFavorite == null) null else ({ Bookmark(s.index in favorites) { onFavorite(s.index) } }),
             onClick = { onOpen(s.start) },
         )
@@ -130,8 +130,8 @@ internal fun JuzList(data: QuranData, onOpen: (Int) -> Unit) = LazyColumn {
         ListRow(
             number = localNumber(j),
             title = stringResource(R.string.quran_juz_n, localNumber(j)),
-            subtitle = place(data.index, start),
-            arabic = opening(data, start),
+            subtitle = place(data.index, start) + ", " + stringResource(R.string.quran_page_n, localNumber(data.index.pageOf(start))),
+            arabic = arabicName(data.index.suraOf(start)),
             onClick = { onOpen(start) },
         )
     }
@@ -144,9 +144,9 @@ internal fun BookmarkList(data: QuranData, bookmarks: Set<Int>, onOpen: (Int) ->
         items(bookmarks.sorted(), key = { it }) { i ->
             ListRow(
                 number = localNumber(data.index.suraOf(i).index),
-                title = place(data.index, i),
+                title = ayahName(data.index, Passage(i, i)),
                 subtitle = stringResource(R.string.quran_page_n, localNumber(data.index.pageOf(i))),
-                arabic = opening(data, i),
+                arabic = arabicName(data.index.suraOf(i)),
                 onClick = { onOpen(i) },
             )
         }
@@ -159,21 +159,14 @@ private fun place(index: QuranIndex, i: Int): String {
     return suraName(s) + " " + localNumber(index.ayaOf(i))
 }
 
-/** The first words of an ayah, never cut inside a word. */
-internal fun opening(data: QuranData, i: Int): String {
-    val text = splitBasmala(data.index.suraOf(i).index, data.index.ayaOf(i), data.arabic[i]).second
-    val end = text.indexOf(' ', 16).takeIf { it >= 0 } ?: return drawn(text)
-    return drawn(text.substring(0, end)) + " …"
-}
-
 /** Back to where the reading stopped, in one tap. The bar shows the place in the sura; it does not say that all before it was read. */
 @Composable
 private fun ContinuePanel(index: QuranIndex, last: Int, khatm: Int, onOpen: () -> Unit) {
     val source = remember { MutableInteractionSource() }
     val type = MaterialTheme.typography
-    Surface(
-        onOpen, Modifier.fillMaxWidth().padding(horizontal = Space.edge).padding(bottom = 4.dp).pressed(source),
-        shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.primaryContainer, interactionSource = source,
+    DeepPanel(
+        Modifier.padding(horizontal = Space.edge).padding(bottom = 4.dp).pressed(source).clip(MaterialTheme.shapes.large)
+            .clickable(source, LocalIndication.current, role = Role.Button, onClick = onOpen),
     ) {
         if (last < 0) Row(Modifier.padding(horizontal = Space.inside, vertical = 20.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), tight()) {
@@ -210,7 +203,7 @@ private fun ContinuePanel(index: QuranIndex, last: Int, khatm: Int, onOpen: () -
 @Composable
 private fun LastOpened(index: QuranIndex, i: Int, onOpen: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onOpen).heightIn(min = 48.dp).padding(horizontal = Space.edge + 4.dp),
+        Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onOpen).heightIn(min = 48.dp).padding(horizontal = Space.edge),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(stringResource(R.string.library_last_opened, place(index, i)), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
@@ -237,5 +230,5 @@ internal fun ListRow(number: String, title: String, subtitle: String, arabic: St
         }
         trailing?.invoke()
     }
-    HorizontalDivider(Modifier.padding(start = 60.dp), color = MaterialTheme.colorScheme.outlineVariant)
+    HorizontalDivider(Modifier.padding(horizontal = Space.edge), color = MaterialTheme.colorScheme.outlineVariant)
 }

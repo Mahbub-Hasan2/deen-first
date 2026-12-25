@@ -41,6 +41,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
@@ -178,7 +179,7 @@ private fun Main(app: DeenFirstApp, themeMode: ThemeMode, open: String?, onOpene
                 if (onTab && current?.route != Tab.TODAY.route) {
                     TopAppBar(
                         title = {
-                            Text(stringResource(Tab.entries.find { it.route == current?.route }?.label ?: R.string.app_name), style = MaterialTheme.typography.headlineSmall)
+                            Text(stringResource(Tab.entries.find { it.route == current?.route }?.label ?: R.string.app_name), Modifier.padding(start = 4.dp), style = MaterialTheme.typography.headlineMedium)
                         },
                         actions = {
                             IconAction(R.drawable.ic_settings, stringResource(R.string.settings), { nav.navigate(ROUTE_SETTINGS) })
@@ -191,14 +192,14 @@ private fun Main(app: DeenFirstApp, themeMode: ThemeMode, open: String?, onOpene
                     val edge = MaterialTheme.colorScheme.outlineVariant
                     NavigationBar(
                         Modifier.drawBehind { drawLine(edge, Offset.Zero, Offset(size.width, 0f), 1.dp.toPx()) },
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                        containerColor = MaterialTheme.colorScheme.background,
                     ) {
                         Tab.entries.forEach { tab ->
                             NavigationBarItem(
                                 isOpen(tab), { go(tab) }, icon = { TabIcon(tab, isOpen(tab)) }, label = { TabName(tab, isOpen(tab)) },
                                 colors = NavigationBarItemDefaults.colors(
                                     selectedIconColor = MaterialTheme.colorScheme.primary, selectedTextColor = MaterialTheme.colorScheme.primary,
-                                    indicatorColor = MaterialTheme.colorScheme.secondaryContainer,
+                                    indicatorColor = Color.Transparent,
                                 ),
                             )
                         }
@@ -327,14 +328,14 @@ private fun Main(app: DeenFirstApp, themeMode: ThemeMode, open: String?, onOpene
 @Composable
 private fun TabRail(isOpen: (Tab) -> Boolean, go: (Tab) -> Unit) {
     val c = MaterialTheme.colorScheme
-    NavigationRail(containerColor = c.surfaceContainerLow) {
+    NavigationRail(containerColor = c.background) {
         Column(
             Modifier.fillMaxHeight().verticalScroll(rememberScrollState()), Arrangement.spacedBy(4.dp, Alignment.CenterVertically), Alignment.CenterHorizontally,
         ) {
             Tab.entries.forEach { tab ->
                 NavigationRailItem(
                     isOpen(tab), { go(tab) }, icon = { TabIcon(tab, isOpen(tab)) }, label = { TabName(tab, isOpen(tab)) },
-                    colors = NavigationRailItemDefaults.colors(selectedIconColor = c.primary, selectedTextColor = c.primary, indicatorColor = c.secondaryContainer),
+                    colors = NavigationRailItemDefaults.colors(selectedIconColor = c.primary, selectedTextColor = c.primary, indicatorColor = Color.Transparent),
                 )
             }
         }
