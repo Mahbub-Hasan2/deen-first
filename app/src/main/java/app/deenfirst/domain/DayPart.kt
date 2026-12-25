@@ -20,13 +20,16 @@ enum class DayPart {
             }
         }
 
-        /** How far the day has come on its way from the first of [times] (0) to the last (1), with equal steps between them. */
-        fun wayOf(now: Instant, times: List<Instant>): Float {
-            val passed = times.indexOfLast { it <= now }
-            if (passed < 0) return 0f
-            if (passed == times.lastIndex) return 1f
-            val step = (now.epochSecond - times[passed].epochSecond).toFloat() / (times[passed + 1].epochSecond - times[passed].epochSecond)
-            return (passed + step) / times.lastIndex
+        /**
+         * Where the sun stands on its way: 0 at sunrise, 1 at Maghrib, and between them as far as the clock has come.
+         * From Fajr to sunrise it goes from -1 to 0, from Maghrib to Isha from 1 to 2. Null when a time is missing.
+         */
+        fun sunAt(now: Instant, times: Map<Prayer, Instant>): Float? {
+            val marks = listOf(Prayer.FAJR, Prayer.SUNRISE, Prayer.MAGHRIB, Prayer.ISHA).map { times[it]?.epochSecond ?: return null }
+            if (marks.zipWithNext().any { (a, b) -> a >= b }) return null
+            val at = now.epochSecond.coerceIn(marks.first(), marks.last())
+            val passed = marks.indexOfLast { it <= at }.coerceAtMost(2)
+            return passed - 1 + (at - marks[passed]).toFloat() / (marks[passed + 1] - marks[passed])
         }
 
         /** Without a place there are no prayer times, so only the clock decides. */

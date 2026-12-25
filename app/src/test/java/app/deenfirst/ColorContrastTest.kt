@@ -15,7 +15,7 @@ import app.deenfirst.ui.theme.Palette
 import app.deenfirst.ui.theme.PaperColors
 import app.deenfirst.ui.theme.SepiaColors
 import app.deenfirst.ui.theme.skyOf
-import app.deenfirst.ui.today.PASSED_ALPHA
+import app.deenfirst.ui.theme.PASSED_ALPHA
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -69,9 +69,13 @@ class ColorContrastTest {
     }
 
     @Test
+    fun theButtonOnTheDeepPanelIsReadable() = assertTrue(ratio(Palette.Deep, Palette.Mint) >= 4.5f)
+
+    @Test
     fun controlsAreVisible() = check(3f) { c ->
         mapOf(
             "control edge" to (c.outline to c.surfaceContainerLow),
+            "ring of the next prayer" to (c.primary to c.secondaryContainer),
             "icon on its ground" to (c.primary to c.secondaryContainer),
             "bar" to (c.primary to c.surfaceContainerHighest),
             "door frame" to (Palette.Mint to c.primaryContainer),

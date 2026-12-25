@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -27,7 +28,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.CornerSize
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilledTonalIconButton
@@ -49,6 +52,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -77,13 +81,13 @@ import app.deenfirst.domain.LockGoal
 import app.deenfirst.domain.PlanUnit
 import app.deenfirst.domain.QuranGoal
 import app.deenfirst.domain.RamadanState
-import app.deenfirst.domain.Salah
 import app.deenfirst.lock.LockController
 import app.deenfirst.ui.PendingCard
 import app.deenfirst.ui.amal.labelText
 import app.deenfirst.ui.components.Bar
 import app.deenfirst.ui.components.DoneLine
 import app.deenfirst.ui.components.GoalLine
+import app.deenfirst.ui.components.Group
 import app.deenfirst.ui.components.IconAction
 import app.deenfirst.ui.components.MainButton
 import app.deenfirst.ui.components.Notice
@@ -95,10 +99,13 @@ import app.deenfirst.ui.prayer.rememberNow
 import app.deenfirst.ui.quran.LoadState
 import app.deenfirst.ui.quran.localNumber
 import app.deenfirst.ui.quran.rememberQuran
+import app.deenfirst.ui.ramadan.RamadanRow
 import app.deenfirst.ui.ramadan.RamadanToday
+import app.deenfirst.ui.ramadan.onToday
 import app.deenfirst.ui.rememberOnResume
 import app.deenfirst.ui.rememberRuleChange
-import app.deenfirst.ui.salah.SalahToday
+import app.deenfirst.ui.salah.DayMarks
+import app.deenfirst.ui.salah.DayPrayers
 import app.deenfirst.ui.salah.rememberMarking
 import app.deenfirst.ui.salah.rememberSalahDay
 import app.deenfirst.ui.theme.DarkTop
@@ -168,7 +175,6 @@ fun TodayScreen(app: DeenFirstApp, links: TodayLinks) {
     val salahOn by app.settings.salahOnToday.collectAsStateWithLifecycle(null)
     val salahDay = rememberSalahDay(prayer)
     val salah by remember(salahDay) { app.salah.since(salahDay) }.collectAsStateWithLifecycle(null)
-    val salahFolded = rememberFolded(salahDay, salah?.let { it[salahDay].orEmpty().size == Salah.PRAYERS.size })
     val markSalah = rememberMarking(app, salahDay, salah?.get(salahDay).orEmpty())
     var editGoal by remember { mutableStateOf(false) }
     val quran = (rememberQuran(app.quran) as? LoadState.Ready)?.data?.index
@@ -233,18 +239,28 @@ fun TodayScreen(app: DeenFirstApp, links: TodayLinks) {
     val today = rememberNow().atZone(prayer?.zone ?: ZoneId.systemDefault()).toLocalDate()
     // While the fast lasts, its two times belong near the top.
     val fasting = remember(hijri, today) { hijri?.let { RamadanState.on(today, it) } } is RamadanState.Running
+    val ramadanNear = remember(hijri, today) { hijri?.let { RamadanState.on(today, it) }?.onToday() == true }
     val part12 = Modifier.widthIn(max = Space.maxWidth).padding(horizontal = Space.edge).padding(top = 12.dp)
     val part24 = Modifier.widthIn(max = Space.maxWidth).padding(horizontal = Space.edge).padding(top = Space.between)
 
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Box {
             LazyColumn(Modifier.fillMaxSize(), list, horizontalAlignment = Alignment.CenterHorizontally) {
-                item(key = "sky") { Sky(part, date, hijri?.of(date)?.let { hijriText(it) }, prayer, links.prayer, links.qibla, links.calendar, links.settings) }
-                if (salahOn == true && prayer != null) item(key = "salah") {
-                    SalahToday(
-                        salahDay, rememberNow().atZone(prayer?.zone ?: ZoneId.systemDefault()).toLocalDate(), salah?.get(salahDay).orEmpty(),
-                        Modifier.widthIn(max = Space.maxWidth).padding(horizontal = Space.edge).padding(top = 12.dp), salahFolded, links.salah,
-                    ) { if (salah != null) markSalah(it) }
+                // The prayers lie half on the sky, so that the hour and the day belong together.
+                item(key = "sky") {
+                    val (top, horizon) = skyOf(part)
+                    Box(Modifier.fillMaxWidth()) {
+                        Box(
+                            Modifier.matchParentSize().padding(bottom = if (prayer == null || (salahOn != true && prayer?.toSettings() == null)) 0.dp else 72.dp)
+                                .background(Brush.verticalGradient(listOf(top, horizon)), RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp)),
+                        )
+                        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                            Sky(date, salahDay, hijri?.of(date)?.let { hijriText(it) }, prayer, links.prayer, links.qibla, links.calendar, links.settings)
+                            val record = if (salahOn == true) DayMarks(salah?.get(salahDay).orEmpty(), links.salah) { if (salah != null) markSalah(it) } else null
+                            if (prayer != null && (record != null || prayer?.toSettings() != null)) DayPrayers(salahDay, prayer, record, part12, links.prayer)
+                            else Spacer(Modifier.height(16.dp))
+                        }
+                    }
                 }
                 prayer?.let { c ->
                     item(key = "unusual") {
@@ -279,11 +295,17 @@ fun TodayScreen(app: DeenFirstApp, links: TodayLinks) {
                     }
                     segment(finished, move)
                 }
-                // Put aside, the invitation is still found behind "Show all".
-                if (ready && focus != null && !(focus == FocusState.OFF && focusClosed)) item(key = "focus") {
-                    lock?.let { FocusPanel(focus, it, status, part24, links.lock) { scope.launch { app.settings.closeFocusHint() } } }
+                // Two quiet rows for what is not of today's list. Put aside, the invitation is still found behind "Show all".
+                val lockRow = focus != null && !(focus == FocusState.OFF && focusClosed)
+                if (ready && (lockRow || (ramadanNear && !fasting))) item(key = "near") {
+                    Group(modifier = part24) {
+                        if (lockRow) lock?.let { FocusRow(focus, it, status, links.lock) { scope.launch { app.settings.closeFocusHint() } } }
+                        if (ramadanNear && !fasting) {
+                            if (lockRow) RowLine()
+                            hijri?.let { RamadanRow(it, prayer, links.ramadan) }
+                        }
+                    }
                 }
-                if (!fasting) item(key = "ramadan") { hijri?.let { RamadanToday(it, prayer, part12, links.ramadan) } }
                 item(key = "more") {
                     MoreToFind(links, Modifier.widthIn(max = Space.maxWidth).padding(horizontal = Space.edge).padding(vertical = Space.between))
                 }
@@ -296,23 +318,6 @@ fun TodayScreen(app: DeenFirstApp, links: TodayLinks) {
     if (editGoal) {
         QuranGoalEditor(app) { editGoal = false }
     }
-}
-
-/**
- * Whether something that is complete takes less room. What was complete before is small at once; what is completed here
- * stays for a moment, so that a wrong touch can be taken back.
- */
-@Composable
-private fun rememberFolded(day: LocalDate, complete: Boolean?): Boolean {
-    var folded by rememberSaveable(day) { mutableStateOf(false) }
-    var seen by rememberSaveable(day) { mutableStateOf(false) }
-    LaunchedEffect(day, complete) {
-        if (complete == null) return@LaunchedEffect
-        if (complete && seen && !folded) delay(5_000)
-        folded = complete
-        seen = true
-    }
-    return folded && complete == true
 }
 
 /** After some days away: a warm start, without counting what was missed (C11). */
@@ -413,7 +418,7 @@ private fun DayProgress(allDone: Boolean, done: Int, all: Int, news: String?) {
                 news?.let { stringResource(R.string.today_goal_done, it) } ?: stringResource(R.string.today_done_of, localNumber(done), localNumber(all)),
                 Modifier.semantics { liveRegion = LiveRegionMode.Polite }, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary,
             )
-            if (done > 0) Bar(done.toFloat() / all, Modifier.padding(top = 12.dp), 6.dp)
+            GoalSteps(done, all, Modifier.padding(top = 12.dp))
         }
     }
 }
@@ -468,5 +473,15 @@ private fun CountLine(
             val addOne = stringResource(R.string.amal_add_one)
             Text("+" + localNumber(1), Modifier.semantics { contentDescription = addOne }, style = MaterialTheme.typography.titleMedium)
         } else passages()
+    }
+}
+
+/** One step for each goal of the day, as long as they can be told apart. The words above say the same. */
+@Composable
+private fun GoalSteps(done: Int, all: Int, modifier: Modifier) {
+    if (all > 10) return Bar(done.toFloat() / all, modifier, 6.dp)
+    val c = MaterialTheme.colorScheme
+    Row(modifier.fillMaxWidth(), Arrangement.spacedBy(4.dp)) {
+        repeat(all) { Box(Modifier.weight(1f).height(6.dp).background(if (it < done) c.primary else c.surfaceContainerHighest, CircleShape)) }
     }
 }

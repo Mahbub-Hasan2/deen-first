@@ -80,7 +80,7 @@ import app.deenfirst.ui.screens.SubScreen
 import app.deenfirst.ui.theme.Palette
 import app.deenfirst.ui.theme.Space
 import app.deenfirst.ui.theme.tight
-import app.deenfirst.ui.today.PASSED_ALPHA
+import app.deenfirst.ui.theme.PASSED_ALPHA
 import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId

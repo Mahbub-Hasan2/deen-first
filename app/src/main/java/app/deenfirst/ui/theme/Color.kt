@@ -25,6 +25,9 @@ internal object Palette {
     val Gold = Color(0xFFFFB843)
 }
 
+/** What has passed on the sky or on a deep panel. Still readable there; checked in ColorContrastTest. */
+internal const val PASSED_ALPHA = 0.85f
+
 /** The sky above Today: from the top of the screen to the horizon. White letters are readable on both. */
 internal fun skyOf(part: DayPart): Pair<Color, Color> = when (part) {
     DayPart.NIGHT -> Color(0xFF06221B) to Color(0xFF0F4A39)

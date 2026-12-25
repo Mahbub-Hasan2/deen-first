@@ -12,7 +12,7 @@ Simple drawings of each were made and looked at before any code.
 | --- | --- | --- | --- |
 | Today | A: parts with their own form. B: one path through the day. C: full width without surfaces | **A** | B mixes the day of the prayers with the day of the goals, which differ after midnight. C loses the hold for the eye with large letters |
 | Prayer times | Timeline, table | **Timeline** | It answers "where in the day am I" before a time is read |
-| Quran | Deep panel with the Arabic name, paper card | **Deep panel** on the tab, a quiet white one on Today | The sura's name is the picture; no ornament is needed |
+| Quran | Deep panel with the Arabic name, paper card | **Deep panel** on the tab and on Today, small and white when today's share is read | The sura's name is the picture; no ornament is needed |
 | Amal | Rows with rings, large tiles | **Rows** | Names can be long, and lists grow |
 | App lock | Door with numbered steps, list of switches | **Door with steps** | It is a real sequence: goals, apps, permissions |
 

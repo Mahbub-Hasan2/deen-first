@@ -562,7 +562,7 @@
     <string name="salah_title">নামাজের হিসাব</string>
     <string name="salah_today">আজকের নামাজ</string>
     <string name="salah_entry">পাঁচ ওয়াক্ত নামাজের আপনার নিজের হিসাব</string>
-    <string name="salah_count">৫ ওয়াক্তের মধ্যে %1$s ওয়াক্ত লেখা হয়েছে</string>
+    <string name="salah_count">৫টির মধ্যে %1$sটি লেখা হয়েছে</string>
     <string name="salah_left">আরও %1$s ওয়াক্ত লেখা যাবে, যখন আপনার সুবিধা</string>
     <string name="salah_all">পাঁচ ওয়াক্তই লেখা হয়েছে</string>
     <string name="salah_done">পড়েছি</string>

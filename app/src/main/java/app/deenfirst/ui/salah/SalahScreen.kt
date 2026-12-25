@@ -151,7 +151,7 @@ private fun DayCard(
             RowLine()
             val time = timeOf(p)?.let { localTime(it) }
             Row(
-                Modifier.fillMaxWidth().markable(p, marks[p], onMark).heightIn(min = 60.dp).padding(horizontal = Space.inside, vertical = 6.dp),
+                Modifier.fillMaxWidth().markable(p, marks[p], onMark = onMark).heightIn(min = 60.dp).padding(horizontal = Space.inside, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 MarkCircle(marks[p]?.state)

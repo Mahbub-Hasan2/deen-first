@@ -5,6 +5,7 @@ import app.deenfirst.domain.DayPart
 import app.deenfirst.domain.Prayer
 import java.time.Instant
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 class DayPartTest {
@@ -29,14 +30,16 @@ class DayPartTest {
     }
 
     @Test
-    fun theDayWalksFromFajrToIshaInEqualSteps() {
-        val at = listOf(100L, 200, 400, 500, 600).map(java.time.Instant::ofEpochSecond)
-        fun way(second: Long) = DayPart.wayOf(java.time.Instant.ofEpochSecond(second), at)
-        assertEquals(0f, way(50), 0f)
-        assertEquals(0f, way(100), 0f)
-        assertEquals(0.375f, way(300), 1e-4f)
-        assertEquals(0.5f, way(400), 1e-4f)
-        assertEquals(1f, way(600), 0f)
-        assertEquals(1f, way(900), 0f)
+    fun theSunIsUpFromSunriseToMaghrib() {
+        // Fajr 100, sunrise 200, Dhuhr 300, Asr 400, Maghrib 500, Isha 600
+        fun sun(second: Long) = DayPart.sunAt(Instant.ofEpochSecond(second), times)!!
+        assertEquals(listOf(-1f, -1f, -0.5f, 0f, 0.5f, 1f, 1.5f, 2f, 2f), listOf(50L, 100, 150, 200, 350, 500, 550, 600, 900).map(::sun))
+        assertEquals(1f / 3, sun(300), 1e-4f)
+    }
+
+    @Test
+    fun withoutTheFourTimesThereIsNoWayOfTheSun() {
+        assertNull(DayPart.sunAt(Instant.EPOCH, times - Prayer.SUNRISE))
+        assertNull("times in a wrong order", DayPart.sunAt(Instant.EPOCH, times + (Prayer.ISHA to Instant.ofEpochSecond(500))))
     }
 }

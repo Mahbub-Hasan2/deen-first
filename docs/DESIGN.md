@@ -15,7 +15,8 @@ The mark of the app is a door with a pointed arch (`ui/components/Door.kt`). Lig
 
 The first screen is a companion for the day, not a dashboard. It answers in this order: when is the next prayer, what comes before my apps, and what is left of today's goals. What else the app can do stands at the end. The parts are listed in [HOME_DASHBOARD_REDESIGN.md](HOME_DASHBOARD_REDESIGN.md).
 
-- **The prayer panel** (`ui/today/Sky.kt`) has the colour of the hour, from the calculated prayer times. The next prayer is the largest thing on the page, with its time and the time left. Under it the five prayers lie on the way of the sun, with equal steps between them; the light stands where the day is now. A filled dot means that the time has come, a ring that it is still to come; the next prayer stands on Glow, the present time has a line around it, and passed times are quieter. Sunrise is named above its place. After Isha the whole way is a quiet line. This is about the clock, never about whether someone has prayed. TalkBack says the same in words. On a low screen or with very large letters this way is left out, because the goals need the room and the prayer page has all times.
+- **The prayer panel** (`ui/today/Sky.kt`) has the colour of the hour, from the calculated prayer times. The next prayer is the largest thing on the page, with its time and the time left. It stands under the way of the sun, which rises at sunrise and sets at Maghrib; the light goes as fast as the clock. Fajr and Isha lie on the horizon outside it. A filled dot means that the time has come, a ring that it is still to come. After Isha the whole way is a quiet line. On a low screen or with very large letters this way is left out, because the goals need the room.
+- **The five prayers** (`DayPrayers` in `ui/salah/SalahParts.kt`) lie half on the sky, with the time and the user's own mark for each. The next one has a ground of its own, the present one is written stronger. This is about the clock, never about whether someone has prayed. TalkBack says the same in words.
 - **The day:** the words "1 of 4 done" and a line of the same length.
 - **Open goals first.** Reading has a place of its own with the only filled button and the place where the reader stopped. The goals that come before the apps follow under their own heading, then the others: plain rows with a ring; a counter has one button.
 - **What is done moves down** to its own part. It is smaller, has a tick, and has no button that looks like something is left. Reading more or counting on stays possible. Paused goals and rest days stand below the open ones.
@@ -85,7 +86,7 @@ The next prayer with its time, a bar and how many of today's goals are done, on 
 
 ## Sunrise
 
-Sunrise is not a prayer. It never stands in the row of five, is never "next" and cannot be marked. On Today it is a short stroke across the way of the sun with one small line below; on the prayer page it is a thinner row that says that the time of Fajr ends.
+Sunrise is not a prayer. It never stands in the row of five, is never "next" and cannot be marked. On Today it is where the way of the sun begins, with its time in one small line below; on the prayer page it is a thinner row that says that the time of Fajr ends.
 
 ## The Salah tracker (`ui/salah`, `domain/Salah.kt`)
 

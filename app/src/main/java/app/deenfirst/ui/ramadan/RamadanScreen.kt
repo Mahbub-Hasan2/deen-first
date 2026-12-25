@@ -80,26 +80,31 @@ private fun firstSuhoor(s: RamadanState, c: PrayerChoices): String? {
 }
 
 /** Whether Today speaks of Ramadan: in the two months before it, during it, and for a few days after. */
-private fun RamadanState.onToday() = this !is RamadanState.Coming || days <= 60
+internal fun RamadanState.onToday() = this !is RamadanState.Coming || days <= 60
 
-/** Ramadan on Today: one quiet row before and after it, the two times of the fast during it and on the night before. */
+/** Ramadan on Today while it lasts: what comes next, and the times of the fast. */
 @Composable
 fun RamadanToday(calendar: HijriCalendar, choices: PrayerChoices?, modifier: Modifier, onOpen: () -> Unit) {
     if (choices == null) return
     val now = rememberNow()
     val today = now.atZone(choices.zone).toLocalDate()
-    val state = remember(today, calendar) { RamadanState.on(today, calendar) }?.takeIf { it.onToday() } ?: return
-    val fast = remember(choices, today) { choices.fastOn(today) }
-    if (state is RamadanState.Running && fast != null) {
-        Surface(modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.primaryContainer) {
-            Column(Modifier.clickable(role = Role.Button, onClick = onOpen).semantics(mergeDescendants = true) {}.padding(horizontal = Space.inside, vertical = 14.dp), Arrangement.spacedBy(8.dp)) {
-                FastPanel(state, now, today, choices, fast)
-            }
+    val state = remember(today, calendar) { RamadanState.on(today, calendar) } as? RamadanState.Running ?: return
+    val fast = remember(choices, today) { choices.fastOn(today) } ?: return Group(modifier = modifier) { RamadanRow(calendar, choices, onOpen) }
+    Surface(modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.primaryContainer) {
+        Column(Modifier.clickable(role = Role.Button, onClick = onOpen).semantics(mergeDescendants = true) {}.padding(horizontal = Space.inside, vertical = 14.dp), Arrangement.spacedBy(8.dp)) {
+            FastPanel(state, now, today, choices, fast)
         }
-    } else {
-        val (title, text) = words(state)
-        Group(modifier = modifier) { LineItem(title, text = listOfNotNull(firstSuhoor(state, choices), text).joinToString("\n"), icon = R.drawable.ic_calendar, onClick = onOpen) }
     }
+}
+
+/** The same before and after it, and without a place: one quiet row. */
+@Composable
+fun RamadanRow(calendar: HijriCalendar, choices: PrayerChoices?, onOpen: () -> Unit) {
+    if (choices == null) return
+    val today = rememberNow().atZone(choices.zone).toLocalDate()
+    val state = remember(today, calendar) { RamadanState.on(today, calendar) }?.takeIf { it.onToday() } ?: return
+    val (title, text) = words(state)
+    LineItem(title, text = listOfNotNull(firstSuhoor(state, choices), text).joinToString("\n"), icon = R.drawable.ic_calendar, onClick = onOpen)
 }
 
 /** The day of Ramadan, what comes next with the time left, and both times of the day. */

@@ -5,37 +5,44 @@ import android.content.Context
 import android.content.res.Configuration
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.VerticalDivider
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.deenfirst.R
@@ -55,6 +62,7 @@ import app.deenfirst.ui.quran.isArabicUi
 import app.deenfirst.ui.quran.localNumber
 import app.deenfirst.ui.quran.suraName
 import app.deenfirst.ui.screens.SubScreen
+import app.deenfirst.ui.theme.Palette
 import app.deenfirst.ui.theme.Space
 import app.deenfirst.ui.theme.tight
 import java.util.Locale
@@ -71,35 +79,35 @@ internal fun QuranCompanion(
     val c = MaterialTheme.colorScheme
     val done = progress?.complete == true && !paused
     if (done) return QuranRead(index, last, goal, progress, isLock, confirmed, modifier, onRead, onEdit, onConfirm)
-    Surface(modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large, color = c.surfaceContainerLow) {
+    Surface(modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large, color = c.primaryContainer) {
         Column(Modifier.padding(bottom = 18.dp)) {
             Row(Modifier.padding(start = Space.inside, end = 8.dp, top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) { NameWithLock(stringResource(R.string.today_quran_title), isLock) }
-                IconAction(R.drawable.ic_edit, stringResource(R.string.today_edit_goal), onEdit, tint = c.onSurfaceVariant)
+                IconAction(R.drawable.ic_edit, stringResource(R.string.today_edit_goal), onEdit, tint = c.onPrimaryContainer)
             }
             val sura = if (last >= 0) index?.suraOf(last) else null
             if (sura != null && index != null) {
                 Row(Modifier.fillMaxWidth().clickable(role = Role.Button, onClickLabel = stringResource(R.string.quran_continue), onClick = onRead).padding(horizontal = Space.inside), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f), tight()) {
-                        Text(suraName(sura), style = MaterialTheme.typography.headlineSmall)
+                        Text(suraName(sura), style = MaterialTheme.typography.headlineMedium)
                         Text(
                             stringResource(R.string.quran_ayah_n, localNumber(index.ayaOf(last))) + ", " + stringResource(R.string.quran_page_n, localNumber(index.pageOf(last))),
-                            style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant,
+                            style = MaterialTheme.typography.bodyMedium,
                         )
                     }
                     // The name as the Mushaf writes it; in Arabic it already stands beside it.
-                    if (!isArabicUi()) Text(sura.name, Modifier.padding(start = 12.dp), fontFamily = QuranFont, fontSize = 32.sp, color = c.primary, maxLines = 1)
+                    if (!isArabicUi()) Text(sura.name, Modifier.padding(start = 12.dp), fontFamily = QuranFont, fontSize = 36.sp, color = Palette.Mint, maxLines = 1)
                 }
             } else if (last < 0) {
-                Text(stringResource(R.string.today_quran_first), Modifier.padding(horizontal = Space.inside), style = MaterialTheme.typography.bodyLarge, color = c.onSurfaceVariant)
+                Text(stringResource(R.string.today_quran_first), Modifier.padding(horizontal = Space.inside), style = MaterialTheme.typography.bodyLarge)
             }
             Column(Modifier.padding(horizontal = Space.inside).padding(top = 12.dp), Arrangement.spacedBy(6.dp)) {
-                if (paused) Text(stringResource(R.string.paused), style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
+                if (paused) Text(stringResource(R.string.paused), style = MaterialTheme.typography.bodyMedium)
                 else if (progress != null) {
-                    if (progress.done > 0) Bar(progress.fraction, height = 6.dp)
-                    Text(progressText(progress, unitText(goal.unit)), style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
+                    if (progress.done > 0) Bar(progress.fraction, height = 6.dp, track = LocalContentColor.current.copy(alpha = 0.2f), color = Palette.Mint)
+                    Text(progressText(progress, unitText(goal.unit)), style = MaterialTheme.typography.bodyMedium)
                 }
-                Button(onRead, Modifier.fillMaxWidth().padding(top = 4.dp).heightIn(min = 52.dp)) {
+                Button(onRead, Modifier.fillMaxWidth().padding(top = 6.dp).heightIn(min = 52.dp), colors = ButtonDefaults.buttonColors(Palette.Mint, Palette.Deep)) {
                     Text(stringResource(if (last >= 0) R.string.quran_continue else R.string.quran_start))
                 }
             }
@@ -203,30 +211,29 @@ internal fun MoreToFind(links: TodayLinks, modifier: Modifier) {
         More(R.drawable.ic_calendar, R.string.calendar_title, R.string.more_calendar, links.calendar),
         More(R.drawable.ic_today, R.string.fasting_title, R.string.more_fasting, links.fasting),
     )
-    val columns = if (LocalDensity.current.fontScale > 1.3f || LocalConfiguration.current.screenWidthDp < 340) 1 else 2
-    Group(stringResource(R.string.more_title), modifier) {
-        few.chunked(columns).forEachIndexed { i, row ->
-            if (i > 0) RowLine()
-            Row(Modifier.height(IntrinsicSize.Min)) {
-                row.forEachIndexed { n, m ->
-                    if (n > 0) VerticalDivider(Modifier.padding(vertical = 14.dp), color = c.outlineVariant)
-                    Row(
-                        Modifier.weight(1f).fillMaxHeight().clickable(role = Role.Button, onClick = m.open).heightIn(min = 60.dp).padding(start = if (n > 0) 16.dp else Space.inside, end = 6.dp, top = 10.dp, bottom = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Icon(painterResource(m.icon), null, Modifier.padding(end = 10.dp).size(24.dp), tint = c.primary)
-                        Text(stringResource(m.title), style = MaterialTheme.typography.bodyMedium)
+    val title = stringResource(R.string.more_title)
+    if (LocalDensity.current.fontScale > 1.3f) return Group(title, modifier) {
+        few.forEach { LineItem(stringResource(it.title), icon = it.icon, onClick = it.open) }
+        RowLine()
+        LineItem(stringResource(R.string.more_all), onClick = links.more)
+    }
+    Column(modifier.fillMaxWidth()) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(title, Modifier.weight(1f).padding(start = 4.dp).semantics { heading() }, style = MaterialTheme.typography.titleSmall, color = c.onSurfaceVariant)
+            TextButton(links.more) { Text(stringResource(R.string.more_all)) }
+        }
+        Row(Modifier.fillMaxWidth()) {
+            few.forEach { m ->
+                Column(
+                    Modifier.weight(1f).clip(MaterialTheme.shapes.medium).clickable(role = Role.Button, onClick = m.open).padding(horizontal = 4.dp, vertical = 8.dp),
+                    Arrangement.spacedBy(8.dp), Alignment.CenterHorizontally,
+                ) {
+                    Box(Modifier.size(56.dp).background(c.surfaceContainerLow, CircleShape), contentAlignment = Alignment.Center) {
+                        Icon(painterResource(m.icon), null, Modifier.size(26.dp), tint = c.primary)
                     }
+                    Text(stringResource(m.title), textAlign = TextAlign.Center, style = MaterialTheme.typography.labelMedium)
                 }
             }
-        }
-        RowLine()
-        Row(
-            Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = links.more).heightIn(min = 48.dp).padding(horizontal = Space.inside),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(stringResource(R.string.more_all), Modifier.weight(1f), style = MaterialTheme.typography.labelLarge, color = c.primary)
-            Icon(painterResource(R.drawable.ic_forward), null, Modifier.size(20.dp), tint = c.primary)
         }
     }
 }
