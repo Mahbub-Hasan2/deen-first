@@ -65,6 +65,7 @@ class MainActivity : AppCompatActivity() {
         const val OPEN_TODAY = "today"
         const val OPEN_READER = "reader"
         const val OPEN_PRAYER = "prayer"
+        const val OPEN_RAMADAN = "ramadan"
         const val OPEN_LOCK = "lock"
         const val OPEN_PROGRESS = "progress"
         private const val EXTRA_OPEN = "open"

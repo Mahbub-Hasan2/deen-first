@@ -84,6 +84,17 @@ enum class AsrRule {
     }
 }
 
+/** How the night is shared out where twilight lasts very long. No rule is said to be the right one; the first is the app's usual one. */
+enum class HighLatitude(internal val rule: HighLatitudeRule) {
+    ANGLE(HighLatitudeRule.TWILIGHT_ANGLE), MIDDLE(HighLatitudeRule.MIDDLE_OF_THE_NIGHT), SEVENTH(HighLatitudeRule.SEVENTH_OF_THE_NIGHT);
+
+    companion object {
+        /** From here on the rule can change the times of a summer night. The Moonsighting Committee has its own rule. */
+        fun matters(latitude: Double?, method: CalculationMethod): Boolean =
+            latitude != null && Math.abs(latitude) >= 45 && method != CalculationMethod.MOONSIGHTING
+    }
+}
+
 data class PrayerSettings(
     val latitude: Double,
     val longitude: Double,
@@ -93,7 +104,11 @@ data class PrayerSettings(
     val adjustments: Map<Prayer, Int> = emptyMap(),
     /** The clock of the place; it decides which day a date means near the date line. */
     val zone: ZoneId? = null,
-)
+    val highLatitude: HighLatitude = HighLatitude.ANGLE,
+) {
+    /** The same without the user's own minutes, so that both can be shown. */
+    val calculated: PrayerSettings get() = copy(adjustments = emptyMap())
+}
 
 object PrayerTimes {
     /** Times of one day, or null where the sun does not rise or set that day (near the poles). */
@@ -106,12 +121,11 @@ object PrayerTimes {
 
     private fun calculate(date: LocalDate, s: PrayerSettings): Map<Prayer, Instant>? {
         // The Umm al-Qura calendar has Isha two hours after Maghrib in Ramadan instead of an hour and a half.
-        val ramadan = if (s.method == CalculationMethod.MAKKAH && Hijri.of(date)?.month == 9) 30 else 0
+        val ramadan = if (s.method == CalculationMethod.MAKKAH && Hijri.ummAlQura(date)?.month == Hijri.RAMADAN) 30 else 0
         fun minutes(p: Prayer) = (s.adjustments[p] ?: 0) + (if (p == Prayer.ISHA) ramadan else 0)
         val parameters = s.method.parameters.copy(
             madhab = if (s.asr == AsrRule.HANAFI) Madhab.HANAFI else Madhab.SHAFI,
-            // Where twilight lasts very long, the angle-based share of the night is used.
-            highLatitudeRule = HighLatitudeRule.TWILIGHT_ANGLE,
+            highLatitudeRule = s.highLatitude.rule,
             prayerAdjustments = PrayerAdjustments(
                 fajr = minutes(Prayer.FAJR), sunrise = minutes(Prayer.SUNRISE), dhuhr = minutes(Prayer.DHUHR),
                 asr = minutes(Prayer.ASR), maghrib = minutes(Prayer.MAGHRIB), isha = minutes(Prayer.ISHA),

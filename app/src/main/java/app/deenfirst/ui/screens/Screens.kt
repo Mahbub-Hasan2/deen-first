@@ -44,7 +44,7 @@ import app.deenfirst.R
 import app.deenfirst.data.SettingsRepository
 import app.deenfirst.data.ThemeMode
 import app.deenfirst.domain.GoalUnit
-import app.deenfirst.domain.Hijri
+import app.deenfirst.domain.HijriCalendar
 import app.deenfirst.i18n.SupportedLanguages
 import app.deenfirst.ui.AdjustRow
 import app.deenfirst.ui.components.BackButton
@@ -169,12 +169,11 @@ fun SettingsScreen(
                 stringResource(R.string.settings_vibrate), Modifier.toggleable(vibrate, role = Role.Switch) { scope.launch { settings.setCountVibrate(it) } },
                 text = stringResource(R.string.settings_vibrate_text), icon = R.drawable.ic_vibrate,
             ) { Switch(checked = vibrate, onCheckedChange = null, Modifier.padding(start = 12.dp)) }
-            val offset by settings.hijriOffset.collectAsStateWithLifecycle(0)
+            val hijri by settings.hijri.collectAsStateWithLifecycle(HijriCalendar())
             LineItem(
-                Hijri.of(LocalDate.now(), offset)?.let { hijriText(it) }.orEmpty(), text = stringResource(R.string.settings_hijri_text),
+                hijri.of(LocalDate.now())?.let { hijriText(it) }.orEmpty(), text = stringResource(R.string.settings_hijri_text),
                 icon = R.drawable.ic_calendar, onClick = onCalendar,
             )
-            AdjustRow(stringResource(R.string.settings_hijri), offset, SettingsRepository.HIJRI_OFFSETS) { scope.launch { settings.setHijriOffset(it) } }
         }
 
         DataSection(app, onPrivacy)

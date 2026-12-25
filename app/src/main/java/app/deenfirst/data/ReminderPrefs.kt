@@ -27,6 +27,12 @@ class ReminderPrefs(private val context: Context) {
     private val prayersBefore = intPreferencesKey("prayers_before")
     private val prayersMuted = stringSetPreferencesKey("prayers_muted")
 
+    private val sunriseOn = booleanPreferencesKey("sunrise_on")
+    private val suhoorOn = booleanPreferencesKey("suhoor_on")
+    private val suhoorLead = intPreferencesKey("suhoor_lead")
+    private val iftarOn = booleanPreferencesKey("iftar_on")
+    private val ramadanOn = booleanPreferencesKey("ramadan_on")
+
     private val quietOn = booleanPreferencesKey("quiet_on")
     private val quietFrom = intPreferencesKey("quiet_from")
     private val quietTo = intPreferencesKey("quiet_to")
@@ -50,6 +56,11 @@ class ReminderPrefs(private val context: Context) {
             prayersOn = p[prayersOn] ?: d.prayersOn,
             mutedPrayers = p[prayersMuted].orEmpty().mapNotNull { n -> Prayer.entries.find { it.name == n } }.toSet(),
             prayersBefore = (p[prayersBefore] ?: d.prayersBefore).coerceIn(0, 60),
+            sunriseOn = p[sunriseOn] ?: d.sunriseOn,
+            suhoorOn = p[suhoorOn] ?: d.suhoorOn,
+            suhoorLead = (p[suhoorLead] ?: d.suhoorLead).coerceIn(5, 120),
+            iftarOn = p[iftarOn] ?: d.iftarOn,
+            ramadanOn = p[ramadanOn] ?: d.ramadanOn,
             quietOn = p[quietOn] ?: d.quietOn,
             quietFrom = (p[quietFrom] ?: d.quietFrom).coerceIn(0, 1439),
             quietTo = (p[quietTo] ?: d.quietTo).coerceIn(0, 1439),
@@ -73,6 +84,11 @@ class ReminderPrefs(private val context: Context) {
         it[khatmMinute] = s.khatmMinute
         it[prayersOn] = s.prayersOn
         it[prayersBefore] = s.prayersBefore
+        it[sunriseOn] = s.sunriseOn
+        it[suhoorOn] = s.suhoorOn
+        it[suhoorLead] = s.suhoorLead
+        it[iftarOn] = s.iftarOn
+        it[ramadanOn] = s.ramadanOn
         it[quietOn] = s.quietOn
         it[quietFrom] = s.quietFrom
         it[quietTo] = s.quietTo

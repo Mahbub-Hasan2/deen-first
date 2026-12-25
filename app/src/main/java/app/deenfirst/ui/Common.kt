@@ -276,12 +276,12 @@ fun hijriText(h: Hijri): String = stringResource(R.string.hijri_date, localNumbe
 
 /** A whole number that is moved up and down, such as minutes or days. */
 @Composable
-fun AdjustRow(label: String, value: Int, range: IntRange, onChange: (Int) -> Unit) {
+fun AdjustRow(label: String, value: Int, range: IntRange, text: String? = null, signed: Boolean = true, onChange: (Int) -> Unit) {
     val less = stringResource(R.string.less)
     val more = stringResource(R.string.more)
-    LineItem(label) {
+    LineItem(label, text = text) {
         IconAction(R.drawable.ic_remove, less, { onChange(value - 1) }, enabled = value > range.first)
-        Text((if (value > 0) "+" else "") + localNumber(value), Modifier.widthIn(min = 32.dp), textAlign = TextAlign.Center, style = MaterialTheme.typography.titleMedium)
+        Text((if (signed && value > 0) "+" else "") + localNumber(value), Modifier.widthIn(min = 32.dp), textAlign = TextAlign.Center, style = MaterialTheme.typography.titleMedium)
         IconAction(R.drawable.ic_add, more, { onChange(value + 1) }, enabled = value < range.last)
     }
 }

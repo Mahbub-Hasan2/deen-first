@@ -78,6 +78,7 @@ import app.deenfirst.ui.quran.QuranHistoryScreen
 import app.deenfirst.ui.quran.QuranHomeScreen
 import app.deenfirst.ui.quran.QuranSearchScreen
 import app.deenfirst.ui.quran.ReaderScreen
+import app.deenfirst.ui.ramadan.RamadanScreen
 import app.deenfirst.ui.reminders.RemindersScreen
 import app.deenfirst.ui.salah.SalahScreen
 import app.deenfirst.ui.screens.AboutScreen
@@ -112,6 +113,7 @@ private const val ROUTE_SALAH = "salah"
 private const val ROUTE_ADHAN = "adhan"
 private const val ROUTE_DUAS = "duas"
 private const val ROUTE_CALENDAR = "calendar"
+private const val ROUTE_RAMADAN = "ramadan"
 private const val ROUTE_FASTING = "fasting"
 private const val ROUTE_MAKE_UP = "make_up"
 private const val ROUTE_PRIVACY = "privacy"
@@ -146,6 +148,7 @@ private fun Main(app: DeenFirstApp, themeMode: ThemeMode, open: String?, onOpene
                 nav.navigate("$ROUTE_READER/$last") { popUpTo(Tab.TODAY.route) }
             }
             MainActivity.OPEN_PRAYER -> nav.navigate(ROUTE_PRAYER) { popUpTo(Tab.TODAY.route) }
+            MainActivity.OPEN_RAMADAN -> nav.navigate(ROUTE_RAMADAN) { popUpTo(Tab.TODAY.route) }
             MainActivity.OPEN_PROGRESS -> nav.navigate(Tab.PROGRESS.route) { popUpTo(Tab.TODAY.route) { saveState = true }; launchSingleTop = true }
             MainActivity.OPEN_LOCK -> nav.navigate(ROUTE_LOCK) { popUpTo(Tab.TODAY.route) }
         }
@@ -227,6 +230,7 @@ private fun Main(app: DeenFirstApp, themeMode: ThemeMode, open: String?, onOpene
                             makeUp = { id -> nav.navigate("$ROUTE_MAKE_UP/$id") },
                             settings = { nav.navigate(ROUTE_SETTINGS) },
                             calendar = { nav.navigate(ROUTE_CALENDAR) },
+                            ramadan = { nav.navigate(ROUTE_RAMADAN) },
                         ),
                     ) }
                 }
@@ -278,11 +282,18 @@ private fun Main(app: DeenFirstApp, themeMode: ThemeMode, open: String?, onOpene
                         onCalendar = { nav.navigate(ROUTE_CALENDAR) },
                     )
                 }
-                composable(ROUTE_PRAYER) { PrayerScreen(app, onBack = { nav.popBackStack() }, onQibla = { nav.navigate(ROUTE_QIBLA) }, onSalah = { nav.navigate(ROUTE_SALAH) }) }
+                composable(ROUTE_PRAYER) { PrayerScreen(app, onBack = { nav.popBackStack() }, onQibla = { nav.navigate(ROUTE_QIBLA) }, onSalah = { nav.navigate(ROUTE_SALAH) }, onRamadan = { nav.navigate(ROUTE_RAMADAN) { popUpTo(ROUTE_RAMADAN) { inclusive = true } } }) }
                 composable(ROUTE_SALAH) { SalahScreen(app, onBack = { nav.popBackStack() }) }
                 // Each of the two leads to the other; going back and forth must not pile up pages.
                 composable(ROUTE_CALENDAR) { CalendarScreen(app, onBack = { nav.popBackStack() }, onFasting = { nav.navigate(ROUTE_FASTING) { popUpTo(ROUTE_FASTING) { inclusive = true } } }) }
                 composable(ROUTE_FASTING) { FastingScreen(app, onBack = { nav.popBackStack() }, onCalendar = { nav.navigate(ROUTE_CALENDAR) { popUpTo(ROUTE_CALENDAR) { inclusive = true } } }) }
+                composable(ROUTE_RAMADAN) {
+                    RamadanScreen(
+                        app, onBack = { nav.popBackStack() }, onPrayer = { nav.navigate(ROUTE_PRAYER) { popUpTo(ROUTE_PRAYER) { inclusive = true } } },
+                        onCalendar = { nav.navigate(ROUTE_CALENDAR) { popUpTo(ROUTE_CALENDAR) { inclusive = true } } }, onFasting = { nav.navigate(ROUTE_FASTING) },
+                        onReminders = { nav.navigate(ROUTE_REMINDERS) },
+                    )
+                }
                 composable(ROUTE_QIBLA) { QiblaScreen(app, onBack = { nav.popBackStack() }) }
                 composable(ROUTE_REMINDERS) {
                     RemindersScreen(app, onBack = { nav.popBackStack() }, onPrayer = { nav.navigate(ROUTE_PRAYER) }, onAdhan = { nav.navigate(ROUTE_ADHAN) })

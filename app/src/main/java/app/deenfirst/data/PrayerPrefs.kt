@@ -7,12 +7,17 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.floatPreferencesKey
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import app.deenfirst.domain.AsrRule
 import app.deenfirst.domain.CalculationMethod
+import app.deenfirst.domain.FastTimes
+import app.deenfirst.domain.HighLatitude
 import app.deenfirst.domain.Prayer
 import app.deenfirst.domain.PrayerSettings
+import app.deenfirst.domain.PrayerTimes
+import java.time.LocalDate
 import java.time.ZoneId
 import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.Flow
@@ -39,9 +44,16 @@ data class PrayerChoices(
     val adjustments: Map<Prayer, Int> = emptyMap(),
     /** The user lets the app look, when it is opened, whether the phone is somewhere else now. */
     val followPlace: Boolean = false,
+    val highLatitude: HighLatitude = HighLatitude.ANGLE,
+    /** Minutes of care that the user chose: Suhoor ends so long before Fajr, Iftar is so long after Maghrib. None unless chosen. */
+    val suhoorBefore: Int = 0,
+    val iftarAfter: Int = 0,
 ) {
     fun toSettings(): PrayerSettings? =
-        if (latitude != null && longitude != null) PrayerSettings(latitude, longitude, method, asr, adjustments, zone) else null
+        if (latitude != null && longitude != null) PrayerSettings(latitude, longitude, method, asr, adjustments, zone, highLatitude) else null
+
+    /** The end of Suhoor and the time of Iftar on [date], or null without a place or where the sun does not set. */
+    fun fastOn(date: LocalDate): FastTimes? = toSettings()?.let { PrayerTimes.on(date, it) }?.let { FastTimes.of(it, suhoorBefore, iftarAfter) }
 }
 
 /** A place for prayer times. [country] and [zone] are null when unknown. [here]: read from the phone, not chosen. */
@@ -58,6 +70,9 @@ class PrayerPrefs(private val context: Context) {
     private val followKey = booleanPreferencesKey("follow_place")
     private val followedKey = longPreferencesKey("followed_at")
     private val adjustKey = stringPreferencesKey("adjustments")
+    private val highKey = stringPreferencesKey("high_latitude")
+    private val suhoorKey = intPreferencesKey("suhoor_before")
+    private val iftarKey = intPreferencesKey("iftar_after")
 
     val choices: Flow<PrayerChoices> = context.prayerStore.data.map { p ->
         val country = p[countryKey]?.takeIf { it.isNotEmpty() } ?: phoneCountry()
@@ -74,6 +89,9 @@ class PrayerPrefs(private val context: Context) {
             asrIsUsual = asr == null,
             placeName = p[placeKey]?.takeIf { it.isNotEmpty() },
             followPlace = p[followKey] ?: false,
+            highLatitude = HighLatitude.entries.find { it.name == p[highKey] } ?: HighLatitude.ANGLE,
+            suhoorBefore = (p[suhoorKey] ?: 0).coerceIn(FastTimes.CARE),
+            iftarAfter = (p[iftarKey] ?: 0).coerceIn(FastTimes.CARE),
             adjustments = p[adjustKey].orEmpty().split(',').mapNotNull { t ->
                 val prayer = Prayer.entries.find { it.name == t.substringBefore('=') }
                 val minutes = t.substringAfter('=', "").toIntOrNull()?.coerceIn(ADJUST)
@@ -127,6 +145,9 @@ class PrayerPrefs(private val context: Context) {
 
     /** Null: follow the country again. */
     suspend fun setMethod(m: CalculationMethod?) = context.prayerStore.edit { if (m == null) it.remove(methodKey) else it[methodKey] = m.name }
+    suspend fun setHighLatitude(h: HighLatitude) = context.prayerStore.edit { it[highKey] = h.name }
+    suspend fun setSuhoorBefore(minutes: Int) = context.prayerStore.edit { it[suhoorKey] = minutes.coerceIn(FastTimes.CARE) }
+    suspend fun setIftarAfter(minutes: Int) = context.prayerStore.edit { it[iftarKey] = minutes.coerceIn(FastTimes.CARE) }
     suspend fun setAsr(a: AsrRule) = context.prayerStore.edit { it[asrKey] = a.name }
 
     companion object {

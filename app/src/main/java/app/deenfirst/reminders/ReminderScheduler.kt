@@ -20,9 +20,12 @@ import app.deenfirst.MainActivity
 import app.deenfirst.R
 import app.deenfirst.adhan.AdhanService
 import app.deenfirst.data.GoalRepository
+import app.deenfirst.data.PrayerChoices
 import app.deenfirst.data.db.AmalEntity
 import app.deenfirst.domain.AdhanMoment
 import app.deenfirst.domain.Day
+import app.deenfirst.domain.Hijri
+import app.deenfirst.domain.HijriCalendar
 import app.deenfirst.domain.NextReminder
 import app.deenfirst.domain.Prayer
 import app.deenfirst.domain.PrayerTimes
@@ -34,6 +37,7 @@ import app.deenfirst.ui.clock
 import app.deenfirst.ui.prayer.nameOf
 import java.time.Duration
 import java.time.Instant
+import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZonedDateTime
 import kotlinx.coroutines.CoroutineScope
@@ -48,8 +52,8 @@ class ReminderScheduler(private val app: DeenFirstApp) {
     fun canBeExact(): Boolean = Build.VERSION.SDK_INT < 31 || alarms.canScheduleExactAlarms()
 
     suspend fun reschedule() {
-        val place = app.prayerPrefs.choices.first().toSettings()
-        val next = Reminders.next(ZonedDateTime.now(), app.reminderPrefs.settings.first(), ownTimes()) { date -> place?.let { PrayerTimes.on(date, it) } }
+        val days = days()
+        val next = Reminders.next(ZonedDateTime.now(), app.reminderPrefs.settings.first(), ownTimes(), days::prayers, days::fast, days::ramadanFrom)
         // The same alarm also applies a rule change whose waiting time is over.
         val change = app.rules.pending.first().minOfOrNull { it.at }
         alarms.cancel(pending(null))
@@ -71,16 +75,25 @@ class ReminderScheduler(private val app: DeenFirstApp) {
         }
     }
 
+    /** What the reminders ask of a day: its prayer times and, on the user's own calendar, whether it is in Ramadan. */
+    private class Days(val choices: PrayerChoices, val hijri: HijriCalendar) {
+        val place = choices.toSettings()
+        fun prayers(date: LocalDate) = place?.let { PrayerTimes.on(date, it) }
+        fun fast(date: LocalDate) = if (hijri.monthOf(date)?.month == Hijri.RAMADAN) choices.fastOn(date) else null
+        fun ramadanFrom(date: LocalDate) = hijri.of(date)?.let { it.month == Hijri.RAMADAN && it.day == 1 } == true
+    }
+
+    private suspend fun days() = Days(app.prayerPrefs.choices.first(), app.settings.hijri.first())
+
     /** The minute of the day of every Amal with its own reminder. */
     private suspend fun ownTimes(): Map<Long, Int> = app.goals.activeAmal.first().mapNotNull { a -> a.reminderMinute?.let { a.id to it } }.toMap()
 
     /** Shows [due] and whatever else became due while Android held the alarm back, as far as it is still useful. */
     suspend fun showDue(due: NextReminder, now: ZonedDateTime = ZonedDateTime.now()) {
-        val choices = app.prayerPrefs.choices.first()
-        val place = choices.toSettings()
+        val days = days()
         val from = maxOf(due.at, now.minus(Reminders.LATEST).toInstant()).atZone(now.zone)
-        val missed = Reminders.missed(from, now, app.reminderPrefs.settings.first(), ownTimes()) { date -> place?.let { PrayerTimes.on(date, it) } }
-        val running = place?.let { runningPrayer(now.toInstant(), choices.zone, it) }
+        val missed = Reminders.missed(from, now, app.reminderPrefs.settings.first(), ownTimes(), days::prayers, days::fast, days::ramadanFrom)
+        val running = days.place?.let { runningPrayer(now.toInstant(), days.choices.zone, it) }
         val useful = (listOf(due) + missed).mapNotNull { Reminders.useful(it, now, running) }
         val soon = useful.flatMap { it.soon }.distinct()
         if (soon.isNotEmpty()) showSoon(soon)
@@ -110,6 +123,12 @@ class ReminderScheduler(private val app: DeenFirstApp) {
                 }
                 ReminderKind.AMAL ->
                     if (!app.lockStatus.allAmalDone(day).first()) notify(kind, R.string.reminder_amal_text, MainActivity.OPEN_TODAY)
+                ReminderKind.SUNRISE, ReminderKind.RAMADAN, ReminderKind.SUHOOR -> tellDay(kind)
+                // Iftar and Maghrib at the same minute are one thing to say, unless the adhan plays and has its own notification.
+                ReminderKind.IFTAR -> if (ReminderKind.MAGHRIB !in kinds) tellDay(kind)
+                ReminderKind.MAGHRIB -> if (late == null || !callToPrayer(Prayer.MAGHRIB, late)) {
+                    if (ReminderKind.IFTAR !in kinds || !tellDay(ReminderKind.IFTAR)) notify(kind, null, MainActivity.OPEN_PRAYER)
+                } else if (ReminderKind.IFTAR in kinds) tellDay(ReminderKind.IFTAR)
                 else -> if (late == null || !callToPrayer(kind.prayer!!, late)) notify(kind, null, MainActivity.OPEN_PRAYER)
             }
         }
@@ -117,6 +136,30 @@ class ReminderScheduler(private val app: DeenFirstApp) {
         app.goals.activeAmal.first()
             .filter { it.id in amal && it.id !in paused && (counts[it.id] ?: 0) < it.dailyTarget }
             .forEach { notify(ReminderKind.AMAL, R.string.reminder_amal_text, MainActivity.OPEN_TODAY, it) }
+    }
+
+    /** Sunrise, Suhoor, Iftar and the evening before Ramadan. False when there is nothing to tell, e.g. when the end of Suhoor has passed. */
+    private suspend fun tellDay(kind: ReminderKind): Boolean {
+        val days = days()
+        val zone = days.choices.zone
+        val now = Instant.now()
+        val today = now.atZone(zone).toLocalDate()
+        val c = ContextCompat.getContextForLanguage(app)
+        fun time(at: Instant) = clock(at.atZone(zone).toLocalTime(), c.resources.configuration.locales[0])
+        val (title, text) = when (kind) {
+            ReminderKind.SUNRISE -> c.getString(R.string.prayer_sunrise) to c.getString(R.string.prayer_fajr_ends)
+            ReminderKind.SUHOOR -> {
+                val fast = listOf(today, today.plusDays(1)).firstNotNullOfOrNull { d -> days.fast(d)?.takeIf { it.suhoorEnds > now } } ?: return false
+                c.getString(R.string.reminder_suhoor_title, time(fast.suhoorEnds)) to c.getString(R.string.reminder_suhoor_text, time(fast.fajr))
+            }
+            ReminderKind.IFTAR -> {
+                val fast = days.fast(today) ?: return false
+                c.getString(R.string.reminder_iftar_title) to c.getString(R.string.reminder_iftar_text, time(fast.maghrib))
+            }
+            else -> c.getString(R.string.reminder_ramadan_title) to c.getString(R.string.reminder_ramadan_text)
+        }
+        notify(kind, null, if (kind == ReminderKind.SUNRISE) MainActivity.OPEN_PRAYER else MainActivity.OPEN_RAMADAN, title = title, detail = text)
+        return true
     }
 
     /** Lets the user's own recording sound. False when it may not or cannot; then the ordinary notification comes. */
@@ -173,7 +216,7 @@ class ReminderScheduler(private val app: DeenFirstApp) {
         ) return
         val c = ContextCompat.getContextForLanguage(app)
         val quiet = app.reminderPrefs.settings.first().isQuiet(LocalTime.now())
-        val channel = channel(forPrayers = kind.prayer != null)
+        val channel = channel(forPrayers = kind.timed)
         val name = title ?: kind.prayer?.let { c.getString(R.string.reminder_prayer_title, c.getString(nameOf(it))) }
             ?: amal?.name
             ?: c.getString(
@@ -199,6 +242,7 @@ class ReminderScheduler(private val app: DeenFirstApp) {
             when {
                 amal != null -> 1_000 + (amal.id % 1_000_000).toInt()
                 kind.prayer != null -> PRAYER_NOTIFICATION
+                kind.timed -> 20 + kind.ordinal
                 else -> kind.ordinal + 1
             },
             n,

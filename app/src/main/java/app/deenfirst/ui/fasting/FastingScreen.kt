@@ -28,7 +28,6 @@ import app.deenfirst.data.FastingRepository
 import app.deenfirst.domain.FastMark
 import app.deenfirst.domain.FastSummary
 import app.deenfirst.domain.Fasting
-import app.deenfirst.domain.HijriMonth
 import app.deenfirst.ui.NumberDialog
 import app.deenfirst.ui.ValueRow
 import app.deenfirst.ui.calendar.DayLook
@@ -55,23 +54,23 @@ import kotlinx.coroutines.launch
  */
 @Composable
 fun FastingScreen(app: DeenFirstApp, onBack: () -> Unit, onCalendar: () -> Unit) {
-    val shift by app.settings.hijriOffset.collectAsStateWithLifecycle(null)
+    val hijri by app.settings.hijri.collectAsStateWithLifecycle(null)
     val saved by app.fasting.marks.collectAsStateWithLifecycle(null)
     val older by app.fasting.older.collectAsStateWithLifecycle(0)
     val today = LocalDate.parse(rememberToday())
     SubScreen(stringResource(R.string.fasting_title), onBack) {
-        val offset = shift ?: return@SubScreen
+        val calendar = hijri ?: return@SubScreen
         val marks = saved ?: return@SubScreen
-        val now = HijriMonth.of(today, offset) ?: return@SubScreen
+        val now = calendar.monthOf(today) ?: return@SubScreen
         var away by rememberSaveable { mutableIntStateOf(0) }
         var editing by remember { mutableStateOf<LocalDate?>(null) }
         var editOlder by remember { mutableStateOf(false) }
         val month = now.plus(away)
-        val days = remember(month, offset) { month.days(offset) } ?: return@SubScreen
-        val year = remember(month.year, offset) { month.yearDays(offset) }
+        val days = remember(month, calendar) { calendar.days(month) } ?: return@SubScreen
+        val year = remember(month.year, calendar) { calendar.yearDays(month.year) }
 
         Group {
-            HijriGrid(month, days, today, { away += it }, { (away + it) <= 0 && month.plus(it).days(offset) != null }) { d ->
+            HijriGrid(month, days, today, { away += it }, { (away + it) <= 0 && calendar.days(month.plus(it)) != null }) { d ->
                 val mark = marks[d]
                 DayView(lookOf(mark), stringResource(nameOf(mark)), onOpen = if (Fasting.canMark(d, today)) ({ editing = d }) else null)
             }
@@ -104,7 +103,7 @@ fun FastingScreen(app: DeenFirstApp, onBack: () -> Unit, onCalendar: () -> Unit)
             Note(stringResource(R.string.fasting_make_up_text))
         }
 
-        val ramadans = remember(marks, offset) { Fasting.ramadans(marks, offset) }
+        val ramadans = remember(marks, calendar) { Fasting.ramadans(marks, calendar) }
         if (ramadans.isNotEmpty()) Group(stringResource(R.string.fasting_ramadans)) {
             ramadans.forEach { r ->
                 LineItem(

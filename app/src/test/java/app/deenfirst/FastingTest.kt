@@ -5,6 +5,7 @@ import app.deenfirst.domain.FastMark
 import app.deenfirst.domain.FastSummary
 import app.deenfirst.domain.Fasting
 import app.deenfirst.domain.Hijri
+import app.deenfirst.domain.HijriCalendar
 import app.deenfirst.domain.HijriMonth
 import app.deenfirst.domain.RamadanSummary
 import java.io.File
@@ -17,25 +18,27 @@ import org.junit.Test
 
 class HijriMonthTest {
     private val day = LocalDate.parse("2026-12-25")
+    private val plain = HijriCalendar()
 
     @Test fun everyDayOfAMonthHasItsOwnNumber() {
         for (offset in -2..2) {
-            var m = HijriMonth.of(day, offset)!!
+            val c = HijriCalendar(offsetDays = offset)
+            var m = c.monthOf(day)!!
             repeat(24) {
-                val days = m.days(offset)!!
+                val days = c.days(m)!!
                 assertTrue(days.size in 29..30)
-                days.forEachIndexed { i, d -> assertEquals(Hijri(i + 1, m.month, m.year), Hijri.of(d, offset)) }
+                days.forEachIndexed { i, d -> assertEquals(Hijri(i + 1, m.month, m.year), c.of(d)) }
                 val next = m.plus(1)
-                assertEquals("months follow each other without a gap", days.last().plusDays(1), next.days(offset)!!.first())
+                assertEquals("months follow each other without a gap", days.last().plusDays(1), c.days(next)!!.first())
                 m = next
             }
         }
     }
 
     @Test fun aShiftMovesTheWholeMonth() {
-        val m = HijriMonth.of(day)!!
-        assertEquals(m.days()!!.map { it.minusDays(1) }, m.days(1))
-        assertEquals(m.days()!!.map { it.plusDays(1) }, m.days(-1))
+        val m = plain.monthOf(day)!!
+        assertEquals(plain.days(m)!!.map { it.minusDays(1) }, HijriCalendar(offsetDays = 1).days(m))
+        assertEquals(plain.days(m)!!.map { it.plusDays(1) }, HijriCalendar(offsetDays = -1).days(m))
     }
 
     @Test fun monthsCountOverTheYear() {
@@ -45,12 +48,12 @@ class HijriMonthTest {
     }
 
     @Test fun aYearIsAllItsMonths() {
-        val y = HijriMonth(1448, 5).yearDays(1)!!
-        assertEquals(HijriMonth(1448, 1).days(1)!!.first(), y.start)
-        assertEquals(HijriMonth(1449, 1).days(1)!!.first(), y.endInclusive.plusDays(1))
+        val y = plain.yearDays(1448)!!
+        assertEquals(plain.start(HijriMonth(1448, 1)), y.start)
+        assertEquals(plain.start(HijriMonth(1449, 1)), y.endInclusive.plusDays(1))
     }
 
-    @Test fun yearsThatCannotBeCalculatedAreEmpty() = assertNull(HijriMonth(3000, 1).days())
+    @Test fun yearsThatCannotBeCalculatedAreEmpty() = assertNull(plain.days(HijriMonth(3000, 1)))
 
     @Test fun theArabicNamesAreThoseOfTheTranslation() {
         val ar = File("src/main/res/values-ar/strings.xml").readText()
@@ -59,11 +62,11 @@ class HijriMonthTest {
 }
 
 class FastingTest {
-    private val ramadan = HijriMonth(1447, 9).days()!!
+    private val ramadan = HijriCalendar().days(HijriMonth(1447, 9))!!
 
     @Test fun nothingIsAssumed() {
         assertEquals(0, FastSummary.of(emptyMap(), ramadan.first()..ramadan.last()).fasted)
-        assertEquals(emptyList<RamadanSummary>(), Fasting.ramadans(emptyMap(), 0))
+        assertEquals(emptyList<RamadanSummary>(), Fasting.ramadans(emptyMap(), HijriCalendar()))
         assertEquals(0, Fasting.left(emptyMap(), 0))
     }
 
@@ -85,14 +88,14 @@ class FastingTest {
     }
 
     @Test fun eachRamadanStandsForItself() {
-        val before = HijriMonth(1446, 9).days()!!
+        val before = HijriCalendar().days(HijriMonth(1446, 9))!!
         val marks = mapOf(
             before[3] to FastMark.RAMADAN, ramadan[0] to FastMark.RAMADAN, ramadan[1] to FastMark.LATER, ramadan[2] to FastMark.VOLUNTARY,
             // The local month began a day before the calculated one.
             ramadan[0].minusDays(1) to FastMark.RAMADAN,
             ramadan.last().plusDays(20) to FastMark.LATER,
         )
-        assertEquals(listOf(RamadanSummary(1447, 2, 1), RamadanSummary(1446, 1, 0)), Fasting.ramadans(marks, 0))
+        assertEquals(listOf(RamadanSummary(1447, 2, 1), RamadanSummary(1446, 1, 0)), Fasting.ramadans(marks, HijriCalendar()))
     }
 
     @Test fun aDayToComeCannotBeMarked() {

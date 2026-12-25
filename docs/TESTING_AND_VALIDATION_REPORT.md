@@ -70,3 +70,30 @@ These need a real phone and are **not** claimed to work better than the code sug
 | Pages | Drawn at 320 and 360 dp, light and dark, Bengali, English and Arabic (right to left), and looked at |
 
 Not tested: a real adhan on a phone, with the screen off and with Android 17's limits for sound from the background; TalkBack on the new pages; saving to and opening from a real file app.
+
+## Prayer times, Hijri dates and Ramadan, branch `feature/prayer-ramadan-accuracy`, 25 December 2026
+
+| Check | Result |
+| --- | --- |
+| Unit tests | 278 run for each of the two versions, 0 failed (29 more than before) |
+| Lint | 0 errors; 15 warnings (`fdroid`), 14 (`play`), as before |
+| Releases `fdroid`, `play` | Both build, 5.36 MB; no `INTERNET` permission in either |
+
+| Part of the request | How it was tested |
+| --- | --- |
+| Doha, Dhaka, London, New York, Oslo; all 19 methods, both Asr rules | `PlacesTest`: every ninth day of 2027, times in order and on the right day |
+| Published timetables | `agreesWithPublishedTimetables`, 101 days; Dhaka on 9 February 2027 within 2 minutes of the announced times |
+| Summer time | `summerTimeMovesTheClockAndNotTheSun`: London and New York, both changes of 2027 |
+| Time zones | `thePlaceAndNotThePhoneDecidesTheTimes` |
+| High latitude | Three rules in Oslo at midsummer; no invented times in Tromsø |
+| Hijri dates | `HijriCalendarTest`, 372 months compared with Android's arithmetic calendar |
+| Countdown, day, end | `RamadanStateTest`: every day of two years |
+| Suhoor, Iftar, minutes of care | `FastTimesTest` |
+| Reminders | `RamadanRemindersTest`: only in Ramadan, first and last day, Iftar together with Maghrib. Restart and change of clock use the same receiver as before |
+| Backup | New settings saved, deleted and restored |
+| No place given | No times, nothing invented |
+| Pages | Drawn in Bengali, English and Arabic, light and dark, 320 and 360 dp, before and (with a moved clock) during Ramadan, and looked at |
+
+Not applicable: online synchronisation, invalid answers from a network, stale official data. The app has no internet access.
+
+Not tested: a real phone, real alarms for Suhoor and Iftar, a real reading of the place, TalkBack on the new page.

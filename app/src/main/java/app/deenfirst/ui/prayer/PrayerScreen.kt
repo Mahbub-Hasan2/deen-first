@@ -57,6 +57,7 @@ import app.deenfirst.data.PrayerChoices
 import app.deenfirst.data.PrayerPrefs
 import app.deenfirst.domain.AsrRule
 import app.deenfirst.domain.CalculationMethod
+import app.deenfirst.domain.HighLatitude
 import app.deenfirst.domain.Prayer
 import app.deenfirst.domain.PrayerState
 import app.deenfirst.domain.PrayerTimes
@@ -145,7 +146,7 @@ internal fun OtherClockNote(c: PrayerChoices, short: Boolean = false) {
 }
 
 @Composable
-fun PrayerScreen(app: DeenFirstApp, onBack: () -> Unit, onQibla: () -> Unit, onSalah: () -> Unit) {
+fun PrayerScreen(app: DeenFirstApp, onBack: () -> Unit, onQibla: () -> Unit, onSalah: () -> Unit, onRamadan: () -> Unit) {
     val choices by app.prayerPrefs.choices.collectAsStateWithLifecycle(null)
     val scope = rememberCoroutineScope()
     val now = rememberNow()
@@ -164,8 +165,9 @@ fun PrayerScreen(app: DeenFirstApp, onBack: () -> Unit, onQibla: () -> Unit, onS
             val times = remember(today, settings) { PrayerTimes.on(today, settings) }
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (times == null) Notice(null, stringResource(R.string.prayer_unavailable), icon = R.drawable.ic_info)
-                else TimesPanel(now, times, nextPrayer(now, zone, settings), zone, c.placeName, localDate(today))
+                else TimesPanel(now, times, nextPrayer(now, zone, settings), zone, c.placeName, localDate(today), c.adjustments)
                 Column(Modifier.padding(horizontal = 4.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(stringResource(R.string.prayer_offline), style = MaterialTheme.typography.bodyMedium)
                     OtherClockNote(c)
                     Text(stringResource(R.string.prayer_used, stringResource(nameOf(c.method)), stringResource(nameOf(c.asr))), style = MaterialTheme.typography.bodyMedium)
                     Text(stringResource(R.string.prayer_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -175,6 +177,8 @@ fun PrayerScreen(app: DeenFirstApp, onBack: () -> Unit, onQibla: () -> Unit, onS
 
         Group {
             LineItem(stringResource(R.string.salah_title), text = stringResource(R.string.salah_entry), icon = R.drawable.ic_salah, onClick = onSalah)
+            RowLine()
+            LineItem(stringResource(R.string.ramadan_title), text = stringResource(R.string.ramadan_entry), icon = R.drawable.ic_calendar, onClick = onRamadan)
             RowLine()
             LineItem(stringResource(R.string.qibla_title), text = stringResource(R.string.qibla_entry), icon = R.drawable.ic_qibla, onClick = onQibla)
         }
@@ -191,6 +195,8 @@ fun PrayerScreen(app: DeenFirstApp, onBack: () -> Unit, onQibla: () -> Unit, onS
             CalculationMethod.entries.filter { allMethods || (it == c.method && !c.methodIsUsual) }.forEach { m ->
                 ChoiceRow(stringResource(nameOf(m)), c.method == m && !c.methodIsUsual) { change { app.prayerPrefs.setMethod(m) } }
             }
+            // A method chosen in one country stays after a journey. The app says so and changes nothing by itself.
+            if (!c.methodIsUsual && c.method != usual && settings != null) Note(stringResource(R.string.prayer_method_other), color = MaterialTheme.colorScheme.primary)
             TextButton(onClick = { allMethods = !allMethods }, Modifier.padding(horizontal = 8.dp).heightIn(min = 48.dp)) {
                 Text(stringResource(if (allMethods) R.string.prayer_methods_less else R.string.prayer_methods_all))
             }
@@ -199,12 +205,29 @@ fun PrayerScreen(app: DeenFirstApp, onBack: () -> Unit, onQibla: () -> Unit, onS
             ChoiceRow(stringResource(R.string.asr_standard), c.asr == AsrRule.STANDARD) { change { app.prayerPrefs.setAsr(AsrRule.STANDARD) } }
             ChoiceRow(stringResource(R.string.asr_hanafi), c.asr == AsrRule.HANAFI) { change { app.prayerPrefs.setAsr(AsrRule.HANAFI) } }
         }
+        if (HighLatitude.matters(c.latitude, c.method)) Group(stringResource(R.string.prayer_high)) {
+            Note(stringResource(R.string.prayer_high_text))
+            HighLatitude.entries.forEach { h ->
+                ChoiceRow(
+                    stringResource(when (h) { HighLatitude.ANGLE -> R.string.prayer_high_angle; HighLatitude.MIDDLE -> R.string.prayer_high_middle; HighLatitude.SEVENTH -> R.string.prayer_high_seventh }),
+                    c.highLatitude == h,
+                ) { change { app.prayerPrefs.setHighLatitude(h) } }
+            }
+        }
 
         Group(stringResource(R.string.prayer_adjust)) {
             Note(stringResource(R.string.prayer_adjust_text))
+            val today = now.atZone(zone).toLocalDate()
+            val plain = remember(today, settings) { settings?.let { PrayerTimes.on(today, it.calculated) } }
             Prayer.entries.forEach { p ->
                 val minutes = c.adjustments[p] ?: 0
-                AdjustRow(stringResource(nameOf(p)), minutes, PrayerPrefs.ADJUST) { change { app.prayerPrefs.setAdjustments(c.adjustments + (p to it)) } }
+                val before = plain?.get(p)?.atZone(zone)
+                val text = before?.let {
+                    val calculated = localTime(it.toLocalTime())
+                    if (minutes == 0) stringResource(R.string.prayer_calculated, calculated)
+                    else stringResource(R.string.prayer_calculated_shown, calculated, localTime(it.plusMinutes(minutes.toLong()).toLocalTime()))
+                }
+                AdjustRow(stringResource(nameOf(p)), minutes, PrayerPrefs.ADJUST, text) { change { app.prayerPrefs.setAdjustments(c.adjustments + (p to it)) } }
             }
         }
     }
@@ -215,7 +238,7 @@ fun PrayerScreen(app: DeenFirstApp, onBack: () -> Unit, onQibla: () -> Unit, onS
  * what has passed steps back. Sunrise is no prayer: a smaller line between them says that the time of Fajr ends there.
  */
 @Composable
-internal fun TimesPanel(now: Instant, times: Map<Prayer, Instant>, next: Pair<Prayer, Instant>?, zone: ZoneId, place: String?, date: String) {
+internal fun TimesPanel(now: Instant, times: Map<Prayer, Instant>, next: Pair<Prayer, Instant>?, zone: ZoneId, place: String?, date: String, adjusted: Map<Prayer, Int> = emptyMap()) {
     val c = MaterialTheme.colorScheme
     val states = remember(now, times) { PrayerState.of(now, times) }
     Surface(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large, color = c.primaryContainer) {
@@ -234,15 +257,15 @@ internal fun TimesPanel(now: Instant, times: Map<Prayer, Instant>, next: Pair<Pr
             }
             times.forEach { (p, at) ->
                 val time = localTime(at.atZone(zone).toLocalTime())
-                if (p == Prayer.SUNRISE) SunriseRow(time)
-                else TimeRow(p, time, states[p] ?: PrayerState.LATER, if (next?.second == at) leftText(now, at) else null)
+                if (p == Prayer.SUNRISE) SunriseRow(time, adjusted[p] ?: 0)
+                else TimeRow(p, time, states[p] ?: PrayerState.LATER, if (next?.second == at) leftText(now, at) else null, adjusted[p] ?: 0)
             }
         }
     }
 }
 
 @Composable
-private fun TimeRow(prayer: Prayer, time: String, state: PrayerState, left: String?) {
+private fun TimeRow(prayer: Prayer, time: String, state: PrayerState, left: String?, adjusted: Int) {
     val c = MaterialTheme.colorScheme
     val next = state == PrayerState.NEXT
     val style = if (next) MaterialTheme.typography.titleLarge else MaterialTheme.typography.bodyLarge
@@ -258,20 +281,28 @@ private fun TimeRow(prayer: Prayer, time: String, state: PrayerState, left: Stri
                 Text(if (next) stringResource(R.string.prayer_next, stringResource(nameOf(prayer))) else stringResource(nameOf(prayer)), style = style)
                 val note = left ?: if (state != PrayerState.NOW) null else stringResource(if (prayer == Prayer.FAJR) R.string.prayer_now_until else R.string.prayer_now)
                 if (note != null) Text(note, style = MaterialTheme.typography.bodyMedium)
+                AdjustedText(adjusted)
             }
             Text(time, style = style)
         }
     }
 }
 
+/** A time that is not the calculated one always says so. */
 @Composable
-private fun SunriseRow(time: String) = Row(
+private fun AdjustedText(minutes: Int) {
+    if (minutes != 0) Text(stringResource(R.string.prayer_adjusted, (if (minutes > 0) "+" else "") + localNumber(minutes)), style = MaterialTheme.typography.bodySmall)
+}
+
+@Composable
+private fun SunriseRow(time: String, adjusted: Int) = Row(
     Modifier.fillMaxWidth().padding(horizontal = Space.inside, vertical = 4.dp).semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically,
 ) {
     Icon(painterResource(R.drawable.ic_today), null, Modifier.size(20.dp), tint = Palette.Glow)
     Column(Modifier.weight(1f).padding(horizontal = 10.dp), tight()) {
         Text(stringResource(R.string.prayer_sunrise), style = MaterialTheme.typography.bodyMedium, color = Palette.Glow)
         Text(stringResource(R.string.prayer_fajr_ends), style = MaterialTheme.typography.bodySmall)
+        AdjustedText(adjusted)
     }
     Text(time, style = MaterialTheme.typography.bodyMedium, color = Palette.Glow)
 }

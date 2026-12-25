@@ -72,7 +72,6 @@ import app.deenfirst.data.db.AmalLabel
 import app.deenfirst.domain.Day
 import app.deenfirst.domain.GoalProgress
 import app.deenfirst.domain.GoalUnit
-import app.deenfirst.domain.Hijri
 import app.deenfirst.domain.PlanUnit
 import app.deenfirst.domain.QuranGoal
 import app.deenfirst.ui.PendingCard
@@ -94,6 +93,7 @@ import app.deenfirst.ui.quran.LoadState
 import app.deenfirst.ui.quran.localNumber
 import app.deenfirst.ui.quran.rememberQuran
 import app.deenfirst.ui.quran.suraName
+import app.deenfirst.ui.ramadan.RamadanToday
 import app.deenfirst.ui.rememberRuleChange
 import app.deenfirst.ui.salah.SalahToday
 import app.deenfirst.ui.salah.rememberMarking
@@ -131,6 +131,7 @@ class TodayLinks(
     val makeUp: (Long) -> Unit,
     val settings: () -> Unit,
     val calendar: () -> Unit,
+    val ramadan: () -> Unit,
 )
 
 @Composable
@@ -153,7 +154,7 @@ fun TodayScreen(app: DeenFirstApp, links: TodayLinks) {
     val reader by app.readerPrefs.settings.collectAsStateWithLifecycle(ReaderSettings())
     val prayer by app.prayerPrefs.choices.collectAsStateWithLifecycle(null)
     val lock by app.lockPrefs.settings.collectAsStateWithLifecycle(null)
-    val offset by app.settings.hijriOffset.collectAsStateWithLifecycle(0)
+    val hijri by app.settings.hijri.collectAsStateWithLifecycle(null)
     val salahOn by app.settings.salahOnToday.collectAsStateWithLifecycle(null)
     val salahDay = rememberSalahDay(prayer)
     val salah by remember(salahDay) { app.salah.since(salahDay) }.collectAsStateWithLifecycle(null)
@@ -222,12 +223,17 @@ fun TodayScreen(app: DeenFirstApp, links: TodayLinks) {
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Box {
             LazyColumn(Modifier.fillMaxSize(), list, horizontalAlignment = Alignment.CenterHorizontally) {
-                item(key = "sky") { Sky(part, date, Hijri.of(date, offset)?.let { hijriText(it) }, prayer, links.prayer, links.qibla, links.calendar, links.settings) }
+                item(key = "sky") { Sky(part, date, hijri?.of(date)?.let { hijriText(it) }, prayer, links.prayer, links.qibla, links.calendar, links.settings) }
                 if (salahOn == true && prayer != null) item(key = "salah") {
                     SalahToday(
                         salahDay, rememberNow().atZone(prayer?.zone ?: ZoneId.systemDefault()).toLocalDate(), salah?.get(salahDay).orEmpty(),
                         Modifier.widthIn(max = Space.maxWidth).padding(horizontal = Space.edge).padding(top = 12.dp), links.salah,
                     ) { if (salah != null) markSalah(it) }
+                }
+                hijri?.let { h ->
+                    item(key = "ramadan") {
+                        RamadanToday(h, prayer, Modifier.widthIn(max = Space.maxWidth).padding(horizontal = Space.edge).padding(top = 12.dp), links.ramadan)
+                    }
                 }
                 item(key = "day") {
                     DayProgress(allDone, counted, parts.size, news, if (!lockActive || lockItems.isEmpty()) null else status?.complete == true)
