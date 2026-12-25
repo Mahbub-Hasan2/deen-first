@@ -66,6 +66,7 @@ import app.deenfirst.ui.adhan.AdhanScreen
 import app.deenfirst.ui.amal.AmalScreen
 import app.deenfirst.ui.calendar.CalendarScreen
 import app.deenfirst.ui.components.IconAction
+import app.deenfirst.ui.dua.DuaScreen
 import app.deenfirst.ui.fasting.FastingScreen
 import app.deenfirst.ui.lock.LockScreen
 import app.deenfirst.ui.prayer.PrayerScreen
@@ -109,6 +110,7 @@ private const val ROUTE_PLAN = "plan"
 private const val ROUTE_COUNTER = "counter"
 private const val ROUTE_SALAH = "salah"
 private const val ROUTE_ADHAN = "adhan"
+private const val ROUTE_DUAS = "duas"
 private const val ROUTE_CALENDAR = "calendar"
 private const val ROUTE_FASTING = "fasting"
 private const val ROUTE_MAKE_UP = "make_up"
@@ -228,7 +230,7 @@ private fun Main(app: DeenFirstApp, themeMode: ThemeMode, open: String?, onOpene
                         ),
                     ) }
                 }
-                composable(Tab.AMAL.route) { Box(inTab) { AmalScreen(app) } }
+                composable(Tab.AMAL.route) { Box(inTab) { AmalScreen(app, onDuas = { nav.navigate(ROUTE_DUAS) }) } }
                 composable(Tab.PROGRESS.route) {
                     Box(inTab) {
                         ProgressScreen(
@@ -242,6 +244,7 @@ private fun Main(app: DeenFirstApp, themeMode: ThemeMode, open: String?, onOpene
                 composable("$ROUTE_MAKE_UP/{id}", arguments = id) { MakeUpCounter(app, it.arguments?.getLong("id") ?: 0) { nav.popBackStack() } }
                 composable(ROUTE_PLAN) { KhatmPlanScreen(app, onBack = { nav.popBackStack() }) }
                 val open = { o: Opening -> nav.navigate("$ROUTE_READER/${o.index}?side=${o.side}&ayah=${o.ayah}") }
+                composable(ROUTE_DUAS) { DuaScreen(app, onBack = { nav.popBackStack() }, onOpen = open) }
                 composable(ROUTE_SEARCH) { QuranSearchScreen(app.quran, app.readerPrefs, onBack = { nav.popBackStack() }, onOpen = open) }
                 composable(ROUTE_HISTORY) { QuranHistoryScreen(app.quran, app.library, { nav.popBackStack() }, open) }
                 composable(Tab.QURAN.route) {

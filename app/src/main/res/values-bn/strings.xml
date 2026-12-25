@@ -738,4 +738,26 @@
     <string name="adhan_delete_text">রেকর্ডিংটি অ্যাপ থেকে মুছে যাবে। ফোনের মূল ফাইলটি থেকে যাবে।</string>
     <string name="adhan_exact">ঠিক সময়ে আজান বাজাতে Android-এ সঠিক সময়ের অ্যালার্মের অনুমতি লাগে। না দিলে শুধু নোটিফিকেশন আসবে।</string>
     <string name="adhan_respects">ফোন সাইলেন্ট বা ভাইব্রেটে থাকলে, Do Not Disturb চালু থাকলে, আপনার নীরব সময়ে আর কলের মধ্যে এটি বাজবে না; তখন শুধু নোটিফিকেশন আসবে। নোটিফিকেশন থেকেই বন্ধ করা যায়।</string>
+
+    <string name="dua_title">কুরআনের দোয়া</string>
+    <string name="dua_entry">অনুবাদ ও কুরআনের কোথায় আছে, তা সহ</string>
+    <string name="dua_pending_title">আলেমের যাচাই এখনো হয়নি</string>
+    <string name="dua_pending_text">আরবি ও অনুবাদ অ্যাপের কুরআনের অপরিবর্তিত পাঠ। কোন অংশ এখানে থাকবে আর কখন পড়া হয়, তা একজন যোগ্য আলেমের যাচাইয়ের অপেক্ষায় আছে। সন্দেহ হলে বিশ্বস্ত আলেমকে জিজ্ঞাসা করুন।</string>
+    <string name="dua_morning_evening">সকাল ও সন্ধ্যা</string>
+    <string name="dua_night">রাতে</string>
+    <string name="dua_supplications">কুরআনে বর্ণিত দোয়া</string>
+    <string name="dua_more">হাদিসের সকাল-সন্ধ্যার আজকার একজন যোগ্য আলেমের যাচাইয়ের পরে যোগ হবে।</string>
+    <string name="dua_open">খোলা</string>
+    <string name="dua_closed">বন্ধ</string>
+    <string name="dua_time_from">পড়ার সময়ের সূত্র: %1$s</string>
+    <string name="dua_in_quran">কুরআনে খুলুন</string>
+    <string name="hadith_bukhari">সহীহ বুখারী</string>
+    <string name="hadith_muslim">সহীহ মুসলিম</string>
+    <string name="hadith_abu_dawud">সুনান আবু দাউদ</string>
+    <string name="hadith_tirmidhi">জামে তিরমিযী</string>
+    <string name="verify_pending_source">সূত্র এখনো যাচাই হয়নি</string>
+    <string name="verify_source">সূত্র যাচাই হয়েছে, ব্যবহারের অনুমতি বাকি</string>
+    <string name="verify_licence">সূত্র ও অনুমতি যাচাই হয়েছে</string>
+    <string name="verify_pending_scholar">সূত্র ও অনুমতি যাচাই হয়েছে। আলেমের যাচাই বাকি।</string>
+    <string name="verify_scholar">আলেমের যাচাই হয়েছে</string>
 </resources>

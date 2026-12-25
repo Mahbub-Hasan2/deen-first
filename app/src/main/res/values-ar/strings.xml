@@ -739,4 +739,26 @@
     <string name="adhan_delete_text">يُزال التسجيل من التطبيق، ويبقى الملف الأصلي على هاتفك.</string>
     <string name="adhan_exact">لتشغيل الأذان في الدقيقة الصحيحة يحتاج أندرويد إلى إذنك بالمنبهات الدقيقة. ومن دونه يصل الإشعار فقط.</string>
     <string name="adhan_respects">لا يُشغَّل إذا كان الهاتف صامتًا أو على الاهتزاز، أو في وضع عدم الإزعاج، أو في ساعات الهدوء، أو أثناء مكالمة، ويصل الإشعار فقط. ويمكنك إيقافه من الإشعار.</string>
+
+    <string name="dua_title">أدعية من القرآن</string>
+    <string name="dua_entry">مع الترجمة وموضعها في القرآن</string>
+    <string name="dua_pending_title">لم يراجعها عالم بعد</string>
+    <string name="dua_pending_text">النص العربي والترجمات هي نص القرآن في التطبيق دون تغيير. أما اختيار الآيات وأوقاتها فينتظر مراجعة عالم مؤهل. فاسأل من تثق به عند الشك.</string>
+    <string name="dua_morning_evening">الصباح والمساء</string>
+    <string name="dua_night">في الليل</string>
+    <string name="dua_supplications">أدعية وردت في القرآن</string>
+    <string name="dua_more">ستُضاف أذكار الصباح والمساء من الحديث بعد أن يراجعها عالم مؤهل.</string>
+    <string name="dua_open">مفتوح</string>
+    <string name="dua_closed">مغلق</string>
+    <string name="dua_time_from">مصدر وقت القراءة: %1$s</string>
+    <string name="dua_in_quran">فتح في القرآن</string>
+    <string name="hadith_bukhari">صحيح البخاري</string>
+    <string name="hadith_muslim">صحيح مسلم</string>
+    <string name="hadith_abu_dawud">سنن أبي داود</string>
+    <string name="hadith_tirmidhi">جامع الترمذي</string>
+    <string name="verify_pending_source">لم يُتحقق من المصدر بعد</string>
+    <string name="verify_source">تم التحقق من المصدر، والإذن قيد الانتظار</string>
+    <string name="verify_licence">تم التحقق من المصدر والإذن</string>
+    <string name="verify_pending_scholar">تم التحقق من المصدر والإذن. بانتظار مراجعة عالم.</string>
+    <string name="verify_scholar">راجعها عالم</string>
 </resources>

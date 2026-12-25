@@ -741,4 +741,26 @@
     <string name="adhan_delete_text">The recording is removed from the app. The original file on your phone stays.</string>
     <string name="adhan_exact">To play the adhan at the right minute, Android needs your permission for exact alarms. Without it only the notification comes.</string>
     <string name="adhan_respects">It stays silent when the phone is on silent or vibrate, in Do Not Disturb, in your quiet hours and during a call. Then only the notification comes. You can stop it from the notification.</string>
+
+    <string name="dua_title">Duas from the Quran</string>
+    <string name="dua_entry">With translation and place in the Quran</string>
+    <string name="dua_pending_title">Not yet reviewed by a scholar</string>
+    <string name="dua_pending_text">The Arabic and the translations are the app\'s unchanged text of the Quran. The choice of passages and their times is waiting for review by a qualified scholar. Please ask someone you trust when in doubt.</string>
+    <string name="dua_morning_evening">Morning and evening</string>
+    <string name="dua_night">At night</string>
+    <string name="dua_supplications">Supplications in the Quran</string>
+    <string name="dua_more">Morning and evening adhkar from the hadith will be added after a qualified scholar has reviewed them.</string>
+    <string name="dua_open">Open</string>
+    <string name="dua_closed">Closed</string>
+    <string name="dua_time_from">Time of reciting: %1$s</string>
+    <string name="dua_in_quran">Open in the Quran</string>
+    <string name="hadith_bukhari">Sahih al-Bukhari</string>
+    <string name="hadith_muslim">Sahih Muslim</string>
+    <string name="hadith_abu_dawud">Sunan Abi Dawud</string>
+    <string name="hadith_tirmidhi">Jami at-Tirmidhi</string>
+    <string name="verify_pending_source">Source not yet checked</string>
+    <string name="verify_source">Source checked, permission still open</string>
+    <string name="verify_licence">Source and permission checked</string>
+    <string name="verify_pending_scholar">Source and permission checked. Waiting for a scholar\'s review.</string>
+    <string name="verify_scholar">Reviewed by a scholar</string>
 </resources>

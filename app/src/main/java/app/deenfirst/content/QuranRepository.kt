@@ -18,6 +18,7 @@ class QuranData(
     val arabic: Array<String>,
     val translations: Map<Translation, Array<String>>,
     val mushaf: MushafLines,
+    val duas: List<DuaPassage> = emptyList(),
 )
 
 class ContentCorruptedException(path: String) : Exception("Bundled content failed its integrity check: $path")
@@ -45,13 +46,18 @@ class QuranRepository(private val context: Context) {
             .map { it.text }.toTypedArray()
 
     private fun readAll(): QuranData {
-        val meta = TanzilParsers.parseMetadata(bytes(ContentChecksums.METADATA).toString(Charsets.UTF_8))
+        val meta = TanzilParsers.parseMetadata(bytes(ContentChecksums.METADATA).toString(Charsets.UTF_8)).let { m ->
+            if (SuraNames.BENGALI !in ContentChecksums.expected) return@let m
+            val names = SuraNames.parse(bytes(SuraNames.BENGALI).toString(Charsets.UTF_8).lineSequence(), m.suras).names
+            m.copy(suras = m.suras.mapIndexed { i, s -> s.copy(bengaliName = names[i]) })
+        }
         val index = QuranIndex(meta)
         val arabic = ayahs(ContentChecksums.QURAN_TEXT)
         check(arabic.size == index.total)
         val translations = Translation.entries.associateWith { ayahs(it.asset) }
         val mushaf = MushafLines.parse(bytes(MushafLines.ASSET).toString(Charsets.UTF_8).lineSequence())
         check(mushaf.pageCount == index.pageCount)
-        return QuranData(index, arabic, translations, mushaf)
+        val duas = DuaPassage.parse(bytes(DuaPassage.ASSET).toString(Charsets.UTF_8).lineSequence())
+        return QuranData(index, arabic, translations, mushaf, duas)
     }
 }

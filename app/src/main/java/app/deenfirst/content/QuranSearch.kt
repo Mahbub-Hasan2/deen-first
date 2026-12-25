@@ -46,7 +46,8 @@ class QuranSearch(private val data: QuranData) {
         val lower = q.lowercase()
         return data.index.suras.filterIndexed { i, _ ->
             val (name, english, ar) = names[i]
-            if (arabic) plain.isNotEmpty() && plain in ar else (asName.length > 1 && asName in name) || (lower.length > 2 && lower in english)
+            if (arabic) plain.isNotEmpty() && plain in ar else (asName.length > 1 && asName in name) || (lower.length > 2 && lower in english) ||
+                (lower.length > 1 && data.index.suras[i].bengaliName?.contains(q) == true)
         }
     }
 

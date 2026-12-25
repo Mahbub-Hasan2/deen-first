@@ -45,6 +45,7 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -78,7 +79,11 @@ data class Opening(val index: Int, val side: Boolean = false, val ayah: Boolean 
 internal fun SuraInfo.passage() = Passage(start, start + ayas - 1)
 
 @Composable
-internal fun suraName(s: SuraInfo): String = if (isArabicUi()) s.name else s.transliteratedName
+internal fun suraName(s: SuraInfo): String = when (LocalConfiguration.current.locales[0].language) {
+    "ar" -> s.name
+    "bn" -> s.bengaliName ?: s.transliteratedName
+    else -> s.transliteratedName
+}
 
 /** "Al-Baqara 2:285–286", or only the name for a whole sura. */
 @Composable

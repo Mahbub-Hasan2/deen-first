@@ -338,7 +338,7 @@ internal fun SuraHeader(data: QuranData, sura: Int, settings: ReaderSettings) {
         }
         if (!isArabicUi()) {
             Text(
-                "${localNumber(s.index)}. ${s.transliteratedName}, ${s.englishName}", Modifier.padding(top = 10.dp),
+                "${localNumber(s.index)}. ${suraName(s)}, ${s.englishName}", Modifier.padding(top = 10.dp),
                 style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center,
             )
         }

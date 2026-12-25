@@ -60,6 +60,7 @@ import app.deenfirst.ui.components.EmptyState
 import app.deenfirst.ui.components.FormSheet
 import app.deenfirst.ui.components.Group
 import app.deenfirst.ui.components.IconMark
+import app.deenfirst.ui.components.LineItem
 import app.deenfirst.ui.components.MainButton
 import app.deenfirst.ui.components.NameWithLock
 import app.deenfirst.ui.components.Note
@@ -98,7 +99,7 @@ internal val suggestions = listOf(
 )
 
 @Composable
-fun AmalScreen(app: DeenFirstApp) {
+fun AmalScreen(app: DeenFirstApp, onDuas: () -> Unit) {
     val change = rememberRuleChange(app)
     val day = rememberToday()
     val paused by remember(day) { app.goals.pausedOn(day) }.collectAsStateWithLifecycle(emptySet())
@@ -147,6 +148,11 @@ fun AmalScreen(app: DeenFirstApp) {
                     if (amal.isEmpty()) MainButton(stringResource(R.string.amal_add_own), add, Modifier.fillMaxWidth())
                     else SideButton(stringResource(R.string.amal_add_own), add, Modifier.fillMaxWidth())
                 }
+            }
+        }
+        item {
+            Group(modifier = Modifier.widthIn(max = Space.maxWidth)) {
+                LineItem(stringResource(R.string.dua_title), text = stringResource(R.string.dua_entry), icon = R.drawable.ic_quran, onClick = onDuas)
             }
         }
     }
