@@ -4,7 +4,8 @@ Changes since the audit of December 2026. Earlier history is in the pull request
 
 ## Unreleased
 
-- New design, part 1 of 6 (see `design/`): white pages, or deep green ones in the dark, with lists directly on the page and hairlines between the rows; round tabs; a bar below without a mark behind the open page. The living door (`SkyDoor`) is built, and comes to Today in part 2. The colours of the reader and of the page of the app lock are unchanged.
+- New design, part 1 of 6 (see `design/`): white pages, or deep green ones in the dark, with lists directly on the page and hairlines between the rows; round tabs; a bar below without a mark behind the open page. The living door (`SkyDoor`) is built. The colours of the reader and of the page of the app lock are unchanged.
+- New design, part 2 of 6: Today. The living door shows the next prayer, the way of the sun and the five prayers; a touch on a prayer notes it, a second touch or a long press opens its sheet. The goals are rings with one bar and one action; everything else about a goal is behind the button with three dots or a long press. Deen Focus, adhkar and Ramadan are plain rows, and the bar below is a little lower. On a low screen and with large letters the prayers stand below the door. What counts as done, and what the lock asks for, is unchanged.
 - An ayah is never shown in part any more. Lists name it by its sura, number and page; the results of a search show it whole.
 - Quran tab: common surahs by name only, a clearer place for going on, lighter favorites, no empty parts, pages that change with a swipe, and room for tablets.
 - Quran search: a filter for names, Arabic, each translation or one surah; "Al-Kahf 10" as a place; words in any order; the found words are marked.

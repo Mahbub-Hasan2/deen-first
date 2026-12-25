@@ -6,6 +6,7 @@ import androidx.annotation.StringRes
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,20 +14,25 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.NavigationBarDefaults
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailDefaults
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.NavigationRailItemDefaults
+import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -39,6 +45,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -46,6 +53,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
@@ -88,6 +96,7 @@ import app.deenfirst.ui.screens.AboutScreen
 import app.deenfirst.ui.screens.LicencesScreen
 import app.deenfirst.ui.screens.PrivacyScreen
 import app.deenfirst.ui.screens.SettingsScreen
+import app.deenfirst.ui.theme.snug
 import app.deenfirst.ui.today.AmalCounter
 import app.deenfirst.ui.today.MakeUpCounter
 import app.deenfirst.ui.today.TodayLinks
@@ -190,19 +199,13 @@ private fun Main(app: DeenFirstApp, themeMode: ThemeMode, open: String?, onOpene
             bottomBar = {
                 if (onTab && !wide) {
                     val edge = MaterialTheme.colorScheme.outlineVariant
-                    NavigationBar(
-                        Modifier.drawBehind { drawLine(edge, Offset.Zero, Offset(size.width, 0f), 1.dp.toPx()) },
-                        containerColor = MaterialTheme.colorScheme.background,
+                    // Lower than Material's bar, with the name close to its icon.
+                    Row(
+                        Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background)
+                            .drawBehind { drawLine(edge, Offset.Zero, Offset(size.width, 0f), 1.dp.toPx()) }
+                            .windowInsetsPadding(NavigationBarDefaults.windowInsets).padding(start = 8.dp, end = 8.dp, bottom = 8.dp).selectableGroup(),
                     ) {
-                        Tab.entries.forEach { tab ->
-                            NavigationBarItem(
-                                isOpen(tab), { go(tab) }, icon = { TabIcon(tab, isOpen(tab)) }, label = { TabName(tab, isOpen(tab)) },
-                                colors = NavigationBarItemDefaults.colors(
-                                    selectedIconColor = MaterialTheme.colorScheme.primary, selectedTextColor = MaterialTheme.colorScheme.primary,
-                                    indicatorColor = Color.Transparent,
-                                ),
-                            )
-                        }
+                        Tab.entries.forEach { tab -> TabButton(tab, isOpen(tab), Modifier.weight(1f)) { go(tab) } }
                     }
                 }
             },
@@ -345,6 +348,20 @@ private fun TabRail(isOpen: (Tab) -> Boolean, go: (Tab) -> Unit) {
 // Colour, a filled icon and heavier letters: the open page is never shown by colour alone.
 @Composable
 private fun TabIcon(tab: Tab, selected: Boolean) = Icon(painterResource(if (selected) tab.chosen else tab.icon), contentDescription = null)
+
+@Composable
+private fun TabButton(tab: Tab, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    val ink = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+    Column(
+        modifier.clip(MaterialTheme.shapes.medium).selectable(selected, role = Role.Tab, onClick = onClick).heightIn(min = 68.dp).padding(vertical = 4.dp),
+        Arrangement.spacedBy(2.dp, Alignment.CenterVertically), Alignment.CenterHorizontally,
+    ) {
+        CompositionLocalProvider(LocalContentColor provides ink) {
+            TabIcon(tab, selected)
+            ProvideTextStyle(MaterialTheme.typography.labelMedium.snug()) { TabName(tab, selected) }
+        }
+    }
+}
 
 /** Grows with Android's letter size as far as four names fit beside each other; beyond that they would be cut. */
 @Composable

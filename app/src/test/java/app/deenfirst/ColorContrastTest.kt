@@ -22,7 +22,9 @@ import app.deenfirst.ui.theme.Palette
 import app.deenfirst.ui.theme.PaperColors
 import app.deenfirst.ui.theme.SepiaColors
 import app.deenfirst.ui.theme.doorSkyOf
-import app.deenfirst.ui.theme.skyOf
+import app.deenfirst.ui.components.spillAlpha
+import app.deenfirst.ui.components.spillColor
+import app.deenfirst.ui.today.ON_LIGHT
 import app.deenfirst.ui.today.PASSED_ALPHA
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -109,14 +111,14 @@ class ColorContrastTest {
     @Test
     fun timeLeftIsReadableInEveryDoor() = checkDoor("time left") { it.second }
 
-    /** The top of Today keeps its old sky until it gets the door. */
+    /** The line about the place and the method stands on the light below the door, between y 338 and 362 of its drawing. */
     @Test
-    fun oldSkyOfTodayStaysReadable() = DayPart.entries.forEach { part ->
-        val (top, horizon) = skyOf(part)
-        (0..10).map { lerp(top, horizon, it / 10f) }.forEach {
-            for (color in listOf(Color.White, Palette.Glow, Color.White.copy(alpha = PASSED_ALPHA).compositeOver(it))) {
-                assertTrue("$part ${ratio(color, it)}", ratio(color, it) >= 4.5f)
-            }
+    fun methodIsReadableOnTheLight() = listOf(LightColors to false, DarkColors to true).forEach { (c, dark) ->
+        for (share in 0..10) for (y in 338..362) {
+            val s = share / 10f
+            val ground = spillColor(dark).copy(alpha = spillAlpha(s, dark) * ((384f - y) / 60f)).compositeOver(c.background)
+            val found = ratio(lerp(c.onSurfaceVariant, c.onSurface, ON_LIGHT * s), ground)
+            assertTrue("dark $dark share $s y $y: $found", found >= 4.5f)
         }
     }
 

@@ -105,7 +105,7 @@ fun SalahScreen(app: DeenFirstApp, onBack: () -> Unit) {
         // Kept as "days back", so that the page moves on by itself when a new day begins.
         var back by rememberSaveable { mutableIntStateOf(0) }
         val day = today.minusDays(back.toLong())
-        val mark = rememberMarking(app, day, marks[day].orEmpty())
+        val mark = rememberMarking(app, day, marks[day].orEmpty()).mark
         // The times belong to the place chosen now; for other days nobody knows where the user was.
         val times = remember(c, day) { if (day == today) c.toSettings()?.let { PrayerTimes.on(day, it) } else null }
 

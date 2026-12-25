@@ -5,24 +5,20 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -31,8 +27,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -55,12 +49,15 @@ import app.deenfirst.domain.SalahMark
 import app.deenfirst.domain.SalahState
 import app.deenfirst.ui.ChoiceRow
 import app.deenfirst.ui.components.Chips
+import app.deenfirst.ui.components.DetailSheet
+import app.deenfirst.ui.components.LineItem
+import app.deenfirst.ui.components.RowLine
+import app.deenfirst.ui.components.SheetTitle
 import app.deenfirst.ui.localDay
 import app.deenfirst.ui.prayer.nameOf
 import app.deenfirst.ui.prayer.rememberNow
-import app.deenfirst.ui.quran.localNumber
 import app.deenfirst.ui.theme.Space
-import app.deenfirst.ui.theme.tight
+import app.deenfirst.ui.theme.section
 import app.deenfirst.ui.today.rememberTap
 import java.time.LocalDate
 import java.time.ZoneId
@@ -88,51 +85,49 @@ fun rememberSalahDay(choices: PrayerChoices?): LocalDate {
     return remember(now, choices) { Salah.day(now, choices?.zone ?: ZoneId.systemDefault(), choices?.toSettings()) }
 }
 
+/** [mark] is a touch on a prayer, [open] goes straight to its sheet. */
+internal class Marking(val mark: (Prayer) -> Unit, val open: (Prayer) -> Unit)
+
 /**
  * Marks prayers of [day]. The first touch says "prayed" and nothing more. A prayer that is already marked opens its
- * sheet instead, so that a second touch by accident takes nothing away.
+ * sheet instead, so that a second touch by accident takes nothing away. [onAll] leads from the sheet to the whole record.
  */
 @Composable
-internal fun rememberMarking(app: DeenFirstApp, day: LocalDate, marks: Map<Prayer, SalahMark>): (Prayer) -> Unit {
+internal fun rememberMarking(app: DeenFirstApp, day: LocalDate, marks: Map<Prayer, SalahMark>, onAll: (() -> Unit)? = null): Marking {
     val scope = rememberCoroutineScope()
     val tap = rememberTap(app)
     var open by remember(day) { mutableStateOf<Prayer?>(null) }
     open?.let { p ->
-        MarkSheet(day, p, marks[p], { open = null }) { mark -> scope.launch { app.salah.set(day, p, mark) } }
+        DetailSheet({ open = null }) { MarkChoices(day, p, marks[p], onAll?.let { { open = null; it() } }) { mark -> scope.launch { app.salah.set(day, p, mark) } } }
     }
-    return { p ->
+    return Marking({ p ->
         if (marks[p] != null) open = p
         else { tap(); scope.launch { app.salah.set(day, p, SalahMark(SalahState.DONE)) } }
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun MarkSheet(day: LocalDate, prayer: Prayer, mark: SalahMark?, onDismiss: () -> Unit, onChange: (SalahMark?) -> Unit) {
-    ModalBottomSheet(onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = MaterialTheme.colorScheme.surfaceContainerHigh) {
-        MarkChoices(day, prayer, mark, onChange)
-    }
+    }) { open = it }
 }
 
 @Composable
-internal fun MarkChoices(day: LocalDate, prayer: Prayer, mark: SalahMark?, onChange: (SalahMark?) -> Unit) {
+internal fun MarkChoices(day: LocalDate, prayer: Prayer, mark: SalahMark?, onAll: (() -> Unit)? = null, onChange: (SalahMark?) -> Unit) {
     Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 20.dp)) {
-        Column(Modifier.padding(horizontal = Space.inside).padding(bottom = 8.dp), tight()) {
-            Text(stringResource(nameOf(prayer)), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
-            Text(localDay(day), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
+        SheetTitle(stringResource(nameOf(prayer)), localDay(day))
         Column(Modifier.selectableGroup()) {
-            (SalahState.entries + null).forEach { s ->
+            (SalahState.entries + null).forEachIndexed { i, s ->
+                if (i > 0) RowLine()
                 ChoiceRow(stringResource(nameOf(s)), mark?.state == s) { onChange(s?.let { SalahMark(it, mark?.company) }) }
             }
         }
         if (mark != null) {
             Text(
-                stringResource(R.string.salah_company), Modifier.padding(horizontal = Space.inside).padding(top = 12.dp, bottom = 4.dp),
-                style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                stringResource(R.string.salah_company), Modifier.padding(horizontal = Space.inside).padding(top = 8.dp, bottom = 4.dp).semantics { heading() },
+                style = MaterialTheme.typography.section,
             )
             // Touching the chosen one again takes it back.
             Chips(SalahCompany.entries.map { it to stringResource(nameOf(it)) }, mark.company) { onChange(mark.copy(company = it.takeIf { c -> c != mark.company })) }
+        }
+        if (onAll != null) {
+            if (mark != null) Spacer(Modifier.height(12.dp))
+            RowLine()
+            LineItem(stringResource(R.string.salah_whole), icon = R.drawable.ic_salah, onClick = onAll)
         }
     }
 }
@@ -162,49 +157,5 @@ internal fun Modifier.markable(prayer: Prayer, mark: SalahMark?, onMark: (Prayer
         stateDescription = state
         role = Role.Button
         onClick(action) { onMark(prayer); true }
-    }
-}
-
-/** The five prayers of the day in one quiet line on Today. */
-@Composable
-fun SalahToday(day: LocalDate, date: LocalDate, marks: Map<Prayer, SalahMark>, modifier: Modifier = Modifier, onOpen: () -> Unit, onMark: (Prayer) -> Unit) {
-    val c = MaterialTheme.colorScheme
-    val open = stringResource(R.string.salah_open)
-    Column(modifier.clip(MaterialTheme.shapes.large).background(c.surfaceContainerLow)) {
-        Row(
-            Modifier.fillMaxWidth().clickable(onClickLabel = open, role = Role.Button, onClick = onOpen).heightIn(min = 48.dp).padding(start = Space.inside, end = 16.dp, top = 12.dp, bottom = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(Modifier.weight(1f), tight()) {
-                // Between midnight and Fajr these are still the prayers of the evening before.
-                Text(if (day == date) stringResource(R.string.salah_today) else stringResource(R.string.salah_title), style = MaterialTheme.typography.titleMedium)
-                if (day != date) Text(localDay(day), style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
-                Text(
-                    if (marks.size == 5) stringResource(R.string.salah_all) else stringResource(R.string.salah_count, localNumber(marks.size)),
-                    style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant,
-                )
-            }
-            Icon(painterResource(R.drawable.ic_forward), null, Modifier.size(20.dp), tint = c.onSurfaceVariant)
-        }
-        if (LocalDensity.current.fontScale <= 1.3f) {
-            Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp).padding(bottom = 8.dp)) {
-                Salah.PRAYERS.forEach { p ->
-                    Column(
-                        Modifier.weight(1f).clip(MaterialTheme.shapes.medium).markable(p, marks[p], onMark).padding(vertical = 6.dp),
-                        Arrangement.spacedBy(4.dp), Alignment.CenterHorizontally,
-                    ) {
-                        MarkCircle(marks[p]?.state)
-                        Text(stringResource(nameOf(p)), style = MaterialTheme.typography.labelMedium, maxLines = 1)
-                    }
-                }
-            }
-        } else {
-            Salah.PRAYERS.forEach { p ->
-                Row(Modifier.fillMaxWidth().markable(p, marks[p], onMark).heightIn(min = 52.dp).padding(horizontal = Space.inside), verticalAlignment = Alignment.CenterVertically) {
-                    MarkCircle(marks[p]?.state, 32.dp)
-                    Text(stringResource(nameOf(p)), Modifier.padding(start = 16.dp), style = MaterialTheme.typography.bodyLarge)
-                }
-            }
-        }
     }
 }

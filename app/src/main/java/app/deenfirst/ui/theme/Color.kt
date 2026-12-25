@@ -24,15 +24,6 @@ internal object Palette {
     val Gold = Color(0xFFFFB843)
 }
 
-/** The old sky above Today, from the top of the screen to the horizon, until Today gets its door ([doorSkyOf]). White letters are readable on both. */
-internal fun skyOf(part: DayPart): Pair<Color, Color> = when (part) {
-    DayPart.NIGHT -> Color(0xFF06221B) to Color(0xFF0F4A39)
-    DayPart.DAWN -> Color(0xFF0D3B3A) to Color(0xFF4F6B57)
-    DayPart.DAY -> Color(0xFF0A4F3C) to Color(0xFF117353)
-    DayPart.AFTERNOON -> Color(0xFF0E4E3B) to Color(0xFF3E6E45)
-    DayPart.DUSK -> Color(0xFF0B3A35) to Color(0xFF5B5D45)
-}
-
 /** What one hour of the day looks like in the door of light (design/SPEC.md, section 4). */
 internal class DoorSky(
     /** The sky from the point of the arch to the horizon, at [STOPS]. No text stands below the third: the horizon is bright. */

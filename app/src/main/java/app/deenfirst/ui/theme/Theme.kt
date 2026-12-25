@@ -109,10 +109,6 @@ private fun AskBarIcons(statusDark: Boolean, navigationDark: Boolean) {
     }
 }
 
-/** For a page whose top is dark in both themes. */
-@Composable
-fun DarkTop() = AskBarIcons(statusDark = false, navigationDark = isLight(MaterialTheme.colorScheme))
-
 /** For a moment that covers the whole screen; [dark] icons on a light ground. */
 @Composable
 fun BarsOver(dark: Boolean) = AskBarIcons(statusDark = dark, navigationDark = dark)

@@ -52,7 +52,6 @@
     <string name="today_read_now">এখন পড়ি</string>
     <string name="today_edit_goal">কুরআনের লক্ষ্য বদলান</string>
     <string name="today_progress">%2$s-এর মধ্যে %1$s %3$s</string>
-    <string name="today_done_all">আজকের সব লক্ষ্য পূরণ হয়েছে। আলহামদুলিল্লাহ।</string>
     <string name="unit_pages">পৃষ্ঠা</string>
     <string name="unit_ayahs">আয়াত</string>
     <string name="unit_minutes">মিনিট</string>
@@ -457,7 +456,6 @@
 
     <string name="today_next_prayer">পরের নামাজ</string>
     <string name="today_done_of">%2$sটির মধ্যে %1$sটি হয়েছে</string>
-    <string name="today_finished">হয়ে গেছে</string>
     <string name="today_read_more">আরও পড়ি</string>
     <string name="today_goal_done">%1$s হয়ে গেছে</string>
 
@@ -574,7 +572,6 @@
     <string name="salah_company">চাইলে এটুকুও লিখে রাখুন</string>
     <string name="salah_mark">পড়েছি বলে লিখুন</string>
     <string name="salah_change">বদলান</string>
-    <string name="salah_open">নামাজের হিসাব খুলুন</string>
     <string name="salah_hint">নামাজে চাপ দিলে লেখা হয়। আবার চাপ দিলে আরও লেখা যায়, অথবা মুছে ফেলা যায়।</string>
     <string name="salah_before_fajr">ফজর শুরু না হওয়া পর্যন্ত এখানে আগের দিনের নামাজ দেখায়।</string>
     <string name="salah_history">ক্যালেন্ডার</string>
@@ -878,7 +875,6 @@
 
     <string name="focus_name">দ্বীন ফোকাস</string>
     <string name="focus_off_title">প্রতিদিনের দ্বীনের রুটিন গড়ুন</string>
-    <string name="focus_off_text">প্রতিদিন কোন লক্ষ্য আগে আসবে আর কোন অ্যাপ ততক্ষণ অপেক্ষা করবে, তা আপনি বেছে নেবেন। সব নিয়ম আপনার, পরে বদলানোও যায়।</string>
     <string name="focus_set_up">দ্বীন ফোকাস চালু করুন</string>
     <string name="focus_later">এখন না</string>
     <string name="focus_on">দ্বীন ফোকাস চালু আছে</string>
@@ -892,7 +888,6 @@
     <string name="focus_no_access">একটি অনুমতি বাকি, তাই কোনো অ্যাপ আটকানো হচ্ছে না।</string>
     <string name="focus_no_apps">এখনো কোনো অ্যাপ বাছাই করা হয়নি, তাই কিছুই আটকানো হচ্ছে না।</string>
     <string name="focus_no_goals">আজ আগে আসার মতো কোনো লক্ষ্য বাছাই করা নেই, তাই লক্ষ্যের জন্য কোনো অ্যাপ অপেক্ষা করছে না।</string>
-    <string name="focus_view">লকের সেটিংস দেখুন</string>
     <string name="focus_finish">বাকি ধাপ শেষ করুন</string>
     <string name="focus_off_state">দ্বীন ফোকাস বন্ধ আছে</string>
     <string name="focus_off_state_text">এখন কোনো অ্যাপ আটকানো হচ্ছে না।</string>
@@ -905,8 +900,6 @@
     <string name="focus_how_2">আগের লক্ষ্যগুলো পূরণ হলে মধ্যরাত পর্যন্ত অ্যাপগুলো স্বাভাবিকভাবে খুলবে।</string>
     <string name="focus_how_3">কল, এসএমএস, সেটিংস ও জরুরি কল কখনো আটকানো হয় না।</string>
     <string name="focus_how_4">এখান থেকেই বন্ধ করা যায়। মধ্যম ও কঠোর মোডে নিয়ম হালকা করলে তা আপনার বেছে নেওয়া সময় পরে কার্যকর হয়।</string>
-    <string name="today_first">আপনার অ্যাপের আগে</string>
-    <string name="today_also">আজকের আরও</string>
     <string name="today_quran_first">ফাতিহা বা যেকোনো সূরা দিয়ে শুরু করুন। যেখানে থামবেন, জায়গাটা এখানে থাকবে।</string>
     <string name="today_adhkar">সকাল-সন্ধ্যার আযকার</string>
     <string name="today_adhkar_text">কুরআনের অংশগুলো পড়ুন</string>
@@ -914,34 +907,20 @@
     <string name="today_adhkar_evening">সন্ধ্যা</string>
     <string name="today_adhkar_done">হয়েছে</string>
     <string name="today_adhkar_open">আজ বাকি</string>
-    <string name="today_adhkar_none">তালিকায় নেই</string>
     <string name="today_timetable">পুরো সময়সূচি</string>
     <string name="today_calculated">হিসাব করা: %1$s</string>
     <string name="more_title">Deen First-এ আরও যা আছে</string>
     <string name="more_all">সব দেখুন</string>
     <string name="more_less">কম দেখুন</string>
-    <string name="more_qibla">দিক খুঁজে নিন</string>
-    <string name="more_calendar">তারিখ ও মাস</string>
-    <string name="more_fasting">আপনার নিজের হিসাব</string>
-    <string name="more_duas">অনুবাদসহ</string>
-    <string name="more_salah">সপ্তাহ ও মাস দেখুন</string>
-    <string name="more_quran">প্রিয় অংশ ও প্রতিদিনের তিলাওয়াত</string>
     <string name="more_quran_title">আমার কুরআন তাক</string>
-    <string name="more_search">শব্দ বা আয়াত খুঁজুন</string>
     <string name="more_search_title">কুরআনে খোঁজ</string>
-    <string name="more_tasbih">যিকির ও আমল গণনা</string>
     <string name="more_tasbih_title">তাসবিহ কাউন্টার</string>
-    <string name="more_plan">তারিখ ধরে শেষ করুন</string>
-    <string name="more_reminders">আপনার নিজের সময়ে</string>
-    <string name="more_adhan">নিজের রেকর্ডিং</string>
-    <string name="more_ramadan">সেহরি ও ইফতারের সময়</string>
     <string name="amal_today">আজ %2$sটির মধ্যে %1$sটি হয়েছে</string>
     <string name="amal_not_yet">আজ বাকি</string>
     <string name="amal_done">আজ হয়েছে</string>
 
     <string name="focus_how_show">দেখুন</string>
 
-    <string name="focus_more">বাছাই করা অ্যাপের আগে লক্ষ্য</string>
     <string name="focus_goals_covered">সিরিয়াস খতমের পরিকল্পনা থাকলে দুটির মধ্যে বড় পরিমাণটি গণনা হয়।</string>
 
     <string name="library_see_all">সব দেখুন</string>
@@ -966,4 +945,17 @@
     <string name="library_try_place_what">একটি আয়াত, ২:২৫৫ লিখলেও হয়</string>
     <string name="library_try_word">ধৈর্য</string>
     <string name="library_try_word_what">আরবি পাঠ ও অনুবাদের শব্দ</string>
+
+    <!-- Today with the living door -->
+    <string name="today_place_calculated">%1$s, হিসাব করা: %2$s</string>
+    <string name="today_all_done">আজকের সব লক্ষ্য পূরণ</string>
+    <string name="today_praise">আলহামদুলিল্লাহ</string>
+    <string name="today_quran_begin">যেকোনো সূরা দিয়ে শুরু করুন</string>
+    <string name="today_plan_behind">আগের দিনের %1$s %2$s ধরা আছে</string>
+    <string name="today_rest">আজ বিশ্রাম</string>
+    <string name="today_ramadan_expected">সম্ভাব্য দিন %1$s</string>
+    <string name="today_open">খুলুন</string>
+    <string name="today_undo">ফিরিয়ে নিন</string>
+    <string name="today_more_for">%1$s: আরও</string>
+    <string name="salah_whole">পুরো নামাজের হিসাব</string>
 </resources>

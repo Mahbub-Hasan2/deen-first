@@ -97,7 +97,9 @@ fun RamadanToday(calendar: HijriCalendar, choices: PrayerChoices?, modifier: Mod
             }
         }
     } else {
-        val (title, text) = words(state)
+        val (title, full) = words(state)
+        // How it may still change stands on its own page.
+        val text = if (state is RamadanState.Coming) stringResource(R.string.today_ramadan_expected, localDay(state.first)) else full
         Group(modifier = modifier) { LineItem(title, text = listOfNotNull(firstSuhoor(state, choices), text).joinToString("\n"), icon = R.drawable.ic_calendar, onClick = onOpen) }
     }
 }

@@ -55,7 +55,6 @@
     <string name="today_read_now">Read now</string>
     <string name="today_edit_goal">Change the Quran goal</string>
     <string name="today_progress">%1$s of %2$s %3$s</string>
-    <string name="today_done_all">All of today\'s goals are done. Alhamdulillah.</string>
     <string name="unit_pages">pages</string>
     <string name="unit_ayahs">ayahs</string>
     <string name="unit_minutes">minutes</string>
@@ -260,7 +259,7 @@
     <string name="plan_until">Finish by %1$s</string>
     <string name="plan_today">Today: %1$s of %2$s %3$s</string>
     <string name="plan_rest_today">Today is a rest day in your plan.</string>
-    <string name="plan_behind">%1$s %2$s from earlier days are included in the plan.</string>
+    <string name="plan_behind">Includes %1$s %2$s from before in the plan.</string>
     <string name="plan_lighter_title">Make this plan lighter?</string>
     <string name="plan_lighter_text">You chose a Serious plan. Depending on your lock mode, the change may apply later.</string>
     <string name="pending_title">Waiting to apply</string>
@@ -460,7 +459,6 @@
 
     <string name="today_next_prayer">Next prayer</string>
     <string name="today_done_of">%1$s of %2$s done</string>
-    <string name="today_finished">Done</string>
     <string name="today_read_more">Read more</string>
     <string name="today_goal_done">%1$s: done for today</string>
 
@@ -577,7 +575,6 @@
     <string name="salah_company">How, if you like to note it</string>
     <string name="salah_mark">mark as prayed</string>
     <string name="salah_change">change</string>
-    <string name="salah_open">Open the Salah tracker</string>
     <string name="salah_hint">Touch a prayer to mark it. Touch it again to add more, or to take the mark away.</string>
     <string name="salah_before_fajr">Until Fajr, the prayers of the evening before are shown here.</string>
     <string name="salah_history">Calendar</string>
@@ -881,7 +878,6 @@
 
     <string name="focus_name">Deen Focus</string>
     <string name="focus_off_title">Build your daily Deen routine</string>
-    <string name="focus_off_text">Choose which goals come first each day and which apps wait until they are done. You set every rule, and can change it later.</string>
     <string name="focus_set_up">Set Up Deen Focus</string>
     <string name="focus_later">Not now</string>
     <string name="focus_on">Deen Focus is on</string>
@@ -895,7 +891,6 @@
     <string name="focus_no_access">A permission is missing, so no app is held back.</string>
     <string name="focus_no_apps">No app has been chosen yet, so none is held back.</string>
     <string name="focus_no_goals">No goal is chosen to come first today, so no app waits for one.</string>
-    <string name="focus_view">View Lock Settings</string>
     <string name="focus_finish">Finish setting up</string>
     <string name="focus_off_state">Deen Focus is off</string>
     <string name="focus_off_state_text">No app is held back now.</string>
@@ -908,8 +903,6 @@
     <string name="focus_how_2">When the first goals are done, those apps open as usual until midnight.</string>
     <string name="focus_how_3">Calls, SMS, Settings and emergency calls are never held back.</string>
     <string name="focus_how_4">You can turn it off here. In Balanced and Strict mode a softer rule applies after the wait you chose.</string>
-    <string name="today_first">Before your apps</string>
-    <string name="today_also">Also today</string>
     <string name="today_quran_first">Begin with Al-Fatiha or any surah. The place where you stop is kept here.</string>
     <string name="today_adhkar">Morning and evening adhkar</string>
     <string name="today_adhkar_text">Read the passages from the Quran</string>
@@ -917,34 +910,20 @@
     <string name="today_adhkar_evening">Evening</string>
     <string name="today_adhkar_done">Done</string>
     <string name="today_adhkar_open">Open today</string>
-    <string name="today_adhkar_none">Not on your list</string>
     <string name="today_timetable">Full timetable</string>
     <string name="today_calculated">Calculated: %1$s</string>
     <string name="more_title">More in Deen First</string>
     <string name="more_all">Show all</string>
     <string name="more_less">Show less</string>
-    <string name="more_qibla">Find the direction</string>
-    <string name="more_calendar">Dates and months</string>
-    <string name="more_fasting">Your private record</string>
-    <string name="more_duas">With translation</string>
-    <string name="more_salah">See your week and month</string>
-    <string name="more_quran">Favorites and daily recitation</string>
     <string name="more_quran_title">My Quran shelf</string>
-    <string name="more_search">Find a word or ayah</string>
     <string name="more_search_title">Quran search</string>
-    <string name="more_tasbih">Count dhikr and Amal</string>
     <string name="more_tasbih_title">Tasbih counter</string>
-    <string name="more_plan">Finish by a date</string>
-    <string name="more_reminders">At your own times</string>
-    <string name="more_adhan">Your own recording</string>
-    <string name="more_ramadan">Suhoor and Iftar times</string>
     <string name="amal_today">%1$s of %2$s done today</string>
     <string name="amal_not_yet">Not yet today</string>
     <string name="amal_done">Done today</string>
 
     <string name="focus_how_show">Show</string>
 
-    <string name="focus_more">Goals before chosen apps</string>
     <string name="focus_goals_covered">With a serious Khatm plan, the larger of the two amounts counts.</string>
 
     <string name="library_see_all">See all</string>
@@ -969,4 +948,17 @@
     <string name="library_try_place_what">An ayah, also written as 2:255</string>
     <string name="library_try_word">patience</string>
     <string name="library_try_word_what">Words in the Arabic text and the translations</string>
+
+    <!-- Today with the living door -->
+    <string name="today_place_calculated">%1$s, calculated: %2$s</string>
+    <string name="today_all_done">All of today\'s goals are done</string>
+    <string name="today_praise">Alhamdulillah</string>
+    <string name="today_quran_begin">Begin with any surah</string>
+    <string name="today_plan_behind">Includes %1$s %2$s from before</string>
+    <string name="today_rest">Rest day</string>
+    <string name="today_ramadan_expected">Expected on %1$s</string>
+    <string name="today_open">Open</string>
+    <string name="today_undo">Undo</string>
+    <string name="today_more_for">More for %1$s</string>
+    <string name="salah_whole">Full Salah tracker</string>
 </resources>

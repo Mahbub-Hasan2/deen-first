@@ -15,13 +15,15 @@ The mark of the app is a door with a pointed arch (`ui/components/Door.kt`). Lig
 
 The first screen is a companion for the day, not a dashboard. It answers in this order: when is the next prayer, what comes before my apps, and what is left of today's goals. What else the app can do stands at the end. The parts are listed in [HOME_DASHBOARD_REDESIGN.md](HOME_DASHBOARD_REDESIGN.md).
 
-- **The prayer panel** (`ui/today/Sky.kt`) has the colour of the hour, from the calculated prayer times. The next prayer is the largest thing on the page, with its time and the time left. Under it the five prayers lie on the way of the sun, with equal steps between them; the light stands where the day is now. A filled dot means that the time has come, a ring that it is still to come; the next prayer stands on Glow, the present time has a line around it, and passed times are quieter. This is about the clock, never about whether someone has prayed. TalkBack says the same in words. On a low screen or with very large letters this way is left out, because the goals need the room and the prayer page has all times.
-- **Deen Focus** (`FocusPanel.kt`) says what the app lock does at this moment. Its door fills with the share of the goals that come first. It never calls the lock active while nothing could be held back.
-- **The day:** the words "1 of 4 done" and a line of the same length.
-- **Open goals first.** Reading has a place of its own with the only filled button and the place where the reader stopped. The goals that come before the apps follow under their own heading, then the others: plain rows with a ring; a counter has one button.
-- **What is done moves down** to its own part. It is smaller, has a tick, and has no button that looks like something is left. Reading more or counting on stays possible. Paused goals and rest days stand below the open ones.
-- **When a goal is reached** the row moves down, the phone gives a light touch, and the line under the title says so for six seconds, also to TalkBack and also after coming back from reading. No praise, no points.
-- A small lock beside a name means that the lock asks for this goal. It is shown only while the lock works.
+- **The living door** (`ui/today/TodayDoor.kt`, drawn by `SkyDoor`) has the sky of the hour, from the calculated prayer times. Inside stands the next prayer, with its time and the time left. The five prayers stand on the frame, and the light walks along it with the time. That is about the clock.
+- **The marks** on the frame are about the user's own notes, and only about them: an empty ring means that nothing is noted, never that a prayer was missed. The first touch notes "prayed", a second touch or a long press opens the sheet. Whoever does not note prayers sees small dots without ticks. Between midnight and Fajr the times and marks are those of the evening before, and a line says so.
+- On a low or narrow screen and with large letters the prayers stand below the door instead of around it.
+- **The goals** (`ui/today/TodayGoals.kt`) are rings in the user's own order. One bar below shows the chosen goal and its one action. The first choice is the first open goal, with those that the lock asks for before others. Everything else about a goal is behind the button with three dots, and behind a long press on the ring.
+- **The light below the door** grows with the share of the goals that are done.
+- **When a goal is reached** its ring closes with a tick, and the words beside the title name it for six seconds, also to TalkBack. With all goals done the title says so, and beside it stands "Alhamdulillah". No points, no confetti.
+- Paused goals and rest days are quiet and do not count.
+- **Deen Focus** (`FocusPanel.kt`) says in one row what the app lock does at this moment and what comes next. It never calls the lock active while nothing could be held back.
+- A small lock at a ring or beside a name means that the lock asks for this goal. It is shown only while the lock works.
 
 ## Icon and opening
 
@@ -141,7 +143,7 @@ Lines are higher than Material's defaults, because Bengali and Arabic have signs
 - `SubScreen` for every page behind the tabs, `Group` for things that belong together, `LineItem` / `SwitchRow` / `ChoiceRow` / `ValueRow` / `AdjustRow` for rows, `RowLine` between them.
 - `tight()` between a name and the smaller words under it; the font itself leaves room there.
 - `Tabs` for two or three pages beside each other.
-- `GoalLine` for an open goal of today, `DoneLine` for one that is reached, `Chips` for a few short choices.
+- Rings (`TodayGoals`) for the goals of today, `GoalLine` for a goal in a list, `Chips` for a few short choices.
 - `MainButton` for the one main action, `SideButton` beside it, `Notice` for something worth knowing now, `Tag` for a short state, `EmptyState` for a page without anything yet, `FormSheet` for a form.
 - `Space` has the distances: 16 dp to the edge of the screen, 20 dp inside a group, 24 dp between groups, at most 640 dp wide.
 - Touch targets are at least 48 dp. A row with a switch turns as a whole.
