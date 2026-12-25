@@ -103,12 +103,12 @@ private const val JUZ_PER_ROW = 6
 private data class DayReading(val date: LocalDate, val ayahs: Int, val pages: Int, val minutes: Int)
 
 @Composable
-fun ProgressScreen(app: DeenFirstApp, onPlan: () -> Unit, onSalah: () -> Unit, onRead: (Int) -> Unit) {
-    WithQuran(rememberQuran(app.quran)) { data -> Progress(app, data.index, onPlan, onSalah, onRead) }
+fun ProgressScreen(app: DeenFirstApp, onPlan: () -> Unit, onSalah: () -> Unit, onFasting: () -> Unit, onCalendar: () -> Unit, onRead: (Int) -> Unit) {
+    WithQuran(rememberQuran(app.quran)) { data -> Progress(app, data.index, onPlan, onSalah, onFasting, onCalendar, onRead) }
 }
 
 @Composable
-private fun Progress(app: DeenFirstApp, index: QuranIndex, onPlan: () -> Unit, onSalah: () -> Unit, onRead: (Int) -> Unit) {
+private fun Progress(app: DeenFirstApp, index: QuranIndex, onPlan: () -> Unit, onSalah: () -> Unit, onFasting: () -> Unit, onCalendar: () -> Unit, onRead: (Int) -> Unit) {
     val goals = app.goals
     val change = rememberRuleChange(app)
     val today = rememberToday()
@@ -147,6 +147,13 @@ private fun Progress(app: DeenFirstApp, index: QuranIndex, onPlan: () -> Unit, o
                     }
                     else -> {
                         item { SalahEntry(app, LocalDate.parse(today), onSalah) }
+                        item {
+                            Group {
+                                LineItem(stringResource(R.string.fasting_title), text = stringResource(R.string.fasting_entry), icon = R.drawable.ic_today, onClick = onFasting)
+                                RowLine()
+                                LineItem(stringResource(R.string.calendar_title), text = stringResource(R.string.settings_hijri_text), icon = R.drawable.ic_calendar, onClick = onCalendar)
+                            }
+                        }
                         item { CalendarCard(app, index, LocalDate.parse(today)) }
                         item { WeekCard(week) }
                         if (amal.isNotEmpty()) item { AmalWeekCard(amal, logs, days) }

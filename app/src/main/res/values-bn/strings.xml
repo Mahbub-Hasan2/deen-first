@@ -175,16 +175,16 @@
     <string name="gate_emergency_confirm">আনলক করুন</string>
     <string name="gate_phone_note">ফোন, এসএমএস ও জরুরি কল সব সময় চালু থাকে।</string>
     <string name="backup_title">ব্যাকআপ ও গোপনীয়তা</string>
-    <string name="backup_text">ব্যাকআপে থাকে আপনার পড়া, পরিকল্পনা, প্রিয়, প্রতিদিনের তিলাওয়াত, খোলা সূরার তালিকা, আমল, প্রতিশ্রুতি, উত্তর ও সেটিংস, নামাজের স্থান আর বাছাই করা অ্যাপসহ। নামাজের হিসাব রাখবেন কি না, আলাদা করে জিজ্ঞেস করা হয়।</string>
+    <string name="backup_text">ব্যাকআপ হলো একটি ফাইল, যাতে এখানে সেভ করা সবকিছু থাকে। কোথায় রাখবেন আপনিই ঠিক করবেন; অ্যাপ এটি কোথাও পাঠায় না।</string>
     <string name="backup_save">ব্যাকআপ ফাইল সেভ করুন</string>
     <string name="backup_saved">ব্যাকআপ সেভ হয়েছে।</string>
     <string name="backup_save_failed">ব্যাকআপ সেভ করা যায়নি। অন্য জায়গায় চেষ্টা করুন।</string>
     <string name="backup_restore">ব্যাকআপ ফিরিয়ে আনুন</string>
-    <string name="backup_restore_confirm">অ্যাপে এখন যা আছে, সব ব্যাকআপ দিয়ে বদলে যাবে। ফাইলে নামাজের হিসাব না থাকলে এই ফোনেরটি থেকে যাবে।</string>
+    <string name="backup_restore_confirm">ফাইলটি ঠিক আছে। অ্যাপে এখন যা আছে, সব এটি দিয়ে বদলে যাবে। এতে নামাজ বা রোজার হিসাব না থাকলে এই ফোনেরটি থেকে যাবে।</string>
     <string name="backup_restored">ব্যাকআপ ফিরিয়ে আনা হয়েছে।</string>
-    <string name="backup_invalid">এই ফাইল থেকে ফিরিয়ে আনা যায়নি। কিছুই বদলায়নি।</string>
+    <string name="backup_invalid">ফাইলটি নষ্ট, অথবা Deen First-এর ব্যাকআপ নয়। কিছুই বদলায়নি।</string>
     <string name="delete_all">সব ডেটা মুছুন</string>
-    <string name="delete_all_confirm">আপনার পড়া, খতম, প্রিয়, প্রতিদিনের তিলাওয়াত, আমল, নামাজের হিসাব, লকের নিয়ম ও সেটিংস এই ফোন থেকে মুছে যাবে। এটি আর ফেরানো যাবে না। দরকার হতে পারে মনে হলে আগে ব্যাকআপ নিন।</string>
+    <string name="delete_all_confirm">আপনার পড়া, খতম, প্রিয়, প্রতিদিনের তিলাওয়াত, আমল, নামাজ ও রোজার হিসাব, আজানের রেকর্ডিং, লকের নিয়ম ও সেটিংস এই ফোন থেকে মুছে যাবে। এটি আর ফেরানো যাবে না। দরকার হতে পারে মনে হলে আগে ব্যাকআপ নিন।</string>
     <string name="delete_all_done">সব ডেটা মুছে ফেলা হয়েছে।</string>
 
     <string name="close">বন্ধ করুন</string>
@@ -597,10 +597,6 @@
     <string name="salah_on_today">\"আজ\" পাতায় দেখান</string>
     <string name="salah_period">%1$s থেকে %2$s</string>
     <string name="salah_week_count">এই সপ্তাহে %1$s ওয়াক্ত লেখা হয়েছে</string>
-    <string name="backup_salah_title">নামাজের হিসাবও রাখবেন?</string>
-    <string name="backup_salah_text">এটি ব্যক্তিগত, আর ব্যাকআপ ফাইল এনক্রিপ্ট করা নয়। না রাখলে হিসাবটি ফাইলে থাকবে না।</string>
-    <string name="backup_salah_yes">রাখুন</string>
-    <string name="backup_salah_no">বাদ দিন</string>
     <string name="prayer_fajr_ends">ফজরের সময় শেষ</string>
     <string name="prayer_now_until">এখন, সূর্যোদয় পর্যন্ত</string>
     <string name="prayer_follow">আমার স্থান অনুসরণ করুন</string>
@@ -670,4 +666,50 @@
     <string name="library_times">%1$s বার</string>
 
     <string name="library_search_clear">খোঁজা মুছুন</string>
+
+    <string name="backup_holds">ফাইলে থাকে আপনার পড়া, পরিকল্পনা, প্রিয়, প্রতিদিনের তিলাওয়াত, খোলা সূরার তালিকা, আমল, প্রতিশ্রুতি, উত্তর ও সেটিংস, নামাজের স্থান আর বাছাই করা অ্যাপসহ। আজানের রেকর্ডিং এতে থাকে না।</string>
+    <string name="backup_saved_locked">ব্যাকআপ সেভ হয়েছে, আপনার পাসওয়ার্ড দিয়ে সুরক্ষিত।</string>
+    <string name="backup_working">কাজ চলছে…</string>
+    <string name="backup_protect">পাসওয়ার্ড দিয়ে সুরক্ষা</string>
+    <string name="backup_protect_text">ফাইলটি এনক্রিপ্ট করা হবে। শুধু পাসওয়ার্ড দিয়েই খুলবে।</string>
+    <string name="backup_password">পাসওয়ার্ড</string>
+    <string name="backup_password_again">পাসওয়ার্ড আবার লিখুন</string>
+    <string name="backup_password_length">অন্তত %1$s অক্ষর। কয়েকটি শব্দ মিলিয়ে দিলে মনে রাখা সহজ, অনুমান করা কঠিন।</string>
+    <string name="backup_password_differs">দুটি পাসওয়ার্ড মেলেনি।</string>
+    <string name="backup_password_warning">এই পাসওয়ার্ড কেউ উদ্ধার করতে পারবে না, অ্যাপের নির্মাতাও না। এটি ছাড়া ফাইল খোলা যাবে না।</string>
+    <string name="backup_password_show">দেখান</string>
+    <string name="backup_password_hide">লুকান</string>
+    <string name="backup_with_salah">নামাজের হিসাব রাখুন</string>
+    <string name="backup_with_fasting">রোজার হিসাব রাখুন</string>
+    <string name="backup_locked_title">ব্যাকআপটি পাসওয়ার্ড দেওয়া</string>
+    <string name="backup_locked_text">যে পাসওয়ার্ড দিয়ে সেভ করেছিলেন, সেটি লিখুন।</string>
+    <string name="backup_unlock">খুলুন</string>
+    <string name="backup_wrong_password">এই পাসওয়ার্ডে ফাইলটি খোলেনি। কিছুই বদলায়নি।</string>
+
+    <string name="calendar_title">হিজরি ক্যালেন্ডার</string>
+    <string name="calendar_to_today">আজকের দিনে ফিরুন</string>
+    <string name="calendar_calculated">হিসাব করা, ঘোষিত নয়</string>
+    <string name="calendar_calculated_text">এই তারিখগুলো উম্মুল কুরা ক্যালেন্ডার দিয়ে হিসাব করা। আসল মাস শুরু হয় চাঁদ দেখা বা আপনার দেশের ঘোষণা থেকে, তাই এক-দুই দিন কমবেশি হতে পারে। রমজান, ঈদ ও অন্য গুরুত্বপূর্ণ দিনের জন্য আপনার এলাকার ঘোষণা মানুন।</string>
+    <string name="calendar_not_shifted">আপনি তারিখ সরাননি।</string>
+    <string name="calendar_shifted">তারিখ আপনি নিজে সরিয়েছেন। পুরো অ্যাপে এভাবেই দেখায়।</string>
+    <string name="fasting_title">রোজার হিসাব</string>
+    <string name="fasting_entry">আপনার রোজার ব্যক্তিগত ক্যালেন্ডার</string>
+    <string name="fasting_hint">কোনো দিনে চাপ দিয়ে লিখুন বা ঠিক করুন।</string>
+    <string name="fasting_recorded">লেখা রোজা</string>
+    <string name="fasting_year">পুরো %1$s সন</string>
+    <string name="fast_none">কিছু লেখা নেই</string>
+    <string name="fast_ramadan">রমজানের রোজা</string>
+    <string name="fast_make_up">কাজা রোজা</string>
+    <string name="fast_voluntary">নফল রোজা</string>
+    <string name="fast_other">অন্য রোজা</string>
+    <string name="fast_other_kinds">অন্যান্য রোজা</string>
+    <string name="fast_later">পরে কাজা করব</string>
+    <string name="fasting_make_up">কাজা রোজা</string>
+    <string name="fasting_left">আপনার লেখা অনুযায়ী বাকি</string>
+    <string name="fasting_older">এই হিসাবের আগের</string>
+    <string name="fasting_older_text">আগের বছরগুলোর কত দিন কাজা করতে চান? সংখ্যাটি যেকোনো সময় বদলানো যাবে।</string>
+    <string name="fasting_make_up_text">এটি শুধু আপনার লেখা যোগ-বিয়োগ করে। কার কোন রোজা কাজা করতে হবে ও কীভাবে, তা আপনার আস্থার আলেমকে জিজ্ঞেস করুন।</string>
+    <string name="fasting_ramadans">রমজানের ইতিহাস</string>
+    <string name="fasting_ramadan_later">পরে কাজা: %1$s</string>
+    <string name="fasting_private">এই হিসাব শুধু আপনিই দেখেন। এটি এই ফোনেই থাকে, অ্যাপ লকের সঙ্গে এর সম্পর্ক নেই, আর আপনি বললে তবেই ব্যাকআপে যায়। কোনো দিন ফাঁকা থাকা মানে শুধু কিছু লেখা হয়নি।</string>
 </resources>

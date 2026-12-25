@@ -178,16 +178,16 @@
     <string name="gate_emergency_confirm">Unlock</string>
     <string name="gate_phone_note">Phone, SMS and emergency calls are always available.</string>
     <string name="backup_title">Backup and privacy</string>
-    <string name="backup_text">The backup holds your reading, plan, favorites, daily recitation, the list of opened suras, Amal, commitments, answers and settings, with your place for prayer times and the apps you chose. You are asked about the prayer record.</string>
+    <string name="backup_text">A backup is one file with everything you saved here. You choose where to keep it; the app never sends it anywhere.</string>
     <string name="backup_save">Save a backup file</string>
     <string name="backup_saved">Backup saved.</string>
     <string name="backup_save_failed">The backup could not be saved. Please try another place.</string>
     <string name="backup_restore">Restore a backup</string>
-    <string name="backup_restore_confirm">Everything now in the app will be replaced by the backup. If the file has no prayer record, the one on this phone stays.</string>
+    <string name="backup_restore_confirm">The file is in order. Everything now in the app will be replaced by it. If it has no prayer or fasting record, the one on this phone stays.</string>
     <string name="backup_restored">Backup restored.</string>
-    <string name="backup_invalid">This file could not be restored. Nothing was changed.</string>
+    <string name="backup_invalid">This file is damaged or is not a Deen First backup. Nothing was changed.</string>
     <string name="delete_all">Delete all data</string>
-    <string name="delete_all_confirm">Your reading, Khatm, favorites, daily recitation, Amal, prayer record, lock rules and settings will be deleted from this phone. This cannot be undone. Save a backup first if you may need them.</string>
+    <string name="delete_all_confirm">Your reading, Khatm, favorites, daily recitation, Amal, prayer and fasting records, adhan recordings, lock rules and settings will be deleted from this phone. This cannot be undone. Save a backup first if you may need them.</string>
     <string name="delete_all_done">All data was deleted.</string>
 
     <string name="close">Close</string>
@@ -600,10 +600,6 @@
     <string name="salah_on_today">Show on the Today page</string>
     <string name="salah_period">%1$s to %2$s</string>
     <string name="salah_week_count">%1$s recorded this week</string>
-    <string name="backup_salah_title">Add your prayer record?</string>
-    <string name="backup_salah_text">It is personal, and the backup file is not encrypted. Without it, the record is left out of the file.</string>
-    <string name="backup_salah_yes">Add it</string>
-    <string name="backup_salah_no">Leave it out</string>
     <string name="prayer_fajr_ends">The time of Fajr ends</string>
     <string name="prayer_now_until">now, until sunrise</string>
     <string name="prayer_follow">Follow my place</string>
@@ -673,4 +669,50 @@
     <string name="library_times">%1$s times</string>
 
     <string name="library_search_clear">Clear the search</string>
+
+    <string name="backup_holds">The file holds your reading, plan, favorites, daily recitation, the list of opened suras, Amal, commitments, answers and settings, with your place for prayer times and the apps you chose. An adhan recording is not in it.</string>
+    <string name="backup_saved_locked">Backup saved and locked with your password.</string>
+    <string name="backup_working">Working…</string>
+    <string name="backup_protect">Protect with a password</string>
+    <string name="backup_protect_text">The file is encrypted. Only the password opens it.</string>
+    <string name="backup_password">Password</string>
+    <string name="backup_password_again">Password again</string>
+    <string name="backup_password_length">At least %1$s characters. A few words are easier to remember and harder to guess.</string>
+    <string name="backup_password_differs">The two passwords are not the same.</string>
+    <string name="backup_password_warning">Nobody can recover this password, not even the makers of the app. Without it the file cannot be opened.</string>
+    <string name="backup_password_show">Show</string>
+    <string name="backup_password_hide">Hide</string>
+    <string name="backup_with_salah">Add your prayer record</string>
+    <string name="backup_with_fasting">Add your fasting record</string>
+    <string name="backup_locked_title">This backup is locked</string>
+    <string name="backup_locked_text">Enter the password it was saved with.</string>
+    <string name="backup_unlock">Open</string>
+    <string name="backup_wrong_password">This password does not open the file. Nothing was changed.</string>
+
+    <string name="calendar_title">Hijri calendar</string>
+    <string name="calendar_to_today">Back to today</string>
+    <string name="calendar_calculated">Calculated, not announced</string>
+    <string name="calendar_calculated_text">These dates are calculated with the Umm al-Qura calendar. The real month begins with the sighting of the moon or the announcement in your country, and can differ by a day or two. For Ramadan, Eid and other important days, follow the announcement where you live.</string>
+    <string name="calendar_not_shifted">You have not moved the dates.</string>
+    <string name="calendar_shifted">You have moved the dates yourself. The whole app uses them this way.</string>
+    <string name="fasting_title">Fasting record</string>
+    <string name="fasting_entry">A private calendar of your fasts</string>
+    <string name="fasting_hint">Tap a day to write something in it or to correct it.</string>
+    <string name="fasting_recorded">Fasts recorded</string>
+    <string name="fasting_year">Whole year %1$s</string>
+    <string name="fast_none">Nothing noted</string>
+    <string name="fast_ramadan">Ramadan fast</string>
+    <string name="fast_make_up">Make-up fast</string>
+    <string name="fast_voluntary">Voluntary fast</string>
+    <string name="fast_other">Another fast</string>
+    <string name="fast_other_kinds">Other fasts</string>
+    <string name="fast_later">To make up later</string>
+    <string name="fasting_make_up">Days to make up</string>
+    <string name="fasting_left">Left by your own notes</string>
+    <string name="fasting_older">From before this record</string>
+    <string name="fasting_older_text">How many days from earlier years do you want to make up? You can change this number at any time.</string>
+    <string name="fasting_make_up_text">This only adds up what you wrote. For who has to make up a day and how, ask a scholar you trust.</string>
+    <string name="fasting_ramadans">Past Ramadans</string>
+    <string name="fasting_ramadan_later">%1$s to make up later</string>
+    <string name="fasting_private">Only you see this record. It stays on this phone, never touches the app lock, and goes into a backup only if you say so. A day without a note means nothing more than that.</string>
 </resources>

@@ -8,11 +8,15 @@ import app.deenfirst.data.GoalRepository
 import app.deenfirst.data.InvalidBackupException
 import app.deenfirst.data.LineSpacing
 import app.deenfirst.data.PageTurn
+import app.deenfirst.data.FastingRepository
+import app.deenfirst.data.BackupCrypto
 import app.deenfirst.data.ReaderPrefs
+import app.deenfirst.data.Record
 import app.deenfirst.data.SalahRepository
 import app.deenfirst.data.db.AmalEntity
 import app.deenfirst.data.db.AmalKind
 import app.deenfirst.data.db.UserDatabase
+import app.deenfirst.domain.FastMark
 import app.deenfirst.domain.GoalUnit
 import app.deenfirst.domain.Prayer
 import app.deenfirst.domain.QuranGoal
@@ -115,7 +119,7 @@ class BackupTest {
         salah.set(day, Prayer.FAJR, mark)
         salah.set(day, Prayer.ASR, SalahMark(SalahState.DONE))
         val with = backup.export()
-        val without = backup.export(withSalah = false)
+        val without = backup.export(Record.entries.toSet() - Record.SALAH)
         assertTrue("ON_TIME" in with)
         assertTrue("ON_TIME" !in without && "FAJR" !in without)
 
@@ -130,6 +134,39 @@ class BackupTest {
         }
         backup.deleteEverything()
         assertTrue(salah.isEmpty.first())
+    }
+
+    @Test fun theFastingRecordIsSavedOnlyWithConsent() = runBlocking {
+        val fasting = FastingRepository(db)
+        val day = LocalDate.parse("2026-12-01")
+        fasting.set(day, FastMark.VOLUNTARY)
+        fasting.setOlder(4)
+        val with = backup.export()
+        val without = backup.export(setOf(Record.SALAH))
+        assertTrue("VOLUNTARY" in with && "VOLUNTARY" !in without && "fast" !in without)
+
+        fasting.set(day.plusDays(1), FastMark.LATER)
+        fasting.setOlder(2)
+        backup.restore(without)
+        assertEquals("a file without the record leaves this one", 2, fasting.marks.first().size)
+        assertEquals(2, fasting.older.first())
+        backup.restore(with)
+        assertEquals(mapOf(day to FastMark.VOLUNTARY), fasting.marks.first())
+        assertEquals(4, fasting.older.first())
+        try { backup.restore(with.replace("VOLUNTARY", "MISSED")); fail("accepted") } catch (_: InvalidBackupException) {}
+        backup.deleteEverything()
+        assertTrue(fasting.isEmpty.first())
+    }
+
+    @Test fun aLockedBackupBringsEverythingBack() = runBlocking {
+        fill()
+        val locked = BackupCrypto.encrypt(backup.export(), "a good password".toCharArray(), 100_000)
+        try { backup.restore(locked); fail("restored without its password") } catch (_: InvalidBackupException) {}
+        assertEquals("a refused file changes nothing", 1, goals.activeAmal.first().size)
+        backup.deleteEverything()
+        backup.restore(BackupCrypto.decrypt(locked, "a good password".toCharArray()))
+        assertEquals(1, goals.activeAmal.first().size)
+        assertEquals(setOf(55), reader.settings.first().bookmarks)
     }
 
     /** A file from the version before lock modes: the newer columns are absent and get their defaults. */

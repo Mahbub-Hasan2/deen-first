@@ -130,6 +130,7 @@ class TodayLinks(
     val counter: (Long) -> Unit,
     val makeUp: (Long) -> Unit,
     val settings: () -> Unit,
+    val calendar: () -> Unit,
 )
 
 @Composable
@@ -221,7 +222,7 @@ fun TodayScreen(app: DeenFirstApp, links: TodayLinks) {
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Box {
             LazyColumn(Modifier.fillMaxSize(), list, horizontalAlignment = Alignment.CenterHorizontally) {
-                item(key = "sky") { Sky(part, date, Hijri.of(date, offset)?.let { hijriText(it) }, prayer, links.prayer, links.qibla, links.settings) }
+                item(key = "sky") { Sky(part, date, Hijri.of(date, offset)?.let { hijriText(it) }, prayer, links.prayer, links.qibla, links.calendar, links.settings) }
                 if (salahOn == true && prayer != null) item(key = "salah") {
                     SalahToday(
                         salahDay, rememberNow().atZone(prayer?.zone ?: ZoneId.systemDefault()).toLocalDate(), salah?.get(salahDay).orEmpty(),
