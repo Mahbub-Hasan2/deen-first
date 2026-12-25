@@ -259,10 +259,12 @@ private fun Main(app: DeenFirstApp, themeMode: ThemeMode, open: String?, onOpene
                 composable(ROUTE_PLAN) { KhatmPlanScreen(app, onBack = { nav.popBackStack() }) }
                 val open = { o: Opening -> nav.navigate("$ROUTE_READER/${o.index}?side=${o.side}&ayah=${o.ayah}") }
                 composable(ROUTE_DUAS) { DuaScreen(app, onBack = { nav.popBackStack() }, onOpen = open) }
-                composable(ROUTE_SEARCH) { QuranSearchScreen(app.quran, app.readerPrefs, onBack = { nav.popBackStack() }, onOpen = open) }
+                composable("$ROUTE_SEARCH?filter={filter}", listOf(navArgument("filter") { type = NavType.BoolType; defaultValue = false })) { entry ->
+                    QuranSearchScreen(app.quran, app.readerPrefs, choose = entry.arguments?.getBoolean("filter") == true, onBack = { nav.popBackStack() }, onOpen = open)
+                }
                 composable(ROUTE_HISTORY) { QuranHistoryScreen(app.quran, app.library, { nav.popBackStack() }, open) }
                 composable(Tab.QURAN.route) {
-                    Box(inTab) { QuranHomeScreen(app, { nav.navigate(ROUTE_SEARCH) }, { nav.navigate(ROUTE_HISTORY) }, open) }
+                    Box(inTab) { QuranHomeScreen(app, { filter -> nav.navigate("$ROUTE_SEARCH?filter=$filter") }, { nav.navigate(ROUTE_HISTORY) }, open) }
                 }
                 composable(
                     "$ROUTE_READER/{index}?side={side}&ayah={ayah}",

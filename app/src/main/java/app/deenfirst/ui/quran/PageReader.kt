@@ -20,7 +20,6 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerDefaults
-import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -41,6 +40,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -227,11 +227,12 @@ private fun LargePage(data: QuranData, settings: ReaderSettings, page: Int) {
 
 /** Quranic text in the size and line distance the user chose, always from right to left. */
 @Composable
-internal fun QuranLines(ayahs: List<Pair<String, Int>>, settings: ReaderSettings, align: TextAlign = TextAlign.Start) {
+internal fun QuranLines(ayahs: List<Pair<String, Int>>, settings: ReaderSettings, align: TextAlign = TextAlign.Start, maxLines: Int = Int.MAX_VALUE) {
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
         Text(
             quranText(ayahs), Modifier.fillMaxWidth(), fontFamily = QuranFont, fontSize = settings.arabicSizeSp.sp,
             lineHeight = (settings.arabicSizeSp * settings.lineSpacing.factor).sp, textAlign = align,
+            maxLines = maxLines, overflow = TextOverflow.Ellipsis,
         )
     }
 }

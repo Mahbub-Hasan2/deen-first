@@ -4,6 +4,10 @@ Changes since the audit of December 2026. Earlier history is in the pull request
 
 ## Unreleased
 
+- Quran tab: common surahs by name only, a clearer place for going on, lighter favorites, no empty parts, pages that change with a swipe, and room for tablets.
+- Quran search: a filter for names, Arabic, each translation or one surah; "Al-Kahf 10" as a place; words in any order; the found words are marked.
+- Fixed: Bengali words with য়, ড় or ঢ় were hardly found in the translation when the keyboard wrote the letter as two signs.
+- The English texts now write "surah".
 - Redesign: warm ivory pages, a new order on Today, and "More in Deen First" for features that were hard to find. See [UI_UX_IMPLEMENTATION_REPORT.md](UI_UX_IMPLEMENTATION_REPORT.md).
 - The app lock is now called Deen Focus. Today and its page say what it does at this moment, also when a permission is missing, and its goals can be chosen in one place. How it blocks is unchanged.
 - Prayer times as a line through the day; Amal shows what is done today; the Quran tab shows the Arabic name of the sura.

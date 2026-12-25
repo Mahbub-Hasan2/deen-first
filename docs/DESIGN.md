@@ -55,12 +55,16 @@ Nothing may stand between the reader and the text.
 The tab is the reader's own shelf. The full directory stays one touch away.
 
 - **Continue reading** stands above everything and always holds the place of the main reading. A visit from the shelf, such as Al-Mulk in the evening, never moves it; that place gets a quiet line of its own.
-- **Close at hand** is a row of suras in the user's order. New users see suggestions, never a claim about what others read. Arrows put things in order, because dragging does not work for everyone.
+- Its bar shows the place in the surah, "Ayah 100 of 176". That is where the reader stands, not a claim that all before it was read. A Khatm keeps its own line with its own numbers.
+- **Common surahs** are cards with the name and nothing else, all of one size: two beside each other on a phone, four on a tablet, one with very large letters. The order is the user's; the pencil changes it with arrows, because dragging does not work for everyone. "See all" opens the list of 114.
 - **My daily recitation** is a collection, not a goal: no count, no tick, nothing that can be missed.
-- **Favorites** are whole suras and single ayahs. Ayahs that follow each other are shown as one passage. Suggested ayahs are marked as such and can be hidden.
+- **Favorites** are whole suras and single ayahs. Ayahs that follow each other are shown as one passage. Each ayah shows its first words, by which it is known sooner than by a page number. Suggested ayahs are small, marked as such and can be hidden; on the first page they are gone once there is a favorite.
 - **What you opened** is not what you read. It counts a sura after ten seconds, once per visit, for 90 days, and says so. Reading is counted under Progress only.
 - A sura left in the middle asks where to go on. A short one opens at once.
 - **Search** compares letters without vowel signs. What it shows is always the original text. When only the consonants match, it says so.
+- Before anything is typed, it shows three questions it can answer. The sign in the field limits it to names, Arabic, one translation or one surah; a limit that is on stands below the field and goes with one touch. The found words are marked as whole words, never as a part of joined letters.
+- It has no search by topic. That needs a list of topics from a source that names its scholars and allows its use; words in the translations are not the same thing, so the field does not promise it.
+- The four pages also change with a swipe.
 - A copied ayah carries its reference, the source of the text and the name of the translator.
 
 ## Progress

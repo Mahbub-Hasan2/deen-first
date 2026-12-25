@@ -6,7 +6,13 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.os.Build
 import android.widget.Toast
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
@@ -42,14 +48,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -71,7 +79,6 @@ import app.deenfirst.ui.components.Note
 import app.deenfirst.ui.components.RowLine
 import app.deenfirst.ui.digits
 import app.deenfirst.ui.theme.Space
-import app.deenfirst.ui.theme.tight
 
 /** Where the reader opens. [side]: a visit from the shelf, which leaves the main reading place alone. [ayah]: this very ayah was asked for. */
 data class Opening(val index: Int, val side: Boolean = false, val ayah: Boolean = false)
@@ -108,23 +115,32 @@ internal fun passageRef(index: QuranIndex, p: Passage): String {
     return "\u2068${localNumber(index.suraOf(p.first).index)}:$from$to\u2069"
 }
 
-/** The name of a part of the page, with at most one thing to do about it. */
+/** The name of a part of the page, with at most one word to touch and one small sign for changing it. */
 @Composable
-internal fun SectionTitle(text: String, action: String? = null, onAction: () -> Unit = {}) {
+internal fun SectionTitle(text: String, action: String? = null, onEdit: (() -> Unit)? = null, onAction: () -> Unit = {}) {
     Row(Modifier.fillMaxWidth().padding(start = Space.edge + 4.dp, end = Space.edge - 8.dp).padding(top = 12.dp).heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(text, Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.titleMedium)
+        Text(text, Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+        if (onEdit != null) IconAction(R.drawable.ic_edit, stringResource(R.string.library_edit) + ", " + text, onEdit, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         if (action != null) TextButton(onAction) { Text(action) }
     }
 }
 
-/** Suras as cards, two beside each other; one with very large letters. */
+/** Gives way a little under the finger. */
 @Composable
-internal fun SuraCards(suras: List<SuraInfo>, favorites: List<Int>, onOpen: (SuraInfo) -> Unit) {
-    val columns = if (LocalDensity.current.fontScale > 1.3f) 1 else 2
-    Column(Modifier.padding(horizontal = Space.edge), Arrangement.spacedBy(8.dp)) {
+internal fun Modifier.pressed(source: MutableInteractionSource): Modifier {
+    val down by source.collectIsPressedAsState()
+    val scale by animateFloatAsState(if (down) 0.97f else 1f, tween(120), label = "press")
+    return graphicsLayer { scaleX = scale; scaleY = scale }
+}
+
+/** Suras by name only, all cards of one size: as many beside each other as the names have room for. */
+@Composable
+internal fun SuraCards(suras: List<SuraInfo>, onOpen: (SuraInfo) -> Unit) = BoxWithConstraints(Modifier.padding(horizontal = Space.edge)) {
+    val columns = (maxWidth / (136.dp * LocalDensity.current.fontScale.coerceAtLeast(1f))).toInt().coerceIn(1, 4)
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         suras.chunked(columns).forEach { row ->
             Row(Modifier.height(IntrinsicSize.Min), Arrangement.spacedBy(8.dp)) {
-                row.forEach { s -> SuraCard(s, s.index in favorites, Modifier.weight(1f).fillMaxHeight()) { onOpen(s) } }
+                row.forEach { s -> SuraCard(s, Modifier.weight(1f).fillMaxHeight()) { onOpen(s) } }
                 repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
             }
         }
@@ -132,22 +148,13 @@ internal fun SuraCards(suras: List<SuraInfo>, favorites: List<Int>, onOpen: (Sur
 }
 
 @Composable
-private fun SuraCard(s: SuraInfo, favorite: Boolean, modifier: Modifier, onClick: () -> Unit) {
+private fun SuraCard(s: SuraInfo, modifier: Modifier, onClick: () -> Unit) {
     val c = MaterialTheme.colorScheme
-    val ar = isArabicUi()
-    Surface(onClick, modifier, shape = MaterialTheme.shapes.medium, color = c.surfaceContainerLow) {
-        Column(Modifier.heightIn(min = 68.dp).padding(horizontal = 14.dp, vertical = 8.dp), Arrangement.Center) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (ar) Text(s.name, Modifier.weight(1f), fontFamily = QuranFont, fontSize = 21.sp, color = c.primary)
-                else Text(suraName(s), Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
-                if (favorite) Icon(painterResource(R.drawable.ic_bookmark), stringResource(R.string.library_favorites), Modifier.padding(start = 4.dp).size(16.dp), tint = c.primary)
-            }
-            suraMeaning(s)?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant) }
-            // The Arabic name takes the room it needs; it is never cut.
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.quran_sura_ayahs, localNumber(s.ayas)), Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
-                if (!ar) Text(s.name, Modifier.padding(start = 6.dp), fontFamily = QuranFont, fontSize = 21.sp, color = c.primary, maxLines = 1)
-            }
+    val source = remember { MutableInteractionSource() }
+    Surface(onClick, modifier.pressed(source), shape = MaterialTheme.shapes.medium, color = c.surfaceContainerLow, interactionSource = source) {
+        Box(Modifier.heightIn(min = 60.dp).padding(horizontal = 16.dp, vertical = 8.dp), contentAlignment = Alignment.CenterStart) {
+            if (isArabicUi()) Text(s.name, fontFamily = QuranFont, fontSize = 23.sp, color = c.onSurface)
+            else Text(suraName(s), style = MaterialTheme.typography.titleMedium, color = c.onSurface)
         }
     }
 }

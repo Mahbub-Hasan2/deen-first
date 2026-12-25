@@ -31,7 +31,7 @@
 
     <string name="quran_continue">Continue reading</string>
     <string name="quran_start">Start reading</string>
-    <string name="quran_tab_suras">Suras</string>
+    <string name="quran_tab_suras">Surahs</string>
     <string name="quran_tab_juz">Juz</string>
     <string name="quran_tab_bookmarks">Favorites</string>
     <string name="quran_no_bookmarks">No favorite ayahs yet. Touch the bookmark beside an ayah.</string>
@@ -384,7 +384,7 @@
     <string name="privacy_title">Privacy policy</string>
     <string name="privacy_1">Deen First collects nothing about you. Only the country you live in can be seen by Google, as explained below, and you can turn that off.</string>
     <string name="privacy_2">About once a day the app reads two public files. One is the project’s own on GitHub, the same for everybody, with announced Hijri months and corrections of prayer times. The other is Google’s public holiday calendar of your country, to learn when Ramadan, Eid and other months began. So Google sees which country was asked for, and both see your internet address, as with every internet connection. Your exact place, your prayers and an identifier are never sent. You can turn this off in Settings; everything keeps working. There is no account, no advertising, no analytics and no tracking.</string>
-    <string name="privacy_3">Your reading, favorites, Amal, prayer and fasting records, commitments, answers and settings are kept only in the app\'s own storage on this phone. So is the list of suras and ayahs you opened in the last 90 days; you can clear it or turn it off. Android\'s cloud backup is turned off for the app.</string>
+    <string name="privacy_3">Your reading, favorites, Amal, prayer and fasting records, commitments, answers and settings are kept only in the app\'s own storage on this phone. So is the list of surahs and ayahs you opened in the last 90 days; you can clear it or turn it off. Android\'s cloud backup is turned off for the app.</string>
     <string name="privacy_4">Usage access, and the optional reliable mode, only show which app is in front and for how long. Screen content, messages and passwords are never read.</string>
     <string name="privacy_5">Your approximate location is read only when you ask, for prayer times and the Qibla. If you turn on \"Follow my place\", it is also read when you open the app, at most once an hour. You can choose a city from the list instead. Only the current place is kept.</string>
     <string name="privacy_6">Notifications and alarms are used only for reminders and the adhan you set, for the app lock and to keep the home screen widget up to date.</string>
@@ -606,29 +606,24 @@
     <string name="reminders_sound_text">Set in Android, for each kind of reminder</string>
 
     <string name="quran_tab_mine">My Quran</string>
-    <string name="library_search">Search the Quran</string>
-    <string name="library_search_hint">Sura, 2:255, or words</string>
-    <string name="library_search_help">Search by the name or number of a sura, by a place such as 2:255, or by words in the Arabic text and the translations.</string>
+    <string name="library_search_hint">Search surah, ayah or word</string>
     <string name="library_search_none">Nothing found. Try another spelling or fewer words.</string>
     <string name="library_search_close">Not found letter for letter. These have the same consonants.</string>
     <string name="library_search_count">Ayahs found: %1$s</string>
     <string name="library_search_more">The first %1$s are shown. More words narrow it down.</string>
-    <string name="library_shortcuts">Close at hand</string>
+    <string name="library_shortcuts">Common surahs</string>
     <string name="library_edit">Edit</string>
     <string name="library_add">Add</string>
-    <string name="library_choose_sura">Choose a sura</string>
+    <string name="library_choose_sura">Choose a surah</string>
     <string name="library_move_up">Move up</string>
     <string name="library_move_down">Move down</string>
     <string name="library_remove">Remove</string>
-    <string name="library_shortcuts_empty">Put the suras you open often here.</string>
+    <string name="library_shortcuts_empty">Put the surahs you open often here.</string>
     <string name="library_daily">My daily recitation</string>
-    <string name="library_daily_empty">Your own collection: whole suras, single ayahs or a part of a sura. It sets no target.</string>
+    <string name="library_daily_empty">What you recite every day, close at hand. It sets no target.</string>
     <string name="library_favorites">Favorites</string>
-    <string name="library_all_favorites">All favorites</string>
-    <string name="library_favorite_suras">Suras</string>
+    <string name="library_favorite_suras">Surahs</string>
     <string name="library_favorite_ayahs">Ayahs</string>
-    <string name="library_no_favorite_suras">Touch the bookmark beside a sura in the list to keep it here.</string>
-    <string name="library_no_favorite_ayahs">Touch the bookmark beside an ayah while reading to keep it here.</string>
     <string name="library_suggested">Suggested</string>
     <string name="library_hide_suggestions">Hide suggestions</string>
     <string name="library_kursi">Ayat al-Kursi</string>
@@ -646,7 +641,7 @@
     <string name="library_range">Ayah %1$s to %2$s</string>
     <string name="library_from">From ayah</string>
     <string name="library_to">To ayah</string>
-    <string name="library_whole">Whole sura, %1$s ayahs</string>
+    <string name="library_whole">Whole surah, %1$s ayahs</string>
     <string name="library_from_start">From the beginning</string>
     <string name="library_go_on">Go on from ayah %1$s</string>
     <string name="library_last_opened">Last opened: %1$s</string>
@@ -658,13 +653,13 @@
     <string name="library_history_keep">Keep this history</string>
     <string name="library_history_private">It stays on this phone.</string>
     <string name="library_history_clear">Clear the history</string>
-    <string name="library_history_clear_text">The list of opened suras and ayahs will be deleted. Your reading, favorites and Khatm stay.</string>
+    <string name="library_history_clear_text">The list of opened surahs and ayahs will be deleted. Your reading, favorites and Khatm stay.</string>
     <string name="library_history_empty">Nothing here yet.</string>
     <string name="library_times">%1$s times</string>
 
     <string name="library_search_clear">Clear the search</string>
 
-    <string name="backup_holds">The file holds your reading, plan, favorites, daily recitation, the list of opened suras, Amal, commitments, answers and settings, with your place for prayer times and the apps you chose. An adhan recording is not in it.</string>
+    <string name="backup_holds">The file holds your reading, plan, favorites, daily recitation, the list of opened surahs, Amal, commitments, answers and settings, with your place for prayer times and the apps you chose. An adhan recording is not in it.</string>
     <string name="backup_saved_locked">Backup saved and locked with your password.</string>
     <string name="backup_working">Working…</string>
     <string name="backup_protect">Protect with a password</string>
@@ -915,7 +910,7 @@
     <string name="focus_how_4">You can turn it off here. In Balanced and Strict mode a softer rule applies after the wait you chose.</string>
     <string name="today_first">Before your apps</string>
     <string name="today_also">Also today</string>
-    <string name="today_quran_first">Begin with Al-Fatiha or any sura. The place where you stop is kept here.</string>
+    <string name="today_quran_first">Begin with Al-Fatiha or any surah. The place where you stop is kept here.</string>
     <string name="today_adhkar">Morning and evening adhkar</string>
     <string name="today_adhkar_text">Read the passages from the Quran</string>
     <string name="today_adhkar_morning">Morning</string>
@@ -951,4 +946,27 @@
 
     <string name="focus_more">Goals before chosen apps</string>
     <string name="focus_goals_covered">With a serious Khatm plan, the larger of the two amounts counts.</string>
+
+    <string name="library_see_all">See all</string>
+    <string name="library_daily_begin">Add a surah or ayahs</string>
+    <string name="library_favorites_none">No favorites yet</string>
+    <string name="library_favorites_how">Touch the bookmark beside a surah or an ayah.</string>
+    <string name="quran_ayah_of">Ayah %1$s of %2$s</string>
+    <string name="library_filter">Where to search</string>
+    <string name="library_in_all">Everywhere</string>
+    <string name="library_in_names">Surah names</string>
+    <string name="library_in_arabic">Arabic text</string>
+    <string name="library_in_bengali">Bengali translation</string>
+    <string name="library_in_english">English translation</string>
+    <string name="library_filter_sura">In one surah</string>
+    <string name="library_filter_all_suras">All surahs</string>
+    <string name="library_filter_done">Done</string>
+    <string name="library_search_everywhere">Search everywhere</string>
+    <string name="library_search_try">You can try</string>
+    <string name="library_try_name">Al-Kahf</string>
+    <string name="library_try_name_what">A surah by its name or number</string>
+    <string name="library_try_place">Al-Baqara 255</string>
+    <string name="library_try_place_what">An ayah, also written as 2:255</string>
+    <string name="library_try_word">patience</string>
+    <string name="library_try_word_what">Words in the Arabic text and the translations</string>
 </resources>
