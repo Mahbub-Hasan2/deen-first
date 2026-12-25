@@ -135,8 +135,8 @@
     <string name="method_egypt">মিশরীয় জরিপ কর্তৃপক্ষ</string>
     <string name="method_isna">ইসলামিক সোসাইটি অব নর্থ আমেরিকা</string>
     <string name="method_makkah">উম্মুল কুরা বিশ্ববিদ্যালয়, মক্কা</string>
-    <string name="asr_standard">শাফেয়ি, মালিকি, হাম্বলি</string>
-    <string name="asr_hanafi">হানাফি</string>
+    <string name="asr_standard">স্ট্যান্ডার্ড (শাফেয়ি, মালিকি, হাম্বলি)</string>
+    <string name="asr_hanafi">হানাফি (দেরিতে)</string>
     <string name="reminders_title">রিমাইন্ডার</string>
     <string name="reminders_text">আপনার বেছে নেওয়া সময়ে মৃদু রিমাইন্ডার। যে লক্ষ্য পূরণ হয়ে গেছে, তার জন্য আসবে না।</string>
     <string name="reminders_prayers">নামাজের সময়</string>
@@ -859,4 +859,16 @@
     <string name="compare_use">অন্য পদ্ধতিটি ব্যবহার করুন</string>
 
     <string name="why_published">ওই দিন প্রকাশিত সময় এত মিনিট পরে ছিল (− মানে আগে): %1$s। অ্যাপ নিজে থেকে এটা যোগ করে না। আপনার মসজিদ ওই সময় মানলে “সময় মিলিয়ে নিন” অংশে বসিয়ে নিন।</string>
+
+    <string name="asr_today">আজ %1$s</string>
+    <string name="asr_text">শুধু আসরের সময় মসজিদের সঙ্গে না মিললে এখানে অন্য নিয়মটি বেছে নিন।</string>
+    <string name="method_tehran">ভূপদার্থবিদ্যা ইনস্টিটিউট, তেহরান বিশ্ববিদ্যালয়</string>
+    <string name="method_jafari">শিয়া ইসনা আশারি, লেভা ইনস্টিটিউট, কুম</string>
+    <string name="method_rule_maghrib">সূর্য দিগন্তের %1$s নিচে থাকলে ফজর, %2$s নিচে গেলে মাগরিব, %3$s নিচে গেলে ইশা।</string>
+    <string name="unusual_title">সময় কি আপনার মসজিদের সঙ্গে মেলে?</string>
+    <string name="unusual_line">%1$s এখন আছে: %2$s। %3$s-এ প্রচলিত: %4$s।</string>
+    <string name="unusual_use">%1$s-এর প্রচলিত নিয়ম নিন</string>
+    <string name="unusual_keep">আমারটাই থাক</string>
+    <string name="prayer_published">প্রকাশিত সময়ের পার্থক্য বসান</string>
+    <string name="prayer_published_text">%1$s, %2$s: %3$s। মাত্র এক দিন মিলিয়ে পাওয়া।</string>
 </resources>

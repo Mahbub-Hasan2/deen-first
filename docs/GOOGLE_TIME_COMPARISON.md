@@ -25,4 +25,12 @@ A Google search for "qatar salah time" on 25 December 2026 showed "Qatar", "Base
 | Rounding, sunrise and sunset | No. All six times are equal once place and method are equal |
 | Own minutes | None were set |
 
+## If Asr alone is far off
+
+Then the Asr rule differs. On 25 December 2026 in Doha the standard rule gives 2:31 and the Hanafi rule 3:15; no other time changes. Qatar's ministry and Google show the standard rule. Someone who set Hanafi sees Asr about 45 minutes after the published time.
+
+## Google's list of methods
+
+All seven are in the app: Umm al-Qura, Muslim World League, Egypt, ISNA, Leva Institute (Qum), Karachi and Tehran. Qum and Tehran were added on 25 December 2026. They have Maghrib by an angle after sunset, and agree with AlAdhan within a minute for Doha on that day.
+
 Nothing in the calculation was changed to reach this. Pinned by `theTimesOfGoogleComeFromTheMiddleOfTheCountryAndUmmAlQura`.

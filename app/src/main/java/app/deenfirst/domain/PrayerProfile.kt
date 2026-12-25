@@ -52,6 +52,7 @@ data class RegionalProfile(val country: String, val method: CalculationMethod, v
             CalculationMethod.ISNA to "US CA",
             CalculationMethod.MOONSIGHTING to "GB IE",
             CalculationMethod.RUSSIA to "RU",
+            CalculationMethod.TEHRAN to "IR",
         ).flatMap { (method, countries) -> countries.split(' ').map { RegionalProfile(it, method, asrIn(it), checks[it]) } }.associateBy { it.country }
 
         val countries: Set<String> get() = all.keys

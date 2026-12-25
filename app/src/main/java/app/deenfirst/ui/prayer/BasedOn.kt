@@ -15,6 +15,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -22,17 +23,26 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import app.deenfirst.DeenFirstApp
 import app.deenfirst.R
 import app.deenfirst.data.PrayerChoices
+import app.deenfirst.domain.AsrRule
 import app.deenfirst.domain.CalculationMethod
+import app.deenfirst.domain.Prayer
+import app.deenfirst.domain.PrayerTimes
 import app.deenfirst.domain.RegionalProfile
 import app.deenfirst.ui.components.Group
+import app.deenfirst.ui.components.Notice
+import app.deenfirst.ui.components.SideButton
 import app.deenfirst.ui.localDate
+import app.deenfirst.ui.localTime
 import app.deenfirst.ui.quran.localNumber
 import app.deenfirst.ui.theme.Space
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 import java.util.Locale
+import kotlinx.coroutines.launch
 
 /** Below the times: what they rest on, in a few words, and a way to change it. */
 @OptIn(ExperimentalLayoutApi::class)
@@ -95,7 +105,9 @@ private fun Why(c: PrayerChoices) {
 internal fun methodText(m: CalculationMethod): String {
     if (m == CalculationMethod.MOONSIGHTING) return stringResource(R.string.method_rule_season)
     val fajr = degrees(m.fajrAngle)
+    val sunset = m.maghribAngle
     val rule = when {
+        sunset != null -> stringResource(R.string.method_rule_maghrib, fajr, degrees(sunset), degrees(m.ishaAngle))
         m == CalculationMethod.MAKKAH -> stringResource(R.string.method_rule_makkah, fajr, localNumber(m.ishaMinutes), localNumber(m.ishaMinutes + 30))
         m.ishaMinutes > 0 -> stringResource(R.string.method_rule_minutes, fajr, localNumber(m.ishaMinutes))
         else -> stringResource(R.string.method_rule_angles, fajr, degrees(m.ishaAngle))
@@ -121,7 +133,7 @@ private fun degrees(v: Double): String = java.text.NumberFormat.getInstance(Loca
 
 /** A year has no separator between its digits. */
 @Composable
-private fun plainNumber(v: Int): String = java.text.NumberFormat.getInstance(LocalConfiguration.current.locales[0]).apply { isGroupingUsed = false }.format(v)
+internal fun plainNumber(v: Int): String = java.text.NumberFormat.getInstance(LocalConfiguration.current.locales[0]).apply { isGroupingUsed = false }.format(v)
 
 @Composable
 internal fun signed(minutes: Int): String = (if (minutes > 0) "+" else "") + localNumber(minutes)
@@ -130,4 +142,34 @@ internal fun signed(minutes: Int): String = (if (minutes > 0) "+" else "") + loc
 internal fun zoneText(zone: ZoneId, now: Instant): String {
     val offset = zone.rules.getOffset(now).id.let { if (it == "Z") "+00:00" else it }
     return "${zone.id}\n\u2066UTC$offset\u2069"
+}
+
+/** When Asr begins today by [rule], without the user's own minutes. */
+@Composable
+internal fun asrToday(c: PrayerChoices, rule: AsrRule, today: LocalDate): String? {
+    val at = remember(c, rule, today) { c.toSettings()?.let { PrayerTimes.on(today, it.calculated.copy(asr = rule)) }?.get(Prayer.ASR) } ?: return null
+    return stringResource(R.string.asr_today, localTime(at.atZone(c.zone).toLocalTime()))
+}
+
+/**
+ * Said once for a country: method or Asr rule are not the usual ones there. Often they were chosen in another country.
+ * The user decides; nothing changes by itself.
+ */
+@Composable
+fun UnusualChoice(app: DeenFirstApp, c: PrayerChoices, today: LocalDate, modifier: Modifier = Modifier) {
+    val usual = c.worthAsking ?: return
+    val country = countryName(c.country) ?: return
+    val asr = if (usual.asr == c.asr) null else stringResource(
+        R.string.unusual_line, stringResource(R.string.prayer_asr), listOfNotNull(stringResource(nameOf(c.asr)), asrToday(c, c.asr, today)).joinToString(),
+        country, listOfNotNull(stringResource(nameOf(usual.asr)), asrToday(c, usual.asr, today)).joinToString(),
+    )
+    val method = if (usual.method == c.method) null else stringResource(
+        R.string.unusual_line, stringResource(R.string.based_method), stringResource(nameOf(c.method)), country, stringResource(nameOf(usual.method)),
+    )
+    Notice(stringResource(R.string.unusual_title), listOfNotNull(asr, method).joinToString("\n"), modifier, R.drawable.ic_info) {
+        Column(Modifier.padding(top = 8.dp), Arrangement.spacedBy(4.dp)) {
+            SideButton(stringResource(R.string.unusual_use, country), { app.scope.launch { app.prayerPrefs.followCountry(); app.reminders.reschedule() } }, Modifier.fillMaxWidth())
+            TextButton({ app.scope.launch { app.prayerPrefs.keepChoice(c) } }, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(stringResource(R.string.unusual_keep)) }
+        }
+    }
 }

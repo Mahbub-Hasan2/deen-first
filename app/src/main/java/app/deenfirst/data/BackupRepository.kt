@@ -94,7 +94,7 @@ class BackupRepository(private val context: Context, private val db: UserDatabas
         "khatm_on" to "bool", "khatm_minute" to "int", "prayers_muted" to "set",
         "lock_mode" to "string", "loosen_delay" to "string", "emergency_count" to "int", "emergency_minutes" to "int",
         "pass_app" to "string", "pass_until" to "long", "limits" to "set", "focus" to "set", "pause_first" to "bool", "prayer_focus" to "int", "pending" to "string",
-        "latitude" to "float", "longitude" to "float", "method" to "string", "asr" to "string",
+        "latitude" to "float", "longitude" to "float", "method" to "string", "asr" to "string", "kept_choice" to "string",
         "quran_on" to "bool", "quran_minute" to "int", "amal_on" to "bool", "amal_minute" to "int", "prayers_on" to "bool", "prayers_before" to "int",
         "quiet_on" to "bool", "quiet_from" to "int", "quiet_to" to "int", "follow_place" to "bool", "followed_at" to "long", "salah_on_today" to "bool",
         "sunrise_on" to "bool", "suhoor_on" to "bool", "suhoor_lead" to "int", "iftar_on" to "bool", "ramadan_on" to "bool",

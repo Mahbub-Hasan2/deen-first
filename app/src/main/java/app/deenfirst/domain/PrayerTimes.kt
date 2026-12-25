@@ -21,7 +21,11 @@ enum class Prayer { FAJR, SUNRISE, DHUHR, ASR, MAGHRIB, ISHA }
  * Published conventions. The user chooses; the app does not say which one is right.
  * Those that the Adhan library does not have are given by the angles their authority uses.
  */
-enum class CalculationMethod(internal val parameters: CalculationParameters) {
+enum class CalculationMethod(
+    internal val parameters: CalculationParameters,
+    /** Maghrib when the sun is so far below the horizon; null where it is at sunset. */
+    val maghribAngle: Double? = null,
+) {
     KARACHI(AdhanMethod.KARACHI.parameters),
     MWL(AdhanMethod.MUSLIM_WORLD_LEAGUE.parameters),
     EGYPT(AdhanMethod.EGYPTIAN.parameters),
@@ -43,6 +47,8 @@ enum class CalculationMethod(internal val parameters: CalculationParameters) {
     INDONESIA(angles(20.0, 18.0, PrayerAdjustments(fajr = 3, sunrise = -4, dhuhr = 4, asr = 3, maghrib = 4, isha = 3))),
     RUSSIA(angles(16.0, 15.0)),
     FRANCE(angles(12.0, 12.0)),
+    TEHRAN(angles(17.7, 14.0), 4.5),
+    JAFARI(angles(16.0, 14.0), 4.0),
     ;
 
     /** What the method is made of, so that the app can say it. */
@@ -109,14 +115,21 @@ object PrayerTimes {
                 asr = minutes(Prayer.ASR), maghrib = minutes(Prayer.MAGHRIB), isha = minutes(Prayer.ISHA),
             ),
         )
-        val t = try {
-            AdhanTimes(Coordinates(s.latitude, s.longitude), DateComponents(date.year, date.monthValue, date.dayOfMonth), parameters)
+        fun times(p: CalculationParameters) = AdhanTimes(Coordinates(s.latitude, s.longitude), DateComponents(date.year, date.monthValue, date.dayOfMonth), p)
+        val t: AdhanTimes
+        val maghrib: kotlin.time.Instant
+        try {
+            t = times(parameters)
+            // The library has Maghrib at sunset only. An angle after sunset is what it calculates for Isha.
+            maghrib = s.method.maghribAngle?.let {
+                times(parameters.copy(ishaAngle = it, prayerAdjustments = PrayerAdjustments(isha = minutes(Prayer.MAGHRIB)))).isha
+            } ?: t.maghrib
         } catch (_: IllegalStateException) {
             return null
         }
         return mapOf(
             Prayer.FAJR to t.fajr, Prayer.SUNRISE to t.sunrise, Prayer.DHUHR to t.dhuhr,
-            Prayer.ASR to t.asr, Prayer.MAGHRIB to t.maghrib, Prayer.ISHA to t.isha,
+            Prayer.ASR to t.asr, Prayer.MAGHRIB to maghrib, Prayer.ISHA to t.isha,
         ).mapValues { Instant.ofEpochMilli(it.value.toEpochMilliseconds()) }
     }
 }

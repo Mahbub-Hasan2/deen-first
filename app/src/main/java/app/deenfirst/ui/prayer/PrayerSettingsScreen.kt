@@ -71,8 +71,16 @@ fun PrayerSettingsScreen(app: DeenFirstApp, onBack: () -> Unit, onCompare: () ->
             if (settings != null) LineItem(stringResource(R.string.compare_title), text = stringResource(R.string.compare_entry), icon = R.drawable.ic_clock, onClick = onCompare)
         }
         Group(stringResource(R.string.prayer_asr_rule)) {
-            ChoiceRow(stringResource(R.string.asr_standard), c.asr == AsrRule.STANDARD) { change { app.prayerPrefs.setAsr(AsrRule.STANDARD) } }
-            ChoiceRow(stringResource(R.string.asr_hanafi), c.asr == AsrRule.HANAFI) { change { app.prayerPrefs.setAsr(AsrRule.HANAFI) } }
+            val usual = RegionalProfile.asrIn(c.country)
+            val today = now.atZone(c.zone).toLocalDate()
+            if (RegionalProfile.of(c.country) != null) {
+                ChoiceRow(stringResource(R.string.prayer_method_usual, stringResource(nameOf(usual))), c.asrIsUsual, asrToday(c, usual, today)) { change { app.prayerPrefs.setAsr(null) } }
+            }
+            AsrRule.entries.forEach { a ->
+                val on = c.asr == a && (!c.asrIsUsual || RegionalProfile.of(c.country) == null)
+                ChoiceRow(stringResource(nameOf(a)), on, asrToday(c, a, today)) { change { app.prayerPrefs.setAsr(a) } }
+            }
+            Note(stringResource(R.string.asr_text))
         }
         if (HighLatitude.matters(c.latitude, c.method)) Group(stringResource(R.string.prayer_high)) {
             Note(stringResource(R.string.prayer_high_text))
@@ -87,6 +95,14 @@ fun PrayerSettingsScreen(app: DeenFirstApp, onBack: () -> Unit, onCompare: () ->
         Group(stringResource(R.string.prayer_adjust)) {
             Note(stringResource(R.string.prayer_adjust_text))
             val today = now.atZone(c.zone).toLocalDate()
+            // Measured, not guessed, but on one day only: so it is offered and never taken by itself.
+            RegionalProfile.of(c.country)?.takeIf { it.method == c.method }?.check?.let { check ->
+                if (check.published.isNotEmpty() && check.published.any { (p, m) -> c.adjustments[p] != m }) LineItem(
+                    stringResource(R.string.prayer_published), icon = R.drawable.ic_check,
+                    text = stringResource(R.string.prayer_published_text, check.source, plainNumber(check.year), check.published.map { (p, m) -> stringResource(nameOf(p)) + " " + signed(m) }.joinToString()),
+                    onClick = { change { app.prayerPrefs.setAdjustments(c.adjustments + check.published) } },
+                )
+            }
             val plain = remember(today, settings) { settings?.let { PrayerTimes.on(today, it.calculated) } }
             Prayer.entries.forEach { p ->
                 val minutes = c.adjustments[p] ?: 0

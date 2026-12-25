@@ -89,6 +89,8 @@ import app.deenfirst.ui.components.Notice
 import app.deenfirst.ui.components.RowLine
 import app.deenfirst.ui.hijriText
 import app.deenfirst.ui.localDate
+import app.deenfirst.ui.prayer.UnusualChoice
+import app.deenfirst.ui.prayer.rememberNow
 import app.deenfirst.ui.quran.LoadState
 import app.deenfirst.ui.quran.localNumber
 import app.deenfirst.ui.quran.rememberQuran
@@ -98,7 +100,6 @@ import app.deenfirst.ui.rememberRuleChange
 import app.deenfirst.ui.salah.SalahToday
 import app.deenfirst.ui.salah.rememberMarking
 import app.deenfirst.ui.salah.rememberSalahDay
-import app.deenfirst.ui.prayer.rememberNow
 import app.deenfirst.ui.theme.Palette
 import app.deenfirst.ui.theme.Space
 import app.deenfirst.ui.theme.skyOf
@@ -229,6 +230,11 @@ fun TodayScreen(app: DeenFirstApp, links: TodayLinks) {
                         salahDay, rememberNow().atZone(prayer?.zone ?: ZoneId.systemDefault()).toLocalDate(), salah?.get(salahDay).orEmpty(),
                         Modifier.widthIn(max = Space.maxWidth).padding(horizontal = Space.edge).padding(top = 12.dp), links.salah,
                     ) { if (salah != null) markSalah(it) }
+                }
+                prayer?.let { c ->
+                    item(key = "unusual") {
+                        UnusualChoice(app, c, rememberNow().atZone(c.zone).toLocalDate(), Modifier.widthIn(max = Space.maxWidth).padding(horizontal = Space.edge).padding(top = 12.dp))
+                    }
                 }
                 hijri?.let { h ->
                     item(key = "ramadan") {

@@ -136,8 +136,8 @@
     <string name="method_egypt">الهيئة المصرية العامة للمساحة</string>
     <string name="method_isna">الجمعية الإسلامية لأمريكا الشمالية</string>
     <string name="method_makkah">جامعة أم القرى بمكة المكرمة</string>
-    <string name="asr_standard">الشافعي والمالكي والحنبلي</string>
-    <string name="asr_hanafi">الحنفي</string>
+    <string name="asr_standard">القياسي (الشافعي والمالكي والحنبلي)</string>
+    <string name="asr_hanafi">الحنفي (متأخر)</string>
     <string name="reminders_title">التذكيرات</string>
     <string name="reminders_text">تذكيرات لطيفة في الأوقات التي تختارها، ولا تظهر للأهداف المكتملة.</string>
     <string name="reminders_prayers">مواقيت الصلاة</string>
@@ -860,4 +860,16 @@
     <string name="compare_use">استعمال الطريقة الأخرى</string>
 
     <string name="why_published">في ذلك اليوم كانت الأوقات المنشورة متأخرة بهذه الدقائق (− تعني أبكر): %1$s. لا يضيفها التطبيق من تلقاء نفسه. إن كان مسجدك يتبعها فأدخلها في قسم ضبط الأوقات.</string>
+
+    <string name="asr_today">اليوم %1$s</string>
+    <string name="asr_text">إذا اختلف العصر وحده عن مسجدك فاختر القاعدة الأخرى هنا.</string>
+    <string name="method_tehran">معهد الجيوفيزياء، جامعة طهران</string>
+    <string name="method_jafari">الشيعة الإثنا عشرية، معهد ليفا، قم</string>
+    <string name="method_rule_maghrib">الفجر عندما تكون الشمس %1$s تحت الأفق، والمغرب عند %2$s، والعشاء عند %3$s.</string>
+    <string name="unusual_title">هل تطابق الأوقات مسجدك؟</string>
+    <string name="unusual_line">%1$s الآن: %2$s. المعتاد في %3$s: %4$s.</string>
+    <string name="unusual_use">استعمال المعتاد في %1$s</string>
+    <string name="unusual_keep">إبقاء اختياري</string>
+    <string name="prayer_published">استعمال فرق الأوقات المنشورة</string>
+    <string name="prayer_published_text">%1$s، %2$s: %3$s. قيس في يوم واحد فقط.</string>
 </resources>

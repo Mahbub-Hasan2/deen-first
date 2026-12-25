@@ -119,6 +119,8 @@ internal fun nameOf(m: CalculationMethod): Int = when (m) {
     CalculationMethod.INDONESIA -> R.string.method_indonesia
     CalculationMethod.RUSSIA -> R.string.method_russia
     CalculationMethod.FRANCE -> R.string.method_france
+    CalculationMethod.TEHRAN -> R.string.method_tehran
+    CalculationMethod.JAFARI -> R.string.method_jafari
 }
 
 @StringRes
@@ -161,6 +163,7 @@ fun PrayerScreen(app: DeenFirstApp, onBack: () -> Unit, onSettings: () -> Unit, 
                 else TimesPanel(now, times, nextPrayer(now, zone, settings), zone, c.placeName, localDate(today), c.adjustments)
                 Column(Modifier.padding(horizontal = 4.dp)) { OtherClockNote(c) }
             }
+            UnusualChoice(app, c, today)
             BasedOn(c, now, onSettings)
         }
 

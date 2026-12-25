@@ -88,6 +88,31 @@ class RegionalProfileTest {
         }
     }
 
+    /** The two methods with Maghrib after sunset, as AlAdhan gave them for Doha on this day (rounding may differ by a minute). */
+    @Test fun maghribCanGoByAnAngle() {
+        val s = PrayerSettings(25.29, 51.53, CalculationMethod.JAFARI, AsrRule.STANDARD, zone = qatar)
+        val expected = mapOf(
+            CalculationMethod.JAFARI to listOf("05:04", "06:17", "11:34", "14:31", "17:06", "17:54"),
+            CalculationMethod.TEHRAN to listOf("04:56", "06:17", "11:34", "14:31", "17:09", "17:54"),
+        )
+        expected.forEach { (m, times) ->
+            val all = clock(christmas, s.copy(method = m)).values.toList()
+            all.zip(times.map(LocalTime::parse)).forEach { (a, b) -> assertTrue("$m $all", abs(Duration.between(a, b).toMinutes()) <= 1) }
+        }
+        val own = clock(christmas, s.copy(adjustments = mapOf(Prayer.MAGHRIB to 5)))
+        assertEquals(5, Duration.between(clock(christmas, s)[Prayer.MAGHRIB], own[Prayer.MAGHRIB]).toMinutes())
+    }
+
+    /** Hanafi instead of the standard rule is the only setting that moves Asr alone, by three quarters of an hour. */
+    @Test fun hanafiMovesOnlyAsr() {
+        val s = PrayerSettings(25.29, 51.53, CalculationMethod.QATAR, AsrRule.STANDARD, zone = qatar)
+        val a = clock(christmas, s)
+        val b = clock(christmas, s.copy(asr = AsrRule.HANAFI))
+        assertEquals(LocalTime.of(14, 31), a[Prayer.ASR])
+        assertTrue("${b[Prayer.ASR]}", b.getValue(Prayer.ASR) in LocalTime.of(15, 14)..LocalTime.of(15, 16))
+        assertEquals(a - Prayer.ASR, b - Prayer.ASR)
+    }
+
     @Test fun anUnknownCountryGetsNoRegionalClaim() {
         assertNull(RegionalProfile.of(null))
         assertNull(RegionalProfile.of("FR"))
@@ -143,6 +168,25 @@ class RegionalChoiceTest {
             assertEquals("Doha", placeName)
             assertEquals(5, suhoorBefore)
         }
+    }
+
+    @Test fun aChoiceFromAnotherCountryIsSaidOnceAndOnlyTheUserDecides() = runBlocking {
+        app.prayerPrefs.setPlace(Place(23.81, 90.41, "Dhaka", "BD", "Asia/Dhaka"))
+        app.prayerPrefs.setAsr(AsrRule.HANAFI)
+        assertNull("usual there", choices().worthAsking)
+        app.prayerPrefs.setPlace(Place(25.29, 51.53, "Doha", "QA", "Asia/Qatar"))
+        assertEquals("QA", choices().worthAsking?.country)
+        assertEquals("nothing changes by itself", AsrRule.HANAFI, choices().asr)
+        app.prayerPrefs.keepChoice(choices())
+        assertNull(choices().worthAsking)
+        assertEquals(AsrRule.HANAFI, choices().asr)
+        app.prayerPrefs.setPlace(Place(21.42, 39.83, "Makkah", "SA", "Asia/Riyadh"))
+        assertEquals("another country, asked again", "SA", choices().worthAsking?.country)
+        app.prayerPrefs.setAdjustments(mapOf(Prayer.FAJR to 2))
+        app.prayerPrefs.followCountry()
+        assertEquals(AsrRule.STANDARD, choices().asr)
+        assertEquals(mapOf(Prayer.FAJR to 2), choices().adjustments)
+        assertNull(choices().worthAsking)
     }
 
     @Test fun aPlaceWithoutACountryIsNotGivenThePhonesCountry() = runBlocking {

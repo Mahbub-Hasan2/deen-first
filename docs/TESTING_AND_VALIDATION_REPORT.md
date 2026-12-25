@@ -102,9 +102,9 @@ Not tested: a real phone, real alarms for Suhoor and Iftar, a real reading of th
 
 | Check | Result |
 | --- | --- |
-| Unit tests | 286 run for each of the two versions, 0 failed (8 more) |
+| Unit tests | 289 run for each of the two versions, 0 failed (11 more) |
 | Lint | 0 errors; 15 and 14 warnings, as before |
-| Releases `fdroid`, `play` | Both build, 5.40 MB; no `INTERNET` permission in either |
+| Releases `fdroid`, `play` | Both build, 5.41 MB; no `INTERNET` permission in either |
 | Pages | Prayer times, comparison and settings drawn and looked at: Bengali, English (320 dp) and Arabic; settings in Bengali only |
 
 What was compared, and with which result: [PRAYER_SOURCE_VALIDATION.md](PRAYER_SOURCE_VALIDATION.md).

@@ -138,8 +138,8 @@
     <string name="method_egypt">Egyptian General Authority of Survey</string>
     <string name="method_isna">Islamic Society of North America</string>
     <string name="method_makkah">Umm al-Qura University, Makkah</string>
-    <string name="asr_standard">Shafi\'i, Maliki, Hanbali</string>
-    <string name="asr_hanafi">Hanafi</string>
+    <string name="asr_standard">Standard (Shafi\'i, Maliki, Hanbali)</string>
+    <string name="asr_hanafi">Hanafi (later)</string>
     <string name="reminders_title">Reminders</string>
     <string name="reminders_text">Gentle reminders at times you choose. Goals that are already done are left out.</string>
     <string name="reminders_prayers">Prayer times</string>
@@ -862,4 +862,16 @@
     <string name="compare_use">Use the other method</string>
 
     <string name="why_published">On that day the published times were this many minutes later (−: earlier): %1$s. The app does not add this by itself. If your mosque follows them, enter it under “Adjust the times”.</string>
+
+    <string name="asr_today">today %1$s</string>
+    <string name="asr_text">If only Asr differs from your mosque, choose the other rule here.</string>
+    <string name="method_tehran">Institute of Geophysics, University of Tehran</string>
+    <string name="method_jafari">Shia Ithna Ashari, Leva Institute, Qum</string>
+    <string name="method_rule_maghrib">Fajr when the sun is %1$s below the horizon, Maghrib at %2$s, Isha at %3$s.</string>
+    <string name="unusual_title">Do the times match your mosque?</string>
+    <string name="unusual_line">%1$s is set to: %2$s. Usual in %3$s: %4$s.</string>
+    <string name="unusual_use">Use the usual one for %1$s</string>
+    <string name="unusual_keep">Keep mine</string>
+    <string name="prayer_published">Use the published difference</string>
+    <string name="prayer_published_text">%1$s, %2$s: %3$s. Measured on one day only.</string>
 </resources>
