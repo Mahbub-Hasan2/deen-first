@@ -14,6 +14,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.deenfirst.data.ThemeMode
 import app.deenfirst.ui.DeenFirstRoot
 import app.deenfirst.ui.components.Opening
+import app.deenfirst.ui.prayer.followPlace
 import app.deenfirst.ui.theme.DeenFirstTheme
 import kotlinx.coroutines.launch
 
@@ -57,6 +58,7 @@ class MainActivity : AppCompatActivity() {
         // Alarms and the lock monitor can be lost, for example after "Force stop".
         val app = application as DeenFirstApp
         app.scope.launch { app.rules.applyDue(); app.dataReplaced() }
+        app.scope.launch { followPlace(app) }
     }
 
     companion object {

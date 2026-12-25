@@ -51,7 +51,7 @@ import app.deenfirst.ui.screens.openSettings
 import java.time.LocalTime
 import kotlinx.coroutines.launch
 
-private enum class Editing { QURAN, AMAL, KHATM }
+private enum class Editing { QURAN, AMAL, KHATM, QUIET_FROM, QUIET_TO }
 
 @Composable
 fun RemindersScreen(app: DeenFirstApp, onBack: () -> Unit, onPrayer: () -> Unit) {
@@ -107,6 +107,23 @@ fun RemindersScreen(app: DeenFirstApp, onBack: () -> Unit, onPrayer: () -> Unit)
                 LineItem(stringResource(R.string.prayer_set_place), text = stringResource(R.string.prayer_place_needed), icon = R.drawable.ic_place, onClick = onPrayer)
             }
         }
+        if (s.anyOn) Group {
+            SwitchRow(stringResource(R.string.reminders_quiet), s.quietOn, stringResource(R.string.reminders_quiet_text)) { save(s.copy(quietOn = it)) }
+            if (s.quietOn) {
+                ValueRow(stringResource(R.string.reminders_quiet_from), localTime(LocalTime.ofSecondOfDay(s.quietFrom * 60L))) { editing = Editing.QUIET_FROM }
+                ValueRow(stringResource(R.string.reminders_quiet_to), localTime(LocalTime.ofSecondOfDay(s.quietTo * 60L))) { editing = Editing.QUIET_TO }
+            }
+            RowLine()
+            Note(stringResource(R.string.reminders_sound) + ": " + stringResource(R.string.reminders_sound_text))
+            listOf(true to R.string.prayer_title, false to R.string.reminders_goals_channel).forEach { (prayers, name) ->
+                LineItem(stringResource(name), icon = R.drawable.ic_bell, onClick = {
+                    context.openSettings(
+                        Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+                            .putExtra(Settings.EXTRA_CHANNEL_ID, app.reminders.channel(prayers)),
+                    )
+                })
+            }
+        }
         if (s.anyOn && !exact && Build.VERSION.SDK_INT >= 31) {
             Notice(null, stringResource(R.string.reminders_exact_text), icon = R.drawable.ic_clock) {
                 MainButton(stringResource(R.string.reminders_exact_allow), {
@@ -125,13 +142,17 @@ fun RemindersScreen(app: DeenFirstApp, onBack: () -> Unit, onPrayer: () -> Unit)
                 Editing.QURAN -> s.quranMinute
                 Editing.AMAL -> s.amalMinute
                 Editing.KHATM -> s.khatmMinute
+                Editing.QUIET_FROM -> s.quietFrom
+                Editing.QUIET_TO -> s.quietTo
             }
-            TimeDialog(stringResource(R.string.reminders_time), minute, onDismiss = { editing = null }) { m ->
+            TimeDialog(stringResource(when (e) { Editing.QUIET_FROM -> R.string.reminders_quiet_from; Editing.QUIET_TO -> R.string.reminders_quiet_to; else -> R.string.reminders_time }), minute, onDismiss = { editing = null }) { m ->
                 save(
                     when (e) {
                         Editing.QURAN -> s.copy(quranMinute = m)
                         Editing.AMAL -> s.copy(amalMinute = m)
                         Editing.KHATM -> s.copy(khatmMinute = m)
+                        Editing.QUIET_FROM -> s.copy(quietFrom = m)
+                        Editing.QUIET_TO -> s.copy(quietTo = m)
                     },
                 )
                 editing = null

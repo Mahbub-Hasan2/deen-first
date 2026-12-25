@@ -95,11 +95,16 @@ import app.deenfirst.ui.quran.isArabicUi
 import app.deenfirst.ui.quran.localNumber
 import app.deenfirst.ui.quran.rememberQuran
 import app.deenfirst.ui.rememberRuleChange
+import app.deenfirst.ui.salah.SalahToday
+import app.deenfirst.ui.salah.rememberMarking
+import app.deenfirst.ui.salah.rememberSalahDay
+import app.deenfirst.ui.prayer.rememberNow
 import app.deenfirst.ui.theme.Palette
 import app.deenfirst.ui.theme.Space
 import app.deenfirst.ui.theme.skyOf
 import app.deenfirst.ui.theme.tight
 import java.time.LocalDate
+import java.time.ZoneId
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -118,6 +123,7 @@ class TodayLinks(
     val read: (Int) -> Unit,
     val amal: () -> Unit,
     val prayer: () -> Unit,
+    val salah: () -> Unit,
     val qibla: () -> Unit,
     val lock: () -> Unit,
     val plan: () -> Unit,
@@ -147,6 +153,10 @@ fun TodayScreen(app: DeenFirstApp, links: TodayLinks) {
     val prayer by app.prayerPrefs.choices.collectAsStateWithLifecycle(null)
     val lock by app.lockPrefs.settings.collectAsStateWithLifecycle(null)
     val offset by app.settings.hijriOffset.collectAsStateWithLifecycle(0)
+    val salahOn by app.settings.salahOnToday.collectAsStateWithLifecycle(null)
+    val salahDay = rememberSalahDay(prayer)
+    val salah by remember(salahDay) { app.salah.since(salahDay) }.collectAsStateWithLifecycle(null)
+    val markSalah = rememberMarking(app, salahDay, salah?.get(salahDay).orEmpty())
     var editGoal by remember { mutableStateOf(false) }
     val quran = (rememberQuran(app.quran) as? LoadState.Ready)?.data?.index
     val read = { links.read(reader.lastIndex.coerceAtLeast(0)) }
@@ -212,6 +222,12 @@ fun TodayScreen(app: DeenFirstApp, links: TodayLinks) {
         Box {
             LazyColumn(Modifier.fillMaxSize(), list, horizontalAlignment = Alignment.CenterHorizontally) {
                 item(key = "sky") { Sky(part, date, Hijri.of(date, offset)?.let { hijriText(it) }, prayer, links.prayer, links.qibla, links.settings) }
+                if (salahOn == true && prayer != null) item(key = "salah") {
+                    SalahToday(
+                        salahDay, rememberNow().atZone(prayer?.zone ?: ZoneId.systemDefault()).toLocalDate(), salah?.get(salahDay).orEmpty(),
+                        Modifier.widthIn(max = Space.maxWidth).padding(horizontal = Space.edge).padding(top = 12.dp), links.salah,
+                    ) { if (salah != null) markSalah(it) }
+                }
                 item(key = "day") {
                     DayProgress(allDone, counted, parts.size, news, if (!lockActive || lockItems.isEmpty()) null else status?.complete == true)
                 }
@@ -257,6 +273,9 @@ fun TodayScreen(app: DeenFirstApp, links: TodayLinks) {
 private fun WelcomeBackCard(app: DeenFirstApp, day: String, onRead: () -> Unit) {
     val scope = rememberCoroutineScope()
     val active by app.goals.activeDays.collectAsStateWithLifecycle(emptyList())
+    // Whoever marked a prayer has not been away.
+    val marked by remember(day) { app.salah.since(LocalDate.parse(day).minusDays(2)) }.collectAsStateWithLifecycle(null)
+    if (marked?.isEmpty() != true) return
     val closed by app.settings.welcomedDay.collectAsStateWithLifecycle(day)
     val last = active.maxOrNull() ?: return
     if (last >= Day.key(LocalDate.parse(day).minusDays(2)) || closed == day) return

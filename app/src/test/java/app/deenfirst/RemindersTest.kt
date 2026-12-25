@@ -7,6 +7,7 @@ import app.deenfirst.domain.ReminderSettings
 import app.deenfirst.domain.Reminders
 import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import org.junit.Assert.assertEquals
@@ -73,5 +74,17 @@ class RemindersTest {
         val later = Reminders.next(at(1, 9), s, mapOf(4L to 540, 5L to 600), none)!!
         assertEquals(listOf(ReminderKind.KHATM), later.kinds)
         assertEquals(listOf(5L), later.amal)
+    }
+
+    @Test fun quietHoursCanCrossMidnight() {
+        val s = ReminderSettings(quietOn = true, quietFrom = 23 * 60, quietTo = 6 * 60)
+        assertEquals(
+            listOf(false, true, true, true, false, false),
+            listOf("22:59", "23:00", "00:00", "05:59", "06:00", "13:00").map { s.isQuiet(LocalTime.parse(it)) },
+        )
+        val noon = s.copy(quietFrom = 13 * 60, quietTo = 15 * 60)
+        assertEquals(listOf(false, true, false), listOf("12:59", "13:00", "15:00").map { noon.isQuiet(LocalTime.parse(it)) })
+        assertEquals(false, s.copy(quietOn = false).isQuiet(LocalTime.MIDNIGHT))
+        assertEquals("the same time twice is no time at all", false, s.copy(quietTo = s.quietFrom).isQuiet(LocalTime.of(23, 0)))
     }
 }

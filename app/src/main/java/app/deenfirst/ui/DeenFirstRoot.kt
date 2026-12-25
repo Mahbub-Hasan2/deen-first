@@ -56,6 +56,7 @@ import app.deenfirst.ui.progress.ProgressScreen
 import app.deenfirst.ui.quran.QuranHomeScreen
 import app.deenfirst.ui.quran.ReaderScreen
 import app.deenfirst.ui.reminders.RemindersScreen
+import app.deenfirst.ui.salah.SalahScreen
 import app.deenfirst.ui.screens.AboutScreen
 import app.deenfirst.ui.screens.LicencesScreen
 import app.deenfirst.ui.screens.PrivacyScreen
@@ -82,6 +83,7 @@ private const val ROUTE_REMINDERS = "reminders"
 private const val ROUTE_LOCK = "lock"
 private const val ROUTE_PLAN = "plan"
 private const val ROUTE_COUNTER = "counter"
+private const val ROUTE_SALAH = "salah"
 private const val ROUTE_MAKE_UP = "make_up"
 private const val ROUTE_PRIVACY = "privacy"
 private const val ROUTE_LICENCES = "licences"
@@ -188,6 +190,7 @@ private fun Main(app: DeenFirstApp, themeMode: ThemeMode, open: String?, onOpene
                         read = { index -> nav.navigate("$ROUTE_READER/$index") },
                         amal = { nav.navigate(Tab.AMAL.route) },
                         prayer = { nav.navigate(ROUTE_PRAYER) },
+                        salah = { nav.navigate(ROUTE_SALAH) },
                         qibla = { nav.navigate(ROUTE_QIBLA) },
                         lock = { nav.navigate(ROUTE_LOCK) },
                         plan = { nav.navigate(ROUTE_PLAN) },
@@ -199,7 +202,7 @@ private fun Main(app: DeenFirstApp, themeMode: ThemeMode, open: String?, onOpene
             }
             composable(Tab.AMAL.route) { Box(inTab) { AmalScreen(app) } }
             composable(Tab.PROGRESS.route) {
-                Box(inTab) { ProgressScreen(app, onPlan = { nav.navigate(ROUTE_PLAN) }) { index -> nav.navigate("$ROUTE_READER/$index") } }
+                Box(inTab) { ProgressScreen(app, onPlan = { nav.navigate(ROUTE_PLAN) }, onSalah = { nav.navigate(ROUTE_SALAH) }) { index -> nav.navigate("$ROUTE_READER/$index") } }
             }
             val id = listOf(navArgument("id") { type = NavType.LongType })
             composable("$ROUTE_COUNTER/{id}", arguments = id) { AmalCounter(app, it.arguments?.getLong("id") ?: 0) { nav.popBackStack() } }
@@ -233,7 +236,8 @@ private fun Main(app: DeenFirstApp, themeMode: ThemeMode, open: String?, onOpene
                     onPrivacy = { nav.navigate(ROUTE_PRIVACY) },
                 )
             }
-            composable(ROUTE_PRAYER) { PrayerScreen(app, onBack = { nav.popBackStack() }, onQibla = { nav.navigate(ROUTE_QIBLA) }) }
+            composable(ROUTE_PRAYER) { PrayerScreen(app, onBack = { nav.popBackStack() }, onQibla = { nav.navigate(ROUTE_QIBLA) }, onSalah = { nav.navigate(ROUTE_SALAH) }) }
+            composable(ROUTE_SALAH) { SalahScreen(app, onBack = { nav.popBackStack() }) }
             composable(ROUTE_QIBLA) { QiblaScreen(app, onBack = { nav.popBackStack() }) }
             composable(ROUTE_REMINDERS) {
                 RemindersScreen(app, onBack = { nav.popBackStack() }, onPrayer = { nav.navigate(ROUTE_PRAYER) })

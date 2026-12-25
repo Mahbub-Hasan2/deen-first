@@ -63,6 +63,21 @@ Someone may switch on a pause of five seconds before their chosen apps open, als
 
 The next prayer with its time, a bar and how many of today's goals are done, on the green of the sky. Without a place it shows only the goals. It follows the app's language and direction, not the phone's, and touching it opens Today.
 
+## Sunrise
+
+Sunrise is not a prayer. It never stands in the row of five, is never "next" and cannot be marked. On Today it is a short stroke across the way of the sun with one small line below; on the prayer page it is a thinner row that says that the time of Fajr ends.
+
+## The Salah tracker (`ui/salah`, `domain/Salah.kt`)
+
+A private journal, not a scoreboard.
+
+- Only the user writes in it. The app never marks a prayer, never guesses and never calls one missed. A prayer without a mark is "not marked", and the page says that this only means nothing was written down.
+- One touch says "prayed" and nothing more. A touch on a marked prayer opens its sheet, so that nothing is lost by accident: on time, late, in jama'ah or individually, or no mark.
+- Until Fajr begins, the page still shows the day before, because Isha is prayed after midnight too.
+- The circles differ in shape as well as colour: an empty ring, a full circle with a check, a pale one with a check for late.
+- Summaries count what was recorded. No percentages, no streaks, no comparison with others, no red.
+- It has no part in the app lock and gives no minutes. The backup asks each time whether to include it.
+
 ## Prayer times and the lock
 
 Focus at prayer times is off until someone turns it on. The screen then says that a prayer time has begun and nothing more: it does not ask whether anyone prayed. The ways to open an app are the same as at any other time.

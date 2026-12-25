@@ -12,6 +12,8 @@ Amal
 Prayer times
 • Calculated on your phone, with the usual method of your country already chosen
 • Reminders at the time of prayer, and a few minutes before if you like
+• Sunrise shown apart, as the end of the time of Fajr
+• A private record of your five prayers that only you fill in, without streaks or scores
 • A widget with the next prayer and today's goals
 • Qibla compass that works offline and tells you when it cannot be relied on
 

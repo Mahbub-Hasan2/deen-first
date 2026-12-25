@@ -17,7 +17,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PrayerTimesTest {
-    /** Kept from the app's first release, so that a library update cannot move the times unnoticed. Minutes after 00:00 UTC. */
+    /** Kept from the app's first release, so that a library update cannot move the times unnoticed
+     * (Malaysia and Indonesia were later fitted to the published timetables). Minutes after 00:00 UTC. */
     private val reference = """
 Dhaka,23.81,90.41,KARACHI,HANAFI,2026-03-20,-72,3,366,628,729,805
 Dhaka,23.81,90.41,KARACHI,HANAFI,2026-06-21,-136,-48,360,641,768,856
@@ -37,12 +38,12 @@ Jakarta,-6.21,106.85,MWL,STANDARD,2026-12-24,-159,-83,292,499,667,738
 London,51.51,-0.13,MWL,HANAFI,2026-03-20,250,363,728,976,1094,1201
 London,51.51,-0.13,MWL,HANAFI,2026-06-21,91,223,722,1060,1222,1347
 London,51.51,-0.13,MWL,HANAFI,2026-12-24,361,485,720,849,955,1073
-KualaLumpur,3.14,101.69,MALAYSIA,STANDARD,2026-03-20,-111,-42,322,507,684,753
-KualaLumpur,3.14,101.69,MALAYSIA,STANDARD,2026-06-21,-130,-54,316,522,684,760
-KualaLumpur,3.14,101.69,MALAYSIA,STANDARD,2026-12-24,-121,-46,314,517,671,746
-Jakarta,-6.21,106.85,INDONESIA,STANDARD,2026-03-20,-140,-63,301,490,663,733
-Jakarta,-6.21,106.85,INDONESIA,STANDARD,2026-06-21,-142,-59,295,496,647,722
-Jakarta,-6.21,106.85,INDONESIA,STANDARD,2026-12-24,-168,-83,293,499,667,743
+KualaLumpur,3.14,101.69,MALAYSIA,STANDARD,2026-03-20,-110,-43,323,508,685,754
+KualaLumpur,3.14,101.69,MALAYSIA,STANDARD,2026-06-21,-129,-55,317,523,685,761
+KualaLumpur,3.14,101.69,MALAYSIA,STANDARD,2026-12-24,-120,-47,315,518,672,747
+Jakarta,-6.21,106.85,INDONESIA,STANDARD,2026-03-20,-137,-67,304,493,667,736
+Jakarta,-6.21,106.85,INDONESIA,STANDARD,2026-06-21,-139,-63,298,499,651,725
+Jakarta,-6.21,106.85,INDONESIA,STANDARD,2026-12-24,-165,-87,296,502,671,746
 Rabat,34.01,-6.83,MOROCCO,STANDARD,2026-03-20,303,388,760,963,1124,1198
 Rabat,34.01,-6.83,MOROCCO,STANDARD,2026-06-21,205,313,754,974,1187,1280
 Rabat,34.01,-6.83,MOROCCO,STANDARD,2026-12-24,356,447,752,906,1049,1128
@@ -77,6 +78,21 @@ Sydney,-33.87,151.21,MWL,STANDARD,2026-12-24,-422,-318,116,340,547,644
                 assertTrue("$line $p: $minutes", abs(minutes - c[6 + i].toLong()) <= 1)
             }
         }
+    }
+
+    /** The timetables that the authorities themselves publish, on the clock of the place, with its summer time. */
+    @Test fun agreesWithPublishedTimetables() {
+        val off = java.io.File("src/test/resources/published-prayer-times.csv").readLines().filter { it.isNotBlank() && !it.startsWith("#") }.flatMap { line ->
+            val c = line.split(",")
+            val zone = java.time.ZoneId.of(c[3])
+            val date = LocalDate.parse(c[6])
+            val times = PrayerTimes.on(date, PrayerSettings(c[1].toDouble(), c[2].toDouble(), CalculationMethod.valueOf(c[4]), AsrRule.valueOf(c[5]), zone = zone))!!
+            Prayer.entries.mapIndexedNotNull { i, p ->
+                val minutes = Duration.between(date.atTime(java.time.LocalTime.parse(c[7 + i])).atZone(zone).toInstant(), times.getValue(p)).toMinutes()
+                if (abs(minutes) <= 2) null else "${c[0]} $date $p: $minutes"
+            }
+        }
+        assertEquals("", off.joinToString("\n"))
     }
 
     @Test fun theUsersOwnMinutesAreAdded() {

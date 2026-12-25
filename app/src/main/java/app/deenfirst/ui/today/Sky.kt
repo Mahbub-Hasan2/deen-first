@@ -20,6 +20,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.ui.res.painterResource
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -63,16 +65,15 @@ import app.deenfirst.ui.components.IconAction
 import app.deenfirst.ui.localDay
 import app.deenfirst.ui.localTime
 import app.deenfirst.ui.prayer.OtherClockNote
+import app.deenfirst.ui.prayer.leftText
 import app.deenfirst.ui.prayer.nameOf
 import app.deenfirst.ui.prayer.rememberNow
-import app.deenfirst.ui.quran.localNumber
 import app.deenfirst.ui.shortTime
 import app.deenfirst.ui.theme.DarkTop
 import app.deenfirst.ui.theme.Palette
 import app.deenfirst.ui.theme.Space
 import app.deenfirst.ui.theme.skyOf
 import app.deenfirst.ui.theme.tight
-import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -114,14 +115,7 @@ fun Sky(part: DayPart, date: LocalDate, hijri: String?, choices: PrayerChoices?,
                 verticalArrangement = tight(),
             ) {
                 if (next != null) {
-                    val minutes = (Duration.between(now, next.second).seconds + 59) / 60
-                    val hours = localNumber((minutes / 60).toInt())
-                    val rest = localNumber((minutes % 60).toInt())
-                    val left = when {
-                        minutes < 60 -> stringResource(R.string.prayer_in_minutes, rest)
-                        minutes % 60 == 0L -> stringResource(R.string.prayer_in_hours, hours)
-                        else -> stringResource(R.string.prayer_in, hours, rest)
-                    }
+                    val left = leftText(now, next.second)
                     Text(listOfNotNull(stringResource(R.string.today_next_prayer), choices?.placeName).joinToString(", "), style = MaterialTheme.typography.bodyMedium)
                     // Name and time on one line, the time left under the time; with large letters they stand below each other.
                     FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, itemVerticalAlignment = Alignment.CenterVertically) {
@@ -152,6 +146,7 @@ private val PRAYERS = Prayer.entries - Prayer.SUNRISE
 private fun DayWay(times: Map<Prayer, Instant>, now: Instant, zone: ZoneId, ground: Color) {
     val at = PRAYERS.map { times[it] ?: return }
     val place = DayPart.wayOf(now, at)
+    val sunrise = times[Prayer.SUNRISE]
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     // The way is walked once, when the screen is first seen.
     var seen by rememberSaveable { mutableStateOf(false) }
@@ -170,7 +165,7 @@ private fun DayWay(times: Map<Prayer, Instant>, now: Instant, zone: ZoneId, grou
             else -> null
         }
         listOfNotNull(names[n] + " " + localTime(clocks[n]), state).joinToString(", ")
-    }.joinToString("; ")
+    }.toMutableList().apply { sunrise?.let { add(1, stringResource(R.string.prayer_sunrise) + " " + localTime(it.atZone(zone).toLocalTime())) } }.joinToString("; ")
     Column(Modifier.widthIn(max = Space.maxWidth).padding(horizontal = 16.dp).padding(top = 2.dp).clearAndSetSemantics { contentDescription = said }) {
         Canvas(Modifier.fillMaxWidth().height(36.dp)) {
             val edge = size.width / PRAYERS.size / 2
@@ -196,6 +191,8 @@ private fun DayWay(times: Map<Prayer, Instant>, now: Instant, zone: ZoneId, grou
                     }
                 }
             }
+            // Sunrise is no prayer: only a short stroke across the way, where the time of Fajr ends.
+            if (sunrise != null) spot(DayPart.wayOf(sunrise, at)).let { drawLine(Palette.Glow, it - Offset(0f, 5.dp.toPx()), it + Offset(0f, 5.dp.toPx()), 2.dp.toPx(), StrokeCap.Round) }
             if (!night) {
                 drawCircle(Palette.Glow.copy(alpha = 0.25f), 11.dp.toPx(), spot(walked))
                 drawCircle(Palette.Glow, 6.dp.toPx(), spot(walked))
@@ -224,6 +221,15 @@ private fun DayWay(times: Map<Prayer, Instant>, now: Instant, zone: ZoneId, grou
                         Text(shortTime(clocks[n]), style = MaterialTheme.typography.labelMedium, fontWeight = weight, color = color, maxLines = 1)
                     }
                 }
+            }
+        }
+        if (sunrise != null) {
+            Row(Modifier.align(Alignment.CenterHorizontally).padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(painterResource(R.drawable.ic_today), null, Modifier.size(16.dp), tint = Palette.Glow)
+                Text(
+                    stringResource(R.string.prayer_sunrise) + " " + shortTime(sunrise.atZone(zone).toLocalTime()),
+                    Modifier.padding(start = 6.dp), style = MaterialTheme.typography.labelMedium, color = Palette.Glow,
+                )
             }
         }
     }

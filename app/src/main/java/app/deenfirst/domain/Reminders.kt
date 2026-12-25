@@ -25,7 +25,16 @@ data class ReminderSettings(
     val mutedPrayers: Set<Prayer> = emptySet(),
     /** Also tell this many minutes before a prayer time (C19); 0 is off. */
     val prayersBefore: Int = 0,
+    /** Between these minutes of the day, reminders still come, but without sound or vibration. */
+    val quietOn: Boolean = false,
+    val quietFrom: Int = 23 * 60,
+    val quietTo: Int = 6 * 60,
 ) {
+    fun isQuiet(time: LocalTime): Boolean {
+        val minute = time.hour * 60 + time.minute
+        return quietOn && if (quietFrom <= quietTo) minute in quietFrom until quietTo else minute >= quietFrom || minute < quietTo
+    }
+
     val anyOn: Boolean get() = quranOn || amalOn || khatmOn || prayersOn
 }
 

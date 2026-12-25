@@ -139,6 +139,20 @@ class KhatmStorageTest {
         assertEquals(mapOf(5 to "2026-12-16", 6 to "2026-12-17", 7 to ""), r.khatm.first()!!.days)
     }
 
+    @Test fun updatingFromVersion3KeepsEverythingAndAddsAnEmptyPrayerRecord() = runBlocking {
+        oldDatabase(3, "user.db") {
+            it.execSQL("INSERT INTO read_ayah VALUES('2026-12-16', 5)")
+        }
+        val r = repo(UserDatabase.create(context))
+        assertEquals(setOf(5), r.ayahsReadOn("2026-12-16").first())
+        val salah = app.deenfirst.data.SalahRepository(db!!)
+        assertEquals(true, salah.isEmpty.first())
+        val day = java.time.LocalDate.parse("2026-12-16")
+        val mark = app.deenfirst.domain.SalahMark(app.deenfirst.domain.SalahState.LATE)
+        salah.set(day, app.deenfirst.domain.Prayer.ASR, mark)
+        assertEquals(mapOf(day to mapOf(app.deenfirst.domain.Prayer.ASR to mark)), salah.since(day).first())
+    }
+
     @Test fun aKhatmCanStartFromAPosition() = runBlocking {
         val r = repo()
         r.startKhatm("2026-12-03", position = 10)

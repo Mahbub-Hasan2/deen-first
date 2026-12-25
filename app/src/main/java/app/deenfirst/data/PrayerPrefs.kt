@@ -4,8 +4,10 @@ package app.deenfirst.data
 import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.floatPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import app.deenfirst.domain.AsrRule
@@ -36,13 +38,15 @@ data class PrayerChoices(
     val methodIsUsual: Boolean = false,
     val asrIsUsual: Boolean = false,
     val adjustments: Map<Prayer, Int> = emptyMap(),
+    /** The user lets the app look, when it is opened, whether the phone is somewhere else now. */
+    val followPlace: Boolean = false,
 ) {
     fun toSettings(): PrayerSettings? =
         if (latitude != null && longitude != null) PrayerSettings(latitude, longitude, method, asr, adjustments, zone) else null
 }
 
-/** A place for prayer times. [country] and [zone] are null when unknown. */
-data class Place(val latitude: Double, val longitude: Double, val name: String?, val country: String?, val zone: String?)
+/** A place for prayer times. [country] and [zone] are null when unknown. [here]: read from the phone, not chosen. */
+data class Place(val latitude: Double, val longitude: Double, val name: String?, val country: String?, val zone: String?, val here: Boolean = false)
 
 class PrayerPrefs(private val context: Context) {
     private val latKey = floatPreferencesKey("latitude")
@@ -52,6 +56,8 @@ class PrayerPrefs(private val context: Context) {
     private val placeKey = stringPreferencesKey("place_name")
     private val countryKey = stringPreferencesKey("place_country")
     private val zoneKey = stringPreferencesKey("place_zone")
+    private val followKey = booleanPreferencesKey("follow_place")
+    private val followedKey = longPreferencesKey("followed_at")
     private val adjustKey = stringPreferencesKey("adjustments")
 
     val choices: Flow<PrayerChoices> = context.prayerStore.data.map { p ->
@@ -68,6 +74,7 @@ class PrayerPrefs(private val context: Context) {
             methodIsUsual = method == null,
             asrIsUsual = asr == null,
             placeName = p[placeKey]?.takeIf { it.isNotEmpty() },
+            followPlace = p[followKey] ?: false,
             adjustments = p[adjustKey].orEmpty().split(',').mapNotNull { t ->
                 val prayer = Prayer.entries.find { it.name == t.substringBefore('=') }
                 val minutes = t.substringAfter('=', "").toIntOrNull()?.coerceIn(ADJUST)
@@ -83,6 +90,21 @@ class PrayerPrefs(private val context: Context) {
         it[placeKey] = place.name.orEmpty()
         it[countryKey] = place.country.orEmpty()
         it[zoneKey] = place.zone.orEmpty()
+        // A place the user chose stays until they change it.
+        if (!place.here) it.remove(followKey)
+    }
+
+    suspend fun setFollowPlace(on: Boolean) = context.prayerStore.edit { it[followKey] = on }
+
+    /** True at most once an hour, also when the app was closed in between; [always] when the user has just asked. */
+    suspend fun mayLookForPlace(now: Long, always: Boolean = false): Boolean {
+        var may = false
+        context.prayerStore.edit {
+            val last = it[followedKey]
+            may = always || last == null || now < last || now - last >= 60 * 60_000L
+            if (may) it[followedKey] = now
+        }
+        return may
     }
 
     /** Gives a place saved by an older version its country and time zone. */

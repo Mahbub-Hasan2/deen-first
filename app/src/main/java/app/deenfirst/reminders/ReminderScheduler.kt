@@ -28,6 +28,7 @@ import app.deenfirst.domain.prayersAround
 import app.deenfirst.ui.clock
 import app.deenfirst.ui.prayer.nameOf
 import java.time.Instant
+import java.time.LocalTime
 import java.time.ZonedDateTime
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -114,19 +115,23 @@ class ReminderScheduler(private val app: DeenFirstApp) {
         )
     }
 
-    private fun notify(kind: ReminderKind, text: Int?, open: String, amal: AmalEntity? = null, title: String? = null, detail: String? = null) {
+    /** The kind of notification whose sound and vibration the user sets in Android. Returns its name there. */
+    fun channel(forPrayers: Boolean): String {
+        val c = ContextCompat.getContextForLanguage(app)
+        val id = if (forPrayers) "prayer" else "goals"
+        app.getSystemService(NotificationManager::class.java).createNotificationChannel(
+            NotificationChannel(id, c.getString(if (forPrayers) R.string.prayer_title else R.string.reminders_goals_channel), NotificationManager.IMPORTANCE_DEFAULT),
+        )
+        return id
+    }
+
+    private suspend fun notify(kind: ReminderKind, text: Int?, open: String, amal: AmalEntity? = null, title: String? = null, detail: String? = null) {
         if (Build.VERSION.SDK_INT >= 33 &&
             ContextCompat.checkSelfPermission(app, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) return
         val c = ContextCompat.getContextForLanguage(app)
-        val channel = if (kind.prayer == null) "goals" else "prayer"
-        app.getSystemService(NotificationManager::class.java).createNotificationChannel(
-            NotificationChannel(
-                channel,
-                c.getString(if (kind.prayer == null) R.string.reminders_goals_channel else R.string.prayer_title),
-                NotificationManager.IMPORTANCE_DEFAULT,
-            ),
-        )
+        val quiet = app.reminderPrefs.settings.first().isQuiet(LocalTime.now())
+        val channel = channel(forPrayers = kind.prayer != null)
         val name = title ?: kind.prayer?.let { c.getString(R.string.reminder_prayer_title, c.getString(nameOf(it))) }
             ?: amal?.name
             ?: c.getString(
@@ -145,6 +150,7 @@ class ReminderScheduler(private val app: DeenFirstApp) {
             .setContentText(detail ?: text?.let(c::getString))
             .setContentIntent(tap)
             .setAutoCancel(true)
+            .setSilent(quiet)
             .build()
         // One prayer notification at a time; the next prayer replaces it.
         NotificationManagerCompat.from(app).notify(
