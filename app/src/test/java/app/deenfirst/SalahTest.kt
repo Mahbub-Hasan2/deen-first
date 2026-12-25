@@ -16,6 +16,7 @@ import app.deenfirst.domain.SalahMark
 import app.deenfirst.domain.SalahPeriod
 import app.deenfirst.domain.SalahState
 import app.deenfirst.domain.SalahSummary
+import app.deenfirst.domain.runningPrayer
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -24,6 +25,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
@@ -55,6 +57,16 @@ class SalahTest {
         val fajr = PrayerTimes.on(day, inDhaka)!!.getValue(Prayer.FAJR)
         assertEquals(day.minusDays(1), Salah.day(fajr.minusSeconds(1), dhaka, inDhaka))
         assertEquals(day, Salah.day(fajr, dhaka, inDhaka))
+    }
+
+    @Test fun aPrayerRunsUntilTheNextAndFajrOnlyUntilSunrise() {
+        val t = PrayerTimes.on(day, inDhaka)!!
+        fun running(now: Instant) = runningPrayer(now, dhaka, inDhaka)
+        assertEquals(Prayer.ISHA, running(at(0, 30)))
+        assertEquals(Prayer.FAJR, running(t.getValue(Prayer.FAJR)))
+        assertNull(running(t.getValue(Prayer.SUNRISE)))
+        assertEquals(Prayer.DHUHR, running(t.getValue(Prayer.ASR).minusSeconds(1)))
+        assertEquals(Prayer.ISHA, running(at(23, 59)))
     }
 
     @Test fun withoutAPlaceTheDayChangesAtMidnight() {

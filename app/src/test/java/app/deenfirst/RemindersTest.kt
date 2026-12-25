@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.deenfirst
 
+import app.deenfirst.domain.NextReminder
 import app.deenfirst.domain.Prayer
 import app.deenfirst.domain.ReminderKind
 import app.deenfirst.domain.ReminderSettings
@@ -86,5 +87,33 @@ class RemindersTest {
         assertEquals(listOf(false, true, false), listOf("12:59", "13:00", "15:00").map { noon.isQuiet(LocalTime.parse(it)) })
         assertEquals(false, s.copy(quietOn = false).isQuiet(LocalTime.MIDNIGHT))
         assertEquals("the same time twice is no time at all", false, s.copy(quietTo = s.quietFrom).isQuiet(LocalTime.of(23, 0)))
+    }
+
+    private val evenly: (LocalDate) -> Map<Prayer, Instant>? = { d ->
+        Prayer.entries.associateWith { d.atTime(5 + it.ordinal * 2, 0).atZone(dhaka).toInstant() }
+    }
+
+    /** Without permission for exact alarms Android may deliver an hour late. */
+    @Test fun aLateReminderIsShownWhileItIsStillUseful() {
+        val r = NextReminder(at(1, 9).toInstant(), listOf(ReminderKind.QURAN, ReminderKind.DHUHR), listOf(3))
+        assertEquals(r, Reminders.useful(r, at(1, 9, 30), running = null))
+        assertEquals(r, Reminders.useful(r, at(1, 10, 10), Prayer.DHUHR))
+        assertEquals("another prayer has begun", listOf(ReminderKind.QURAN), Reminders.useful(r, at(1, 10, 10), Prayer.ASR)!!.kinds)
+        assertNull("after a long sleep it is skipped", Reminders.useful(r, at(1, 10, 31), Prayer.DHUHR))
+    }
+
+    @Test fun aLateGoalReminderDoesNotMoveIntoTheNextDay() {
+        val r = NextReminder(at(1, 23, 20).toInstant(), listOf(ReminderKind.QURAN, ReminderKind.ISHA), listOf(3))
+        val late = Reminders.useful(r, at(2, 0, 10), Prayer.ISHA)!!
+        assertEquals(listOf(ReminderKind.ISHA), late.kinds)
+        assertEquals(emptyList<Long>(), late.amal)
+    }
+
+    @Test fun whatBecameDueWhileAndroidHeldTheAlarmIsNotForgotten() {
+        val s = ReminderSettings(quranOn = true, quranMinute = 9 * 60 + 20, amalOn = true, amalMinute = 11 * 60, prayersOn = true)
+        val missed = Reminders.missed(at(1, 9), at(1, 10), s, mapOf(7L to 9 * 60 + 40), evenly)
+        assertEquals(listOf(at(1, 9, 20).toInstant(), at(1, 9, 40).toInstant()), missed.map { it.at })
+        assertEquals(listOf(7L), missed[1].amal)
+        assertEquals(emptyList<NextReminder>(), Reminders.missed(at(1, 9), at(1, 9, 10), s, prayerTimes = evenly))
     }
 }

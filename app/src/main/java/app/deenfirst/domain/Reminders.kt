@@ -2,6 +2,7 @@
 // Decides which reminder comes next (pure Kotlin, unit-tested).
 package app.deenfirst.domain
 
+import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
@@ -71,6 +72,26 @@ object Reminders {
         val at = all.minOfOrNull { it.at } ?: return null
         val due = all.filter { it.at == at }
         return NextReminder(at, due.mapNotNull { it.kind }.distinct(), due.mapNotNull { it.amal }.distinct(), due.mapNotNull { it.soon }.distinct())
+    }
+
+    /** Up to this delay a reminder is shown as if it came in time. */
+    val PROMPT: Duration = Duration.ofMinutes(30)
+    /** Without permission for exact alarms Android may take an hour and sometimes a little more. Later than this, an old reminder is skipped. */
+    val LATEST: Duration = Duration.ofMinutes(90)
+
+    /** Everything after [from] and up to [now]: while Android held one reminder back, others may have become due. */
+    fun missed(
+        from: ZonedDateTime, now: ZonedDateTime, s: ReminderSettings, amal: Map<Long, Int> = emptyMap(), prayerTimes: (LocalDate) -> Map<Prayer, Instant>?,
+    ): List<NextReminder> = generateSequence(next(from, s, amal, prayerTimes)) { next(it.at.atZone(now.zone), s, amal, prayerTimes) }
+        .takeWhile { it.at <= now.toInstant() }.toList()
+
+    /** What is still worth telling of [r] at [now]: goals on their own day, a prayer while its time runs ([running]). */
+    fun useful(r: NextReminder, now: ZonedDateTime, running: Prayer?): NextReminder? {
+        val late = Duration.between(r.at, now)
+        if (late > LATEST) return null
+        if (late <= PROMPT) return r
+        val sameDay = r.at.atZone(now.zone).toLocalDate() == now.toLocalDate()
+        return r.copy(kinds = r.kinds.filter { if (it.prayer == null) sameDay else it.prayer == running }, amal = if (sameDay) r.amal else emptyList())
     }
 
     private class Due(val at: Instant, val kind: ReminderKind?, val amal: Long? = null, val soon: Prayer? = null)
