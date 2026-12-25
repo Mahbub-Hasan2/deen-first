@@ -37,6 +37,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
@@ -54,6 +55,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
@@ -321,17 +323,19 @@ fun DoneLine(title: String, text: String?, modifier: Modifier = Modifier, action
     }
 }
 
-/** Two or three pages beside each other. The open one differs in colour and in its line. */
+/** A few pages beside each other. The open one differs in colour and in its line. With large letters the row can be moved sideways. */
 @Composable
 fun Tabs(names: List<Int>, selected: Int, onSelect: (Int) -> Unit) {
-    PrimaryTabRow(selected, containerColor = Color.Transparent, divider = { HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant) }) {
+    val line: @Composable () -> Unit = { HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant) }
+    val tabs: @Composable () -> Unit = {
         names.forEachIndexed { i, name ->
-            Tab(
-                selected == i, { onSelect(i) }, text = { Text(stringResource(name), style = MaterialTheme.typography.labelLarge) },
-                unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            Tab(selected == i, { onSelect(i) }, Modifier.heightIn(min = 48.dp), unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant) {
+                Text(stringResource(name), Modifier.padding(horizontal = 4.dp), style = MaterialTheme.typography.labelLarge, maxLines = 1)
+            }
         }
     }
+    if (names.size > 3 && LocalDensity.current.fontScale > 1.15f) PrimaryScrollableTabRow(selected, containerColor = Color.Transparent, edgePadding = 8.dp, divider = line, tabs = tabs)
+    else PrimaryTabRow(selected, containerColor = Color.Transparent, divider = line, tabs = tabs)
 }
 
 /** A few short choices beside each other. */

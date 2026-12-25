@@ -10,6 +10,7 @@ import app.deenfirst.data.LockLog
 import app.deenfirst.data.LockPrefs
 import app.deenfirst.data.LockStatusSource
 import app.deenfirst.data.PrayerPrefs
+import app.deenfirst.data.QuranLibrary
 import app.deenfirst.data.ReaderPrefs
 import app.deenfirst.data.ReminderPrefs
 import app.deenfirst.data.RuleChanges
@@ -32,6 +33,7 @@ class DeenFirstApp : Application() {
     val readerPrefs: ReaderPrefs by lazy { ReaderPrefs(this) }
     val db: UserDatabase by lazy { UserDatabase.create(this) }
     val goals: GoalRepository by lazy { GoalRepository(this, db) }
+    val library: QuranLibrary by lazy { QuranLibrary(this, db) }
     val salah: SalahRepository by lazy { SalahRepository(db) }
     val backup: BackupRepository by lazy { BackupRepository(this, db) }
     val prayerPrefs: PrayerPrefs by lazy { PrayerPrefs(this) }

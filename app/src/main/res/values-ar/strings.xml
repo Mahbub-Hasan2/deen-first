@@ -31,8 +31,8 @@
     <string name="quran_start">ابدأ القراءة</string>
     <string name="quran_tab_suras">السور</string>
     <string name="quran_tab_juz">الأجزاء</string>
-    <string name="quran_tab_bookmarks">العلامات</string>
-    <string name="quran_no_bookmarks">لا توجد علامات بعد. اضغط على رمز العلامة بجانب الآية.</string>
+    <string name="quran_tab_bookmarks">المفضلة</string>
+    <string name="quran_no_bookmarks">لا آيات مفضلة بعد. المس الإشارة بجانب الآية.</string>
     <string name="quran_sura_ayahs">%1$s آية</string>
     <string name="quran_meccan">مكية</string>
     <string name="quran_medinan">مدنية</string>
@@ -44,8 +44,8 @@
     <string name="reader_arabic_size">حجم الخط العربي</string>
     <string name="reader_show_bn">الترجمة البنغالية (محي الدين خان)</string>
     <string name="reader_show_en">الترجمة الإنجليزية (صحيح إنترناشونال)</string>
-    <string name="reader_bookmark_add">إضافة علامة</string>
-    <string name="reader_bookmark_remove">إزالة العلامة</string>
+    <string name="reader_bookmark_add">إضافة إلى المفضلة</string>
+    <string name="reader_bookmark_remove">إزالة من المفضلة</string>
     <string name="about_sources_text">نص القرآن والبيانات الوصفية: مشروع تنزيل (tanzil.net)؛ البيانات الوصفية بترخيص CC BY. الترجمات من تنزيل، مستخدمة لأغراض غير تجارية: صحيح إنترناشونال (الإنجليزية)، محي الدين خان (البنغالية). الخط العربي: Old Madina (DigitalKhatt)، رخصة SIL للخطوط المفتوحة 1.1.</string>
     <string name="about_tanzil_link">زيارة tanzil.net</string>
 
@@ -176,7 +176,7 @@
     <string name="gate_emergency_confirm">فتح</string>
     <string name="gate_phone_note">الهاتف والرسائل ومكالمات الطوارئ متاحة دائمًا.</string>
     <string name="backup_title">النسخ الاحتياطي والخصوصية</string>
-    <string name="backup_text">تحتوي النسخة على قراءتك وخطتك وأعمالك والتزاماتك وإجاباتك وإشاراتك وإعداداتك، مع مكان مواقيت الصلاة والتطبيقات التي اخترتها. وتُسأل عن سجل الصلاة على حدة.</string>
+    <string name="backup_text">تحتوي النسخة على قراءتك وخطتك ومفضلتك وتلاوتك اليومية وقائمة السور المفتوحة وأعمالك والتزاماتك وإجاباتك وإعداداتك، مع مكان مواقيت الصلاة والتطبيقات التي اخترتها. وتُسأل عن سجل الصلاة على حدة.</string>
     <string name="backup_save">حفظ نسخة احتياطية</string>
     <string name="backup_saved">حُفظت النسخة الاحتياطية.</string>
     <string name="backup_save_failed">تعذّر حفظ النسخة الاحتياطية. جرّب مكانًا آخر.</string>
@@ -185,7 +185,7 @@
     <string name="backup_restored">استُعيدت النسخة الاحتياطية.</string>
     <string name="backup_invalid">تعذّرت الاستعادة من هذا الملف. لم يتغير شيء.</string>
     <string name="delete_all">حذف جميع البيانات</string>
-    <string name="delete_all_confirm">ستُحذف قراءتك وختمتك وأعمالك وسجل صلاتك وإشاراتك وقواعد القفل والإعدادات من هذا الهاتف. لا يمكن التراجع عن ذلك. احفظ نسخة احتياطية أولًا إن كنت قد تحتاج إليها.</string>
+    <string name="delete_all_confirm">ستُحذف قراءتك وختمتك ومفضلتك وتلاوتك اليومية وأعمالك وسجل صلاتك وقواعد القفل والإعدادات من هذا الهاتف. لا يمكن التراجع عن ذلك. احفظ نسخة احتياطية أولًا إن كنت قد تحتاج إليها.</string>
     <string name="delete_all_done">حُذفت جميع البيانات.</string>
 
     <string name="close">إغلاق</string>
@@ -385,7 +385,7 @@
     <string name="privacy_title">سياسة الخصوصية</string>
     <string name="privacy_1">لا يجمع Deen First أي شيء ولا يرسل أي شيء.</string>
     <string name="privacy_2">ليس للتطبيق إذن الإنترنت. لا حساب ولا إعلانات ولا تحليلات ولا تتبّع.</string>
-    <string name="privacy_3">تُحفظ قراءتك وأعمالك وسجل صلاتك والتزاماتك وإجاباتك وإعداداتك في مساحة التطبيق على هذا الهاتف فقط. النسخ السحابي في أندرويد متوقف له.</string>
+    <string name="privacy_3">تُحفظ قراءتك ومفضلتك وأعمالك وسجل صلاتك والتزاماتك وإجاباتك وإعداداتك في مساحة التطبيق على هذا الهاتف فقط. وكذلك قائمة السور والآيات التي فتحتها خلال آخر ٩٠ يومًا، ويمكنك مسحها أو إيقافها. النسخ السحابي في أندرويد متوقف للتطبيق.</string>
     <string name="privacy_4">إذن الاستخدام والوضع الموثوق الاختياري يبيّنان فقط أي تطبيق في الواجهة ومدة ذلك. لا يُقرأ محتوى الشاشة أو الرسائل أو كلمات المرور أبدًا.</string>
     <string name="privacy_5">يُقرأ موقعك التقريبي عندما تطلب ذلك فقط، لمواقيت الصلاة والقبلة. وإن فعّلت «متابعة موقعي» فإنه يُقرأ أيضًا عند فتح التطبيق، مرة كل ساعة على الأكثر. ويمكنك اختيار مدينة من القائمة بدلًا من ذلك. لا يُحفظ إلا المكان الحالي.</string>
     <string name="privacy_6">تُستخدم الإشعارات والمنبّهات فقط للتذكيرات التي تحددها ولقفل التطبيقات ولتحديث أداة الشاشة الرئيسية.</string>
@@ -612,4 +612,63 @@
     <string name="reminders_quiet_to">إلى</string>
     <string name="reminders_sound">الصوت والاهتزاز</string>
     <string name="reminders_sound_text">تُضبط في أندرويد لكل نوع من التذكيرات</string>
+
+    <string name="quran_tab_mine">قرآني</string>
+    <string name="library_search">البحث في القرآن</string>
+    <string name="library_search_hint">سورة أو ٢:٢٥٥ أو كلمات</string>
+    <string name="library_search_help">ابحث باسم السورة أو رقمها، أو بموضع مثل ٢:٢٥٥، أو بكلمات من النص العربي والترجمات.</string>
+    <string name="library_search_none">لا نتائج. جرّب كتابة أخرى أو كلمات أقل.</string>
+    <string name="library_search_close">لم يوجد مطابق تمامًا. هذه لها الحروف الأصلية نفسها.</string>
+    <string name="library_search_count">الآيات الموجودة: %1$s</string>
+    <string name="library_search_more">تظهر أول %1$s. أضف كلمات لتضييق البحث.</string>
+    <string name="library_shortcuts">في متناول اليد</string>
+    <string name="library_edit">تعديل</string>
+    <string name="library_add">إضافة</string>
+    <string name="library_choose_sura">اختر سورة</string>
+    <string name="library_move_up">نقل إلى أعلى</string>
+    <string name="library_move_down">نقل إلى أسفل</string>
+    <string name="library_remove">إزالة</string>
+    <string name="library_shortcuts_empty">ضع هنا السور التي تفتحها كثيرًا.</string>
+    <string name="library_daily">تلاوتي اليومية</string>
+    <string name="library_daily_empty">مجموعتك الخاصة: سور كاملة أو آيات مفردة أو جزء من سورة. لا يحدد هدفًا.</string>
+    <string name="library_favorites">المفضلة</string>
+    <string name="library_all_favorites">كل المفضلة</string>
+    <string name="library_favorite_suras">السور</string>
+    <string name="library_favorite_ayahs">الآيات</string>
+    <string name="library_no_favorite_suras">المس الإشارة بجانب السورة في القائمة لتبقى هنا.</string>
+    <string name="library_no_favorite_ayahs">المس الإشارة بجانب الآية أثناء القراءة لتبقى هنا.</string>
+    <string name="library_suggested">مقترحة</string>
+    <string name="library_hide_suggestions">إخفاء المقترحات</string>
+    <string name="library_kursi">آية الكرسي</string>
+    <string name="library_favorite_add">إضافة إلى المفضلة</string>
+    <string name="library_favorite_remove">إزالة من المفضلة</string>
+    <string name="library_open">فتح في المصحف</string>
+    <string name="library_daily_add">إضافة إلى تلاوتي اليومية</string>
+    <string name="library_daily_in">ضمن تلاوتي اليومية</string>
+    <string name="library_copy">نسخ مع المصدر</string>
+    <string name="library_copied">تم النسخ</string>
+    <string name="library_source">القرآن %1$s. النص: مشروع تنزيل، tanzil.net</string>
+    <string name="library_translation_by">الترجمة: %1$s</string>
+    <string name="library_more">المزيد لهذه الآية</string>
+    <string name="library_page_ayahs">آيات هذه الصفحة</string>
+    <string name="library_range">الآيات من %1$s إلى %2$s</string>
+    <string name="library_from">من الآية</string>
+    <string name="library_to">إلى الآية</string>
+    <string name="library_whole">السورة كاملة، %1$s آية</string>
+    <string name="library_from_start">من البداية</string>
+    <string name="library_go_on">المتابعة من الآية %1$s</string>
+    <string name="library_last_opened">آخر ما فُتح: %1$s</string>
+    <string name="library_recent">فُتحت مؤخرًا</string>
+    <string name="library_often">الأكثر فتحًا</string>
+    <string name="library_history">السجل</string>
+    <string name="library_history_title">ما فتحته</string>
+    <string name="library_history_note">يعرض هذا ما بقي مفتوحًا %1$s ثوانٍ على الأقل خلال آخر ٩٠ يومًا فقط. ولا يعني أنه قُرئ؛ فذلك في صفحة التقدم.</string>
+    <string name="library_history_keep">الاحتفاظ بهذا السجل</string>
+    <string name="library_history_private">يبقى على هذا الهاتف.</string>
+    <string name="library_history_clear">مسح السجل</string>
+    <string name="library_history_clear_text">ستُحذف قائمة السور والآيات المفتوحة. وتبقى قراءتك ومفضلتك وختمتك.</string>
+    <string name="library_history_empty">لا شيء هنا بعد.</string>
+    <string name="library_times">%1$s مرات</string>
+
+    <string name="library_search_clear">مسح البحث</string>
 </resources>

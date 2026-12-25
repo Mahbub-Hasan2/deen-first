@@ -170,4 +170,15 @@ class KhatmStorageTest {
         assertEquals(setOf(0L), r.pausedOn("2026-12-04").first())
         assertEquals(emptySet<Long>(), r.pausedOn("2026-12-05").first())
     }
+
+    @Test fun updatingFromVersion4KeepsEverythingAndBeginsAnEmptyHistory() = runBlocking {
+        oldDatabase(4, "user.db") {
+            it.execSQL("INSERT INTO read_ayah VALUES('2026-12-10', 5)")
+            it.execSQL("INSERT INTO salah VALUES('2026-12-10', 'FAJR', 'DONE', NULL)")
+        }
+        val r = repo(UserDatabase.create(context))
+        assertEquals(setOf(5), r.ayahsReadOn("2026-12-10").first())
+        assertEquals(1, app.deenfirst.data.SalahRepository(db!!).since(java.time.LocalDate.parse("2026-12-10")).first().size)
+        assertEquals(emptyList<Any>(), db!!.opened().all().first())
+    }
 }

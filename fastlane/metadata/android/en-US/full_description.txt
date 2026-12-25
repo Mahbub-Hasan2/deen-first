@@ -3,6 +3,7 @@ Deen First helps you read the Quran regularly, keep up your daily Amal, and use 
 Quran
 • Works offline: Arabic text from Tanzil, with English and Bengali translations
 • Reading by ayah or in the lines of the Madinah Mushaf
+• Your own shelf: suras close at hand, favorites, a daily recitation, and search
 • Khatm plans that tell you how much to read each day
 
 Amal
