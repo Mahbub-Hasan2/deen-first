@@ -2,7 +2,7 @@
 
 What is in the app, judged from the code and from running it, not from the existence of a screen. State at commit `7ecd7b0`; later changes are in [CHANGELOG.md](CHANGELOG.md). B1 to B4, the bar in landscape and on tablets, and its cut names have been corrected since; see the [roadmap](IMPLEMENTATION_ROADMAP.md).
 
-**How it was checked.** *Code*: the implementation was read. *Test*: an automated test runs the behaviour (Robolectric, real Room and DataStore). *Picture*: the screen was drawn in a test and looked at. Nothing here was checked on a real phone during this audit; what that leaves open is in [TESTING_REPORT.md](TESTING_REPORT.md).
+**How it was checked.** *Code*: the implementation was read. *Test*: an automated test runs the behaviour (Robolectric, real Room and DataStore). *Picture*: the screen was drawn in a test and looked at. Nothing here was checked on a real phone during this audit; what that leaves open is in [TESTING_AND_VALIDATION_REPORT.md](TESTING_AND_VALIDATION_REPORT.md).
 
 **Classes.** Fully working, needs improvement, partially implemented, present but broken, missing, not applicable.
 
@@ -17,7 +17,7 @@ What is in the app, judged from the code and from running it, not from the exist
 | Quran search | Fully working | Arabic without marks, both translations, names, places | Code, test | |
 | Reading progress and Khatm | Fully working | Progress by ayah, juz grid, plan with forecast and rest days | Test (32 tests) | |
 | Quran audio | Missing | | | Needs a licence, and files that are bundled (large) or downloaded (the app has no internet permission) |
-| Prayer times | Fully working | 19 methods, two Asr rules, own correction, city list, optional approximate location | Test against published tables | No comparison with the printed timetable of Bangladesh yet |
+| Prayer times | Fully working | 19 methods, two Asr rules, own correction, city list, optional approximate location | Test against published tables | One day of the Bangladesh timetable compared; see PRAYER_TIME_ACCURACY_AUDIT.md |
 | Sunrise | Fully working | Shown apart from the five prayers | Test | |
 | Salah tracker | Fully working | Private record for five prayers, week and month | Test, picture | |
 | Amal tracker | Present but broken in one case | Counters and yes/no Amal, targets, lock goals, own reminder | Test | **Fast taps lose counts** (B1) |
@@ -25,7 +25,8 @@ What is in the app, judged from the code and from running it, not from the exist
 | Morning and evening Adhkar | Partially implemented | The last three suras with their references; can be ticked off as an Amal | Test | Texts from the hadith are missing: they need permission and a scholar |
 | Dua library | Partially implemented | 31 supplications of the Quran, marked as not yet reviewed | Test | Duas from the hadith: same condition |
 | Qibla | Fully working | Great circle, compass with trust levels, map, sun | Test (21 tests), picture | Real sensors cannot be tested here |
-| Hijri date and calendar | Fully working | Calculated date with a correction of up to two days, month view | Test | Changes at midnight, not at Maghrib |
+| Ramadan | Fully working | Countdown, Suhoor, Iftar, timetable of the month, reminders | Test, picture | Not yet seen on a real phone |
+| Hijri date and calendar | Fully working | Two calculated calendars, first day of a month set by the user, shift of all months, month view | Test | Changes at midnight, not at Maghrib |
 | Fasting record | Fully working | Days marked by the user, make-up fasts, months and years | Test | |
 | Islamic learning | Missing | | | Needs content that is written and reviewed by qualified people |
 | Audio centre | Missing | | | See Quran audio |

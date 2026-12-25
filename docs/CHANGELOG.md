@@ -4,7 +4,7 @@ Changes since the audit of December 2026. Earlier history is in the pull request
 
 ## Unreleased
 
-- Audit of the whole project: [PROJECT_AUDIT.md](PROJECT_AUDIT.md), [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md), [PRODUCT_GAP_ANALYSIS.md](PRODUCT_GAP_ANALYSIS.md), [UX_REDESIGN_PLAN.md](UX_REDESIGN_PLAN.md), [TECHNICAL_ARCHITECTURE.md](TECHNICAL_ARCHITECTURE.md), [IMPLEMENTATION_ROADMAP.md](IMPLEMENTATION_ROADMAP.md), [TESTING_REPORT.md](TESTING_REPORT.md).
+- Audit of the whole project: [PROJECT_AUDIT.md](PROJECT_AUDIT.md), [FEATURE_INVENTORY.md](FEATURE_INVENTORY.md), [PRODUCT_GAP_ANALYSIS.md](PRODUCT_GAP_ANALYSIS.md), [UX_REDESIGN_PLAN.md](UX_REDESIGN_PLAN.md), [TECHNICAL_ARCHITECTURE.md](TECHNICAL_ARCHITECTURE.md), [IMPLEMENTATION_ROADMAP.md](IMPLEMENTATION_ROADMAP.md), [TESTING_AND_VALIDATION_REPORT.md](TESTING_AND_VALIDATION_REPORT.md).
 - Counter and Today: every tap is counted, also when they come very fast (B1).
 - Reminders: without permission for exact alarms, Android may bring a reminder up to an hour late or more. It is now still shown for 90 minutes, goals only on their own day and a prayer only while its time runs. Reminders that became due during the delay are shown too (B2).
 - A settings file that was damaged, for example by a full disk, no longer keeps the app from opening. That one file starts empty; the database is not touched (B3).
@@ -17,4 +17,11 @@ Changes since the audit of December 2026. Earlier history is in the pull request
 - Adhan: a recording from the phone can be played at prayer times, with its own one for Fajr. The app brings none, because none with a documented licence was found.
 - Duas from the Quran, marked as not yet reviewed by a scholar.
 - Sura names in Bengali.
+- Ramadan: countdown, day, end of Suhoor, Iftar and the timetable of the month, with minutes of care that only the user sets. Reminders for Suhoor, Iftar, the evening before Ramadan and sunrise, all off at first.
+- Hijri dates: the first day of a single month can be set after an announcement; a second calculated calendar can be chosen. The shift of all months is now only on the calendar page, no longer also in Settings.
+- Prayer times: a time that the user changed says so and shows the calculated one; a note when the chosen method is not the usual one of the country; a choice of rule for short nights far north and south.
+- Prayer times: "Based on" below the times says method, kind of source, place, time zone and day; "Why these times?" explains them. Settings have their own page, methods can be compared side by side, and the usual settings can be restored. See [REGIONAL_PRAYER_SOURCE_SYSTEM.md](REGIONAL_PRAYER_SOURCE_SYSTEM.md).
+- When the method or Asr rule is not the usual one of the country, the app asks once whether to take the usual one. Asr shows today's time for both rules.
+- Two more methods: Tehran, and the Leva Institute in Qum.
+- A place far from every listed town is no longer given the usual method of the phone's country.
 - The full report: [IMPLEMENTATION_REPORT.md](IMPLEMENTATION_REPORT.md). What still has to come from outside: [REMAINING_EXTERNAL_REQUIREMENTS.md](REMAINING_EXTERNAL_REQUIREMENTS.md).

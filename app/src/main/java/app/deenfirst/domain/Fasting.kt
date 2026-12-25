@@ -26,9 +26,9 @@ object Fasting {
     fun left(marks: FastMarks, older: Int): Int =
         (older + marks.values.count { it == FastMark.LATER } - marks.values.count { it == FastMark.MAKE_UP }).coerceAtLeast(0)
 
-    /** Ramadans with any mark, newest first. The year comes from the calculated calendar with the user's own shift. */
-    fun ramadans(marks: FastMarks, offsetDays: Int): List<RamadanSummary> = marks.entries
-        .mapNotNull { (day, mark) -> Hijri.of(day, offsetDays)?.let { it to mark } }
+    /** Ramadans with any mark, newest first. The year comes from the user's calendar. */
+    fun ramadans(marks: FastMarks, calendar: HijriCalendar): List<RamadanSummary> = marks.entries
+        .mapNotNull { (day, mark) -> calendar.of(day)?.let { it to mark } }
         // A day marked as Ramadan counts for its year even where the calculated month begins or ends a day apart.
         .filter { (h, mark) -> mark == FastMark.RAMADAN || (mark == FastMark.LATER && h.month == Hijri.RAMADAN) }
         .groupBy { it.first.year }

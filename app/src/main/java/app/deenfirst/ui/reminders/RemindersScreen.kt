@@ -62,6 +62,7 @@ fun RemindersScreen(app: DeenFirstApp, onBack: () -> Unit, onPrayer: () -> Unit,
     var editing by remember { mutableStateOf<Editing?>(null) }
     var asked by remember { mutableStateOf(false) }
     var editBefore by remember { mutableStateOf(false) }
+    var editLead by remember { mutableStateOf(false) }
     val allowed = rememberOnResume { NotificationManagerCompat.from(context).areNotificationsEnabled() }
     val exact = rememberOnResume { app.reminders.canBeExact() }
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { asked = true }
@@ -103,14 +104,25 @@ fun RemindersScreen(app: DeenFirstApp, onBack: () -> Unit, onPrayer: () -> Unit,
                 ValueRow(stringResource(R.string.reminders_before), beforeText(s.prayersBefore)) { editBefore = true }
             }
             RowLine()
+            SwitchRow(stringResource(R.string.prayer_sunrise), s.sunriseOn, stringResource(R.string.prayer_fajr_ends)) { save(s.copy(sunriseOn = it)) }
+            RowLine()
             LineItem(
                 stringResource(R.string.adhan_title), icon = R.drawable.ic_play, onClick = onAdhan,
                 text = stringResource(if (s.adhanOn && s.prayersOn && app.adhan.file(s.adhanFile) != null) R.string.adhan_is_on else R.string.adhan_entry),
             )
-            if (s.prayersOn && prayer != null && prayer?.toSettings() == null) {
+            if ((s.prayersOn || s.sunriseOn || s.fastingOn) && prayer != null && prayer?.toSettings() == null) {
                 RowLine()
                 LineItem(stringResource(R.string.prayer_set_place), text = stringResource(R.string.prayer_place_needed), icon = R.drawable.ic_place, onClick = onPrayer)
             }
+        }
+        Group(stringResource(R.string.ramadan_title)) {
+            SwitchRow(stringResource(R.string.reminders_suhoor), s.suhoorOn) { save(s.copy(suhoorOn = it)) }
+            if (s.suhoorOn) ValueRow(stringResource(R.string.reminders_suhoor_lead), beforeText(s.suhoorLead)) { editLead = true }
+            RowLine()
+            SwitchRow(stringResource(R.string.reminders_iftar), s.iftarOn) { save(s.copy(iftarOn = it)) }
+            RowLine()
+            SwitchRow(stringResource(R.string.reminders_ramadan), s.ramadanOn, stringResource(R.string.reminders_ramadan_text)) { save(s.copy(ramadanOn = it)) }
+            Note(stringResource(if (s.quietOn && s.fastingOn) R.string.reminders_fasting_quiet else R.string.reminders_fasting_text))
         }
         if (s.anyOn) Group {
             SwitchRow(stringResource(R.string.reminders_quiet), s.quietOn, stringResource(R.string.reminders_quiet_text)) { save(s.copy(quietOn = it)) }
@@ -141,6 +153,11 @@ fun RemindersScreen(app: DeenFirstApp, onBack: () -> Unit, onPrayer: () -> Unit,
             ChoiceSheet(
                 stringResource(R.string.reminders_before), listOf(0, 5, 10, 15, 20, 30).map { it to beforeText(it) }, s.prayersBefore, { editBefore = false },
             ) { save(s.copy(prayersBefore = it)) }
+        }
+        if (editLead) {
+            ChoiceSheet(
+                stringResource(R.string.reminders_suhoor_lead), listOf(10, 15, 20, 30, 45, 60, 90).map { it to beforeText(it) }, s.suhoorLead, { editLead = false },
+            ) { save(s.copy(suhoorLead = it)) }
         }
         editing?.let { e ->
             val minute = when (e) {

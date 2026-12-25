@@ -6,6 +6,7 @@ import app.deenfirst.domain.CalculationMethod
 import app.deenfirst.domain.Prayer
 import app.deenfirst.domain.PrayerSettings
 import app.deenfirst.domain.PrayerTimes
+import app.deenfirst.domain.RegionalProfile
 import java.time.Duration
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -126,12 +127,12 @@ Sydney,-33.87,151.21,MWL,STANDARD,2026-12-24,-422,-318,116,340,547,644
     }
 
     @Test fun theStartingMethodFollowsTheCountry() {
-        assertEquals(CalculationMethod.KARACHI, CalculationMethod.usualIn("BD"))
-        assertEquals(CalculationMethod.MAKKAH, CalculationMethod.usualIn("SA"))
-        assertEquals(CalculationMethod.MALAYSIA, CalculationMethod.usualIn("MY"))
-        assertEquals(CalculationMethod.MWL, CalculationMethod.usualIn(null))
-        assertEquals(AsrRule.HANAFI, AsrRule.usualIn("BD"))
-        assertEquals(AsrRule.STANDARD, AsrRule.usualIn("SA"))
+        assertEquals(CalculationMethod.KARACHI, RegionalProfile.methodIn("BD"))
+        assertEquals(CalculationMethod.MAKKAH, RegionalProfile.methodIn("SA"))
+        assertEquals(CalculationMethod.MALAYSIA, RegionalProfile.methodIn("MY"))
+        assertEquals(CalculationMethod.MWL, RegionalProfile.methodIn(null))
+        assertEquals(AsrRule.HANAFI, RegionalProfile.asrIn("BD"))
+        assertEquals(AsrRule.STANDARD, RegionalProfile.asrIn("SA"))
     }
 
     /** Midday must be near 12 on the city's own clock: a wrong time zone in the list would show at once. */

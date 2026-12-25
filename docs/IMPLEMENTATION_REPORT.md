@@ -1,6 +1,6 @@
 # Report: the blocked features
 
-Branch `feature/blocked-features`, from `main` at `b9afb92`. What was there before: [BLOCKED_FEATURES_AUDIT.md](BLOCKED_FEATURES_AUDIT.md). Tests: [TESTING_REPORT.md](TESTING_REPORT.md).
+Branch `feature/blocked-features`, from `main` at `b9afb92`. What was there before: [BLOCKED_FEATURES_AUDIT.md](BLOCKED_FEATURES_AUDIT.md). Tests: [TESTING_AND_VALIDATION_REPORT.md](TESTING_AND_VALIDATION_REPORT.md).
 
 | Feature | Category | Now |
 |---|---|---|
@@ -45,3 +45,23 @@ The database goes from version 5 to 6. The step only creates two tables; no exis
 - The adhan plays with alarm volume, because Android 17 restricts other sounds from the background.
 - Hadith texts were not copied: the origin of the only complete data set found is not licensed clearly.
 - In the Bengali interface the English meaning of a sura is no longer shown beside its Bengali name.
+
+# Report: prayer times, Hijri dates and Ramadan
+
+Branch `feature/prayer-ramadan-accuracy`, from `main` at `52080f9`.
+
+| Part of the request | Now | Details |
+|---|---|---|
+| Accuracy of prayer times | Checked and improved | [PRAYER_TIME_ACCURACY_AUDIT.md](PRAYER_TIME_ACCURACY_AUDIT.md) |
+| Official timetables, synchronisation | Not built; needs a decision of the owner and a source | [ONLINE_OFFLINE_SYNC_ARCHITECTURE.md](ONLINE_OFFLINE_SYNC_ARCHITECTURE.md) |
+| Hijri dates | Done, without official announcements | [HIJRI_CALENDAR_ACCURACY.md](HIJRI_CALENDAR_ACCURACY.md) |
+| Ramadan, Suhoor, Iftar, reminders | Done | [RAMADAN_FEATURES_REPORT.md](RAMADAN_FEATURES_REPORT.md) |
+| Precise location permission | Left out on purpose | [LOCATION_AND_PRIVACY_REPORT.md](LOCATION_AND_PRIVACY_REPORT.md) |
+| Backup, fasting record, Hijri month view, adhan, sura names | Were done in the step before; the backup now also holds the new settings | Above |
+| Adhkar and duas | Unchanged; they wait for a scholar and a publisher | [ISLAMIC_CONTENT_VERIFICATION.md](ISLAMIC_CONTENT_VERIFICATION.md) |
+
+The database was not changed. Settings only gain new keys.
+
+## Added: sources by region
+
+A profile per country, "Based on" and "Why these times?" below the times, a settings page, and a comparison of methods: [REGIONAL_PRAYER_SOURCE_SYSTEM.md](REGIONAL_PRAYER_SOURCE_SYSTEM.md). The difference from Google is explained in [GOOGLE_TIME_COMPARISON.md](GOOGLE_TIME_COMPARISON.md), the ministry of Qatar in [QATAR_PRAYER_PROFILE.md](QATAR_PRAYER_PROFILE.md), all comparisons in [PRAYER_SOURCE_VALIDATION.md](PRAYER_SOURCE_VALIDATION.md). Online synchronisation was not built.

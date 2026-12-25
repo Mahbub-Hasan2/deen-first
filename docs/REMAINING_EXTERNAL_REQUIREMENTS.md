@@ -69,13 +69,21 @@ Everything that code can do is done. The rest needs a person, a permission or a 
 | External source? Licence? Scholar? | No |
 | Next step | Install the test version, add a recording, allow exact alarms, and wait for one prayer |
 
-## 7. Officially announced Hijri dates
+## 7. Official timetables and announced Hijri dates
 
 | Question | Answer |
 |---|---|
-| What is missing? | The announced beginning of each month |
-| Why is it pending? | It depends on the sighting of the moon and on the country, and the app has no internet access by design |
-| Can code solve it? | Only as it is now: calculated dates, called calculated, with a correction by the user |
-| External source? | It would need one, and internet access. Not planned |
-| Licence? Scholar? | No |
-| Next step | None. The user corrects the date when the moon is announced |
+| What is missing? | Official timetables (Qatar, Bangladesh and others) and the announced first day of each month |
+| Why is it pending? | The app has no internet access by design, and no official source with clear terms was confirmed |
+| Can code solve it? | Times are calculated and called so. The user can set the first day of a month and minutes per prayer |
+| External source? Licence? | Yes: a file or interface of the authority itself, with written terms of reuse |
+| Qualified scholar? | No |
+| Next step | The owner decides whether the app may ever use the internet. If so: ask the ministry in Qatar and the Islamic Foundation for their timetable as a file and for permission. See [ONLINE_OFFLINE_SYNC_ARCHITECTURE.md](ONLINE_OFFLINE_SYNC_ARCHITECTURE.md) |
+
+## 8. This year's printed timetables
+
+| Question | Answer |
+|---|---|
+| What is missing? | A comparison for Doha and Dhaka with the timetables of 2027. In Doha the ministry's Maghrib was 2 minutes later than the calculation on 25 December 2026; more days are needed to know whether that always holds |
+| Can code solve it? | No; photographs or a file of the timetable are enough |
+| Next step | Send a few days of each month; differences are then added to the tests |

@@ -21,7 +21,11 @@ enum class Prayer { FAJR, SUNRISE, DHUHR, ASR, MAGHRIB, ISHA }
  * Published conventions. The user chooses; the app does not say which one is right.
  * Those that the Adhan library does not have are given by the angles their authority uses.
  */
-enum class CalculationMethod(internal val parameters: CalculationParameters) {
+enum class CalculationMethod(
+    internal val parameters: CalculationParameters,
+    /** Maghrib when the sun is so far below the horizon; null where it is at sunset. */
+    val maghribAngle: Double? = null,
+) {
     KARACHI(AdhanMethod.KARACHI.parameters),
     MWL(AdhanMethod.MUSLIM_WORLD_LEAGUE.parameters),
     EGYPT(AdhanMethod.EGYPTIAN.parameters),
@@ -43,30 +47,18 @@ enum class CalculationMethod(internal val parameters: CalculationParameters) {
     INDONESIA(angles(20.0, 18.0, PrayerAdjustments(fajr = 3, sunrise = -4, dhuhr = 4, asr = 3, maghrib = 4, isha = 3))),
     RUSSIA(angles(16.0, 15.0)),
     FRANCE(angles(12.0, 12.0)),
+    TEHRAN(angles(17.7, 14.0), 4.5),
+    JAFARI(angles(16.0, 14.0), 4.0),
     ;
 
-    companion object {
-        /** The usual starting point in a country (ISO code). The user sees it and can change it. */
-        fun usualIn(country: String?): CalculationMethod = when (country) {
-            "BD", "IN", "PK", "AF", "NP", "LK", "BT", "MM" -> KARACHI
-            "SA", "YE", "BH" -> MAKKAH
-            "AE", "OM" -> DUBAI
-            "KW" -> KUWAIT
-            "QA" -> QATAR
-            "JO", "PS" -> JORDAN
-            "EG", "SD", "SS", "LY", "SY", "LB", "IQ" -> EGYPT
-            "TR", "CY" -> TURKEY
-            "MA", "EH" -> MOROCCO
-            "DZ" -> ALGERIA
-            "TN" -> TUNISIA
-            "SG", "BN" -> SINGAPORE
-            "MY" -> MALAYSIA
-            "ID" -> INDONESIA
-            "US", "CA" -> ISNA
-            "GB", "IE" -> MOONSIGHTING
-            "RU" -> RUSSIA
-            else -> MWL
-        }
+    /** What the method is made of, so that the app can say it. */
+    val fajrAngle: Double get() = parameters.fajrAngle
+    val ishaAngle: Double get() = parameters.ishaAngle
+    /** Minutes from Maghrib to Isha, or 0 when Isha goes by the angle. */
+    val ishaMinutes: Int get() = parameters.ishaInterval
+    /** Minutes that belong to the method itself; the user's own come on top. */
+    val fixedMinutes: Map<Prayer, Int> get() = with(parameters.methodAdjustments) {
+        mapOf(Prayer.FAJR to fajr, Prayer.SUNRISE to sunrise, Prayer.DHUHR to dhuhr, Prayer.ASR to asr, Prayer.MAGHRIB to maghrib, Prayer.ISHA to isha).filterValues { it != 0 }
     }
 }
 
@@ -74,13 +66,16 @@ private fun angles(fajr: Double, isha: Double, minutes: PrayerAdjustments = Pray
     CalculationParameters(fajrAngle = fajr, ishaAngle = isha, methodAdjustments = minutes)
 
 /** Asr when an object's shadow is as long as the object (standard) or twice as long (Hanafi), plus its noon shadow. */
-enum class AsrRule {
-    STANDARD, HANAFI;
+enum class AsrRule { STANDARD, HANAFI }
+
+/** How the night is shared out where twilight lasts very long. No rule is said to be the right one; the first is the app's usual one. */
+enum class HighLatitude(internal val rule: HighLatitudeRule) {
+    ANGLE(HighLatitudeRule.TWILIGHT_ANGLE), MIDDLE(HighLatitudeRule.MIDDLE_OF_THE_NIGHT), SEVENTH(HighLatitudeRule.SEVENTH_OF_THE_NIGHT);
 
     companion object {
-        /** Starting point only: countries where the Hanafi time is the one in common use. */
-        fun usualIn(country: String?): AsrRule =
-            if (country in setOf("BD", "IN", "PK", "AF", "NP", "MM", "UZ", "KZ", "KG", "TJ", "TM")) HANAFI else STANDARD
+        /** From here on the rule can change the times of a summer night. The Moonsighting Committee has its own rule. */
+        fun matters(latitude: Double?, method: CalculationMethod): Boolean =
+            latitude != null && Math.abs(latitude) >= 45 && method != CalculationMethod.MOONSIGHTING
     }
 }
 
@@ -93,7 +88,11 @@ data class PrayerSettings(
     val adjustments: Map<Prayer, Int> = emptyMap(),
     /** The clock of the place; it decides which day a date means near the date line. */
     val zone: ZoneId? = null,
-)
+    val highLatitude: HighLatitude = HighLatitude.ANGLE,
+) {
+    /** The same without the user's own minutes, so that both can be shown. */
+    val calculated: PrayerSettings get() = copy(adjustments = emptyMap())
+}
 
 object PrayerTimes {
     /** Times of one day, or null where the sun does not rise or set that day (near the poles). */
@@ -106,25 +105,31 @@ object PrayerTimes {
 
     private fun calculate(date: LocalDate, s: PrayerSettings): Map<Prayer, Instant>? {
         // The Umm al-Qura calendar has Isha two hours after Maghrib in Ramadan instead of an hour and a half.
-        val ramadan = if (s.method == CalculationMethod.MAKKAH && Hijri.of(date)?.month == 9) 30 else 0
+        val ramadan = if (s.method == CalculationMethod.MAKKAH && Hijri.ummAlQura(date)?.month == Hijri.RAMADAN) 30 else 0
         fun minutes(p: Prayer) = (s.adjustments[p] ?: 0) + (if (p == Prayer.ISHA) ramadan else 0)
         val parameters = s.method.parameters.copy(
             madhab = if (s.asr == AsrRule.HANAFI) Madhab.HANAFI else Madhab.SHAFI,
-            // Where twilight lasts very long, the angle-based share of the night is used.
-            highLatitudeRule = HighLatitudeRule.TWILIGHT_ANGLE,
+            highLatitudeRule = s.highLatitude.rule,
             prayerAdjustments = PrayerAdjustments(
                 fajr = minutes(Prayer.FAJR), sunrise = minutes(Prayer.SUNRISE), dhuhr = minutes(Prayer.DHUHR),
                 asr = minutes(Prayer.ASR), maghrib = minutes(Prayer.MAGHRIB), isha = minutes(Prayer.ISHA),
             ),
         )
-        val t = try {
-            AdhanTimes(Coordinates(s.latitude, s.longitude), DateComponents(date.year, date.monthValue, date.dayOfMonth), parameters)
+        fun times(p: CalculationParameters) = AdhanTimes(Coordinates(s.latitude, s.longitude), DateComponents(date.year, date.monthValue, date.dayOfMonth), p)
+        val t: AdhanTimes
+        val maghrib: kotlin.time.Instant
+        try {
+            t = times(parameters)
+            // The library has Maghrib at sunset only. An angle after sunset is what it calculates for Isha.
+            maghrib = s.method.maghribAngle?.let {
+                times(parameters.copy(ishaAngle = it, prayerAdjustments = PrayerAdjustments(isha = minutes(Prayer.MAGHRIB)))).isha
+            } ?: t.maghrib
         } catch (_: IllegalStateException) {
             return null
         }
         return mapOf(
             Prayer.FAJR to t.fajr, Prayer.SUNRISE to t.sunrise, Prayer.DHUHR to t.dhuhr,
-            Prayer.ASR to t.asr, Prayer.MAGHRIB to t.maghrib, Prayer.ISHA to t.isha,
+            Prayer.ASR to t.asr, Prayer.MAGHRIB to maghrib, Prayer.ISHA to t.isha,
         ).mapValues { Instant.ofEpochMilli(it.value.toEpochMilliseconds()) }
     }
 }

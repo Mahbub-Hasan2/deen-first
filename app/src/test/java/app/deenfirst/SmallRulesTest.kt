@@ -6,6 +6,7 @@ import app.deenfirst.domain.DayState
 import app.deenfirst.domain.DayStates
 import app.deenfirst.domain.GoalProgress
 import app.deenfirst.domain.Hijri
+import app.deenfirst.domain.HijriCalendar
 import app.deenfirst.domain.UsageStep
 import app.deenfirst.domain.UsageStep.Kind.CLOSED
 import app.deenfirst.domain.UsageStep.Kind.OPENED
@@ -35,9 +36,9 @@ class SmallRulesTest {
     }
 
     @Test fun hijriDatesFollowTheCalculatedCalendar() {
-        assertEquals(Hijri(1, 9, 1447), Hijri.of(LocalDate.of(2026, 2, 18)))
-        assertEquals(Hijri(30, 8, 1447).month, Hijri.of(LocalDate.of(2026, 2, 18), -1)!!.month)
-        assertEquals(Hijri(2, 9, 1447), Hijri.of(LocalDate.of(2026, 2, 18), 1))
+        assertEquals(Hijri(1, 9, 1447), Hijri.ummAlQura(LocalDate.of(2026, 2, 18)))
+        assertEquals(Hijri(30, 8, 1447).month, HijriCalendar(offsetDays = -1).of(LocalDate.of(2026, 2, 18))!!.month)
+        assertEquals(Hijri(2, 9, 1447), HijriCalendar(offsetDays = 1).of(LocalDate.of(2026, 2, 18)))
     }
 
     @Test fun aDayIsNeverCalledFailed() {

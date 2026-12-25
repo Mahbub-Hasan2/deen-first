@@ -8,7 +8,13 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
+import app.deenfirst.domain.HijriCalendar
+import app.deenfirst.domain.HijriMethod
+import app.deenfirst.domain.HijriMonth
+import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 
 enum class ThemeMode { SYSTEM, LIGHT, DARK }
@@ -26,6 +32,8 @@ class SettingsRepository(private val context: Context) {
     private val onboardedKey = booleanPreferencesKey("onboarded")
     private val vibrateKey = booleanPreferencesKey("count_vibrate")
     private val hijriKey = intPreferencesKey("hijri_offset")
+    private val hijriMethodKey = stringPreferencesKey("hijri_method")
+    private val hijriStartsKey = stringSetPreferencesKey("hijri_starts")
     private val welcomedKey = stringPreferencesKey("welcomed_day")
 
     /** Whether the first steps were finished or skipped. */
@@ -36,8 +44,26 @@ class SettingsRepository(private val context: Context) {
     val countVibrate: Flow<Boolean> = context.settingsStore.data.map { it[vibrateKey] ?: true }
     suspend fun setCountVibrate(v: Boolean) = context.settingsStore.edit { it[vibrateKey] = v }
 
-    /** Days added to the calculated Hijri date, to follow the local moon sighting. */
-    val hijriOffset: Flow<Int> = context.settingsStore.data.map { (it[hijriKey] ?: 0).coerceIn(HIJRI_OFFSETS) }
+    /** The Hijri calendar of the whole app: the calculation the user chose and their own changes to it. */
+    val hijri: Flow<HijriCalendar> = context.settingsStore.data.map(::readHijri).distinctUntilChanged()
+
+    private fun readHijri(p: Preferences) = HijriCalendar(
+        HijriMethod.entries.find { it.name == p[hijriMethodKey] } ?: HijriMethod.UMM_AL_QURA,
+        (p[hijriKey] ?: 0).coerceIn(HIJRI_OFFSETS),
+        p[hijriStartsKey].orEmpty().mapNotNull { t ->
+            runCatching {
+                val (year, month) = t.substringBefore('=').split('-').map(String::toInt)
+                HijriMonth(year, month.also { require(it in 1..12) }) to LocalDate.parse(t.substringAfter('='))
+            }.getOrNull()
+        }.toMap(),
+    )
+
+    suspend fun setHijriMethod(m: HijriMethod) = context.settingsStore.edit { it[hijriMethodKey] = m.name }
+
+    /** The first day of [month] as announced where the user lives; null to calculate it again. */
+    suspend fun setHijriStart(month: HijriMonth, day: LocalDate?) = context.settingsStore.edit { p ->
+        p[hijriStartsKey] = readHijri(p).with(month, day).starts.map { (m, d) -> "${m.year}-${m.month}=$d" }.toSet()
+    }
     suspend fun setHijriOffset(days: Int) = context.settingsStore.edit { it[hijriKey] = days.coerceIn(HIJRI_OFFSETS) }
 
     /** The day on which the "welcome back" card was last closed. */
