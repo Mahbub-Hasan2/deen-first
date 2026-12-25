@@ -64,14 +64,14 @@ class AndroidPartsTest {
         return done()
     }
 
-    /** The finished app, libraries included, may ask for these and nothing else. INTERNET must never be here. */
+    /** The finished app, libraries included, may ask for these and nothing else. INTERNET is for UpdateSource alone. */
     @Test fun theAppAsksOnlyForKnownPermissions() {
         val asked = app.packageManager.getPackageInfo(app.packageName, PackageManager.GET_PERMISSIONS).requestedPermissions.orEmpty().toSet()
         assertEquals(
             setOf(
                 "POST_NOTIFICATIONS", "RECEIVE_BOOT_COMPLETED", "SCHEDULE_EXACT_ALARM", "ACCESS_COARSE_LOCATION", "VIBRATE",
                 "PACKAGE_USAGE_STATS", "SYSTEM_ALERT_WINDOW", "FOREGROUND_SERVICE", "FOREGROUND_SERVICE_SPECIAL_USE",
-                "FOREGROUND_SERVICE_MEDIA_PLAYBACK", "WAKE_LOCK",
+                "FOREGROUND_SERVICE_MEDIA_PLAYBACK", "WAKE_LOCK", "INTERNET", "ACCESS_NETWORK_STATE",
             ).map { "android.permission.$it" }.toSet(),
             asked.filterNot { it.endsWith("DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION") }.toSet(),
         )

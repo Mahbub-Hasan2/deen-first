@@ -15,15 +15,39 @@ private fun stringKeys(file: File): Set<String> =
     Regex("""<string\s+name="([^"]+)"(?![^>]*translatable="false")""")
         .findAll(file.readText()).map { it.groupValues[1] }.toSet()
 
+/** The founder allowed the internet on 25 December 2026 for one thing: reading the project's own file of corrections. */
 class ManifestPrivacyTest {
+    private val sources = File("src").walk().filter { it.extension == "kt" && "/test/" !in it.invariantSeparatorsPath }.toList()
+
     @Test
-    fun manifestNeverRequestsInternet() {
-        val manifest = File("src/main/AndroidManifest.xml").readText()
-            .replace(Regex("<!--.*?-->", RegexOption.DOT_MATCHES_ALL), "") // ignore comments
-        assertFalse(
-            "PRD P-1: Deen First must never declare the INTERNET permission",
-            Regex("""<uses-permission[^>]*android\.permission\.INTERNET""").containsMatchIn(manifest),
-        )
+    fun onlyOneFileConnectsAndOnlyToTwoAddresses() {
+        val network = Regex("""java\.net\.(?!URLEncoder|URI\b)|javax\.net|HttpURLConnection|Socket\b|openConnection|WebView|DownloadManager|okhttp|ktor|retrofit""")
+        assertEquals(listOf("UpdateSource.kt"), sources.filter { network.containsMatchIn(it.readText()) }.map { it.name })
+        val file = sources.first { it.name == "UpdateSource.kt" }.readText()
+        assertEquals("one connection", 1, Regex("openConnection").findAll(file).count())
+        assertTrue(file.contains("URL(address).openConnection()"))
+        assertEquals("what is read", setOf("AppInfo.UPDATES_URL", "AppInfo.HOLIDAYS_URL.replace(\"NAME\", HolidayCalendar.nameFor(it)!!)"), Regex("""[^.\w]read\((AppInfo.*?)\) \{""").findAll(file).map { it.groupValues[1] }.toSet())
+        // The request says nothing about the user but the country: one fixed header, no query, nothing written.
+        assertEquals(1, Regex("setRequestProperty").findAll(file).count())
+        assertFalse(Regex("doOutput|outputStream|requestMethod|prayerPrefs|PrayerChoices|latitude").containsMatchIn(file))
+        listOf(AppInfo.UPDATES_URL, AppInfo.HOLIDAYS_URL).forEach { assertTrue(it.startsWith("https://") && '?' !in it) }
+    }
+
+    @Test
+    fun noNetworkingLibraryIsAdded() {
+        val used = (File("../gradle/libs.versions.toml").readLines() + File("build.gradle.kts").readLines()).filterNot { it.trim().startsWith("#") || it.trim().startsWith("//") }.joinToString("\n")
+        assertFalse(Regex("okhttp|retrofit|ktor|volley|firebase|play-services|gms|crashlytics|sentry", RegexOption.IGNORE_CASE).containsMatchIn(used))
+    }
+
+    /** What the app reads is this very file: every row must be right, not only skipped. */
+    @Test
+    fun theFileOfUpdatesIsWhole() {
+        val text = File("../content/assets/updates/v1.json").readText()
+        val dates = Regex(""""checked": "([^"]+)"""").findAll(text).map { it.groupValues[1] }.toList()
+        val urls = Regex(""""url": "([^"]+)"""").findAll(text).map { it.groupValues[1] }.toList()
+        assertEquals("every row has a date and a link", dates.size, urls.size)
+        assertTrue(urls.all { it.startsWith("https://") })
+        assertTrue(AppInfo.UPDATES_URL.endsWith("/main/content/assets/updates/v1.json"))
     }
 }
 

@@ -18,6 +18,8 @@ import app.deenfirst.data.ReminderPrefs
 import app.deenfirst.data.RuleChanges
 import app.deenfirst.data.SalahRepository
 import app.deenfirst.data.SettingsRepository
+import app.deenfirst.data.UpdateJob
+import app.deenfirst.data.UpdateSource
 import app.deenfirst.data.db.UserDatabase
 import app.deenfirst.domain.OpenPauses
 import app.deenfirst.lock.LockController
@@ -26,11 +28,18 @@ import app.deenfirst.widget.TodayWidgetUpdater
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 /** Simple manual dependency container (no DI framework needed yet). */
 class DeenFirstApp : Application() {
-    val settings: SettingsRepository by lazy { SettingsRepository(this) }
+    val updates: UpdateSource by lazy { UpdateSource(this, { prayerPrefs.choices.first().country }) }
+    val settings: SettingsRepository by lazy {
+        SettingsRepository(this, combine(prayerPrefs.choices.map { it.country }.distinctUntilChanged(), updates.current) { country, u -> u.monthsIn(country) })
+    }
     val quran: QuranRepository by lazy { QuranRepository(this) }
     val readerPrefs: ReaderPrefs by lazy { ReaderPrefs(this) }
     val db: UserDatabase by lazy { UserDatabase.create(this) }
@@ -39,7 +48,7 @@ class DeenFirstApp : Application() {
     val salah: SalahRepository by lazy { SalahRepository(db) }
     val fasting: FastingRepository by lazy { FastingRepository(db) }
     val backup: BackupRepository by lazy { BackupRepository(this, db) }
-    val prayerPrefs: PrayerPrefs by lazy { PrayerPrefs(this) }
+    val prayerPrefs: PrayerPrefs by lazy { PrayerPrefs(this, updates.current) }
     val reminderPrefs: ReminderPrefs by lazy { ReminderPrefs(this) }
     val lockPrefs: LockPrefs by lazy { LockPrefs(this) }
     val lockStatus: LockStatusSource by lazy { LockStatusSource(goals, quran, lockLog) }
@@ -61,6 +70,12 @@ class DeenFirstApp : Application() {
         // The calendar is a convenience: a failure here must never stop the app.
         scope.launch { runCatching { lockStatus.recordDays() } }
         scope.launch { runCatching { widget.follow() } }
+        scope.launch { runCatching { combine(updates.state, settings.onboarded) { u, known -> u.on && known }.distinctUntilChanged().collect { UpdateJob.sync(this@DeenFirstApp, it) } } }
+    }
+
+    /** Never before the first steps, where the user reads what the internet is used for. */
+    suspend fun refreshUpdates(asked: Boolean = false) {
+        if (settings.onboarded.first() && updates.refresh(System.currentTimeMillis(), asked)) dataReplaced()
     }
 
     /** After a rule change, a restore or "delete everything": alarms and the lock must follow. */

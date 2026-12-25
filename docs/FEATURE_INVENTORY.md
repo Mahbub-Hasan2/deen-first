@@ -16,7 +16,7 @@ What is in the app, judged from the code and from running it, not from the exist
 | Bookmarks, favourites, personal library | Fully working | Bookmarks, favourite suras, daily passages, shortcuts, history | Test | |
 | Quran search | Fully working | Arabic without marks, both translations, names, places | Code, test | |
 | Reading progress and Khatm | Fully working | Progress by ayah, juz grid, plan with forecast and rest days | Test (32 tests) | |
-| Quran audio | Missing | | | Needs a licence, and files that are bundled (large) or downloaded (the app has no internet permission) |
+| Quran audio | Missing | | | Needs a licence, and files that are bundled (large) or downloaded (the app uses the internet only for corrections) |
 | Prayer times | Fully working | 19 methods, two Asr rules, own correction, city list, optional approximate location | Test against published tables | One day of the Bangladesh timetable compared; see PRAYER_TIME_ACCURACY_AUDIT.md |
 | Sunrise | Fully working | Shown apart from the five prayers | Test | |
 | Salah tracker | Fully working | Private record for five prayers, week and month | Test, picture | |
@@ -41,7 +41,7 @@ What is in the app, judged from the code and from running it, not from the exist
 | RTL | Fully working | Mirrored layout, start and end throughout | Picture | |
 | Dark mode | Fully working | Light, dark, system; WCAG AA pairs tested | Test, picture | |
 | Tablets and landscape | Needs improvement | Works, content is centred | Picture | The bottom bar is stretched, and takes a fifth of a phone in landscape |
-| Offline | Fully working | No internet permission in either release | Test, release check | |
+| Offline | Fully working | Internet only for one file of corrections | Tests | |
 | Local database | Fully working | Room, version 5, migrations 1 to 5 tested | Test | Not encrypted beyond Android's own storage encryption |
 | Settings files | Needs improvement | Six DataStore files | Test | **A damaged file stops the app from opening** (B3) |
 | Backup and restore | Fully working | One JSON file, encrypted with a password if wanted, checked completely before anything changes | Test | Database and settings are written one after the other, not as one step |

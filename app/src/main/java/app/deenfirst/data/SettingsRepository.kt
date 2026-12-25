@@ -9,12 +9,15 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
+import app.deenfirst.domain.Announcement
 import app.deenfirst.domain.HijriCalendar
 import app.deenfirst.domain.HijriMethod
 import app.deenfirst.domain.HijriMonth
 import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 
 enum class ThemeMode { SYSTEM, LIGHT, DARK }
@@ -22,7 +25,7 @@ enum class ThemeMode { SYSTEM, LIGHT, DARK }
 internal val Context.settingsStore: DataStore<Preferences> by settingsFile("settings")
 
 /** App settings, stored only on the device (PRD P-3). */
-class SettingsRepository(private val context: Context) {
+class SettingsRepository(private val context: Context, announced: Flow<Map<HijriMonth, Announcement>> = flowOf(emptyMap())) {
     private val themeKey = stringPreferencesKey("theme_mode")
 
     val themeMode: Flow<ThemeMode> = context.settingsStore.data.map { prefs ->
@@ -44,8 +47,8 @@ class SettingsRepository(private val context: Context) {
     val countVibrate: Flow<Boolean> = context.settingsStore.data.map { it[vibrateKey] ?: true }
     suspend fun setCountVibrate(v: Boolean) = context.settingsStore.edit { it[vibrateKey] = v }
 
-    /** The Hijri calendar of the whole app: the calculation the user chose and their own changes to it. */
-    val hijri: Flow<HijriCalendar> = context.settingsStore.data.map(::readHijri).distinctUntilChanged()
+    /** The Hijri calendar of the whole app: the calculation the user chose, what was announced in their country, and their own changes. */
+    val hijri: Flow<HijriCalendar> = combine(context.settingsStore.data, announced) { p, a -> readHijri(p).copy(announced = a) }.distinctUntilChanged()
 
     private fun readHijri(p: Preferences) = HijriCalendar(
         HijriMethod.entries.find { it.name == p[hijriMethodKey] } ?: HijriMethod.UMM_AL_QURA,

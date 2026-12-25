@@ -39,6 +39,6 @@ Qatar 2026 was read on the ministry's page. The others, except Bangladesh, were 
 | Unknown region gets no claim | `anUnknownCountryGetsNoRegionalClaim`, `aPlaceWithoutACountryIsNotGivenThePhonesCountry` |
 | Qatar against Umm al-Qura, every day of 2026 | `qatarHasItsOwnMethodAndUmmAlQuraStaysAChoice` |
 
-Not testable, because it does not exist: synchronisation, cache, fallback from online to offline.
+The file of updates (kept, refused, offline, off): `UpdatesTest`.
 
 No accuracy of 100 % is claimed. The local mosque or authority comes first.

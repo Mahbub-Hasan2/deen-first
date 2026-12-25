@@ -168,7 +168,7 @@ fun RamadanScreen(app: DeenFirstApp, onBack: () -> Unit, onPrayer: () -> Unit, o
         }
 
         Group {
-            LineItem(stringResource(R.string.ramadan_first_day), text = localDay(state.first) + ", " + sourceText(calendar.source(state.month)), icon = R.drawable.ic_calendar, onClick = onCalendar)
+            LineItem(stringResource(R.string.ramadan_first_day), text = localDay(state.first) + ", " + sourceText(calendar, state.month), icon = R.drawable.ic_calendar, onClick = onCalendar)
             RowLine()
             LineItem(stringResource(R.string.fasting_title), text = stringResource(R.string.fasting_entry), icon = R.drawable.ic_today, onClick = onFasting)
             RowLine()

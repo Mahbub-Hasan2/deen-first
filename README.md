@@ -5,8 +5,8 @@
 Deen First is a completely free, open-source Android app that helps Muslims read the Quran consistently, keep up daily Amal and Dhikr, and use their phone with intention. Before selected distracting apps open, the day's own chosen goals come first.
 
 - **Free forever.** No ads, subscriptions, premium features or in-app purchases.
-- **Private.** No account, no tracking, no analytics. The app does not even have the internet permission; your data stays on your phone.
-- **Offline-first.** Everything works without internet.
+- **Private.** No account, no tracking, no analytics. Your data stays on your phone. The internet is used only to read two public files, the project's own corrections and Google's holiday calendar of your country, and you can turn that off.
+- **Offline-first.** Everything works without internet; with it, dates and times are kept up to date.
 - **Honest.** The app never claims you have read or prayed; it trusts you.
 - **Multilingual.** English, বাংলা and العربية (right-to-left) from the start, and built so more languages can be added easily (see [docs/ADDING_A_LANGUAGE.md](docs/ADDING_A_LANGUAGE.md)).
 

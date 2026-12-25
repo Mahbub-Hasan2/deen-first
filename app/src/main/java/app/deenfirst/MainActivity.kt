@@ -59,6 +59,7 @@ class MainActivity : AppCompatActivity() {
         val app = application as DeenFirstApp
         app.scope.launch { app.rules.applyDue(); app.dataReplaced() }
         app.scope.launch { followPlace(app) }
+        app.scope.launch { app.refreshUpdates() }
     }
 
     companion object {

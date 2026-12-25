@@ -1,12 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <!--
-  PRIVACY RULE (PRD P-1): this app must NEVER declare android.permission.INTERNET.
-  A unit test (ManifestPrivacyTest) fails the build if it appears.
+  PRIVACY RULE: the internet is used for one thing only, reading the project's own public file of corrected dates and times
+  (data/UpdateSource.kt). Nothing about the user is ever sent. GuardrailTests fails the build if anything else connects.
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- Reads one public file about once a day; can be turned off. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- Reminders. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
@@ -71,6 +74,11 @@
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
 
+        <service
+            android:name=".data.UpdateJob"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+
         <receiver
             android:name=".reminders.ReminderReceiver"
             android:exported="false">
@@ -106,7 +114,7 @@
         </service>
     </application>
 
-    <!-- Also lets "Contact" and "Website" open the phone's email app and browser without INTERNET. -->
+    <!-- Also lets "Contact" and "Website" open the phone's email app and browser. -->
     <queries>
         <!-- App lock: list the apps the user can choose, and recognise the ones that must stay open. -->
         <intent>

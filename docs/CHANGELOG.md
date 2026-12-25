@@ -20,6 +20,7 @@ Changes since the audit of December 2026. Earlier history is in the pull request
 - Ramadan: countdown, day, end of Suhoor, Iftar and the timetable of the month, with minutes of care that only the user sets. Reminders for Suhoor, Iftar, the evening before Ramadan and sunrise, all off at first.
 - Hijri dates: the first day of a single month can be set after an announcement; a second calculated calendar can be chosen. The shift of all months is now only on the calendar page, no longer also in Settings.
 - Prayer times: a time that the user changed says so and shows the calculated one; a note when the chosen method is not the usual one of the country; a choice of rule for short nights far north and south.
+- With internet, the app reads announced first days of Hijri months and corrections of prayer times about once a day. Nothing about the user is sent; it can be turned off, and everything works without it. See [ONLINE_OFFLINE_SYNC_ARCHITECTURE.md](ONLINE_OFFLINE_SYNC_ARCHITECTURE.md).
 - Prayer times: "Based on" below the times says method, kind of source, place, time zone and day; "Why these times?" explains them. Settings have their own page, methods can be compared side by side, and the usual settings can be restored. See [REGIONAL_PRAYER_SOURCE_SYSTEM.md](REGIONAL_PRAYER_SOURCE_SYSTEM.md).
 - When the method or Asr rule is not the usual one of the country, the app asks once whether to take the usual one. Asr shows today's time for both rules.
 - Two more methods: Tehran, and the Leva Institute in Qum.

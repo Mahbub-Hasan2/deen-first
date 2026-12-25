@@ -22,7 +22,7 @@
     <string name="about_website">ওয়েবসাইট</string>
     <string name="about_version">সংস্করণ %1$s</string>
     <string name="about_license">সম্পূর্ণ ফ্রি ও ওপেন সোর্স (GPL-3.0-or-later)। কোনো বিজ্ঞাপন, অ্যাকাউন্ট বা ট্র্যাকিং নেই।</string>
-    <string name="about_privacy">আপনার ডেটা শুধু আপনার ফোনে থাকে। এই অ্যাপের ইন্টারনেট অনুমতি নেই।</string>
+    <string name="about_privacy">আপনার ডেটা শুধু আপনার ফোনে থাকে। ইন্টারনেট লাগে শুধু তারিখ ও সময়ের সংশোধন পড়তে।</string>
     <string name="about_no_email_app">কোনো ইমেইল অ্যাপ পাওয়া যায়নি</string>
     <string name="about_no_browser">কোনো ব্রাউজার পাওয়া যায়নি</string>
 
@@ -229,7 +229,7 @@
     <string name="settings_counter">কাউন্টার ও তারিখ</string>
     <string name="settings_vibrate">প্রতিটি গণনায় হালকা কম্পন</string>
     <string name="settings_hijri">সব মাস সরান (দিন)</string>
-    <string name="settings_hijri_text">হিসাব করা। আপনার এলাকায় অন্য দিন ঘোষণা হলে এখানে মাসের প্রথম দিন বসান।</string>
+    <string name="settings_hijri_text">আপনার এলাকায় অন্য দিন ঘোষণা হলে এখানে মাসের প্রথম দিন বসান।</string>
     <string name="plan_title">খতমের পরিকল্পনা</string>
     <string name="plan_make">পরিকল্পনা করুন</string>
     <string name="plan_edit">পরিকল্পনা বদলান</string>
@@ -317,7 +317,7 @@
     <string name="reliable_what">নির্ভরযোগ্য মোড Android-এর অ্যাক্সেসিবিলিটি সার্ভিস ব্যবহার করে। এটি ঐচ্ছিক; বেশির ভাগ ফোনে এটি ছাড়াও লক কাজ করে।</string>
     <string name="reliable_sees">এটি শুধু একটি জিনিস দেখে: কোন অ্যাপ সামনে এল, তার নাম।</string>
     <string name="reliable_never_reads">এটি কখনো স্ক্রিনের লেখা, মেসেজ, পাসওয়ার্ড বা আপনি যা টাইপ করেন তা পড়ে না।</string>
-    <string name="reliable_never_sends">এ নিয়ে কিছু জমা রাখা হয় না, কোথাও পাঠানোও হয় না। অ্যাপটির ইন্টারনেট অনুমতি নেই।</string>
+    <string name="reliable_never_sends">এ নিয়ে কিছু জমা রাখা হয় না, কোথাও পাঠানোও হয় না।</string>
     <string name="reliable_off">Android-এর অ্যাক্সেসিবিলিটি সেটিংস থেকে যেকোনো সময় এটি বন্ধ করতে পারবেন।</string>
     <string name="reliable_agree">বুঝেছি, সেটিংস খুলুন</string>
     <string name="battery_title">লক যেন চালু থাকে</string>
@@ -366,7 +366,7 @@
     <string name="onboarding_step">ধাপ %1$s / %2$s</string>
     <string name="onboarding_promise_order">আগে আজকের কুরআন ও আমল, তারপর আপনার বাছাই করা অ্যাপ।</string>
     <string name="onboarding_promise_free">সব সময় ফ্রি। বিজ্ঞাপন নেই, অ্যাকাউন্ট নেই।</string>
-    <string name="onboarding_promise_private">সবকিছু আপনার ফোনেই থাকে। অ্যাপটি ইন্টারনেট ব্যবহার করতে পারে না।</string>
+    <string name="onboarding_promise_private">আপনার ডেটা ফোনেই থাকে। ইন্টারনেট লাগে শুধু তারিখ ও সময়ের সংশোধন পড়তে, সেটিংস থেকে তা বন্ধ করা যায়।</string>
     <string name="onboarding_promise_kind">লক্ষ্য আপনি নিজে ঠিক করবেন, আর যেকোনো দিন আবার শুরু করা যায়।</string>
     <string name="onboarding_quran">প্রতিদিন কতটুকু কুরআন?</string>
     <string name="onboarding_pages">প্রতিদিন %1$s পৃষ্ঠা</string>
@@ -382,8 +382,8 @@
     <string name="licences_title">লাইসেন্স ও উৎস</string>
     <string name="licences_software">সফটওয়্যার ও ডেটা</string>
     <string name="privacy_title">গোপনীয়তা নীতি</string>
-    <string name="privacy_1">Deen First কিছুই সংগ্রহ করে না, কোথাও কিছু পাঠায় না।</string>
-    <string name="privacy_2">অ্যাপটির ইন্টারনেট অনুমতি নেই। কোনো অ্যাকাউন্ট, বিজ্ঞাপন, অ্যানালিটিক্স বা ট্র্যাকিং নেই।</string>
+    <string name="privacy_1">Deen First আপনার কোনো তথ্য সংগ্রহ করে না। শুধু আপনার দেশ কোনটি তা গুগল দেখতে পায়, নিচে লেখা আছে, আর এটা বন্ধ করা যায়।</string>
+    <string name="privacy_2">দিনে একবারের মতো অ্যাপ দুটি উন্মুক্ত ফাইল পড়ে। একটি GitHub-এ এই প্রকল্পের নিজের ফাইল, সবার জন্য একই, যাতে ঘোষিত হিজরি মাস ও নামাজের সময়ের সংশোধন থাকে। অন্যটি আপনার দেশের জন্য গুগলের উন্মুক্ত ছুটির ক্যালেন্ডার, যা থেকে জানা যায় রমজান, ঈদ ও অন্য কিছু মাস কবে শুরু হলো। তাই কোন দেশের ক্যালেন্ডার চাওয়া হলো তা গুগল দেখতে পায়, আর যেকোনো ইন্টারনেট সংযোগের মতো দুই পক্ষই আপনার ইন্টারনেট ঠিকানা (IP) দেখতে পায়। আপনার সঠিক অবস্থান, নামাজের হিসাব বা কোনো পরিচয় কখনো পাঠানো হয় না। সেটিংস থেকে এটা বন্ধ করা যায়, তখনও সব কাজ করে। কোনো অ্যাকাউন্ট, বিজ্ঞাপন, অ্যানালিটিক্স বা ট্র্যাকিং নেই।</string>
     <string name="privacy_3">আপনার পড়া, প্রিয়, আমল, নামাজ ও রোজার হিসাব, প্রতিশ্রুতি, উত্তর ও সেটিংস শুধু এই ফোনে অ্যাপের নিজের জায়গায় থাকে। গত ৯০ দিনে খোলা সূরা ও আয়াতের তালিকাও তাই; সেটি মুছতে বা বন্ধ করতে পারেন। Android-এর ক্লাউড ব্যাকআপ এর জন্য বন্ধ।</string>
     <string name="privacy_4">ব্যবহারের তথ্যে অ্যাক্সেস আর ঐচ্ছিক নির্ভরযোগ্য মোড শুধু জানায় কোন অ্যাপ সামনে আছে ও কতক্ষণ। স্ক্রিনের লেখা, মেসেজ বা পাসওয়ার্ড কখনো পড়া হয় না।</string>
     <string name="privacy_5">আপনার আনুমানিক অবস্থান শুধু আপনি চাইলে নেওয়া হয়, নামাজের সময় ও কিবলার জন্য। \"আমার স্থান অনুসরণ করুন\" চালু করলে অ্যাপ খোলার সময়ও নেওয়া হয়, ঘণ্টায় বড়জোর একবার। চাইলে তালিকা থেকে শহর বেছে নিতে পারেন। শুধু এখনকার স্থানটিই রাখা হয়।</string>
@@ -688,8 +688,8 @@
 
     <string name="calendar_title">হিজরি ক্যালেন্ডার</string>
     <string name="calendar_to_today">আজকের দিনে ফিরুন</string>
-    <string name="calendar_calculated">হিসাব করা, ঘোষিত নয়</string>
-    <string name="calendar_calculated_text">এই তারিখগুলো হিসাব করা। আসল মাস শুরু হয় চাঁদ দেখা বা আপনার দেশের ঘোষণা দিয়ে, তাই এক-দুই দিন তফাত হতে পারে। রমজান, ঈদ ও অন্য গুরুত্বপূর্ণ দিনের জন্য আপনার এলাকার কর্তৃপক্ষের ঘোষণা মেনে চলুন।</string>
+    <string name="calendar_calculated">তারিখ কীভাবে হিসাব হয়</string>
+    <string name="calendar_calculated_text">যে মাসের ঘোষণা জানা নেই, তার তারিখ হিসাব করা। আসল মাস শুরু হয় চাঁদ দেখা বা আপনার দেশের ঘোষণা থেকে, এক-দুই দিন আলাদা হতে পারে। রমজান, ঈদ ও অন্য গুরুত্বপূর্ণ দিনে স্থানীয় কর্তৃপক্ষকে অনুসরণ করুন।</string>
     <string name="calendar_not_shifted">আপনি তারিখ সরাননি।</string>
     <string name="calendar_shifted">তারিখ আপনি নিজে সরিয়েছেন। পুরো অ্যাপে এভাবেই দেখায়।</string>
     <string name="fasting_title">রোজার হিসাব</string>
@@ -830,7 +830,7 @@
     <string name="based_change">বদলান</string>
     <string name="based_why">সময় এমন কেন?</string>
     <string name="based_why_close">বন্ধ করুন</string>
-    <string name="why_calculated">এই দিনে আপনার জায়গায় সূর্য কোথায় থাকে, অ্যাপ সেটা হিসাব করে। কাজটা ফোনেই হয়, ইন্টারনেট ছাড়া, তাই হালনাগাদ করার মতো কোনো সময়সূচি নেই।</string>
+    <string name="why_calculated">এই দিনে আপনার জায়গায় সূর্য কোথায় থাকে, অ্যাপ সেটা হিসাব করে। কাজটা ফোনেই হয়, ইন্টারনেট ছাড়াও। আপনার দেশের জন্য প্রকাশিত কোনো পার্থক্য জানা থাকলে তা যোগ হয় এবং উপরে দেখানো হয়।</string>
     <string name="why_usual">%1$s-এর জন্য অ্যাপ শুরুতে এই পদ্ধতি নেয়: %2$s।</string>
     <string name="why_checked">প্রকাশিত সময়ের সঙ্গে মেলানো হয়েছে (%1$s, সাল %2$s, দিন %3$sটি)। সবচেয়ে বেশি পার্থক্য %4$s মিনিট। মেলানোর তারিখ %5$s।</string>
     <string name="why_no_profile">এই জায়গার প্রচলিত পদ্ধতি অ্যাপের জানা নেই। তাই বহুল ব্যবহৃত একটি দিয়ে শুরু করে: %1$s। আপনার মসজিদ কোন পদ্ধতি মানে, জেনে নিন।</string>
@@ -871,4 +871,19 @@
     <string name="unusual_keep">আমারটাই থাক</string>
     <string name="prayer_published">প্রকাশিত সময়ের পার্থক্য বসান</string>
     <string name="prayer_published_text">%1$s, %2$s: %3$s। মাত্র এক দিন মিলিয়ে পাওয়া।</string>
+
+    <string name="hijri_announced">ঘোষিত: %1$s (%2$s তারিখে দেখা)</string>
+    <string name="hijri_reported">%1$s থেকে নেওয়া, সরকারি ঘোষণা নয় (%2$s তারিখে দেখা)</string>
+    <string name="hijri_follows">হিসাব করা, অন্য মাসের ঘোষণা অনুযায়ী সরানো</string>
+    <string name="updates_title">হালনাগাদ তথ্য</string>
+    <string name="updates_on">ইন্টারনেট থেকে হালনাগাদ তথ্য নিন</string>
+    <string name="updates_text">হিজরি মাসের শুরু ও নামাজের সময়ের সংশোধন, দিনে একবারের মতো। গুগল শুধু আপনার দেশ দেখতে পায়। ইন্টারনেট ছাড়াও সব চলে।</string>
+    <string name="updates_now">এখনই দেখুন</string>
+    <string name="updates_checking">দেখা হচ্ছে…</string>
+    <string name="updates_last">সর্বশেষ দেখা হয়েছে %1$s।</string>
+    <string name="updates_never">এখনো দেখা হয়নি। অ্যাপের সঙ্গে আসা তথ্য ব্যবহার হচ্ছে।</string>
+    <string name="updates_failed">এখন পাওয়া যায়নি। অ্যাপ আগের মতোই চলবে, পরে আবার চেষ্টা করবে।</string>
+    <string name="based_published">প্রকাশিত পার্থক্য</string>
+    <string name="published_use">প্রকাশিত পার্থক্য ব্যবহার করুন</string>
+    <string name="published_use_text">%1$s: %2$s। নিচে আপনার বসানো মিনিট থাকলে সেটাই আগে।</string>
 </resources>

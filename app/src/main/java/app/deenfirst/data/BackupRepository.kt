@@ -79,7 +79,7 @@ class BackupRepository(private val context: Context, private val db: UserDatabas
     private val addedLater = setOf("amal.reminderMinute", "khatm_ayah.day")
 
     /** Belongs to the moment, not to the user's data: an old unlock or waiting change must not come back. */
-    private val momentary = setOf("emergency_until", "pass_app", "pass_until", "pending")
+    private val momentary = setOf("emergency_until", "pass_app", "pass_until", "pending", "updates_file", "updates_holidays", "updates_country", "updates_checked", "updates_tried")
 
     /** Settings and their types. A wrong type would crash the app whenever it is read. */
     private val settingTypes: Map<String, String> = mapOf(
@@ -94,7 +94,7 @@ class BackupRepository(private val context: Context, private val db: UserDatabas
         "khatm_on" to "bool", "khatm_minute" to "int", "prayers_muted" to "set",
         "lock_mode" to "string", "loosen_delay" to "string", "emergency_count" to "int", "emergency_minutes" to "int",
         "pass_app" to "string", "pass_until" to "long", "limits" to "set", "focus" to "set", "pause_first" to "bool", "prayer_focus" to "int", "pending" to "string",
-        "latitude" to "float", "longitude" to "float", "method" to "string", "asr" to "string", "kept_choice" to "string",
+        "latitude" to "float", "longitude" to "float", "method" to "string", "asr" to "string", "kept_choice" to "string", "use_published" to "bool", "updates_on" to "bool", "updates_file" to "string", "updates_holidays" to "string", "updates_country" to "string", "updates_checked" to "long", "updates_tried" to "long",
         "quran_on" to "bool", "quran_minute" to "int", "amal_on" to "bool", "amal_minute" to "int", "prayers_on" to "bool", "prayers_before" to "int",
         "quiet_on" to "bool", "quiet_from" to "int", "quiet_to" to "int", "follow_place" to "bool", "followed_at" to "long", "salah_on_today" to "bool",
         "sunrise_on" to "bool", "suhoor_on" to "bool", "suhoor_lead" to "int", "iftar_on" to "bool", "ramadan_on" to "bool",
@@ -270,4 +270,5 @@ internal fun allStores(context: Context): Map<String, DataStore<Preferences>> = 
     "prayer" to context.prayerStore,
     "reminders" to context.reminderStore,
     "lock" to context.lockStore,
+    "updates" to context.updateStore,
 )

@@ -18,11 +18,15 @@ import app.deenfirst.domain.Prayer
 import app.deenfirst.domain.PrayerSettings
 import app.deenfirst.domain.PrayerTimes
 import app.deenfirst.domain.RegionalProfile
+import app.deenfirst.domain.TimeCorrection
+import app.deenfirst.domain.Updates
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 
 internal val Context.prayerStore: DataStore<Preferences> by settingsFile("prayer")
@@ -51,6 +55,9 @@ data class PrayerChoices(
     val iftarAfter: Int = 0,
     /** The user was told that method or Asr rule are not the usual ones here, and wants to keep them. */
     val kept: Boolean = false,
+    /** Differences that are published for this country; [usePublished] is the user's choice. */
+    val published: List<TimeCorrection> = emptyList(),
+    val usePublished: Boolean = true,
 ) {
     /** The usual settings of the country, when the user's own differ and nothing was said about it yet. */
     val worthAsking: RegionalProfile? get() = RegionalProfile.of(country)?.takeIf { !kept && toSettings() != null && (it.method != method || it.asr != asr) }
@@ -60,7 +67,7 @@ data class PrayerChoices(
         adjustments.none { it.value != 0 } && highLatitude == HighLatitude.ANGLE
 
     fun toSettings(): PrayerSettings? =
-        if (latitude != null && longitude != null) PrayerSettings(latitude, longitude, method, asr, adjustments, zone, highLatitude) else null
+        if (latitude != null && longitude != null) PrayerSettings(latitude, longitude, method, asr, adjustments, zone, highLatitude, if (usePublished) published else emptyList()) else null
 
     /** The end of Suhoor and the time of Iftar on [date], or null without a place or where the sun does not set. */
     fun fastOn(date: LocalDate): FastTimes? = toSettings()?.let { PrayerTimes.on(date, it) }?.let { FastTimes.of(it, suhoorBefore, iftarAfter) }
@@ -69,7 +76,7 @@ data class PrayerChoices(
 /** A place for prayer times. [country] and [zone] are null when unknown. [here]: read from the phone, not chosen. */
 data class Place(val latitude: Double, val longitude: Double, val name: String?, val country: String?, val zone: String?, val here: Boolean = false)
 
-class PrayerPrefs(private val context: Context) {
+class PrayerPrefs(private val context: Context, updates: Flow<Updates> = flowOf(Updates.NONE)) {
     private val latKey = floatPreferencesKey("latitude")
     private val lonKey = floatPreferencesKey("longitude")
     private val methodKey = stringPreferencesKey("method")
@@ -83,9 +90,10 @@ class PrayerPrefs(private val context: Context) {
     private val highKey = stringPreferencesKey("high_latitude")
     private val suhoorKey = intPreferencesKey("suhoor_before")
     private val iftarKey = intPreferencesKey("iftar_after")
+    private val publishedKey = booleanPreferencesKey("use_published")
     private val keptKey = stringPreferencesKey("kept_choice")
 
-    val choices: Flow<PrayerChoices> = context.prayerStore.data.map { p ->
+    val choices: Flow<PrayerChoices> = combine(context.prayerStore.data, updates) { p, u ->
         // A place far from every known one has no country; then the phone's country is no answer either.
         val country = (if (p[latKey] == null) null else p[countryKey]).let { if (it == null) phoneCountry() else it.ifEmpty { null } }
         val method = p[methodKey]?.let { n -> CalculationMethod.entries.find { it.name == n } }
@@ -104,6 +112,8 @@ class PrayerPrefs(private val context: Context) {
             highLatitude = HighLatitude.entries.find { it.name == p[highKey] } ?: HighLatitude.ANGLE,
             suhoorBefore = (p[suhoorKey] ?: 0).coerceIn(FastTimes.CARE),
             iftarAfter = (p[iftarKey] ?: 0).coerceIn(FastTimes.CARE),
+            published = u.timesIn(country),
+            usePublished = p[publishedKey] ?: true,
             kept = p[keptKey] == choice(country, method ?: RegionalProfile.methodIn(country), asr ?: RegionalProfile.asrIn(country)),
             adjustments = p[adjustKey].orEmpty().split(',').mapNotNull { t ->
                 val prayer = Prayer.entries.find { it.name == t.substringBefore('=') }
@@ -158,6 +168,7 @@ class PrayerPrefs(private val context: Context) {
 
     /** Null: follow the country again. */
     suspend fun setMethod(m: CalculationMethod?) = context.prayerStore.edit { if (m == null) it.remove(methodKey) else it[methodKey] = m.name }
+    suspend fun setUsePublished(on: Boolean) = context.prayerStore.edit { it[publishedKey] = on }
     suspend fun setHighLatitude(h: HighLatitude) = context.prayerStore.edit { it[highKey] = h.name }
     suspend fun setSuhoorBefore(minutes: Int) = context.prayerStore.edit { it[suhoorKey] = minutes.coerceIn(FastTimes.CARE) }
     suspend fun setIftarAfter(minutes: Int) = context.prayerStore.edit { it[iftarKey] = minutes.coerceIn(FastTimes.CARE) }

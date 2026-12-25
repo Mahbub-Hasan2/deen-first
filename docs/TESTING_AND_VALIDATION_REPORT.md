@@ -94,7 +94,7 @@ Not tested: a real adhan on a phone, with the screen off and with Android 17's l
 | No place given | No times, nothing invented |
 | Pages | Drawn in Bengali, English and Arabic, light and dark, 320 and 360 dp, before and (with a moved clock) during Ramadan, and looked at |
 
-Not applicable: online synchronisation, invalid answers from a network, stale official data. The app has no internet access.
+At that time not applicable: online synchronisation. See the last section.
 
 Not tested: a real phone, real alarms for Suhoor and Iftar, a real reading of the place, TalkBack on the new page.
 
@@ -108,3 +108,23 @@ Not tested: a real phone, real alarms for Suhoor and Iftar, a real reading of th
 | Pages | Prayer times, comparison and settings drawn and looked at: Bengali, English (320 dp) and Arabic; settings in Bengali only |
 
 What was compared, and with which result: [PRAYER_SOURCE_VALIDATION.md](PRAYER_SOURCE_VALIDATION.md).
+
+## Updates from the internet, 25 December 2026
+
+| Check | Result |
+| --- | --- |
+| Unit tests | 304 run for each of the two versions, 0 failed (15 more) |
+| Lint | 0 errors; 15 and 14 warnings, as before |
+| Releases `fdroid`, `play` | Both build, 5.44 MB. New permissions: `INTERNET`, `ACCESS_NETWORK_STATE` |
+| Real download | Read once from GitHub through the app's own code, on a computer. Not on a phone; the daily job was only checked to be scheduled |
+| Pages | Settings and privacy in Bengali, calendar in Bengali and English (320 dp) drawn and looked at |
+
+### With Google's holiday calendar
+
+| Check | Result |
+| --- | --- |
+| Unit tests | 310 run for each of the two versions, 0 failed (6 more) |
+| Lint, releases, permissions | As above: 0 errors, both build, no further permission |
+| Real download | The calendars of 24 countries read through the app's own code, on a computer |
+| Comparison | 58 of 59 months agree with a separate collection; the country of the other one was left out |
+| Not tested | A phone, and the days around a real sighting. The next one that the calendar can show is the start of Shaban (Bangladesh, Pakistan) and Ramadan 1448 |
