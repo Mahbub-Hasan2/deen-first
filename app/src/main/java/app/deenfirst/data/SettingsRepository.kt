@@ -45,6 +45,12 @@ class SettingsRepository(private val context: Context) {
     val welcomedDay: Flow<String> = context.settingsStore.data.map { it[welcomedKey].orEmpty() }
     suspend fun setWelcomed(day: String) = context.settingsStore.edit { it[welcomedKey] = day }
 
+    private val salahKey = booleanPreferencesKey("salah_on_today")
+
+    /** Whether the five prayers can be marked on Today. */
+    val salahOnToday: Flow<Boolean> = context.settingsStore.data.map { it[salahKey] ?: true }
+    suspend fun setSalahOnToday(v: Boolean) = context.settingsStore.edit { it[salahKey] = v }
+
     companion object {
         val HIJRI_OFFSETS = -2..2
     }

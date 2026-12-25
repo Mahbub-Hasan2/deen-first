@@ -15,9 +15,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.deenfirst.DeenFirstApp
 import app.deenfirst.R
 import app.deenfirst.data.Change
@@ -43,6 +45,9 @@ fun DataSection(app: DeenFirstApp, onPrivacy: () -> Unit) {
     val context = LocalContext.current
     var message by remember { mutableStateOf<Int?>(null) }
     var restoreFrom by remember { mutableStateOf<Uri?>(null) }
+    var withSalah by rememberSaveable { mutableStateOf(true) }
+    var askSalah by remember { mutableStateOf(false) }
+    val noSalah by app.salah.isEmpty.collectAsStateWithLifecycle(true)
     var confirmDelete by remember { mutableStateOf(false) }
 
     /** [work] returns false when the change has to wait first. */
@@ -61,14 +66,15 @@ fun DataSection(app: DeenFirstApp, onPrivacy: () -> Unit) {
         }
     }
     val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
-        if (uri != null) run(R.string.backup_saved, R.string.backup_save_failed) { write(context, uri, app.backup.export()); true }
+        if (uri != null) run(R.string.backup_saved, R.string.backup_save_failed) { write(context, uri, app.backup.export(withSalah)); true }
     }
+    fun chooseFile(salah: Boolean) { withSalah = salah; save.launch("deen-first-${Day.key()}.json") }
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { restoreFrom = it }
 
     Group(stringResource(R.string.backup_title)) {
         LineItem(stringResource(R.string.privacy_title), text = stringResource(R.string.about_privacy), icon = R.drawable.ic_shield, onClick = onPrivacy)
         RowLine()
-        LineItem(stringResource(R.string.backup_save), icon = R.drawable.ic_save, onClick = { save.launch("deen-first-${Day.key()}.json") })
+        LineItem(stringResource(R.string.backup_save), icon = R.drawable.ic_save, onClick = { if (noSalah) chooseFile(true) else askSalah = true })
         // Many file apps do not recognise .json, so every file is shown; the content is checked instead.
         LineItem(stringResource(R.string.backup_restore), icon = R.drawable.ic_restore, onClick = { pick.launch(arrayOf("*/*")) })
         // What is in the file, and that it can be read, stands where the file is made.
@@ -80,6 +86,16 @@ fun DataSection(app: DeenFirstApp, onPrivacy: () -> Unit) {
     }
     PendingCard(app, setOf(ChangeKind.RESTORE, ChangeKind.DELETE_ALL))
 
+    // The record is only written into a file when the user says so.
+    if (askSalah) {
+        AlertDialog(
+            onDismissRequest = { askSalah = false },
+            title = { Text(stringResource(R.string.backup_salah_title)) },
+            text = { Text(stringResource(R.string.backup_salah_text)) },
+            confirmButton = { TextButton(onClick = { askSalah = false; chooseFile(true) }) { Text(stringResource(R.string.backup_salah_yes)) } },
+            dismissButton = { TextButton(onClick = { askSalah = false; chooseFile(false) }) { Text(stringResource(R.string.backup_salah_no)) } },
+        )
+    }
     restoreFrom?.let { uri ->
         Confirm(R.string.backup_restore, R.string.backup_restore_confirm, onDismiss = { restoreFrom = null }) {
             restoreFrom = null

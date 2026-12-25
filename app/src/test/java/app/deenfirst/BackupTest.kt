@@ -9,12 +9,18 @@ import app.deenfirst.data.InvalidBackupException
 import app.deenfirst.data.LineSpacing
 import app.deenfirst.data.PageTurn
 import app.deenfirst.data.ReaderPrefs
+import app.deenfirst.data.SalahRepository
 import app.deenfirst.data.db.AmalEntity
 import app.deenfirst.data.db.AmalKind
 import app.deenfirst.data.db.UserDatabase
 import app.deenfirst.domain.GoalUnit
+import app.deenfirst.domain.Prayer
 import app.deenfirst.domain.QuranGoal
+import app.deenfirst.domain.SalahCompany
+import app.deenfirst.domain.SalahMark
+import app.deenfirst.domain.SalahState
 import java.io.File
+import java.time.LocalDate
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -100,6 +106,30 @@ class BackupTest {
         }
         assertEquals(1, goals.activeAmal.first().size)
         assertEquals(setOf(1, 2), goals.khatm.first()!!.ayahs)
+    }
+
+    @Test fun thePrayerRecordIsSavedOnlyWithConsent() = runBlocking {
+        val salah = SalahRepository(db)
+        val day = LocalDate.parse("2026-12-01")
+        val mark = SalahMark(SalahState.ON_TIME, SalahCompany.JAMAAH)
+        salah.set(day, Prayer.FAJR, mark)
+        salah.set(day, Prayer.ASR, SalahMark(SalahState.DONE))
+        val with = backup.export()
+        val without = backup.export(withSalah = false)
+        assertTrue("ON_TIME" in with)
+        assertTrue("ON_TIME" !in without && "FAJR" !in without)
+
+        salah.set(day, Prayer.ISHA, SalahMark(SalahState.LATE))
+        backup.restore(without)
+        assertEquals("a file without the record leaves this one", 3, salah.since(day).first().getValue(day).size)
+        backup.restore(with)
+        assertEquals(mapOf(Prayer.FAJR to mark, Prayer.ASR to SalahMark(SalahState.DONE)), salah.since(day).first()[day])
+
+        listOf("FAJR" to "SUNRISE", "ON_TIME" to "MISSED", "JAMAAH" to "x").forEach { (a, b) ->
+            try { backup.restore(with.replace(a, b)); fail("accepted $b") } catch (_: InvalidBackupException) {}
+        }
+        backup.deleteEverything()
+        assertTrue(salah.isEmpty.first())
     }
 
     /** A file from the version before lock modes: the newer columns are absent and get their defaults. */

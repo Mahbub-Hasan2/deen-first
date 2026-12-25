@@ -27,6 +27,7 @@ import app.deenfirst.lock.GateActivity
 import app.deenfirst.lock.LockController
 import app.deenfirst.lock.LockMonitorService
 import app.deenfirst.lock.SafeApps
+import app.deenfirst.ui.prayer.isElsewhere
 import app.deenfirst.widget.TodayWidget
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.flow.first
@@ -98,6 +99,45 @@ class AndroidPartsTest {
         app.goals.saveAmal(AmalEntity(name = "Istighfar", kind = AmalKind.COUNTER, dailyTarget = 3))
         app.reminders.show(listOf(ReminderKind.QURAN, ReminderKind.AMAL, ReminderKind.FAJR))
         assertEquals(2, shown.size())
+    }
+
+    @Test fun quietHoursSilenceAReminderButStillShowIt(): Unit = runBlocking {
+        shadow.grantPermissions("android.permission.POST_NOTIFICATIONS")
+        val shown = shadowOf(app.getSystemService(NotificationManager::class.java))
+        app.reminders.show(listOf(ReminderKind.FAJR))
+        assertFalse(shown.allNotifications.single().isSilent())
+        val now = java.time.LocalTime.now().let { it.hour * 60 + it.minute }
+        app.reminderPrefs.set(ReminderSettings(prayersOn = true, quietOn = true, quietFrom = (now + 1380) % 1440, quietTo = (now + 60) % 1440))
+        app.reminders.show(listOf(ReminderKind.DHUHR))
+        assertEquals("the next prayer replaces the last", 1, shown.size())
+        assertTrue(shown.allNotifications.single().isSilent())
+        app.reminderPrefs.set(ReminderSettings())
+    }
+
+    private fun android.app.Notification.isSilent() = groupAlertBehavior != android.app.Notification.GROUP_ALERT_ALL
+
+    @Test fun thePlaceIsLookedForAtMostOnceAnHour() = runBlocking {
+        val hour = 3_600_000L
+        assertTrue(app.prayerPrefs.mayLookForPlace(10 * hour))
+        assertFalse(app.prayerPrefs.mayLookForPlace(11 * hour - 1))
+        assertTrue(app.prayerPrefs.mayLookForPlace(11 * hour - 1, always = true))
+        assertFalse(app.prayerPrefs.mayLookForPlace(11 * hour))
+        assertTrue(app.prayerPrefs.mayLookForPlace(12 * hour))
+        assertTrue("a clock that was set back does not block it", app.prayerPrefs.mayLookForPlace(hour))
+    }
+
+    @Test fun aChosenPlaceIsNeverMovedByFollowing() = runBlocking {
+        val dhaka = Place(23.81, 90.41, "Dhaka", "BD", "Asia/Dhaka")
+        app.prayerPrefs.setFollowPlace(true)
+        app.prayerPrefs.setPlace(dhaka.copy(here = true))
+        assertTrue(app.prayerPrefs.choices.first().followPlace)
+        app.prayerPrefs.setPlace(dhaka)
+        val c = app.prayerPrefs.choices.first()
+        assertFalse(c.followPlace)
+        val zone = java.time.ZoneId.of("Asia/Dhaka")
+        assertFalse(isElsewhere(c, 23.85, 90.40, zone))
+        assertTrue(isElsewhere(c, 22.36, 91.78, zone))
+        assertTrue(isElsewhere(c, 23.81, 90.41, java.time.ZoneId.of("Asia/Riyadh")))
     }
 
     /** The widget says the same as Today, and the one alarm wakes it when the next prayer begins or the day ends. */

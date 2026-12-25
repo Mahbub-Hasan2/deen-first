@@ -37,8 +37,10 @@ enum class CalculationMethod(internal val parameters: CalculationParameters) {
     ALGERIA(angles(18.0, 17.0)),
     TUNISIA(angles(18.0, 18.0)),
     SINGAPORE(AdhanMethod.SINGAPORE.parameters),
-    MALAYSIA(angles(18.0, 18.0, PrayerAdjustments(dhuhr = 1))),
-    INDONESIA(angles(20.0, 18.0, PrayerAdjustments(dhuhr = 1))),
+    // Fitted to all days of 2026 as published by JAKIM and Kemenag, who round up; Kemenag also adds two minutes of care.
+    // The times are never before the published ones and at most a minute after; sunrise is the other way round.
+    MALAYSIA(angles(18.0, 18.0, PrayerAdjustments(fajr = 1, sunrise = -1, dhuhr = 2, asr = 1, maghrib = 1, isha = 1))),
+    INDONESIA(angles(20.0, 18.0, PrayerAdjustments(fajr = 3, sunrise = -4, dhuhr = 4, asr = 3, maghrib = 4, isha = 3))),
     RUSSIA(angles(16.0, 15.0)),
     FRANCE(angles(12.0, 12.0)),
     ;

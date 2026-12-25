@@ -75,6 +75,8 @@ import app.deenfirst.domain.Day
 import app.deenfirst.domain.GoalProgress
 import app.deenfirst.domain.Khatm
 import app.deenfirst.domain.KhatmMath
+import app.deenfirst.domain.SalahPeriod
+import app.deenfirst.domain.SalahSummary
 import app.deenfirst.ui.components.Bar
 import app.deenfirst.ui.components.Group
 import app.deenfirst.ui.components.LineItem
@@ -101,12 +103,12 @@ private const val JUZ_PER_ROW = 6
 private data class DayReading(val date: LocalDate, val ayahs: Int, val pages: Int, val minutes: Int)
 
 @Composable
-fun ProgressScreen(app: DeenFirstApp, onPlan: () -> Unit, onRead: (Int) -> Unit) {
-    WithQuran(rememberQuran(app.quran)) { data -> Progress(app, data.index, onPlan, onRead) }
+fun ProgressScreen(app: DeenFirstApp, onPlan: () -> Unit, onSalah: () -> Unit, onRead: (Int) -> Unit) {
+    WithQuran(rememberQuran(app.quran)) { data -> Progress(app, data.index, onPlan, onSalah, onRead) }
 }
 
 @Composable
-private fun Progress(app: DeenFirstApp, index: QuranIndex, onPlan: () -> Unit, onRead: (Int) -> Unit) {
+private fun Progress(app: DeenFirstApp, index: QuranIndex, onPlan: () -> Unit, onSalah: () -> Unit, onRead: (Int) -> Unit) {
     val goals = app.goals
     val change = rememberRuleChange(app)
     val today = rememberToday()
@@ -144,6 +146,7 @@ private fun Progress(app: DeenFirstApp, index: QuranIndex, onPlan: () -> Unit, o
                         KhatmCard(khatm, completed, index, reader.lastIndex, plan, onPlan, onRead) { change(Change.khatm(plan?.plan, KhatmStart.BEGINNING)) }
                     }
                     else -> {
+                        item { SalahEntry(app, LocalDate.parse(today), onSalah) }
                         item { CalendarCard(app, index, LocalDate.parse(today)) }
                         item { WeekCard(week) }
                         if (amal.isNotEmpty()) item { AmalWeekCard(amal, logs, days) }
@@ -234,6 +237,20 @@ private fun KhatmCard(
                 TextButton(onClick = { onStart(); confirmRestart = false }) { Text(stringResource(R.string.khatm_restart)) }
             },
             dismissButton = { TextButton(onClick = { confirmRestart = false }) { Text(stringResource(R.string.cancel)) } },
+        )
+    }
+}
+
+/** The prayer record has its own page; it is not mixed with the goals. */
+@Composable
+private fun SalahEntry(app: DeenFirstApp, today: LocalDate, onOpen: () -> Unit) {
+    val week = remember(today) { SalahPeriod.weeks(1, today).single() }
+    val marks by remember(week) { app.salah.since(week.from) }.collectAsStateWithLifecycle(emptyMap())
+    val n = SalahSummary.of(marks, week).recorded
+    Group(modifier = Modifier.widthIn(max = Space.maxWidth)) {
+        LineItem(
+            stringResource(R.string.salah_title), text = if (n > 0) stringResource(R.string.salah_week_count, localNumber(n)) else stringResource(R.string.salah_entry),
+            icon = R.drawable.ic_salah, onClick = onOpen,
         )
     }
 }

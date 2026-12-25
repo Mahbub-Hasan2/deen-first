@@ -18,6 +18,9 @@ import app.deenfirst.data.db.AmalLabel
 import app.deenfirst.data.db.LockEventType
 import app.deenfirst.data.db.UserDatabase
 import app.deenfirst.domain.KhatmMath
+import app.deenfirst.domain.Salah
+import app.deenfirst.domain.SalahCompany
+import app.deenfirst.domain.SalahState
 import java.time.LocalDate
 import kotlinx.coroutines.flow.first
 import org.json.JSONArray
@@ -56,6 +59,10 @@ class BackupRepository(private val context: Context, private val db: UserDatabas
         ),
         "pause_day" to mapOf("goalId" to ::count, "day" to ::day),
         "day_result" to mapOf("day" to ::day, "done" to ::count, "total" to ::count),
+        SALAH to mapOf(
+            "day" to ::day, "prayer" to { v -> Salah.PRAYERS.any { it.name == v } }, "state" to { v -> SalahState.entries.any { it.name == v } },
+            "company" to { v -> v == null || SalahCompany.entries.any { it.name == v } },
+        ),
     )
 
     /** Columns that a backup of the first format does not have. They get their default. */
@@ -77,16 +84,18 @@ class BackupRepository(private val context: Context, private val db: UserDatabas
         "pass_app" to "string", "pass_until" to "long", "limits" to "set", "focus" to "set", "pause_first" to "bool", "prayer_focus" to "int", "pending" to "string",
         "latitude" to "float", "longitude" to "float", "method" to "string", "asr" to "string",
         "quran_on" to "bool", "quran_minute" to "int", "amal_on" to "bool", "amal_minute" to "int", "prayers_on" to "bool", "prayers_before" to "int",
+        "quiet_on" to "bool", "quiet_from" to "int", "quiet_to" to "int", "follow_place" to "bool", "followed_at" to "long", "salah_on_today" to "bool",
         "enabled" to "bool", "packages" to "set", "emergency_until" to "long",
     )
 
     private val stores: Map<String, DataStore<Preferences>> get() = allStores(context)
 
-    suspend fun export(): String {
+    /** Without [withSalah] the prayer record is left out of the file. */
+    suspend fun export(withSalah: Boolean = true): String {
         val out = JSONObject().put("app", APP).put("format", FORMAT)
         val data = JSONObject()
         db.withTransaction {
-            tables.forEach { (table, columns) ->
+            tables.filterKeys { withSalah || it != SALAH }.forEach { (table, columns) ->
                 val names = columns.keys.toList()
                 val rows = JSONArray()
                 db.openHelper.writableDatabase.query("SELECT ${names.joinToString()} FROM $table").use { c ->
@@ -104,7 +113,10 @@ class BackupRepository(private val context: Context, private val db: UserDatabas
         return out.put("tables", data).put("settings", prefs).toString()
     }
 
-    /** Replaces the current data with the backup. The whole file is checked before anything changes. */
+    /**
+     * Replaces the current data with the backup. The whole file is checked before anything changes.
+     * A file without a prayer record leaves the one on this phone as it is.
+     */
     suspend fun restore(json: String) {
         val (rows, prefs) = try {
             parse(json)
@@ -115,7 +127,7 @@ class BackupRepository(private val context: Context, private val db: UserDatabas
         }
         db.withTransaction {
             val sql = db.openHelper.writableDatabase
-            tables.keys.forEach { sql.execSQL("DELETE FROM $it") }
+            tables.keys.filter { it != SALAH || it in rows }.forEach { sql.execSQL("DELETE FROM $it") }
             rows.forEach { (table, parsed) ->
                 val marks = parsed.columns.joinToString { "?" }
                 parsed.rows.forEach {
@@ -185,6 +197,7 @@ class BackupRepository(private val context: Context, private val db: UserDatabas
     }
 
     private companion object {
+        const val SALAH = "salah"
         const val APP = "deenfirst"
         const val FORMAT = 2
 

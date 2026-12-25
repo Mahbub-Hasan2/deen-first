@@ -18,6 +18,9 @@ import androidx.room.TypeConverters
 import androidx.room.Upsert
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
+import app.deenfirst.domain.Prayer
+import app.deenfirst.domain.SalahCompany
+import app.deenfirst.domain.SalahState
 import kotlinx.coroutines.flow.Flow
 
 enum class AmalKind { COUNTER, CHECK }
@@ -100,7 +103,17 @@ data class PauseDayEntity(val goalId: Long, val day: String)
 @Entity(tableName = "day_result")
 data class DayResultEntity(@PrimaryKey val day: String, val done: Int, val total: Int)
 
+/** A prayer the user marked as prayed. A prayer without a row is not marked, and nothing more is known about it. */
+@Entity(tableName = "salah", primaryKeys = ["day", "prayer"])
+data class SalahEntity(val day: String, val prayer: Prayer, val state: SalahState, val company: SalahCompany? = null)
+
 class Converters {
+    @TypeConverter fun prayerToString(p: Prayer) = p.name
+    @TypeConverter fun stringToPrayer(s: String) = Prayer.valueOf(s)
+    @TypeConverter fun salahToString(s: SalahState) = s.name
+    @TypeConverter fun stringToSalah(s: String) = SalahState.valueOf(s)
+    @TypeConverter fun companyToString(c: SalahCompany?) = c?.name
+    @TypeConverter fun stringToCompany(s: String?) = s?.let(SalahCompany::valueOf)
     @TypeConverter fun kindToString(k: AmalKind) = k.name
     @TypeConverter fun stringToKind(s: String) = AmalKind.valueOf(s)
     @TypeConverter fun labelToString(l: AmalLabel) = l.name
@@ -239,6 +252,21 @@ interface KhatmDao {
     suspend fun clearAyahs()
 }
 
+@Dao
+interface SalahDao {
+    @Query("SELECT * FROM salah WHERE day >= :day")
+    fun since(day: String): Flow<List<SalahEntity>>
+
+    @Query("SELECT COUNT(*) FROM salah")
+    fun count(): Flow<Int>
+
+    @Upsert
+    suspend fun save(mark: SalahEntity)
+
+    @Query("DELETE FROM salah WHERE day = :day AND prayer = :prayer")
+    suspend fun clear(day: String, prayer: Prayer)
+}
+
 /** Adds the Khatm. Everything already read counts towards the first one, so nobody loses progress. */
 private val MIGRATION_1_2 = object : Migration(1, 2) {
     override fun migrate(db: SupportSQLiteDatabase) {
@@ -265,13 +293,20 @@ private val MIGRATION_2_3 = object : Migration(2, 3) {
     }
 }
 
+/** The prayer record. */
+private val MIGRATION_3_4 = object : Migration(3, 4) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("CREATE TABLE IF NOT EXISTS `salah` (`day` TEXT NOT NULL, `prayer` TEXT NOT NULL, `state` TEXT NOT NULL, `company` TEXT, PRIMARY KEY(`day`, `prayer`))")
+    }
+}
+
 @Database(
     entities = [
         AmalEntity::class, AmalLogEntity::class, ReadAyahEntity::class, ReadingTimeEntity::class,
         KhatmEntity::class, KhatmAyahEntity::class,
-        MakeUpEntity::class, LockEventEntity::class, PauseDayEntity::class, DayResultEntity::class,
+        MakeUpEntity::class, LockEventEntity::class, PauseDayEntity::class, DayResultEntity::class, SalahEntity::class,
     ],
-    version = 3,
+    version = 4,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)
@@ -280,11 +315,12 @@ abstract class UserDatabase : RoomDatabase() {
     abstract fun reading(): ReadingDao
     abstract fun khatm(): KhatmDao
     abstract fun lock(): LockDao
+    abstract fun salah(): SalahDao
 
     companion object {
         fun create(context: Context): UserDatabase =
             Room.databaseBuilder(context, UserDatabase::class.java, "user.db")
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
                 .build()
     }
 }
