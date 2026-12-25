@@ -713,4 +713,30 @@
     <string name="fasting_ramadans">سجل رمضان</string>
     <string name="fasting_ramadan_later">للقضاء لاحقًا: %1$s</string>
     <string name="fasting_private">لا يرى هذا السجل سواك. يبقى على هذا الهاتف، ولا علاقة له بقفل التطبيقات، ولا يدخل النسخة الاحتياطية إلا إذا أردت. واليوم الخالي يعني فقط أنه لم يُكتب فيه شيء.</string>
+
+    <string name="adhan_title">الأذان</string>
+    <string name="adhan_entry">شغّل تسجيلك الخاص عند أوقات الصلاة</string>
+    <string name="adhan_is_on">يُشغَّل تسجيلك عند أوقات الصلاة</string>
+    <string name="adhan_empty">لا يوجد أذان في التطبيق بعد. لا نضيف تسجيلًا إلا بإذن واضح من صاحبه. وحتى ذلك الحين يمكنك إضافة تسجيل من هاتفك.</string>
+    <string name="adhan_add">إضافة تسجيل</string>
+    <string name="adhan_added">أُضيف التسجيل.</string>
+    <string name="adhan_not_added">تعذرت إضافة هذا الملف. اختر ملفًا صوتيًا لا يزيد على ١٥ دقيقة.</string>
+    <string name="adhan_not_played">لا يمكن تشغيل هذا التسجيل الآن.</string>
+    <string name="adhan_rights">أضف فقط التسجيلات التي يحق لك استخدامها. يبقى الملف على هذا الهاتف ولا يدخل في النسخة الاحتياطية.</string>
+    <string name="adhan_on">التشغيل عند أوقات الصلاة</string>
+    <string name="adhan_on_text">مع تذكيرات الصلاة</string>
+    <string name="adhan_which">الأذان</string>
+    <string name="adhan_none">اختر</string>
+    <string name="adhan_fajr">لصلاة الفجر</string>
+    <string name="adhan_same">نفسه</string>
+    <string name="adhan_volume">مستوى الصوت</string>
+    <string name="adhan_volume_text">نسبةً إلى صوت المنبّه في الهاتف</string>
+    <string name="adhan_recordings">تسجيلاتك</string>
+    <string name="adhan_play">تشغيل</string>
+    <string name="adhan_pause">إيقاف مؤقت</string>
+    <string name="adhan_stop">إيقاف</string>
+    <string name="adhan_playing">الأذان قيد التشغيل</string>
+    <string name="adhan_delete_text">يُزال التسجيل من التطبيق، ويبقى الملف الأصلي على هاتفك.</string>
+    <string name="adhan_exact">لتشغيل الأذان في الدقيقة الصحيحة يحتاج أندرويد إلى إذنك بالمنبهات الدقيقة. ومن دونه يصل الإشعار فقط.</string>
+    <string name="adhan_respects">لا يُشغَّل إذا كان الهاتف صامتًا أو على الاهتزاز، أو في وضع عدم الإزعاج، أو في ساعات الهدوء، أو أثناء مكالمة، ويصل الإشعار فقط. ويمكنك إيقافه من الإشعار.</string>
 </resources>

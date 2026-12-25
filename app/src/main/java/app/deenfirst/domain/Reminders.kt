@@ -30,6 +30,11 @@ data class ReminderSettings(
     val quietOn: Boolean = false,
     val quietFrom: Int = 23 * 60,
     val quietTo: Int = 6 * 60,
+    /** Play the recording [adhanFile] when a prayer begins; [adhanFajr] is another one for Fajr. Both name files the user added. */
+    val adhanOn: Boolean = false,
+    val adhanFile: String? = null,
+    val adhanFajr: String? = null,
+    val adhanVolume: Int = 80,
 ) {
     fun isQuiet(time: LocalTime): Boolean {
         val minute = time.hour * 60 + time.minute

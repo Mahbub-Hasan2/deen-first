@@ -712,4 +712,30 @@
     <string name="fasting_ramadans">রমজানের ইতিহাস</string>
     <string name="fasting_ramadan_later">পরে কাজা: %1$s</string>
     <string name="fasting_private">এই হিসাব শুধু আপনিই দেখেন। এটি এই ফোনেই থাকে, অ্যাপ লকের সঙ্গে এর সম্পর্ক নেই, আর আপনি বললে তবেই ব্যাকআপে যায়। কোনো দিন ফাঁকা থাকা মানে শুধু কিছু লেখা হয়নি।</string>
+
+    <string name="adhan_title">আজান</string>
+    <string name="adhan_entry">নামাজের সময় নিজের রেকর্ডিং বাজান</string>
+    <string name="adhan_is_on">নামাজের সময় আপনার রেকর্ডিং বাজবে</string>
+    <string name="adhan_empty">অ্যাপে এখনো কোনো আজান নেই। মালিকের স্পষ্ট অনুমতি থাকলে তবেই আমরা রেকর্ডিং যোগ করি। ততদিন আপনার ফোন থেকে একটি যোগ করতে পারেন।</string>
+    <string name="adhan_add">রেকর্ডিং যোগ করুন</string>
+    <string name="adhan_added">রেকর্ডিং যোগ হয়েছে।</string>
+    <string name="adhan_not_added">এই ফাইল যোগ করা যায়নি। ১৫ মিনিট পর্যন্ত লম্বা একটি অডিও ফাইল বাছুন।</string>
+    <string name="adhan_not_played">রেকর্ডিংটি এখন বাজানো যাচ্ছে না।</string>
+    <string name="adhan_rights">শুধু এমন রেকর্ডিং যোগ করুন, যা ব্যবহারের অনুমতি আপনার আছে। ফাইলটি এই ফোনেই থাকে, ব্যাকআপে যায় না।</string>
+    <string name="adhan_on">নামাজের সময় বাজান</string>
+    <string name="adhan_on_text">নামাজের রিমাইন্ডারের সঙ্গে</string>
+    <string name="adhan_which">আজান</string>
+    <string name="adhan_none">বাছুন</string>
+    <string name="adhan_fajr">ফজরের জন্য</string>
+    <string name="adhan_same">একই</string>
+    <string name="adhan_volume">আওয়াজ</string>
+    <string name="adhan_volume_text">ফোনের অ্যালার্মের আওয়াজের তুলনায়</string>
+    <string name="adhan_recordings">আপনার রেকর্ডিং</string>
+    <string name="adhan_play">বাজান</string>
+    <string name="adhan_pause">থামান</string>
+    <string name="adhan_stop">বন্ধ করুন</string>
+    <string name="adhan_playing">আজান চলছে</string>
+    <string name="adhan_delete_text">রেকর্ডিংটি অ্যাপ থেকে মুছে যাবে। ফোনের মূল ফাইলটি থেকে যাবে।</string>
+    <string name="adhan_exact">ঠিক সময়ে আজান বাজাতে Android-এ সঠিক সময়ের অ্যালার্মের অনুমতি লাগে। না দিলে শুধু নোটিফিকেশন আসবে।</string>
+    <string name="adhan_respects">ফোন সাইলেন্ট বা ভাইব্রেটে থাকলে, Do Not Disturb চালু থাকলে, আপনার নীরব সময়ে আর কলের মধ্যে এটি বাজবে না; তখন শুধু নোটিফিকেশন আসবে। নোটিফিকেশন থেকেই বন্ধ করা যায়।</string>
 </resources>

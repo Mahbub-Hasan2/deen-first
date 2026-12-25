@@ -13,6 +13,7 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.room.withTransaction
+import app.deenfirst.adhan.AdhanLibrary
 import app.deenfirst.data.db.AmalKind
 import app.deenfirst.data.db.AmalLabel
 import app.deenfirst.data.db.LockEventType
@@ -96,6 +97,7 @@ class BackupRepository(private val context: Context, private val db: UserDatabas
         "latitude" to "float", "longitude" to "float", "method" to "string", "asr" to "string",
         "quran_on" to "bool", "quran_minute" to "int", "amal_on" to "bool", "amal_minute" to "int", "prayers_on" to "bool", "prayers_before" to "int",
         "quiet_on" to "bool", "quiet_from" to "int", "quiet_to" to "int", "follow_place" to "bool", "followed_at" to "long", "salah_on_today" to "bool",
+        "adhan_on" to "bool", "adhan_file" to "string", "adhan_fajr" to "string", "adhan_volume" to "int",
         "enabled" to "bool", "packages" to "set", "emergency_until" to "long",
     )
 
@@ -176,6 +178,7 @@ class BackupRepository(private val context: Context, private val db: UserDatabas
         db.withTransaction { tables.keys.forEach { db.openHelper.writableDatabase.execSQL("DELETE FROM $it") } }
         stores.values.forEach { store -> store.edit { it.clear() } }
         waiting.delete()
+        AdhanLibrary.folder(context).deleteRecursively()
     }
 
     private class Rows(val columns: List<String>, val rows: List<List<Any?>>)

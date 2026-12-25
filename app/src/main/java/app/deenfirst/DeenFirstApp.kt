@@ -2,6 +2,7 @@
 package app.deenfirst
 
 import android.app.Application
+import app.deenfirst.adhan.AdhanLibrary
 import app.deenfirst.content.Cities
 import app.deenfirst.content.QuranRepository
 import app.deenfirst.data.BackupRepository
@@ -45,6 +46,7 @@ class DeenFirstApp : Application() {
     val lockLog: LockLog by lazy { LockLog(db, lockPrefs) }
     val openPauses = OpenPauses()
     val rules: RuleChanges by lazy { RuleChanges(lockPrefs, goals, quran, backup, ::dataReplaced) }
+    val adhan: AdhanLibrary by lazy { AdhanLibrary(this) }
     val reminders: ReminderScheduler by lazy { ReminderScheduler(this) }
 
     val widget: TodayWidgetUpdater by lazy { TodayWidgetUpdater(this) }

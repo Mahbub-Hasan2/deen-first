@@ -715,4 +715,30 @@
     <string name="fasting_ramadans">Past Ramadans</string>
     <string name="fasting_ramadan_later">%1$s to make up later</string>
     <string name="fasting_private">Only you see this record. It stays on this phone, never touches the app lock, and goes into a backup only if you say so. A day without a note means nothing more than that.</string>
+
+    <string name="adhan_title">Adhan</string>
+    <string name="adhan_entry">Play your own recording at prayer times</string>
+    <string name="adhan_is_on">Your recording is played at prayer times</string>
+    <string name="adhan_empty">There is no adhan in the app yet. We only add a recording when its owner clearly allows it. Until then you can add one from your phone.</string>
+    <string name="adhan_add">Add a recording</string>
+    <string name="adhan_added">Recording added.</string>
+    <string name="adhan_not_added">This file could not be added. Choose an audio file of up to 15 minutes.</string>
+    <string name="adhan_not_played">This recording cannot be played now.</string>
+    <string name="adhan_rights">Please add only recordings you may use. The file stays on this phone and is not part of a backup.</string>
+    <string name="adhan_on">Play at prayer times</string>
+    <string name="adhan_on_text">Together with the prayer reminders</string>
+    <string name="adhan_which">Adhan</string>
+    <string name="adhan_none">Choose</string>
+    <string name="adhan_fajr">For Fajr</string>
+    <string name="adhan_same">The same</string>
+    <string name="adhan_volume">Volume</string>
+    <string name="adhan_volume_text">Part of the phone\'s alarm volume</string>
+    <string name="adhan_recordings">Your recordings</string>
+    <string name="adhan_play">Play</string>
+    <string name="adhan_pause">Pause</string>
+    <string name="adhan_stop">Stop</string>
+    <string name="adhan_playing">The adhan is playing</string>
+    <string name="adhan_delete_text">The recording is removed from the app. The original file on your phone stays.</string>
+    <string name="adhan_exact">To play the adhan at the right minute, Android needs your permission for exact alarms. Without it only the notification comes.</string>
+    <string name="adhan_respects">It stays silent when the phone is on silent or vibrate, in Do Not Disturb, in your quiet hours and during a call. Then only the notification comes. You can stop it from the notification.</string>
 </resources>

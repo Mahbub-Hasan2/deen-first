@@ -10,6 +10,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.media.AudioManager
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -17,8 +18,10 @@ import androidx.core.content.ContextCompat
 import app.deenfirst.DeenFirstApp
 import app.deenfirst.MainActivity
 import app.deenfirst.R
+import app.deenfirst.adhan.AdhanService
 import app.deenfirst.data.GoalRepository
 import app.deenfirst.data.db.AmalEntity
+import app.deenfirst.domain.AdhanMoment
 import app.deenfirst.domain.Day
 import app.deenfirst.domain.NextReminder
 import app.deenfirst.domain.Prayer
@@ -29,6 +32,7 @@ import app.deenfirst.domain.prayersAround
 import app.deenfirst.domain.runningPrayer
 import app.deenfirst.ui.clock
 import app.deenfirst.ui.prayer.nameOf
+import java.time.Duration
 import java.time.Instant
 import java.time.LocalTime
 import java.time.ZonedDateTime
@@ -80,7 +84,7 @@ class ReminderScheduler(private val app: DeenFirstApp) {
         val useful = (listOf(due) + missed).mapNotNull { Reminders.useful(it, now, running) }
         val soon = useful.flatMap { it.soon }.distinct()
         if (soon.isNotEmpty()) showSoon(soon)
-        show(useful.flatMap { it.kinds }.distinct(), useful.flatMap { it.amal }.distinct())
+        show(useful.flatMap { it.kinds }.distinct(), useful.flatMap { it.amal }.distinct(), late = Duration.between(due.at, now.toInstant()))
     }
 
     private fun pending(extras: Intent?): PendingIntent {
@@ -90,7 +94,7 @@ class ReminderScheduler(private val app: DeenFirstApp) {
     }
 
     /** Shows the reminders, leaving out goals that are already done. */
-    suspend fun show(kinds: List<ReminderKind>, amal: List<Long> = emptyList()) {
+    suspend fun show(kinds: List<ReminderKind>, amal: List<Long> = emptyList(), late: Duration? = null) {
         val day = Day.key()
         val paused = app.goals.pausedOn(day).first()
         kinds.forEach { kind ->
@@ -106,7 +110,7 @@ class ReminderScheduler(private val app: DeenFirstApp) {
                 }
                 ReminderKind.AMAL ->
                     if (!app.lockStatus.allAmalDone(day).first()) notify(kind, R.string.reminder_amal_text, MainActivity.OPEN_TODAY)
-                else -> notify(kind, null, MainActivity.OPEN_PRAYER)
+                else -> if (late == null || !callToPrayer(kind.prayer!!, late)) notify(kind, null, MainActivity.OPEN_PRAYER)
             }
         }
         val counts = app.goals.amalLogs(day).first()
@@ -114,6 +118,28 @@ class ReminderScheduler(private val app: DeenFirstApp) {
             .filter { it.id in amal && it.id !in paused && (counts[it.id] ?: 0) < it.dailyTarget }
             .forEach { notify(ReminderKind.AMAL, R.string.reminder_amal_text, MainActivity.OPEN_TODAY, it) }
     }
+
+    /** Lets the user's own recording sound. False when it may not or cannot; then the ordinary notification comes. */
+    private suspend fun callToPrayer(prayer: Prayer, late: Duration): Boolean {
+        val s = app.reminderPrefs.settings.first()
+        if (!s.adhanOn || !mayNotify()) return false // without a notification there would be nothing to stop it with
+        val file = (if (prayer == Prayer.FAJR) app.adhan.file(s.adhanFajr) else null) ?: app.adhan.file(s.adhanFile)
+        val audio = app.getSystemService(AudioManager::class.java)
+        val moment = AdhanMoment(
+            on = s.adhanOn, hasRecording = file != null, exact = canBeExact(), late = late, quietHours = s.isQuiet(LocalTime.now()),
+            ringsAloud = audio.ringerMode == AudioManager.RINGER_MODE_NORMAL,
+            doNotDisturb = app.getSystemService(NotificationManager::class.java).currentInterruptionFilter > NotificationManager.INTERRUPTION_FILTER_ALL,
+            inCall = audio.mode != AudioManager.MODE_NORMAL,
+        )
+        return file != null && moment.mayPlay && AdhanService.start(app, prayer, file.name, s.adhanVolume)
+    }
+
+    /** The ordinary notification of a prayer time. */
+    suspend fun tellPrayer(prayer: Prayer, silent: Boolean = false) =
+        notify(ReminderKind.entries.first { it.prayer == prayer }, null, MainActivity.OPEN_PRAYER, silent = silent)
+
+    private fun mayNotify() = Build.VERSION.SDK_INT < 33 ||
+        ContextCompat.checkSelfPermission(app, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
 
     /** Tells that a prayer time is near. Nothing is shown when the phone woke up too late for it. */
     suspend fun showSoon(prayers: List<Prayer>) {
@@ -141,10 +167,8 @@ class ReminderScheduler(private val app: DeenFirstApp) {
         return id
     }
 
-    private suspend fun notify(kind: ReminderKind, text: Int?, open: String, amal: AmalEntity? = null, title: String? = null, detail: String? = null) {
-        if (Build.VERSION.SDK_INT >= 33 &&
-            ContextCompat.checkSelfPermission(app, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-        ) return
+    private suspend fun notify(kind: ReminderKind, text: Int?, open: String, amal: AmalEntity? = null, title: String? = null, detail: String? = null, silent: Boolean = false) {
+        if (!mayNotify()) return
         val c = ContextCompat.getContextForLanguage(app)
         val quiet = app.reminderPrefs.settings.first().isQuiet(LocalTime.now())
         val channel = channel(forPrayers = kind.prayer != null)
@@ -166,13 +190,13 @@ class ReminderScheduler(private val app: DeenFirstApp) {
             .setContentText(detail ?: text?.let(c::getString))
             .setContentIntent(tap)
             .setAutoCancel(true)
-            .setSilent(quiet)
+            .setSilent(quiet || silent)
             .build()
         // One prayer notification at a time; the next prayer replaces it.
         NotificationManagerCompat.from(app).notify(
             when {
                 amal != null -> 1_000 + (amal.id % 1_000_000).toInt()
-                kind.prayer != null -> 10
+                kind.prayer != null -> PRAYER_NOTIFICATION
                 else -> kind.ordinal + 1
             },
             n,
@@ -180,6 +204,7 @@ class ReminderScheduler(private val app: DeenFirstApp) {
     }
 
     companion object {
+        const val PRAYER_NOTIFICATION = 10
         const val ACTION_REMIND = "app.deenfirst.REMIND"
         const val EXTRA_AT = "at"
         const val EXTRA_KINDS = "kinds"

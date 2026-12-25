@@ -71,6 +71,7 @@ class AndroidPartsTest {
             setOf(
                 "POST_NOTIFICATIONS", "RECEIVE_BOOT_COMPLETED", "SCHEDULE_EXACT_ALARM", "ACCESS_COARSE_LOCATION", "VIBRATE",
                 "PACKAGE_USAGE_STATS", "SYSTEM_ALERT_WINDOW", "FOREGROUND_SERVICE", "FOREGROUND_SERVICE_SPECIAL_USE",
+                "FOREGROUND_SERVICE_MEDIA_PLAYBACK", "WAKE_LOCK",
             ).map { "android.permission.$it" }.toSet(),
             asked.filterNot { it.endsWith("DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION") }.toSet(),
         )
