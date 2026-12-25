@@ -151,11 +151,9 @@
     <string name="reminder_quran_text">A good moment for today\'s reading.</string>
     <string name="reminder_amal_text">A good moment for today\'s Amal.</string>
     <string name="reminder_prayer_title">It is time for %1$s</string>
-    <string name="lock_title">App lock</string>
-    <string name="lock_text">Before the apps you choose open, your lock goals for today come first. After they are done, the apps stay open until midnight. Only a focus time, a daily limit or a short pause you set still applies.</string>
+    <string name="lock_title">Deen Focus (app lock)</string>
     <string name="lock_enable">Use the app lock</string>
-    <string name="lock_no_goals">You have no lock goal yet, so nothing is held back. Turn on \"Counts for the app lock\" for the Quran goal or an Amal.</string>
-    <string name="lock_access">Permissions</string>
+    <string name="lock_access">%1$s. Permissions</string>
     <string name="lock_access_text">The lock starts working after you allow the following.</string>
     <string name="lock_ready">The app lock is ready.</string>
     <string name="lock_allowed">Allowed</string>
@@ -165,7 +163,7 @@
     <string name="lock_overlay_text">To show the Deen First screen when a chosen app opens.</string>
     <string name="lock_reliable">Reliable mode (optional)</string>
     <string name="lock_reliable_text">Uses Android\'s accessibility service only to learn which app is in front, so the lock keeps working on phones that stop background apps. Screen content, messages and passwords are never read.</string>
-    <string name="lock_apps">Apps to hold back</string>
+    <string name="lock_apps">%1$s. Apps that wait</string>
     <string name="lock_apps_text">Phone, SMS, Settings, home screen and emergency apps always stay open and are not listed.</string>
     <string name="lock_running">Your goals come first today.</string>
     <string name="gate_text">Your own goals for today come first, then %1$s.</string>
@@ -201,7 +199,6 @@
     <string name="days_n">%1$s days</string>
     <string name="every_day">Every day</string>
     <string name="today_confirm">I read with intention (optional)</string>
-    <string name="today_lock_card">Deen before screen: turn on the app lock</string>
     <string name="welcome_back">Welcome back</string>
     <string name="welcome_back_text">It is good to see you again. You can continue from where you stopped.</string>
     <string name="paused">Paused</string>
@@ -267,7 +264,7 @@
     <string name="plan_lighter_title">Make this plan lighter?</string>
     <string name="plan_lighter_text">You chose a Serious plan. Depending on your lock mode, the change may apply later.</string>
     <string name="pending_title">Waiting to apply</string>
-    <string name="pending_toast">This change will apply later, as you chose. You can see it under App lock.</string>
+    <string name="pending_toast">This change will apply later, as you chose. You can see it under Deen Focus.</string>
     <string name="pending_at">Applies at %1$s</string>
     <string name="pending_cancel">Keep as it is</string>
     <string name="pending_lock_off">Turn off the app lock</string>
@@ -453,8 +450,6 @@
     <string name="state_off">Off</string>
 
     <string name="greeting">Assalamu alaikum</string>
-    <string name="today_lock_first">First the goals with a lock, then your apps.</string>
-    <string name="today_lock_done">All goals with a lock are done.</string>
     <string name="settings_daily">Every day</string>
     <string name="settings_look">Language and look</string>
     <string name="settings_quran_goal">Quran goal</string>
@@ -468,7 +463,6 @@
     <string name="today_finished">Done</string>
     <string name="today_read_more">Read more</string>
     <string name="today_goal_done">%1$s: done for today</string>
-    <string name="today_quran_place">%1$s, ayah %2$s</string>
 
     <string name="prayer_passed">passed</string>
     <string name="prayer_now">now</string>
@@ -889,4 +883,72 @@
     <string name="based_published">Published difference</string>
     <string name="published_use">Use published differences</string>
     <string name="published_use_text">%1$s: %2$s. Your own minutes below come first.</string>
+
+    <string name="focus_name">Deen Focus</string>
+    <string name="focus_off_title">Build your daily Deen routine</string>
+    <string name="focus_off_text">Choose which goals come first each day and which apps wait until they are done. You set every rule, and can change it later.</string>
+    <string name="focus_set_up">Set Up Deen Focus</string>
+    <string name="focus_later">Not now</string>
+    <string name="focus_on">Deen Focus is on</string>
+    <string name="focus_done">Your first goals are done</string>
+    <string name="focus_count">%1$s of %2$s first goals done</string>
+    <string name="focus_next">Next: %1$s</string>
+    <string name="focus_waiting">Apps waiting until then: %1$s</string>
+    <string name="focus_open">Today\'s goals no longer hold back your apps until midnight.</string>
+    <string name="focus_open_rules">The times and limits you set still apply.</string>
+    <string name="focus_no_access_title">Deen Focus is not working yet</string>
+    <string name="focus_no_access">A permission is missing, so no app is held back.</string>
+    <string name="focus_no_apps">No app has been chosen yet, so none is held back.</string>
+    <string name="focus_no_goals">No goal is chosen to come first today, so no app waits for one.</string>
+    <string name="focus_view">View Lock Settings</string>
+    <string name="focus_finish">Finish setting up</string>
+    <string name="focus_off_state">Deen Focus is off</string>
+    <string name="focus_off_state_text">No app is held back now.</string>
+    <string name="focus_goals">%1$s. What comes first</string>
+    <string name="focus_goals_text">Goals that are switched on must be done before the chosen apps open.</string>
+    <string name="focus_goals_plan">Set in the Khatm plan: Serious counts, Normal does not.</string>
+    <string name="focus_goals_amal">Add another goal in Amal</string>
+    <string name="focus_how">How it works</string>
+    <string name="focus_how_1">You open a chosen app. If a first goal is still open, Deen First shows it before the app.</string>
+    <string name="focus_how_2">When the first goals are done, those apps open as usual until midnight.</string>
+    <string name="focus_how_3">Calls, SMS, Settings and emergency calls are never held back.</string>
+    <string name="focus_how_4">You can turn it off here. In Balanced and Strict mode a softer rule applies after the wait you chose.</string>
+    <string name="today_first">Before your apps</string>
+    <string name="today_also">Also today</string>
+    <string name="today_quran_first">Begin with Al-Fatiha or any sura. The place where you stop is kept here.</string>
+    <string name="today_adhkar">Morning and evening adhkar</string>
+    <string name="today_adhkar_text">Read the passages from the Quran</string>
+    <string name="today_adhkar_morning">Morning</string>
+    <string name="today_adhkar_evening">Evening</string>
+    <string name="today_adhkar_done">Done</string>
+    <string name="today_adhkar_open">Open today</string>
+    <string name="today_adhkar_none">Not on your list</string>
+    <string name="today_timetable">Full timetable</string>
+    <string name="today_calculated">Calculated: %1$s</string>
+    <string name="more_title">More in Deen First</string>
+    <string name="more_all">Show all</string>
+    <string name="more_less">Show less</string>
+    <string name="more_qibla">Find the direction</string>
+    <string name="more_calendar">Dates and months</string>
+    <string name="more_fasting">Your private record</string>
+    <string name="more_duas">With translation</string>
+    <string name="more_salah">See your week and month</string>
+    <string name="more_quran">Favorites and daily recitation</string>
+    <string name="more_quran_title">My Quran shelf</string>
+    <string name="more_search">Find a word or ayah</string>
+    <string name="more_search_title">Quran search</string>
+    <string name="more_tasbih">Count dhikr and Amal</string>
+    <string name="more_tasbih_title">Tasbih counter</string>
+    <string name="more_plan">Finish by a date</string>
+    <string name="more_reminders">At your own times</string>
+    <string name="more_adhan">Your own recording</string>
+    <string name="more_ramadan">Suhoor and Iftar times</string>
+    <string name="amal_today">%1$s of %2$s done today</string>
+    <string name="amal_not_yet">Not yet today</string>
+    <string name="amal_done">Done today</string>
+
+    <string name="focus_how_show">Show</string>
+
+    <string name="focus_more">Goals before chosen apps</string>
+    <string name="focus_goals_covered">With a serious Khatm plan, the larger of the two amounts counts.</string>
 </resources>

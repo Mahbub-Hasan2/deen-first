@@ -11,6 +11,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -34,7 +35,11 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -42,6 +47,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.core.location.LocationManagerCompat
@@ -199,13 +205,39 @@ internal fun TimesPanel(now: Instant, times: Map<Prayer, Instant>, next: Pair<Pr
                     Text(leftText(now, next.second), style = MaterialTheme.typography.titleMedium, color = Palette.Glow)
                 }
             }
-            times.forEach { (p, at) ->
+            times.entries.forEachIndexed { i, (p, at) ->
                 val time = localTime(at.atZone(zone).toLocalTime())
-                if (p == Prayer.SUNRISE) SunriseRow(time, adjusted[p] ?: 0)
-                else TimeRow(p, time, states[p] ?: PrayerState.LATER, if (next?.second == at) leftText(now, at) else null, adjusted[p] ?: 0)
+                val spot = Spot(first = i == 0, last = i == times.size - 1, come = at <= now, goesOn = times.values.elementAtOrNull(i + 1)?.let { it <= now } == true, next = next?.second == at, prayer = p != Prayer.SUNRISE)
+                Box(Modifier.onTheWay(spot)) {
+                    if (p == Prayer.SUNRISE) SunriseRow(time, adjusted[p] ?: 0)
+                    else TimeRow(p, time, states[p] ?: PrayerState.LATER, if (next?.second == at) leftText(now, at) else null, adjusted[p] ?: 0)
+                }
             }
         }
     }
+}
+
+/** One time on the way through the day. [come]: it has begun; [goesOn]: the one after it has begun too. */
+private class Spot(val first: Boolean, val last: Boolean, val come: Boolean, val goesOn: Boolean, val next: Boolean, val prayer: Boolean)
+
+/** The day as a line from Fajr to Isha: lit as far as it has come, with a filled dot for each prayer whose time has begun. */
+@Composable
+private fun Modifier.onTheWay(s: Spot): Modifier {
+    val rest = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.35f)
+    val ring = MaterialTheme.colorScheme.onPrimaryContainer
+    return drawBehind {
+        val x = 26.dp.toPx().let { if (layoutDirection == LayoutDirection.Rtl) size.width - it else it }
+        val middle = Offset(x, size.height / 2)
+        val gap = if (s.prayer) 7.dp.toPx() else 4.dp.toPx()
+        if (!s.first) drawLine(if (s.come) Palette.Glow else rest, Offset(x, 0f), middle - Offset(0f, gap), 2.dp.toPx())
+        if (!s.last) drawLine(if (s.goesOn) Palette.Glow else rest, middle + Offset(0f, gap), Offset(x, size.height), 2.dp.toPx())
+        when {
+            // Sunrise is no prayer: only a short stroke.
+            !s.prayer -> drawLine(Palette.Glow, middle - Offset(5.dp.toPx(), 0f), middle + Offset(5.dp.toPx(), 0f), 2.dp.toPx(), StrokeCap.Round)
+            s.come -> drawCircle(Palette.Glow, 5.dp.toPx(), middle)
+            else -> drawCircle(if (s.next) Palette.Glow else ring, 5.dp.toPx(), middle, style = Stroke(2.dp.toPx()))
+        }
+    }.padding(start = 36.dp)
 }
 
 @Composable
@@ -240,7 +272,7 @@ private fun AdjustedText(minutes: Int) {
 
 @Composable
 private fun SunriseRow(time: String, adjusted: Int) = Row(
-    Modifier.fillMaxWidth().padding(horizontal = Space.inside, vertical = 4.dp).semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically,
+    Modifier.fillMaxWidth().padding(horizontal = Space.inside, vertical = 6.dp).semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically,
 ) {
     Icon(painterResource(R.drawable.ic_today), null, Modifier.size(20.dp), tint = Palette.Glow)
     Column(Modifier.weight(1f).padding(horizontal = 10.dp), tight()) {

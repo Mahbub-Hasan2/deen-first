@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
-import androidx.compose.ui.res.painterResource
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -48,6 +47,7 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -100,7 +100,7 @@ fun Sky(part: DayPart, date: LocalDate, hijri: String?, choices: PrayerChoices?,
     CompositionLocalProvider(LocalContentColor provides Color.White) {
         Column(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp))
-                .background(Brush.verticalGradient(listOf(top, horizon))).statusBarsPadding().padding(bottom = if (roomy) 14.dp else 8.dp),
+                .background(Brush.verticalGradient(listOf(top, horizon))).statusBarsPadding().padding(bottom = if (next != null) 2.dp else 14.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Row(Modifier.widthIn(max = Space.maxWidth).fillMaxWidth().padding(start = Space.inside, end = 8.dp, top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -138,6 +138,19 @@ fun Sky(part: DayPart, date: LocalDate, hijri: String?, choices: PrayerChoices?,
                 }
             }
             if (roomy && next != null && times != null) DayWay(times, now, zone, lerp(top, horizon, 0.7f))
+            // What the times rest on, and the way to all of them.
+            // With large letters the two stand below each other.
+            val large = LocalDensity.current.fontScale > 1.3f
+            val method = choices?.let { stringResource(R.string.today_calculated, stringResource(nameOf(it.method))) }
+            if (next != null && method != null && large) Text(method, Modifier.widthIn(max = Space.maxWidth).fillMaxWidth().padding(horizontal = Space.inside).padding(top = 8.dp), style = MaterialTheme.typography.bodySmall)
+            if (next != null && method != null) Row(
+                Modifier.padding(top = 4.dp).widthIn(max = Space.maxWidth).fillMaxWidth().clickable(role = Role.Button, onClick = onPrayer).heightIn(min = 48.dp).padding(horizontal = Space.inside),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (!large) Text(method, Modifier.weight(1f).padding(end = 12.dp), style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.today_timetable), style = MaterialTheme.typography.labelLarge)
+                Icon(painterResource(R.drawable.ic_forward), null, Modifier.padding(start = 2.dp).size(20.dp))
+            }
         }
     }
 }
