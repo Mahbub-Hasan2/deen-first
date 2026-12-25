@@ -405,7 +405,7 @@
     <string name="method_moonsighting">لجنة تحري رؤية الهلال العالمية</string>
     <string name="method_dubai">الإمارات العربية المتحدة (دبي)</string>
     <string name="method_kuwait">الكويت</string>
-    <string name="method_qatar">قطر</string>
+    <string name="method_qatar">قطر (حساب محلي)</string>
     <string name="method_jordan">الأردن (وزارة الأوقاف)</string>
     <string name="method_turkey">تركيا (رئاسة الشؤون الدينية، تقريبي)</string>
     <string name="method_morocco">المغرب</string>
@@ -796,7 +796,6 @@
     <string name="hijri_set">حددته أنت</string>
     <string name="hijri_umm_al_qura">تقويم أم القرى</string>
     <string name="hijri_tabular">التقويم الحسابي (أشهر من 30 و29 يومًا بالتناوب)</string>
-    <string name="prayer_offline">محسوبة على هذا الهاتف، دون إنترنت.</string>
     <string name="prayer_adjusted">%1$s دقيقة، حددتها أنت</string>
     <string name="prayer_calculated">المحسوب %1$s</string>
     <string name="prayer_calculated_shown">المحسوب %1$s، المعروض %2$s</string>
@@ -821,4 +820,44 @@
     <string name="reminders_fasting_quiet">تأتي هذه التذكيرات في رمضان فقط. وهي بلا صوت في ساعات الهدوء، فقد لا يوقظك تذكير السحور.</string>
 
     <string name="ramadan_first_suhoor">إن بدأ غدًا فنهاية السحور %1$s</string>
+
+    <string name="based_title">على أساس</string>
+    <string name="based_method">الطريقة</string>
+    <string name="based_kind">المصدر</string>
+    <string name="based_calculated">محسوبة على هذا الهاتف، وليست جدولًا رسميًا</string>
+    <string name="based_zone">المنطقة الزمنية</string>
+    <string name="based_day">محسوبة ليوم</string>
+    <string name="based_own">دقائقك</string>
+    <string name="based_change">تغيير</string>
+    <string name="based_why">لماذا هذه الأوقات؟</string>
+    <string name="based_why_close">إغلاق</string>
+    <string name="why_calculated">يحسب التطبيق موضع الشمس في مكانك في هذا اليوم. يتم ذلك على الهاتف دون إنترنت، فلا يوجد جدول يحتاج إلى تحديث.</string>
+    <string name="why_usual">يبدأ التطبيق في %1$s بهذه الطريقة: %2$s.</string>
+    <string name="why_checked">قورنت بأوقات منشورة (%1$s، سنة %2$s، عدد الأيام: %3$s). أكبر فرق بالدقائق: %4$s. تاريخ المقارنة: %5$s.</string>
+    <string name="why_no_profile">لا يعرف التطبيق طريقة معتادة لهذا المكان، فيبدأ بطريقة واسعة الاستعمال: %1$s. اسأل مسجدك عن الطريقة التي يتبعها.</string>
+    <string name="why_other">اخترت طريقة أخرى: %1$s.</string>
+    <string name="why_elsewhere">قد تعرض تطبيقات ومواقع أخرى دقائق مختلفة، فربما تستعمل طريقة أخرى أو نقطة واحدة للبلد كله بدل مدينتك.</string>
+    <string name="method_rule_angles">الفجر عندما تكون الشمس %1$s تحت الأفق، والعشاء عند %2$s.</string>
+    <string name="method_rule_minutes">الفجر عندما تكون الشمس %1$s تحت الأفق، والعشاء بعد المغرب بمقدار %2$s دقيقة.</string>
+    <string name="method_rule_makkah">الفجر عندما تكون الشمس %1$s تحت الأفق، والعشاء بعد المغرب بمقدار %2$s دقيقة، وفي رمضان %3$s دقيقة.</string>
+    <string name="method_rule_season">يتغير الفجر والعشاء بحسب الفصل والبعد عن خط الاستواء.</string>
+    <string name="method_rule_fixed">دقائق تابعة لهذه الطريقة: %1$s.</string>
+    <string name="prayer_settings">إعدادات أوقات الصلاة</string>
+    <string name="prayer_method_common">لا تُعرف طريقة معتادة هنا. واسعة الاستعمال: %1$s</string>
+    <string name="prayer_restore">استعادة الإعدادات المعتادة</string>
+    <string name="prayer_restore_text">الطريقة: %1$s. العصر: %2$s. تُحذف دقائقك، ويبقى مكانك كما هو.</string>
+    <string name="prayer_restore_do">استعادة</string>
+    <string name="compare_title">مقارنة الطرق</string>
+    <string name="compare_entry">أوقات اليوم بطريقتين جنبًا إلى جنب</string>
+    <string name="compare_yours">الطريقة التي تستعملها</string>
+    <string name="compare_other">قارن مع</string>
+    <string name="compare_yours_short">طريقتك</string>
+    <string name="compare_other_short">الأخرى</string>
+    <string name="compare_difference">الفرق</string>
+    <string name="compare_same">نفسه</string>
+    <string name="compare_minutes">%1$s د</string>
+    <string name="compare_note">كلاهما محسوب للمكان واليوم وقاعدة العصر نفسها، دون دقائقك.</string>
+    <string name="compare_use">استعمال الطريقة الأخرى</string>
+
+    <string name="why_published">في ذلك اليوم كانت الأوقات المنشورة متأخرة بهذه الدقائق (− تعني أبكر): %1$s. لا يضيفها التطبيق من تلقاء نفسه. إن كان مسجدك يتبعها فأدخلها في قسم ضبط الأوقات.</string>
 </resources>

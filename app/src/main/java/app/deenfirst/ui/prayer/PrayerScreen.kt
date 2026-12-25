@@ -54,16 +54,12 @@ import app.deenfirst.content.Cities
 import app.deenfirst.content.City
 import app.deenfirst.data.Place
 import app.deenfirst.data.PrayerChoices
-import app.deenfirst.data.PrayerPrefs
 import app.deenfirst.domain.AsrRule
 import app.deenfirst.domain.CalculationMethod
-import app.deenfirst.domain.HighLatitude
 import app.deenfirst.domain.Prayer
 import app.deenfirst.domain.PrayerState
 import app.deenfirst.domain.PrayerTimes
 import app.deenfirst.domain.nextPrayer
-import app.deenfirst.ui.AdjustRow
-import app.deenfirst.ui.ChoiceRow
 import app.deenfirst.ui.SwitchRow
 import app.deenfirst.ui.components.Group
 import app.deenfirst.ui.components.LineItem
@@ -103,7 +99,7 @@ fun nameOf(p: Prayer): Int = when (p) {
 }
 
 @StringRes
-private fun nameOf(m: CalculationMethod): Int = when (m) {
+internal fun nameOf(m: CalculationMethod): Int = when (m) {
     CalculationMethod.KARACHI -> R.string.method_karachi
     CalculationMethod.MWL -> R.string.method_mwl
     CalculationMethod.EGYPT -> R.string.method_egypt
@@ -126,7 +122,7 @@ private fun nameOf(m: CalculationMethod): Int = when (m) {
 }
 
 @StringRes
-private fun nameOf(a: AsrRule): Int = if (a == AsrRule.HANAFI) R.string.asr_hanafi else R.string.asr_standard
+internal fun nameOf(a: AsrRule): Int = if (a == AsrRule.HANAFI) R.string.asr_hanafi else R.string.asr_standard
 
 @Composable
 internal fun rememberNow(): Instant {
@@ -146,13 +142,9 @@ internal fun OtherClockNote(c: PrayerChoices, short: Boolean = false) {
 }
 
 @Composable
-fun PrayerScreen(app: DeenFirstApp, onBack: () -> Unit, onQibla: () -> Unit, onSalah: () -> Unit, onRamadan: () -> Unit) {
+fun PrayerScreen(app: DeenFirstApp, onBack: () -> Unit, onSettings: () -> Unit, onQibla: () -> Unit, onSalah: () -> Unit, onRamadan: () -> Unit) {
     val choices by app.prayerPrefs.choices.collectAsStateWithLifecycle(null)
-    val scope = rememberCoroutineScope()
     val now = rememberNow()
-    var allMethods by remember { mutableStateOf(false) }
-    /** Saves a choice, then moves the prayer reminder to the new times. */
-    fun change(block: suspend () -> Unit) { scope.launch { block(); app.reminders.reschedule() } }
 
     SubScreen(stringResource(R.string.prayer_title), onBack) {
         val c = choices ?: return@SubScreen
@@ -160,19 +152,16 @@ fun PrayerScreen(app: DeenFirstApp, onBack: () -> Unit, onQibla: () -> Unit, onS
         val zone = c.zone
         if (settings == null) {
             Notice(null, stringResource(R.string.prayer_place_needed), icon = R.drawable.ic_place)
+            PlaceGroup(app, c)
         } else {
             val today = now.atZone(zone).toLocalDate()
             val times = remember(today, settings) { PrayerTimes.on(today, settings) }
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (times == null) Notice(null, stringResource(R.string.prayer_unavailable), icon = R.drawable.ic_info)
                 else TimesPanel(now, times, nextPrayer(now, zone, settings), zone, c.placeName, localDate(today), c.adjustments)
-                Column(Modifier.padding(horizontal = 4.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(stringResource(R.string.prayer_offline), style = MaterialTheme.typography.bodyMedium)
-                    OtherClockNote(c)
-                    Text(stringResource(R.string.prayer_used, stringResource(nameOf(c.method)), stringResource(nameOf(c.asr))), style = MaterialTheme.typography.bodyMedium)
-                    Text(stringResource(R.string.prayer_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
+                Column(Modifier.padding(horizontal = 4.dp)) { OtherClockNote(c) }
             }
+            BasedOn(c, now, onSettings)
         }
 
         Group {
@@ -181,54 +170,6 @@ fun PrayerScreen(app: DeenFirstApp, onBack: () -> Unit, onQibla: () -> Unit, onS
             LineItem(stringResource(R.string.ramadan_title), text = stringResource(R.string.ramadan_entry), icon = R.drawable.ic_calendar, onClick = onRamadan)
             RowLine()
             LineItem(stringResource(R.string.qibla_title), text = stringResource(R.string.qibla_entry), icon = R.drawable.ic_qibla, onClick = onQibla)
-        }
-
-        Group(stringResource(R.string.prayer_place)) {
-            PlaceEditor(c) { change { app.prayerPrefs.setPlace(it) } }
-            RowLine()
-            FollowRow(app, c)
-        }
-
-        Group(stringResource(R.string.prayer_method)) {
-            val usual = CalculationMethod.usualIn(c.country)
-            ChoiceRow(stringResource(R.string.prayer_method_usual, stringResource(nameOf(usual))), c.methodIsUsual) { change { app.prayerPrefs.setMethod(null) } }
-            CalculationMethod.entries.filter { allMethods || (it == c.method && !c.methodIsUsual) }.forEach { m ->
-                ChoiceRow(stringResource(nameOf(m)), c.method == m && !c.methodIsUsual) { change { app.prayerPrefs.setMethod(m) } }
-            }
-            // A method chosen in one country stays after a journey. The app says so and changes nothing by itself.
-            if (!c.methodIsUsual && c.method != usual && settings != null) Note(stringResource(R.string.prayer_method_other), color = MaterialTheme.colorScheme.primary)
-            TextButton(onClick = { allMethods = !allMethods }, Modifier.padding(horizontal = 8.dp).heightIn(min = 48.dp)) {
-                Text(stringResource(if (allMethods) R.string.prayer_methods_less else R.string.prayer_methods_all))
-            }
-        }
-        Group(stringResource(R.string.prayer_asr_rule)) {
-            ChoiceRow(stringResource(R.string.asr_standard), c.asr == AsrRule.STANDARD) { change { app.prayerPrefs.setAsr(AsrRule.STANDARD) } }
-            ChoiceRow(stringResource(R.string.asr_hanafi), c.asr == AsrRule.HANAFI) { change { app.prayerPrefs.setAsr(AsrRule.HANAFI) } }
-        }
-        if (HighLatitude.matters(c.latitude, c.method)) Group(stringResource(R.string.prayer_high)) {
-            Note(stringResource(R.string.prayer_high_text))
-            HighLatitude.entries.forEach { h ->
-                ChoiceRow(
-                    stringResource(when (h) { HighLatitude.ANGLE -> R.string.prayer_high_angle; HighLatitude.MIDDLE -> R.string.prayer_high_middle; HighLatitude.SEVENTH -> R.string.prayer_high_seventh }),
-                    c.highLatitude == h,
-                ) { change { app.prayerPrefs.setHighLatitude(h) } }
-            }
-        }
-
-        Group(stringResource(R.string.prayer_adjust)) {
-            Note(stringResource(R.string.prayer_adjust_text))
-            val today = now.atZone(zone).toLocalDate()
-            val plain = remember(today, settings) { settings?.let { PrayerTimes.on(today, it.calculated) } }
-            Prayer.entries.forEach { p ->
-                val minutes = c.adjustments[p] ?: 0
-                val before = plain?.get(p)?.atZone(zone)
-                val text = before?.let {
-                    val calculated = localTime(it.toLocalTime())
-                    if (minutes == 0) stringResource(R.string.prayer_calculated, calculated)
-                    else stringResource(R.string.prayer_calculated_shown, calculated, localTime(it.plusMinutes(minutes.toLong()).toLocalTime()))
-                }
-                AdjustRow(stringResource(nameOf(p)), minutes, PrayerPrefs.ADJUST, text) { change { app.prayerPrefs.setAdjustments(c.adjustments + (p to it)) } }
-            }
         }
     }
 }
@@ -350,6 +291,15 @@ fun PlaceEditor(c: PrayerChoices, onReading: (Location) -> Unit = {}, onPlace: (
     ) { Text(stringResource(R.string.save)) }
 }
 
+/** Where the times are for: by city, by one reading, by coordinates, or following the phone. */
+@Composable
+internal fun PlaceGroup(app: DeenFirstApp, c: PrayerChoices) = Group(stringResource(R.string.prayer_place)) {
+    val scope = rememberCoroutineScope()
+    PlaceEditor(c) { scope.launch { app.prayerPrefs.setPlace(it); app.reminders.reschedule() } }
+    RowLine()
+    FollowRow(app, c)
+}
+
 /** Off until the user turns it on. Turning it on reads the place at once. */
 @Composable
 private fun FollowRow(app: DeenFirstApp, c: PrayerChoices) {
@@ -433,7 +383,7 @@ private fun CitySearch(onPlace: (Place) -> Unit) {
     if (found.isEmpty() && cities != null && text.trim().length >= 3) Note(stringResource(R.string.prayer_city_none))
 }
 
-private fun coordinate(v: Double): String = String.format(java.util.Locale.ROOT, "%.2f", v)
+internal fun coordinate(v: Double): String = String.format(java.util.Locale.ROOT, "%.2f", v)
 
 /** Accepts the digits of any language (e.g. ২৩.৮১) and a decimal comma. */
 internal fun parseCoordinate(text: String, limit: Double): Double? =

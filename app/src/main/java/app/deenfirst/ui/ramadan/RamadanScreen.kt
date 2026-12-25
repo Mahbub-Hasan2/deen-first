@@ -159,6 +159,7 @@ fun RamadanScreen(app: DeenFirstApp, onBack: () -> Unit, onPrayer: () -> Unit, o
             Column(Modifier.padding(horizontal = 4.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 c.placeName?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
                 OtherClockNote(c)
+                if (c.toSettings() != null) Text(stringResource(R.string.prayer_used, stringResource(nameOf(c.method)), stringResource(nameOf(c.asr))), style = MaterialTheme.typography.bodyMedium)
                 Text(stringResource(R.string.ramadan_local), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             if (c.toSettings() == null) Group {

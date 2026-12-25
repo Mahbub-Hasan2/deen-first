@@ -69,7 +69,9 @@ import app.deenfirst.ui.components.IconAction
 import app.deenfirst.ui.dua.DuaScreen
 import app.deenfirst.ui.fasting.FastingScreen
 import app.deenfirst.ui.lock.LockScreen
+import app.deenfirst.ui.prayer.CompareScreen
 import app.deenfirst.ui.prayer.PrayerScreen
+import app.deenfirst.ui.prayer.PrayerSettingsScreen
 import app.deenfirst.ui.progress.KhatmPlanScreen
 import app.deenfirst.ui.progress.ProgressScreen
 import app.deenfirst.ui.qibla.QiblaScreen
@@ -104,6 +106,8 @@ private const val ROUTE_READER = "reader"
 private const val ROUTE_SEARCH = "quran_search"
 private const val ROUTE_HISTORY = "quran_history"
 private const val ROUTE_PRAYER = "prayer"
+private const val ROUTE_PRAYER_SETTINGS = "prayer/settings"
+private const val ROUTE_PRAYER_COMPARE = "prayer/compare"
 private const val ROUTE_QIBLA = "qibla"
 private const val ROUTE_REMINDERS = "reminders"
 private const val ROUTE_LOCK = "lock"
@@ -282,11 +286,13 @@ private fun Main(app: DeenFirstApp, themeMode: ThemeMode, open: String?, onOpene
                         onCalendar = { nav.navigate(ROUTE_CALENDAR) },
                     )
                 }
-                composable(ROUTE_PRAYER) { PrayerScreen(app, onBack = { nav.popBackStack() }, onQibla = { nav.navigate(ROUTE_QIBLA) }, onSalah = { nav.navigate(ROUTE_SALAH) }, onRamadan = { nav.navigate(ROUTE_RAMADAN) { popUpTo(ROUTE_RAMADAN) { inclusive = true } } }) }
+                composable(ROUTE_PRAYER) { PrayerScreen(app, onBack = { nav.popBackStack() }, onSettings = { nav.navigate(ROUTE_PRAYER_SETTINGS) }, onQibla = { nav.navigate(ROUTE_QIBLA) }, onSalah = { nav.navigate(ROUTE_SALAH) }, onRamadan = { nav.navigate(ROUTE_RAMADAN) { popUpTo(ROUTE_RAMADAN) { inclusive = true } } }) }
                 composable(ROUTE_SALAH) { SalahScreen(app, onBack = { nav.popBackStack() }) }
                 // Each of the two leads to the other; going back and forth must not pile up pages.
                 composable(ROUTE_CALENDAR) { CalendarScreen(app, onBack = { nav.popBackStack() }, onFasting = { nav.navigate(ROUTE_FASTING) { popUpTo(ROUTE_FASTING) { inclusive = true } } }) }
                 composable(ROUTE_FASTING) { FastingScreen(app, onBack = { nav.popBackStack() }, onCalendar = { nav.navigate(ROUTE_CALENDAR) { popUpTo(ROUTE_CALENDAR) { inclusive = true } } }) }
+                composable(ROUTE_PRAYER_SETTINGS) { PrayerSettingsScreen(app, onBack = { nav.popBackStack() }, onCompare = { nav.navigate(ROUTE_PRAYER_COMPARE) }) }
+                composable(ROUTE_PRAYER_COMPARE) { CompareScreen(app, onBack = { nav.popBackStack() }) }
                 composable(ROUTE_RAMADAN) {
                     RamadanScreen(
                         app, onBack = { nav.popBackStack() }, onPrayer = { nav.navigate(ROUTE_PRAYER) { popUpTo(ROUTE_PRAYER) { inclusive = true } } },

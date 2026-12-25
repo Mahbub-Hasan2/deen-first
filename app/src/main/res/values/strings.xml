@@ -407,7 +407,7 @@
     <string name="method_moonsighting">Moonsighting Committee Worldwide</string>
     <string name="method_dubai">United Arab Emirates (Dubai)</string>
     <string name="method_kuwait">Kuwait</string>
-    <string name="method_qatar">Qatar</string>
+    <string name="method_qatar">Qatar (regional calculation)</string>
     <string name="method_jordan">Jordan (Ministry of Awqaf)</string>
     <string name="method_turkey">Türkiye (Diyanet, approximate)</string>
     <string name="method_morocco">Morocco</string>
@@ -798,7 +798,6 @@
     <string name="hijri_set">Set by you</string>
     <string name="hijri_umm_al_qura">Umm al-Qura calendar</string>
     <string name="hijri_tabular">Arithmetic calendar (months of 30 and 29 days in turn)</string>
-    <string name="prayer_offline">Calculated on this phone, without internet.</string>
     <string name="prayer_adjusted">%1$s min, set by you</string>
     <string name="prayer_calculated">Calculated %1$s</string>
     <string name="prayer_calculated_shown">Calculated %1$s, shown %2$s</string>
@@ -823,4 +822,44 @@
     <string name="reminders_fasting_quiet">These come only in Ramadan. In your quiet hours they make no sound, so a Suhoor reminder may not wake you.</string>
 
     <string name="ramadan_first_suhoor">If it begins tomorrow, Suhoor ends at %1$s</string>
+
+    <string name="based_title">Based on</string>
+    <string name="based_method">Method</string>
+    <string name="based_kind">Source</string>
+    <string name="based_calculated">Calculated on this phone, not an official timetable</string>
+    <string name="based_zone">Time zone</string>
+    <string name="based_day">Calculated for</string>
+    <string name="based_own">Your minutes</string>
+    <string name="based_change">Change</string>
+    <string name="based_why">Why these times?</string>
+    <string name="based_why_close">Close</string>
+    <string name="why_calculated">The app works out where the sun stands at your place on this day. It does this on the phone, without internet, so there is no timetable to update.</string>
+    <string name="why_usual">For %1$s the app starts with this method: %2$s.</string>
+    <string name="why_checked">It was compared with published times (%1$s, year %2$s, days compared: %3$s). Largest difference in minutes: %4$s. Compared on %5$s.</string>
+    <string name="why_no_profile">The app knows no usual method for this place. It starts with a widely used one: %1$s. Ask your mosque which method it follows.</string>
+    <string name="why_other">You chose another one: %1$s.</string>
+    <string name="why_elsewhere">Other apps and websites can show other minutes. They may use another method, or one point for the whole country instead of your city.</string>
+    <string name="method_rule_angles">Fajr when the sun is %1$s below the horizon, Isha at %2$s.</string>
+    <string name="method_rule_minutes">Fajr when the sun is %1$s below the horizon, Isha %2$s minutes after Maghrib.</string>
+    <string name="method_rule_makkah">Fajr when the sun is %1$s below the horizon, Isha %2$s minutes after Maghrib, in Ramadan %3$s.</string>
+    <string name="method_rule_season">Fajr and Isha change with the season and the distance from the equator.</string>
+    <string name="method_rule_fixed">Minutes that belong to this method: %1$s.</string>
+    <string name="prayer_settings">Prayer time settings</string>
+    <string name="prayer_method_common">No usual method known here. Widely used: %1$s</string>
+    <string name="prayer_restore">Restore the usual settings</string>
+    <string name="prayer_restore_text">Method: %1$s. Asr: %2$s. Your own minutes are removed. Your place stays.</string>
+    <string name="prayer_restore_do">Restore</string>
+    <string name="compare_title">Compare methods</string>
+    <string name="compare_entry">Today\'s times by two methods, side by side</string>
+    <string name="compare_yours">The method you use</string>
+    <string name="compare_other">Compare with</string>
+    <string name="compare_yours_short">Yours</string>
+    <string name="compare_other_short">Other</string>
+    <string name="compare_difference">Difference</string>
+    <string name="compare_same">same</string>
+    <string name="compare_minutes">%1$s min</string>
+    <string name="compare_note">Both are calculated for the same place, day and Asr rule, without your own minutes.</string>
+    <string name="compare_use">Use the other method</string>
+
+    <string name="why_published">On that day the published times were this many minutes later (−: earlier): %1$s. The app does not add this by itself. If your mosque follows them, enter it under “Adjust the times”.</string>
 </resources>

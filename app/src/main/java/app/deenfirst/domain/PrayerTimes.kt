@@ -45,28 +45,14 @@ enum class CalculationMethod(internal val parameters: CalculationParameters) {
     FRANCE(angles(12.0, 12.0)),
     ;
 
-    companion object {
-        /** The usual starting point in a country (ISO code). The user sees it and can change it. */
-        fun usualIn(country: String?): CalculationMethod = when (country) {
-            "BD", "IN", "PK", "AF", "NP", "LK", "BT", "MM" -> KARACHI
-            "SA", "YE", "BH" -> MAKKAH
-            "AE", "OM" -> DUBAI
-            "KW" -> KUWAIT
-            "QA" -> QATAR
-            "JO", "PS" -> JORDAN
-            "EG", "SD", "SS", "LY", "SY", "LB", "IQ" -> EGYPT
-            "TR", "CY" -> TURKEY
-            "MA", "EH" -> MOROCCO
-            "DZ" -> ALGERIA
-            "TN" -> TUNISIA
-            "SG", "BN" -> SINGAPORE
-            "MY" -> MALAYSIA
-            "ID" -> INDONESIA
-            "US", "CA" -> ISNA
-            "GB", "IE" -> MOONSIGHTING
-            "RU" -> RUSSIA
-            else -> MWL
-        }
+    /** What the method is made of, so that the app can say it. */
+    val fajrAngle: Double get() = parameters.fajrAngle
+    val ishaAngle: Double get() = parameters.ishaAngle
+    /** Minutes from Maghrib to Isha, or 0 when Isha goes by the angle. */
+    val ishaMinutes: Int get() = parameters.ishaInterval
+    /** Minutes that belong to the method itself; the user's own come on top. */
+    val fixedMinutes: Map<Prayer, Int> get() = with(parameters.methodAdjustments) {
+        mapOf(Prayer.FAJR to fajr, Prayer.SUNRISE to sunrise, Prayer.DHUHR to dhuhr, Prayer.ASR to asr, Prayer.MAGHRIB to maghrib, Prayer.ISHA to isha).filterValues { it != 0 }
     }
 }
 
@@ -74,15 +60,7 @@ private fun angles(fajr: Double, isha: Double, minutes: PrayerAdjustments = Pray
     CalculationParameters(fajrAngle = fajr, ishaAngle = isha, methodAdjustments = minutes)
 
 /** Asr when an object's shadow is as long as the object (standard) or twice as long (Hanafi), plus its noon shadow. */
-enum class AsrRule {
-    STANDARD, HANAFI;
-
-    companion object {
-        /** Starting point only: countries where the Hanafi time is the one in common use. */
-        fun usualIn(country: String?): AsrRule =
-            if (country in setOf("BD", "IN", "PK", "AF", "NP", "MM", "UZ", "KZ", "KG", "TJ", "TM")) HANAFI else STANDARD
-    }
-}
+enum class AsrRule { STANDARD, HANAFI }
 
 /** How the night is shared out where twilight lasts very long. No rule is said to be the right one; the first is the app's usual one. */
 enum class HighLatitude(internal val rule: HighLatitudeRule) {

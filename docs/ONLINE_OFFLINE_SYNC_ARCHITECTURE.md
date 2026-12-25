@@ -15,8 +15,8 @@ There is nothing to synchronise, so there is no "last updated".
 ## Why synchronisation was not built
 
 1. **It breaks a rule of the project** that is promised to users: no internet permission. Only the owner can change that.
-2. **No source was confirmed.** The official pages of Qatar (islam.gov.qa, qatarch.com, data.gov.qa), Bangladesh (islamicfoundation.gov.bd), Malaysia (e-solat.gov.my) and Singapore (data.gov.sg) could not be opened from where this was built. A web search found no public interface of the Ministry of Awqaf in Qatar. The one clear hit was Singapore, where MUIS [publishes its timetable as open data](https://data.gov.sg/collections/2312/view). General services such as Aladhan calculate too; they are not official.
-3. **It would gain little.** For Doha the calculation already equals the published table except for 1 minute at Asr.
+2. **No source was confirmed.** In Qatar the ministry shows the times of the day on its page, without terms that allow reuse and without a documented interface ([QATAR_PRAYER_PROFILE.md](QATAR_PRAYER_PROFILE.md)). The official pages of qatarch.com, data.gov.qa, Bangladesh (islamicfoundation.gov.bd), Malaysia (e-solat.gov.my) and Singapore (data.gov.sg) could not be opened from where this was built. The one clear hit was Singapore, where MUIS [publishes its timetable as open data](https://data.gov.sg/collections/2312/view). General services such as Aladhan calculate too; they are not official.
+3. **It would gain little.** The calculation is within 2 minutes of every published table compared. Those 2 minutes can matter at Iftar; the app names them where they are known.
 
 ## If the owner decides for it
 

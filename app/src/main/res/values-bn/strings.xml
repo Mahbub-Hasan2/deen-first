@@ -404,7 +404,7 @@
     <string name="method_moonsighting">মুনসাইটিং কমিটি ওয়ার্ল্ডওয়াইড</string>
     <string name="method_dubai">সংযুক্ত আরব আমিরাত (দুবাই)</string>
     <string name="method_kuwait">কুয়েত</string>
-    <string name="method_qatar">কাতার</string>
+    <string name="method_qatar">কাতার (আঞ্চলিক হিসাব)</string>
     <string name="method_jordan">জর্ডান (আওকাফ মন্ত্রণালয়)</string>
     <string name="method_turkey">তুরস্ক (দিয়ানেত, কাছাকাছি হিসাব)</string>
     <string name="method_morocco">মরক্কো</string>
@@ -795,7 +795,6 @@
     <string name="hijri_set">আপনি বসিয়েছেন</string>
     <string name="hijri_umm_al_qura">উম্মুল কুরা ক্যালেন্ডার</string>
     <string name="hijri_tabular">গাণিতিক ক্যালেন্ডার (পালা করে ৩০ ও ২৯ দিনের মাস)</string>
-    <string name="prayer_offline">এই ফোনেই হিসাব করা, ইন্টারনেট ছাড়া।</string>
     <string name="prayer_adjusted">%1$s মিনিট, আপনি বসিয়েছেন</string>
     <string name="prayer_calculated">হিসাব করা সময় %1$s</string>
     <string name="prayer_calculated_shown">হিসাব করা সময় %1$s, দেখানো হচ্ছে %2$s</string>
@@ -820,4 +819,44 @@
     <string name="reminders_fasting_quiet">এগুলো শুধু রমজানে আসে। আপনার নীরব সময়ে এগুলোর শব্দ হবে না, তাই সেহরির রিমাইন্ডারে ঘুম না-ও ভাঙতে পারে।</string>
 
     <string name="ramadan_first_suhoor">কাল শুরু হলে সেহরি শেষ %1$s</string>
+
+    <string name="based_title">যার ভিত্তিতে</string>
+    <string name="based_method">পদ্ধতি</string>
+    <string name="based_kind">উৎস</string>
+    <string name="based_calculated">এই ফোনে হিসাব করা, সরকারি সময়সূচি নয়</string>
+    <string name="based_zone">সময় অঞ্চল</string>
+    <string name="based_day">যে দিনের হিসাব</string>
+    <string name="based_own">আপনার বসানো মিনিট</string>
+    <string name="based_change">বদলান</string>
+    <string name="based_why">সময় এমন কেন?</string>
+    <string name="based_why_close">বন্ধ করুন</string>
+    <string name="why_calculated">এই দিনে আপনার জায়গায় সূর্য কোথায় থাকে, অ্যাপ সেটা হিসাব করে। কাজটা ফোনেই হয়, ইন্টারনেট ছাড়া, তাই হালনাগাদ করার মতো কোনো সময়সূচি নেই।</string>
+    <string name="why_usual">%1$s-এর জন্য অ্যাপ শুরুতে এই পদ্ধতি নেয়: %2$s।</string>
+    <string name="why_checked">প্রকাশিত সময়ের সঙ্গে মেলানো হয়েছে (%1$s, সাল %2$s, দিন %3$sটি)। সবচেয়ে বেশি পার্থক্য %4$s মিনিট। মেলানোর তারিখ %5$s।</string>
+    <string name="why_no_profile">এই জায়গার প্রচলিত পদ্ধতি অ্যাপের জানা নেই। তাই বহুল ব্যবহৃত একটি দিয়ে শুরু করে: %1$s। আপনার মসজিদ কোন পদ্ধতি মানে, জেনে নিন।</string>
+    <string name="why_other">আপনি অন্যটি বেছেছেন: %1$s।</string>
+    <string name="why_elsewhere">অন্য অ্যাপ বা ওয়েবসাইটে কয়েক মিনিট আলাদা দেখাতে পারে। তারা হয়তো অন্য পদ্ধতি নেয়, বা আপনার শহরের বদলে পুরো দেশের জন্য একটি জায়গা ধরে।</string>
+    <string name="method_rule_angles">সূর্য দিগন্তের %1$s নিচে থাকলে ফজর, %2$s নিচে গেলে ইশা।</string>
+    <string name="method_rule_minutes">সূর্য দিগন্তের %1$s নিচে থাকলে ফজর, মাগরিবের %2$s মিনিট পরে ইশা।</string>
+    <string name="method_rule_makkah">সূর্য দিগন্তের %1$s নিচে থাকলে ফজর, মাগরিবের %2$s মিনিট পরে ইশা, রমজানে %3$s মিনিট পরে।</string>
+    <string name="method_rule_season">ফজর ও ইশা ঋতু এবং বিষুবরেখা থেকে দূরত্ব অনুযায়ী বদলায়।</string>
+    <string name="method_rule_fixed">এই পদ্ধতির নিজস্ব মিনিট: %1$s।</string>
+    <string name="prayer_settings">নামাজের সময়ের সেটিংস</string>
+    <string name="prayer_method_common">এখানকার প্রচলিত পদ্ধতি জানা নেই। বহুল ব্যবহৃত: %1$s</string>
+    <string name="prayer_restore">প্রচলিত সেটিংসে ফিরুন</string>
+    <string name="prayer_restore_text">পদ্ধতি: %1$s। আসর: %2$s। আপনার বসানো মিনিট মুছে যাবে। জায়গা একই থাকবে।</string>
+    <string name="prayer_restore_do">ফিরুন</string>
+    <string name="compare_title">পদ্ধতি মিলিয়ে দেখুন</string>
+    <string name="compare_entry">দুই পদ্ধতিতে আজকের সময়, পাশাপাশি</string>
+    <string name="compare_yours">আপনি যেটি ব্যবহার করছেন</string>
+    <string name="compare_other">যার সঙ্গে মেলাবেন</string>
+    <string name="compare_yours_short">আপনার</string>
+    <string name="compare_other_short">অন্যটি</string>
+    <string name="compare_difference">পার্থক্য</string>
+    <string name="compare_same">একই</string>
+    <string name="compare_minutes">%1$s মি.</string>
+    <string name="compare_note">দুটিই একই জায়গা, দিন ও আসরের নিয়মে হিসাব করা, আপনার বসানো মিনিট ছাড়া।</string>
+    <string name="compare_use">অন্য পদ্ধতিটি ব্যবহার করুন</string>
+
+    <string name="why_published">ওই দিন প্রকাশিত সময় এত মিনিট পরে ছিল (− মানে আগে): %1$s। অ্যাপ নিজে থেকে এটা যোগ করে না। আপনার মসজিদ ওই সময় মানলে “সময় মিলিয়ে নিন” অংশে বসিয়ে নিন।</string>
 </resources>

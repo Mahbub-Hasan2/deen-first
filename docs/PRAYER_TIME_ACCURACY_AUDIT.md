@@ -4,11 +4,12 @@ Branch `feature/prayer-ramadan-accuracy`, December 2026. **No time in this app i
 
 ## Result
 
-The calculation itself was not the problem. It agrees with 101 days that authorities have published. The causes of wrong times lie in what it is told: the place, the method, and the usual minutes of a country.
+The calculation itself was not the problem. It agrees within 2 minutes with 102 days that authorities have published. The causes of wrong times lie in what it is told: the place, the method, and the usual minutes of a country.
 
 | Compared with | Days | Largest difference |
 |---|---|---|
 | Doha, islam.gov.qa (2016) | 12 | Asr 1 minute on 2 days; all other times equal |
+| Doha, islam.gov.qa (25 December 2026) | 1 | Maghrib and Isha 2 minutes earlier than published, Fajr 1 later. See [QATAR_PRAYER_PROFILE.md](QATAR_PRAYER_PROFILE.md) |
 | Makkah, Umm al-Qura | 12 | Asr 1 minute on 2 days; all other times equal |
 | London, Moonsighting Committee | 12 | Asr 1 minute on 2 days; all other times equal |
 | Singapore, MUIS | 12 | 1 minute |
@@ -45,5 +46,5 @@ The app has no internet access. Every time is calculated on the phone, and the p
 
 ## What is left
 
-- A comparison with this year's printed timetables of Qatar and Bangladesh, by someone who has them.
+- A comparison with whole timetables of Qatar and Bangladesh, by someone who has them. For Qatar this is important: on the one day of 2026 that was read, the ministry's Maghrib was 2 minutes later.
 - In the comparison with Dubai, Asr is 2 minutes later than published; the reason is not known.

@@ -17,6 +17,7 @@ import app.deenfirst.domain.HighLatitude
 import app.deenfirst.domain.Prayer
 import app.deenfirst.domain.PrayerSettings
 import app.deenfirst.domain.PrayerTimes
+import app.deenfirst.domain.RegionalProfile
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlin.math.roundToInt
@@ -49,6 +50,10 @@ data class PrayerChoices(
     val suhoorBefore: Int = 0,
     val iftarAfter: Int = 0,
 ) {
+    /** Whether everything is as the app sets it for the country. */
+    val isUsual: Boolean get() = method == RegionalProfile.methodIn(country) && asr == RegionalProfile.asrIn(country) &&
+        adjustments.none { it.value != 0 } && highLatitude == HighLatitude.ANGLE
+
     fun toSettings(): PrayerSettings? =
         if (latitude != null && longitude != null) PrayerSettings(latitude, longitude, method, asr, adjustments, zone, highLatitude) else null
 
@@ -75,14 +80,15 @@ class PrayerPrefs(private val context: Context) {
     private val iftarKey = intPreferencesKey("iftar_after")
 
     val choices: Flow<PrayerChoices> = context.prayerStore.data.map { p ->
-        val country = p[countryKey]?.takeIf { it.isNotEmpty() } ?: phoneCountry()
+        // A place far from every known one has no country; then the phone's country is no answer either.
+        val country = (if (p[latKey] == null) null else p[countryKey]).let { if (it == null) phoneCountry() else it.ifEmpty { null } }
         val method = p[methodKey]?.let { n -> CalculationMethod.entries.find { it.name == n } }
         val asr = p[asrKey]?.let { n -> AsrRule.entries.find { it.name == n } }
         PrayerChoices(
             latitude = p[latKey]?.toDouble()?.takeIf { it in -90.0..90.0 },
             longitude = p[lonKey]?.toDouble()?.takeIf { it in -180.0..180.0 },
-            method = method ?: CalculationMethod.usualIn(country),
-            asr = asr ?: AsrRule.usualIn(country),
+            method = method ?: RegionalProfile.methodIn(country),
+            asr = asr ?: RegionalProfile.asrIn(country),
             country = country,
             zone = zoneOf(p[zoneKey]) ?: ZoneId.systemDefault(),
             methodIsUsual = method == null,
@@ -149,6 +155,9 @@ class PrayerPrefs(private val context: Context) {
     suspend fun setSuhoorBefore(minutes: Int) = context.prayerStore.edit { it[suhoorKey] = minutes.coerceIn(FastTimes.CARE) }
     suspend fun setIftarAfter(minutes: Int) = context.prayerStore.edit { it[iftarKey] = minutes.coerceIn(FastTimes.CARE) }
     suspend fun setAsr(a: AsrRule) = context.prayerStore.edit { it[asrKey] = a.name }
+
+    /** Back to what is usual in the country, without own minutes. The place and the minutes of care for Ramadan stay. */
+    suspend fun restoreUsual() = context.prayerStore.edit { p -> listOf(methodKey, asrKey, adjustKey, highKey).forEach { p.remove(it) } }
 
     companion object {
         val ADJUST = -60..60

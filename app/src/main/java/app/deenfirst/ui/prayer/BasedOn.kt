@@ -1,0 +1,133 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+package app.deenfirst.ui.prayer
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import app.deenfirst.R
+import app.deenfirst.data.PrayerChoices
+import app.deenfirst.domain.CalculationMethod
+import app.deenfirst.domain.RegionalProfile
+import app.deenfirst.ui.components.Group
+import app.deenfirst.ui.localDate
+import app.deenfirst.ui.quran.localNumber
+import app.deenfirst.ui.theme.Space
+import java.time.Instant
+import java.time.ZoneId
+import java.util.Locale
+
+/** Below the times: what they rest on, in a few words, and a way to change it. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun BasedOn(c: PrayerChoices, now: Instant, onChange: () -> Unit) = Group(stringResource(R.string.based_title)) {
+    var why by rememberSaveable { mutableStateOf(false) }
+    Column(Modifier.padding(horizontal = Space.inside).padding(top = 6.dp), Arrangement.spacedBy(8.dp)) {
+        Fact(R.string.based_method, stringResource(nameOf(c.method)))
+        Fact(R.string.based_kind, stringResource(R.string.based_calculated))
+        Fact(R.string.prayer_asr, stringResource(nameOf(c.asr)))
+        Fact(R.string.prayer_place, placeText(c))
+        Fact(R.string.based_zone, zoneText(c.zone, now))
+        Fact(R.string.based_day, localDate(now.atZone(c.zone).toLocalDate()))
+        if (c.adjustments.any { it.value != 0 }) {
+            val parts = c.adjustments.filterValues { it != 0 }.map { (p, m) -> stringResource(nameOf(p)) + " " + signed(m) }
+            Fact(R.string.based_own, parts.joinToString())
+        }
+        if (why) Column(Modifier.padding(top = 6.dp), Arrangement.spacedBy(10.dp)) { Why(c) }
+    }
+    FlowRow(Modifier.fillMaxWidth().padding(horizontal = 8.dp)) {
+        TextButton(onChange, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.based_change)) }
+        TextButton({ why = !why }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(if (why) R.string.based_why_close else R.string.based_why)) }
+    }
+}
+
+@Composable
+private fun Fact(name: Int, value: String) = Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, Arrangement.spacedBy(12.dp)) {
+    Text(stringResource(name), Modifier.weight(2f), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Text(value, Modifier.weight(3f), style = MaterialTheme.typography.bodyMedium)
+}
+
+/** The whole reason, in plain sentences. */
+@Composable
+private fun Why(c: PrayerChoices) {
+    val profile = RegionalProfile.of(c.country)
+    val usual = RegionalProfile.methodIn(c.country)
+    val country = countryName(c.country)
+    val check = profile?.check
+    val region = when {
+        country == null || profile == null -> stringResource(R.string.why_no_profile, stringResource(nameOf(usual)))
+        check == null -> stringResource(R.string.why_usual, country, stringResource(nameOf(usual)))
+        else -> stringResource(R.string.why_usual, country, stringResource(nameOf(usual))) + " " +
+            stringResource(R.string.why_checked, check.source, plainNumber(check.year), localNumber(check.days), localNumber(check.minutes), localDate(RegionalProfile.CHECKED))
+    }
+    listOfNotNull(
+        stringResource(R.string.why_calculated),
+        methodText(c.method),
+        region,
+        check?.published?.takeIf { it.isNotEmpty() }?.let { all ->
+            stringResource(R.string.why_published, all.map { (p, m) -> stringResource(nameOf(p)) + " " + signed(m) }.joinToString())
+        },
+        if (c.method != usual) stringResource(R.string.why_other, stringResource(nameOf(c.method))) else null,
+        stringResource(R.string.why_elsewhere),
+        stringResource(R.string.prayer_note),
+    ).forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }
+}
+
+/** The rule of a method: its angles or minutes, and what its authority adds. */
+@Composable
+internal fun methodText(m: CalculationMethod): String {
+    if (m == CalculationMethod.MOONSIGHTING) return stringResource(R.string.method_rule_season)
+    val fajr = degrees(m.fajrAngle)
+    val rule = when {
+        m == CalculationMethod.MAKKAH -> stringResource(R.string.method_rule_makkah, fajr, localNumber(m.ishaMinutes), localNumber(m.ishaMinutes + 30))
+        m.ishaMinutes > 0 -> stringResource(R.string.method_rule_minutes, fajr, localNumber(m.ishaMinutes))
+        else -> stringResource(R.string.method_rule_angles, fajr, degrees(m.ishaAngle))
+    }
+    val fixed = m.fixedMinutes.map { (p, minutes) -> stringResource(nameOf(p)) + " " + signed(minutes) }
+    return if (fixed.isEmpty()) rule else rule + " " + stringResource(R.string.method_rule_fixed, fixed.joinToString())
+}
+
+@Composable
+private fun placeText(c: PrayerChoices): String {
+    val point = degrees(c.latitude ?: 0.0) + ", " + degrees(c.longitude ?: 0.0)
+    return listOfNotNull(c.placeName, countryName(c.country)).joinToString() + "\n" + point
+}
+
+@Composable
+private fun countryName(code: String?): String? {
+    val locale = LocalConfiguration.current.locales[0]
+    return code?.let { Locale.Builder().setRegion(it).build().getDisplayCountry(locale) }?.takeIf { it.isNotEmpty() }
+}
+
+@Composable
+private fun degrees(v: Double): String = java.text.NumberFormat.getInstance(LocalConfiguration.current.locales[0]).apply { maximumFractionDigits = 2 }.format(v) + "°"
+
+/** A year has no separator between its digits. */
+@Composable
+private fun plainNumber(v: Int): String = java.text.NumberFormat.getInstance(LocalConfiguration.current.locales[0]).apply { isGroupingUsed = false }.format(v)
+
+@Composable
+internal fun signed(minutes: Int): String = (if (minutes > 0) "+" else "") + localNumber(minutes)
+
+/** The place's own clock, with its distance from UTC at this moment, summer time included. */
+internal fun zoneText(zone: ZoneId, now: Instant): String {
+    val offset = zone.rules.getOffset(now).id.let { if (it == "Z") "+00:00" else it }
+    return "${zone.id}\n\u2066UTC$offset\u2069"
+}

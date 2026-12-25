@@ -84,6 +84,6 @@ Everything that code can do is done. The rest needs a person, a permission or a 
 
 | Question | Answer |
 |---|---|
-| What is missing? | A comparison for Doha and Dhaka with the timetables of 2027 |
+| What is missing? | A comparison for Doha and Dhaka with the timetables of 2027. In Doha the ministry's Maghrib was 2 minutes later than the calculation on 25 December 2026; more days are needed to know whether that always holds |
 | Can code solve it? | No; photographs or a file of the timetable are enough |
 | Next step | Send a few days of each month; differences are then added to the tests |

@@ -97,3 +97,14 @@ Not tested: a real adhan on a phone, with the screen off and with Android 17's l
 Not applicable: online synchronisation, invalid answers from a network, stale official data. The app has no internet access.
 
 Not tested: a real phone, real alarms for Suhoor and Iftar, a real reading of the place, TalkBack on the new page.
+
+## Prayer time sources by region, same branch, 25 December 2026
+
+| Check | Result |
+| --- | --- |
+| Unit tests | 286 run for each of the two versions, 0 failed (8 more) |
+| Lint | 0 errors; 15 and 14 warnings, as before |
+| Releases `fdroid`, `play` | Both build, 5.40 MB; no `INTERNET` permission in either |
+| Pages | Prayer times, comparison and settings drawn and looked at: Bengali, English (320 dp) and Arabic; settings in Bengali only |
+
+What was compared, and with which result: [PRAYER_SOURCE_VALIDATION.md](PRAYER_SOURCE_VALIDATION.md).
