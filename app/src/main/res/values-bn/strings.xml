@@ -431,6 +431,8 @@
     <string name="settings_reading_text">কুরআন কেমন দেখাবে</string>
 
     <string name="today_next_prayer">পরের নামাজ</string>
+    <string name="today_next_tomorrow">পরের নামাজ, আগামীকাল</string>
+    <string name="today_sunrise_first">সূর্যোদয় %1$s, %2$s</string>
     <string name="today_done_of">%2$sটির মধ্যে %1$sটি হয়েছে</string>
     <string name="today_read_more">আরও পড়ি</string>
     <string name="today_goal_done">%1$s হয়ে গেছে</string>

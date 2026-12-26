@@ -3,7 +3,7 @@ package app.deenfirst
 
 import app.deenfirst.domain.DayPart
 import app.deenfirst.domain.Prayer
-import app.deenfirst.ui.components.moonShare
+import app.deenfirst.ui.today.moonShare
 import java.time.Instant
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -39,16 +39,6 @@ class DayPartTest {
         assertEquals(0.5f, way(400), 1e-4f)
         assertEquals(1f, way(600), 0f)
         assertEquals(1f, way(900), 0f)
-    }
-
-    @Test
-    fun theDoorHasThePrayersWhereTheyAreDrawn() {
-        assertEquals(listOf(0f, .318f, .5f, .682f, 1f), (0..4).map { DayPart.onDoor(it / 4f) })
-        assertEquals("evenly between two prayers", .159f, DayPart.onDoor(.125f), 1e-4f)
-        assertEquals(.841f, DayPart.onDoor(.875f), 1e-4f)
-        assertEquals(0f, DayPart.onDoor(-1f), 0f)
-        assertEquals(1f, DayPart.onDoor(2f), 0f)
-        assertEquals("never backwards", (0..100).map { DayPart.onDoor(it / 100f) }.sorted(), (0..100).map { DayPart.onDoor(it / 100f) })
     }
 
     @Test

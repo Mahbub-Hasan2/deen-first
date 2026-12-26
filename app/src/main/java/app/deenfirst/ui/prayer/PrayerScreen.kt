@@ -127,12 +127,23 @@ internal fun rememberNow(): Instant {
     return now
 }
 
+/** What follows from the present minute. Only a new value, not every new minute, draws the page again that asks for it. */
+@Composable
+internal fun <T> rememberByNow(vararg keys: Any?, read: (Instant) -> T): T {
+    var value by remember(*keys) { mutableStateOf(read(Instant.now())) }
+    LaunchedEffect(*keys) { while (true) { delay(60_000 - System.currentTimeMillis() % 60_000); value = read(Instant.now()) } }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { value = read(Instant.now()) }
+    return value
+}
+
+/** Whether the place of the prayer times has another time of day than the phone. */
+internal fun clockDiffers(c: PrayerChoices): Boolean = Instant.now().let { c.zone.rules.getOffset(it) != ZoneId.systemDefault().rules.getOffset(it) }
+
 /** Shown when the phone's clock and the place's clock differ, e.g. on a journey. */
 @Composable
-internal fun OtherClockNote(c: PrayerChoices, short: Boolean = false) {
-    val now = Instant.now()
-    if (c.zone.rules.getOffset(now) == ZoneId.systemDefault().rules.getOffset(now)) return
-    Text(stringResource(if (short) R.string.prayer_there else R.string.prayer_other_clock), Modifier.padding(top = 4.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+internal fun OtherClockNote(c: PrayerChoices) {
+    if (!clockDiffers(c)) return
+    Text(stringResource(R.string.prayer_other_clock), Modifier.padding(top = 4.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
 @Composable

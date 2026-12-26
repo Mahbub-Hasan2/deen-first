@@ -41,6 +41,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -75,10 +76,9 @@ import app.deenfirst.ui.components.MainButton
 import app.deenfirst.ui.components.Note
 import app.deenfirst.ui.components.Notice
 import app.deenfirst.ui.components.RowLine
-import app.deenfirst.ui.hijriText
 import app.deenfirst.ui.localDate
 import app.deenfirst.ui.prayer.UnusualChoice
-import app.deenfirst.ui.prayer.rememberNow
+import app.deenfirst.ui.prayer.rememberByNow
 import app.deenfirst.ui.quran.LoadState
 import app.deenfirst.ui.quran.localNumber
 import app.deenfirst.ui.quran.rememberQuran
@@ -88,6 +88,7 @@ import app.deenfirst.ui.rememberOnResume
 import app.deenfirst.ui.rememberRuleChange
 import app.deenfirst.ui.salah.rememberMarking
 import app.deenfirst.ui.salah.rememberSalahDay
+import app.deenfirst.ui.theme.ClockOnSky
 import app.deenfirst.ui.theme.Space
 import app.deenfirst.ui.theme.rowName
 import app.deenfirst.ui.theme.snug
@@ -171,7 +172,13 @@ fun TodayScreen(app: DeenFirstApp, links: TodayLinks) {
     val parts by remember(day) { app.lockStatus.asked(day) }.collectAsStateWithLifecycle(emptyList())
 
     val list = rememberLazyListState()
-    val moved by remember { derivedStateOf { list.canScrollBackward } }
+    val statusBar = WindowInsets.statusBars.getTop(LocalDensity.current)
+    val underClock = with(LocalDensity.current) { SHEET_SHOWN.dp.roundToPx() } + statusBar
+    // The sheet has come up to the phone's clock.
+    val moved by remember(underClock) {
+        derivedStateOf { list.firstVisibleItemIndex > 0 || list.layoutInfo.visibleItemsInfo.firstOrNull()?.let { it.size > 0 && it.offset + it.size <= underClock } == true }
+    }
+    if (!moved) ClockOnSky()
     val counted = parts.count { it.complete }
     val date = LocalDate.parse(day)
     val focus = lock?.let { FocusState.of(it, access.works, status) }
@@ -218,29 +225,25 @@ fun TodayScreen(app: DeenFirstApp, links: TodayLinks) {
     var settled by remember(day) { mutableStateOf(false) }
     LaunchedEffect(day, ready) { if (ready) { delay(600); settled = true } }
     val news = rememberNews(day, all.filter { it.done }, settled)
-    val today = rememberNow().atZone(prayer?.zone ?: ZoneId.systemDefault()).toLocalDate()
+    val today = rememberByNow(prayer) { it.atZone(prayer?.zone ?: ZoneId.systemDefault()).toLocalDate() }
     // While the fast lasts, its two times belong near the top.
     val fasting = remember(hijri, today) { hijri?.let { RamadanState.on(today, it) } } is RamadanState.Running
     val wide = Modifier.widthIn(max = Space.maxWidth).padding(horizontal = Space.edge)
-    val share = if (allDone) 1f else if (parts.isEmpty()) 0f else counted.toFloat() / parts.size
     val hijriToday = hijri?.of(date)
 
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Box {
             LazyColumn(Modifier.fillMaxSize(), list, horizontalAlignment = Alignment.CenterHorizontally) {
-                item(key = "head") { TodayHeader(date, hijriToday?.let { hijriText(it) }, links.calendar, links.qibla, links.settings) }
-                item(key = "door") {
-                    val c = prayer
-                    val onToday = salahOn
-                    // Both are read from the phone in a moment; until then the place of the door stays free.
-                    if (c == null || onToday == null) Spacer(Modifier.height(364.dp))
-                    else TodayDoor(salahDay, c, share, hijriToday?.day, if (onToday) DoorMarks(salah?.get(salahDay).orEmpty(), { if (salah != null) marking.mark(it) }, marking.open) else null, links.prayer)
+                item(key = "sky") {
+                    // Both are read from the phone in a moment; until then nothing is said about them.
+                    val marks = if (salahOn == true) DayMarks(salah?.get(salahDay).orEmpty(), { if (salah != null) marking.mark(it) }, marking.open) else null
+                    TodaySky(date, hijriToday, salahDay, prayer.takeIf { salahOn != null }, marks, links)
                 }
-                // While Ramadan lasts, its two times stand directly below the door.
+                // While Ramadan lasts, its two times stand first on the sheet.
                 if (fasting) item(key = "ramadan") { hijri?.let { RamadanToday(it, prayer, wide.padding(bottom = 16.dp), links.ramadan) } }
                 item(key = "notices") {
                     Column(wide, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        prayer?.let { c -> UnusualChoice(app, c, rememberNow().atZone(c.zone).toLocalDate()) }
+                        prayer?.let { c -> UnusualChoice(app, c, today) }
                         WelcomeBackCard(app, day, read)
                         PendingCard(app, setOf(ChangeKind.QURAN_GOAL, ChangeKind.AMAL, ChangeKind.PAUSE, ChangeKind.KHATM))
                     }

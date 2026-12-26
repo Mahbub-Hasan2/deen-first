@@ -68,6 +68,19 @@ internal fun doorSkyOf(part: DayPart?): DoorSky = when (part) {
     null -> DoorSky(sky(0xFF0A4F3C, 0xFF0F664C, 0xFF1C634C, 0xFFBFE5CF), Color(0xFFFFF3C4), 66f, .35f, Offset(195f, 306f), Color(0xFF5BA083), Color(0xFF1A6149), 0f)
 }
 
+/** The sky of the page Today, design/today-v3: [sky] from the top to the horizon, the arch from its point to its feet, and the hills on which the five prayers stand. */
+internal class TodaySky(val sky: List<Color>, val archTop: Color, val archFoot: Color, val hillTop: Color, val hillFoot: Color, val glow: Color, val stars: Boolean, val moon: Boolean = stars)
+
+/** The sky of [part], or the one without an hour while no place is set. Checked in ColorContrastTest wherever a text stands. */
+internal fun skyOf(part: DayPart?): TodaySky = when (part) {
+    DayPart.DAWN -> TodaySky(sky(0xFF0B1B38, 0xFF1A3A58, 0xFF3F4F72, 0xFFD98F78), Color(0xFF38597B), Color(0xFFE9A78A), Color(0xFF22364A), Color(0xFF122433), Color(0xFFFFB08F).copy(alpha = .22f), true)
+    DayPart.DAY -> TodaySky(sky(0xFF063A52, 0xFF0A4C63, 0xFF125A6B, 0xFF6FB0A8), Color(0xFF125F74), Color(0xFF8CC8BE), Color(0xFF1B5A50), Color(0xFF0C3A35), Color(0xFFD8F2E4).copy(alpha = .08f), false)
+    DayPart.AFTERNOON -> TodaySky(sky(0xFF06382F, 0xFF0B4E3F, 0xFF245B43, 0xFF8E7A3F), Color(0xFF1F6A50), Color(0xFFD9A74E), Color(0xFF14493A), Color(0xFF083228), Color(0xFFFFD98A).copy(alpha = .20f), false)
+    DayPart.DUSK -> TodaySky(sky(0xFF1D1538, 0xFF46244F, 0xFF6E3450, 0xFFD98552), Color(0xFF6A3558), Color(0xFFF0A062), Color(0xFF3A2340), Color(0xFF221629), Color(0xFFFFA665).copy(alpha = .24f), true)
+    DayPart.NIGHT -> TodaySky(sky(0xFF030F1B, 0xFF07222F, 0xFF0D3C3E, 0xFF1F6A5A), Color(0xFF1C5A5E), Color(0xFF3E9A83), Color(0xFF0D3B35), Color(0xFF072A26), Color(0xFF9FE3C8).copy(alpha = .28f), true)
+    null -> TodaySky(sky(0xFF063A2D, 0xFF0A5240, 0xFF14644D, 0xFF5FA98B), Color(0xFF1A6B53), Color(0xFF8CCBB0), Color(0xFF114A3B), Color(0xFF083228), Color(0xFFBFE5CF).copy(alpha = .16f), false)
+}
+
 /** The ground of the few deep panels, from top to bottom. */
 internal val DeepLight = Color(0xFF0A4635) to Color(0xFF0A6B4F)
 internal val DeepDark = Color(0xFF0F4A39) to Color(0xFF0B3B2E)

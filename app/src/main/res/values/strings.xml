@@ -434,6 +434,8 @@
     <string name="settings_reading_text">How the Quran looks</string>
 
     <string name="today_next_prayer">Next prayer</string>
+    <string name="today_next_tomorrow">Next prayer, tomorrow</string>
+    <string name="today_sunrise_first">Sunrise %1$s, %2$s</string>
     <string name="today_done_of">%1$s of %2$s done</string>
     <string name="today_read_more">Read more</string>
     <string name="today_goal_done">%1$s: done for today</string>
