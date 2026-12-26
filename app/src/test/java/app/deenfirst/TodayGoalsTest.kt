@@ -1,11 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.deenfirst
 
+import app.deenfirst.ui.today.CARD_EDGE
+import app.deenfirst.ui.today.FIELD_GAP
 import app.deenfirst.ui.today.GoalAction
 import app.deenfirst.ui.today.TodayGoal
+import app.deenfirst.ui.today.fieldWidth
 import app.deenfirst.ui.today.firstChoice
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class TodayGoalsTest {
@@ -28,4 +32,23 @@ class TodayGoalsTest {
 
     @Test
     fun noGoalsNoChoice() = assertNull(first())
+
+    @Test
+    fun upToFourGoalsShareTheCard() {
+        for (n in 2..4) assertEquals(328f, 2 * CARD_EDGE + n * fieldWidth(328f, n, 68f) + (n - 1) * FIELD_GAP, .01f)
+    }
+
+    /** With five and more, four are whole and a part of the next one says that there are others. */
+    @Test
+    fun manyGoalsScrollAndTheNextOneIsSeenInPart() {
+        for (card in listOf(328f, 361f, 380f)) {
+            val w = fieldWidth(card, 6, 68f)
+            assertTrue("$card: $w", w >= 68f)
+            val seen = (card - CARD_EDGE) / (w + FIELD_GAP)
+            assertTrue("$card: $seen", seen % 1 in .3f..<.5f)
+        }
+    }
+
+    @Test
+    fun wideScreensShowAllGoals() = assertEquals((600f - 2 * CARD_EDGE - 5 * FIELD_GAP) / 6, fieldWidth(600f, 6, 68f), .01f)
 }

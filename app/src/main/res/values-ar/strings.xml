@@ -1106,4 +1106,14 @@
     <string name="about_text_kept">نص القرآن دون تغيير، ومصدره مشروع تنزيل.</string>
     <string name="widget_count">%1$s من %2$s</string>
     <string name="widget_next_place">الصلاة القادمة، %1$s</string>
+    <string name="today_count">%1$s من %2$s</string>
+    <string name="today_add">إضافة</string>
+    <string name="today_read">اقرأ</string>
+    <string name="today_count_on">عُدّ</string>
+    <string name="today_left">الباقي اليوم: %1$s %2$s</string>
+    <string name="today_sura_ayah">%1$s، الآية %2$s</string>
+    <string name="today_ayah_page">الآية %1$s، الصفحة %2$s</string>
+    <string name="unit_page">صفحة</string>
+    <string name="unit_ayah">آية</string>
+    <string name="unit_minute">دقيقة</string>
 </resources>

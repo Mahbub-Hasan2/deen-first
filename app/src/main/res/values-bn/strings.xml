@@ -1105,4 +1105,14 @@
     <string name="about_text_kept">কুরআনের পাঠ অপরিবর্তিত, উৎস Tanzil Project।</string>
     <string name="widget_count">%2$sটির %1$sটি</string>
     <string name="widget_next_place">পরের নামাজ, %1$s</string>
+    <string name="today_count">%2$sটির %1$sটি</string>
+    <string name="today_add">যোগ</string>
+    <string name="today_read">পড়ি</string>
+    <string name="today_count_on">গুনি</string>
+    <string name="today_left">আজ আর %1$s %2$s</string>
+    <string name="today_sura_ayah">%1$s, আয়াত %2$s</string>
+    <string name="today_ayah_page">আয়াত %1$s, পৃষ্ঠা %2$s</string>
+    <string name="unit_page">পৃষ্ঠা</string>
+    <string name="unit_ayah">আয়াত</string>
+    <string name="unit_minute">মিনিট</string>
 </resources>

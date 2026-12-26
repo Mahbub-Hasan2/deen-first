@@ -1108,4 +1108,14 @@
     <string name="about_text_kept">The text of the Quran is unchanged, from the Tanzil Project.</string>
     <string name="widget_count">%1$s of %2$s</string>
     <string name="widget_next_place">Next prayer, %1$s</string>
+    <string name="today_count">%1$s of %2$s</string>
+    <string name="today_add">Add</string>
+    <string name="today_read">Read</string>
+    <string name="today_count_on">Count</string>
+    <string name="today_left">%1$s %2$s left today</string>
+    <string name="today_sura_ayah">%1$s, ayah %2$s</string>
+    <string name="today_ayah_page">Ayah %1$s, page %2$s</string>
+    <string name="unit_page">page</string>
+    <string name="unit_ayah">ayah</string>
+    <string name="unit_minute">minute</string>
 </resources>

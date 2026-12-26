@@ -8,21 +8,25 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -34,8 +38,8 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -46,16 +50,16 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalInspectionMode
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -68,17 +72,19 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.deenfirst.R
 import app.deenfirst.ui.components.DetailSheet
-import app.deenfirst.ui.components.IconAction
 import app.deenfirst.ui.components.SheetTitle
 import app.deenfirst.ui.quran.QuranFont
 import app.deenfirst.ui.quran.isArabicUi
+import app.deenfirst.ui.theme.isLight
 import app.deenfirst.ui.theme.section
 import app.deenfirst.ui.theme.snug
 import kotlinx.coroutines.delay
@@ -88,92 +94,177 @@ internal class GoalAction(val name: String, val said: String? = null, val again:
 
 /**
  * One goal of today. [resting] goals are paused or have their day off; [lock] ones come before the chosen apps.
- * [count] stands below the ring and [said] is the same in words. [title], [arabic] and [text] are what the bar says about it.
- * [more] is everything else that can be done with it.
+ * [count] stands at the ring and [said] is the same in words; [brief] is the count for a narrow field. [title], [arabic] and [text] stand
+ * beside the button, or only [line] when it is the only goal. [more] is everything else that can be done with it.
  */
 internal class TodayGoal(
     val key: String, @param:DrawableRes val icon: Int, val name: String, val count: String, val said: String, val fraction: Float,
     val done: Boolean, val resting: Boolean, val lock: Boolean, val title: String, val arabic: String?, val text: String,
-    val action: GoalAction, val more: @Composable ColumnScope.(close: () -> Unit) -> Unit,
+    val action: GoalAction, val brief: String = count, val line: String = text, val more: @Composable ColumnScope.(close: () -> Unit) -> Unit,
 )
 
-/** What the bar shows before anything is touched: the first open goal, those of the lock before others. */
+/** What the card shows before anything is touched: the first open goal, those of the lock before others. */
 internal fun firstChoice(goals: List<TodayGoal>): TodayGoal? {
     val open = goals.filter { !it.done && !it.resting }
     return open.firstOrNull { it.lock } ?: open.firstOrNull() ?: goals.firstOrNull()
 }
 
+/** The space between two fields of the card, and around all of them. */
+internal const val FIELD_GAP = 4f
+internal const val CARD_EDGE = 6f
+
+/** How much of the last field in sight is seen, when there are more. */
+private const val PART = .4f
+
 /**
- * The goals of today as rings, and one bar with the one action of the chosen goal. A touch on a ring chooses it. A goal that was worked on
- * stays chosen when it is reached, so that the button never turns into that of another goal under the finger.
+ * How wide the field of one of [goals] is in a card of [card] dp. Up to four share the card, and also more of them where each has [least].
+ * Otherwise they scroll, and the last one in sight is seen in part, so that it is clear that there are more.
+ */
+internal fun fieldWidth(card: Float, goals: Int, least: Float, share: Boolean = goals <= 4): Float {
+    val equal = (card - 2 * CARD_EDGE - FIELD_GAP * (goals - 1)) / goals
+    if (share || equal >= least) return equal
+    val whole = ((card - CARD_EDGE) / (least + FIELD_GAP) - PART + .05f).toInt().coerceAtLeast(1)
+    return (card - CARD_EDGE - FIELD_GAP * whole) / (whole + PART)
+}
+
+/** The grounds of the card. The dark theme has tones of its own here, as in design/today-v3; checked in ColorContrastTest. */
+internal class CardTones(val card: Color, val chosen: Color, val track: Color, val trackChosen: Color)
+
+internal val LightCard = CardTones(Color(0xFFF1F5EF), Color.White, Color(0xFFD8E3D5), Color(0xFFE3EBE0))
+internal val DarkCard = CardTones(Color(0xFF16291F), Color(0xFF23402F), Color(0xFF2B463A), Color(0xFF33513F))
+
+@Composable
+internal fun cardTones() = if (isLight(MaterialTheme.colorScheme)) LightCard else DarkCard
+
+/**
+ * The goals of today in one card: above them the goals, below the one action of the chosen one. A touch on a goal chooses it. A goal that was
+ * worked on stays chosen when it is reached, so that the button never turns into that of another goal under the finger.
  */
 @Composable
-internal fun TodayGoals(day: String, goals: List<TodayGoal>, onAdd: (() -> Unit)?, modifier: Modifier = Modifier) {
+internal fun TodayGoals(day: String, goals: List<TodayGoal>, modifier: Modifier = Modifier) {
     var touched by rememberSaveable(day) { mutableStateOf<String?>(null) }
     var sheet by remember { mutableStateOf<String?>(null) }
     val chosen = goals.find { it.key == touched } ?: firstChoice(goals) ?: return
-    val scale = LocalDensity.current.fontScale
-    val columns = if (scale > 1.6f) 2 else if (scale > 1.3f) 3 else 4
     // The rings fill once, when Today is first seen.
     val still = LocalInspectionMode.current
     var seen by rememberSaveable { mutableStateOf(still) }
     LaunchedEffect(Unit) { seen = true }
+    val more = { g: TodayGoal -> touched = g.key; sheet = g.key }
 
-    Column(modifier) {
-        // Null is the place of the ring that adds something.
-        val rows = (if (onAdd != null) goals + null else goals).chunked(columns)
-        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            rows.forEach { row ->
-                Row(Modifier.fillMaxWidth()) {
-                    row.forEach { g ->
-                        if (g != null) GoalRing(g, g === chosen, seen, Modifier.weight(1f), { touched = g.key }) { touched = g.key; sheet = g.key }
-                        else if (onAdd != null) AddRing(Modifier.weight(1f), onAdd)
-                    }
-                    repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
-                }
-            }
+    Column(modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(cardTones().card)) {
+        if (goals.size == 1) GoalAct(chosen, seen, { touched = chosen.key }) { more(chosen) }
+        else {
+            GoalFields(goals, chosen, seen, { touched = it.key }, more)
+            GoalAct(chosen, null, { touched = chosen.key }) { more(chosen) }
         }
-        // The pointer can only point at a ring that is right above the bar.
-        val spot = rows.last().indexOf(chosen).takeIf { it >= 0 }?.let { (it + .5f) / columns }
-        GoalBar(chosen, spot, Modifier.padding(top = 14.dp), { touched = chosen.key }) { touched = chosen.key; sheet = chosen.key }
     }
     goals.find { it.key == sheet }?.let { g -> GoalSheet(g) { sheet = null } }
 }
 
+/** All goals beside each other. The ground of the chosen one moves to the next one that is touched. */
 @Composable
-private fun GoalRing(g: TodayGoal, chosen: Boolean, seen: Boolean, modifier: Modifier, onChoose: () -> Unit, onMore: () -> Unit) {
+private fun GoalFields(goals: List<TodayGoal>, chosen: TodayGoal, seen: Boolean, onChoose: (TodayGoal) -> Unit, onMore: (TodayGoal) -> Unit) = BoxWithConstraints(Modifier.fillMaxWidth()) {
+    val scale = LocalDensity.current.fontScale
+    val large = scale > 1.3f
+    val field = fieldWidth(maxWidth.value, goals.size, 68f * scale.coerceIn(1f, 1.8f), share = goals.size <= if (large) 2 else 4).dp
+    val beside = goals.size == 2 && !large
+    val at = goals.indexOf(chosen)
+    val moving = animateFloatAsState(at.toFloat(), tween(200), label = "chosen")
+    val tones = cardTones()
+    val scroll = rememberScrollState()
+    val density = LocalDensity.current
+    val seenWidth = constraints.maxWidth
+    var shownOnce by remember { mutableStateOf(false) }
+    // The chosen one is brought to the middle, unless all of it is in sight.
+    LaunchedEffect(at, field, seenWidth) {
+        val (from, to) = with(density) { (CARD_EDGE.dp + (field + FIELD_GAP.dp) * at).roundToPx().let { it to it + field.roundToPx() } }
+        if (from < scroll.value || to > scroll.value + seenWidth) (from - (seenWidth - (to - from)) / 2).coerceAtLeast(0).let { if (shownOnce) scroll.animateScrollTo(it) else scroll.scrollTo(it) }
+        shownOnce = true
+    }
+    Row(
+        Modifier.horizontalScroll(scroll).padding(start = CARD_EDGE.dp, end = CARD_EDGE.dp, top = CARD_EDGE.dp).height(IntrinsicSize.Min).drawBehind {
+            val step = (field + FIELD_GAP.dp).toPx() * moving.value
+            val wide = Size(field.toPx(), size.height)
+            val left = if (layoutDirection == LayoutDirection.Rtl) size.width - step - wide.width else step
+            val corner = CornerRadius(18.dp.toPx())
+            // A soft edge below, as the light card has it.
+            drawRoundRect(EDGE, Offset(left, 1.5.dp.toPx()), wide, corner)
+            drawRoundRect(tones.chosen, Offset(left, 0f), wide, corner)
+        },
+        Arrangement.spacedBy(FIELD_GAP.dp),
+    ) {
+        goals.forEach { g -> GoalField(g, field, g === chosen, beside, seen, tones, Modifier.width(field).fillMaxHeight(), { onChoose(g) }) { onMore(g) } }
+    }
+}
+
+private val EDGE = Color(0x0D10211A)
+
+@Composable
+private fun GoalField(g: TodayGoal, field: Dp, chosen: Boolean, beside: Boolean, seen: Boolean, tones: CardTones, modifier: Modifier, onChoose: () -> Unit, onMore: () -> Unit) {
     val c = MaterialTheme.colorScheme
     val more = stringResource(R.string.today_more_for, g.name)
     val said = listOfNotNull(g.name, g.said, if (g.lock && !g.done) stringResource(R.string.amal_lock_badge) else null).joinToString(", ")
-    Column(
-        modifier.clip(MaterialTheme.shapes.medium).combinedClickable(onLongClick = onMore, onClick = onChoose).clearAndSetSemantics {
-            contentDescription = said
-            selected = chosen
-            role = Role.Tab
-            onClick { onChoose(); true }
-            onLongClick(more) { onMore(); true }
-        }.padding(horizontal = 2.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        // The round ends would close the ring just before the goal; a small gap says that something is left.
-        val target = if (!seen || g.resting) 0f else if (g.done) 1f else g.fraction.coerceIn(0f, 0.95f)
-        val shown by animateFloatAsState(target, if (first(seen)) tween(1000, 500, FastOutSlowInEasing) else tween(350), label = "ring")
-        Box(Modifier.size(64.dp), Alignment.Center) {
-            Canvas(Modifier.fillMaxSize()) {
-                val line = 5.dp.toPx()
-                val radius = 29.dp.toPx()
-                drawCircle(if (g.done) c.surfaceContainerLow else c.background, radius)
-                drawCircle(c.surfaceContainerHighest, radius, style = Stroke(line))
-                val corner = center - Offset(radius, radius)
-                if (shown > 0f) drawArc(c.primary, -90f, 360f * shown, false, corner, Size(2 * radius, 2 * radius), style = Stroke(line, cap = StrokeCap.Round))
+    val touch = modifier.clip(RoundedCornerShape(18.dp)).combinedClickable(onLongClick = onMore, onClick = onChoose).clearAndSetSemantics {
+        contentDescription = said
+        selected = chosen
+        role = Role.Tab
+        onClick { onChoose(); true }
+        onLongClick(more) { onMore(); true }
+    }
+    val words = @Composable { align: TextAlign ->
+        val size = if (beside) 15.sp else 14.sp
+        Text(
+            g.name, style = MaterialTheme.typography.bodySmall.copy(fontSize = size).snug(size * 1.25f), fontWeight = if (chosen) FontWeight.Bold else FontWeight.Medium, textAlign = align,
+            color = if (g.resting) c.onSurfaceVariant else c.onSurface,
+        )
+        Count(g, if (beside) field - 78.dp else field - 4.dp, align)
+    }
+    if (beside) Row(touch.padding(start = 12.dp, end = 8.dp, top = 12.dp, bottom = 12.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
+        GoalRing(g, 48, seen, tones, chosen)
+        Column(Modifier.weight(1f)) { words(TextAlign.Start) }
+    } else Column(touch.padding(start = 2.dp, end = 2.dp, top = 11.dp, bottom = 9.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        GoalRing(g, 50, seen, tones, chosen, Modifier.padding(bottom = 7.dp))
+        words(TextAlign.Center)
+    }
+}
+
+/** The count with its unit, or without it where [room] is too narrow for both. */
+@Composable
+private fun Count(g: TodayGoal, room: Dp, align: TextAlign) {
+    val style = MaterialTheme.typography.bodySmall.snug(17.5.sp)
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val text = remember(g.count, g.brief, style, room, density) {
+        if (g.count != g.brief && measurer.measure(g.count, style, softWrap = false).size.width > with(density) { room.toPx() }) g.brief else g.count
+    }
+    Text(text, style = style, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = align)
+}
+
+/** How far a goal is. Reached, it is a full circle with a tick. */
+@Composable
+private fun GoalRing(g: TodayGoal, size: Int, seen: Boolean, tones: CardTones, chosen: Boolean, modifier: Modifier = Modifier) {
+    val c = MaterialTheme.colorScheme
+    // The round ends would close the ring just before the goal; a small gap says that something is left.
+    val target = if (!seen || g.resting) 0f else if (g.done) 1f else g.fraction.coerceIn(0f, 0.95f)
+    val shown by animateFloatAsState(target, if (first(seen)) tween(800, easing = FastOutSlowInEasing) else tween(350), label = "ring")
+    Box(modifier.size(size.dp), Alignment.Center) {
+        val tick = remember { Path().apply { moveTo(5.5f, 12.5f); lineTo(9.8f, 16.8f); lineTo(18.8f, 7.5f) } }
+        Canvas(Modifier.fillMaxSize()) {
+            if (g.done) {
+                drawCircle(c.primary, this.size.width / 2)
+                val u = density
+                translate(center.x - 12 * u, center.y - 12 * u) { scale(u, u, Offset.Zero) { drawPath(tick, c.onPrimary, style = Stroke(2.4f, cap = StrokeCap.Round, join = StrokeJoin.Round)) } }
+                return@Canvas
             }
-            Icon(painterResource(if (g.done) R.drawable.ic_check else g.icon), null, Modifier.size(26.dp), tint = if (g.resting) c.onSurfaceVariant else c.primary)
-            if (g.lock && !g.done) Box(Modifier.align(Alignment.TopEnd).offset(4.dp, (-2).dp).size(24.dp).background(c.background, CircleShape), Alignment.Center) {
-                Icon(painterResource(R.drawable.ic_lock), null, Modifier.size(16.dp), tint = c.onSurfaceVariant)
-            }
+            val line = 3.5.dp.toPx()
+            val radius = (size / 2 - 2).dp.toPx()
+            drawCircle(if (chosen) tones.trackChosen else tones.track, radius, style = Stroke(line))
+            if (shown > 0f) drawArc(c.primary, -90f, 360f * shown, false, center - Offset(radius, radius), Size(2 * radius, 2 * radius), style = Stroke(line, cap = StrokeCap.Round))
         }
-        RingName(g.name, chosen, g.resting)
-        Text(g.count, style = small(), color = c.onSurfaceVariant, textAlign = TextAlign.Center)
+        if (!g.done) Icon(painterResource(g.icon), null, Modifier.size(22.dp), tint = if (g.resting) c.onSurfaceVariant else c.primary)
+        if (g.lock && !g.done) Box(Modifier.align(Alignment.TopEnd).offset(5.dp, (-3).dp).size(20.dp).background(if (chosen) tones.chosen else tones.card, CircleShape), Alignment.Center) {
+            Icon(painterResource(R.drawable.ic_lock), null, Modifier.size(15.dp), tint = c.onSurfaceVariant)
+        }
     }
 }
 
@@ -181,98 +272,57 @@ private fun GoalRing(g: TodayGoal, chosen: Boolean, seen: Boolean, modifier: Mod
 @Composable
 private fun first(seen: Boolean): Boolean {
     var over by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(seen) { if (seen) { delay(1600); over = true } }
+    LaunchedEffect(seen) { if (seen) { delay(900); over = true } }
     return !over
 }
 
+/** The chosen goal and its one action; a touch on the words opens everything else. [ring] is not null for a goal that is alone, whose ring stands here too. */
 @Composable
-private fun small() = MaterialTheme.typography.bodySmall.snug(17.5.sp)
-
-@Composable
-private fun RingName(name: String, chosen: Boolean, quiet: Boolean) = Text(
-    name, Modifier.padding(top = 8.dp), style = small(), fontWeight = if (chosen) FontWeight.Bold else FontWeight.Medium, textAlign = TextAlign.Center,
-    color = MaterialTheme.colorScheme.let { if (quiet) it.onSurfaceVariant else it.onSurface },
-)
-
-/** For someone who only has the Quran on the list so far. */
-@Composable
-private fun AddRing(modifier: Modifier, onAdd: () -> Unit) {
+private fun GoalAct(g: TodayGoal, ring: Boolean?, onAct: () -> Unit, onMore: () -> Unit) {
     val c = MaterialTheme.colorScheme
-    val said = stringResource(R.string.amal_add)
-    Column(
-        modifier.clip(MaterialTheme.shapes.medium).combinedClickable(onClick = onAdd).clearAndSetSemantics { contentDescription = said; role = Role.Button; onClick { onAdd(); true } }.padding(horizontal = 2.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Box(Modifier.size(64.dp), Alignment.Center) {
-            Canvas(Modifier.fillMaxSize()) { drawCircle(c.surfaceContainerHighest, 29.dp.toPx(), style = Stroke(5.dp.toPx())) }
-            Icon(painterResource(R.drawable.ic_add), null, Modifier.size(26.dp), tint = c.primary)
-        }
-        RingName(stringResource(R.string.library_add), chosen = false, quiet = false)
-    }
-}
-
-/** The chosen goal and its one action. [spot] is where its ring stands above, as a share of the width. */
-@Composable
-private fun GoalBar(g: TodayGoal, spot: Float?, modifier: Modifier, onAct: () -> Unit, onMore: () -> Unit) {
-    val c = MaterialTheme.colorScheme
-    val mirrored = LocalLayoutDirection.current == LayoutDirection.Rtl
-    val at by animateFloatAsState(spot ?: 0f, tween(250), label = "pointer")
-    Row(
-        modifier.fillMaxWidth().drawBehind {
-            if (spot != null) {
-                val x = size.width * if (mirrored) 1 - at else at
-                val half = 8.dp.toPx()
-                // A small square standing on its corner, with its upper corner rounded; the bar covers its lower half.
-                val y = 1.dp.toPx()
-                val square = Path().apply { addRoundRect(RoundRect(Rect(x - half, y - half, x + half, y + half), topLeft = CornerRadius(4.dp.toPx()))) }
-                rotate(45f, Offset(x, y)) { drawPath(square, c.surfaceContainerLow) }
-            }
-        }.background(c.surfaceContainerLow, RoundedCornerShape(22.dp)).heightIn(min = 76.dp).padding(start = 20.dp, end = 12.dp, top = 12.dp, bottom = 12.dp),
-        Arrangement.spacedBy(4.dp), Alignment.CenterVertically,
-    ) {
-        val large = LocalDensity.current.fontScale > 1.3f
-        val words = @Composable { m: Modifier ->
-            Column(m) {
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(g.title, Modifier.weight(1f, fill = false), style = MaterialTheme.typography.section.snug())
+    val type = MaterialTheme.typography
+    val large = LocalDensity.current.fontScale > 1.3f
+    val tones = cardTones()
+    val words = @Composable { m: Modifier ->
+        Row(
+            m.clip(MaterialTheme.shapes.medium).combinedClickable(role = Role.Button, onClickLabel = stringResource(R.string.today_more_for, g.name), onLongClick = null, onClick = onMore).heightIn(min = 48.dp),
+            Arrangement.spacedBy(12.dp), Alignment.CenterVertically,
+        ) {
+            if (ring != null) GoalRing(g, 50, ring, tones, chosen = false)
+            Column(Modifier.weight(1f)) {
+                if (ring != null) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+                    Text(g.name, style = type.section.copy(fontSize = 17.sp).snug())
+                    Text(g.count, style = type.bodySmall.snug(), color = c.onSurfaceVariant)
+                } else Row(horizontalArrangement = Arrangement.spacedBy(9.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(g.title, Modifier.weight(1f, fill = false), style = type.section.copy(fontSize = 17.sp).snug())
                     // The name as the Mushaf writes it; in Arabic it already stands beside it.
                     if (g.arabic != null && !isArabicUi()) Text(
                         g.arabic, color = c.primary, maxLines = 1, softWrap = false,
                         style = TextStyle(
-                            fontFamily = QuranFont, fontSize = 22.sp, lineHeight = 22.sp,
+                            fontFamily = QuranFont, fontSize = 21.sp, lineHeight = 21.sp,
                             lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.Both, LineHeightStyle.Mode.Tight),
                         ),
                     )
                 }
-                Text(g.text, style = MaterialTheme.typography.bodySmall.snug(), color = c.onSurfaceVariant)
+                Text(if (ring != null) g.line else g.text, style = type.bodySmall.snug(), color = c.onSurfaceVariant)
             }
         }
-        val buttons = @Composable {
-            IconAction(R.drawable.ic_more, stringResource(R.string.today_more_for, g.name), onMore, tint = c.onSurfaceVariant)
-            val act = { onAct(); g.action.run() }
-            val said = g.action.said
-            val m = if (said != null) Modifier.semantics { contentDescription = said } else Modifier
-            if (g.action.again) SideAction(g.action.name, act, m) else MainAction(g.action.name, act, m)
-        }
-        if (large) Column(Modifier.weight(1f)) {
-            words(Modifier.fillMaxWidth())
-            Row(Modifier.fillMaxWidth().padding(top = 8.dp), Arrangement.End, Alignment.CenterVertically) { buttons() }
-        } else { words(Modifier.weight(1f)); buttons() }
     }
+    val button = @Composable { m: Modifier ->
+        val act = { onAct(); g.action.run() }
+        val named = g.action.said?.let { said -> m.semantics { contentDescription = said } } ?: m
+        val padding = PaddingValues(horizontal = if (ring != null) 24.dp else 28.dp)
+        val text = @Composable { Text(g.action.name, style = type.labelLarge, textAlign = TextAlign.Center) }
+        // On the tonal ground of the card, a quiet button is an outline.
+        if (g.action.again) OutlinedButton(act, named.heightIn(min = 48.dp), shape = RoundedCornerShape(24.dp), contentPadding = padding) { text() }
+        else Button(act, named.heightIn(min = 48.dp), shape = RoundedCornerShape(24.dp), contentPadding = padding) { text() }
+    }
+    val around = if (ring != null) Modifier.padding(start = 14.dp, end = 12.dp, top = 14.dp, bottom = 14.dp) else Modifier.padding(start = 18.dp, end = 12.dp, top = 12.dp, bottom = 12.dp)
+    if (large) Column(around.fillMaxWidth(), Arrangement.spacedBy(8.dp)) { words(Modifier.fillMaxWidth()); button(Modifier.fillMaxWidth()) }
+    else Row(around.fillMaxWidth(), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) { words(Modifier.weight(1f)); button(Modifier) }
 }
 
-private val ActionPadding = PaddingValues(horizontal = 20.dp)
-
-@Composable
-private fun MainAction(text: String, onClick: () -> Unit, modifier: Modifier) =
-    Button(onClick, modifier.heightIn(min = 52.dp).widthIn(min = 72.dp), contentPadding = ActionPadding) { Text(text) }
-
-/** On the tonal ground of the bar, a quiet button is an outline. */
-@Composable
-private fun SideAction(text: String, onClick: () -> Unit, modifier: Modifier) =
-    OutlinedButton(onClick, modifier.heightIn(min = 52.dp).widthIn(min = 72.dp), contentPadding = ActionPadding) { Text(text) }
-
-/** Everything else that can be done with a goal, from the button in the bar or a long press on its ring. */
+/** Everything else that can be done with a goal, from its words in the card or a long press on it. */
 @Composable
 private fun GoalSheet(g: TodayGoal, onDismiss: () -> Unit) = DetailSheet(onDismiss) { GoalMore(g, onDismiss) }
 

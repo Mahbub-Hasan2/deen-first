@@ -94,8 +94,11 @@ private const val WORDS_HIGH = 118f
 private const val MARKS = 304f
 private const val METHOD_HIGH = 32f
 
+/** How far the field of the method reaches onto the sheet. */
+private const val METHOD_OVER = 16f
+
 /** The sheet begins above the end of this part, so that its heading keeps the distance of the drawing. */
-internal const val SHEET_SHOWN = 16f
+internal const val SHEET_SHOWN = 11f
 
 /** On a low screen the arch stands beside the greeting instead of below it. */
 private const val LOW_SCREEN = 480
@@ -148,7 +151,7 @@ internal fun TodaySky(date: LocalDate, hijri: Hijri?, day: LocalDate, choices: P
         val prayers = five.firstOrNull()?.measure(Constraints(maxWidth = content))
         val method = below.firstOrNull()?.measure(Constraints(maxWidth = content))
         val belowAt = MARKS + moved + (prayers?.let { dp(it.height) } ?: if (choices == null) 78f else 16f)
-        val sheet = belowAt + (method?.let { dp(it.height) - SHEET_SHOWN } ?: METHOD_HIGH)
+        val sheet = belowAt + (method?.let { dp(it.height) - METHOD_OVER } ?: METHOD_HIGH)
         val newPlan = SkyPlan(down, longer, sheet)
         if (plan.value != newPlan) plan.value = newPlan
         val high = (sheet + SHEET_SHOWN).dp.roundToPx()
