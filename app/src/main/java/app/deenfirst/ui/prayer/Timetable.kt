@@ -199,7 +199,7 @@ private fun SunriseRow(time: String, adjusted: Int) {
             Modifier.fillMaxWidth().semantics(mergeDescendants = true) { stateDescription = ends }.padding(start = 76.dp, end = 32.dp),
             {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(painterResource(R.drawable.ic_today), null, Modifier.size(18.dp))
+                    Icon(painterResource(R.drawable.ic_adhkar), null, Modifier.size(18.dp))
                     Column(Modifier.padding(start = 6.dp)) { Text(stringResource(R.string.prayer_sunrise), style = style); AdjustedText(adjusted) }
                 }
             },

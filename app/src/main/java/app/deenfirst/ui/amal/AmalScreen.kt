@@ -190,7 +190,7 @@ fun AmalScreen(app: DeenFirstApp, onDuas: () -> Unit, onCounter: (Long) -> Unit)
         }
         item {
             Group(modifier = Modifier.widthIn(max = Space.maxWidth)) {
-                LineItem(stringResource(R.string.dua_title), text = stringResource(R.string.dua_entry), icon = R.drawable.ic_quran, onClick = onDuas)
+                LineItem(stringResource(R.string.dua_title), text = stringResource(R.string.dua_entry), icon = R.drawable.ic_duas, onClick = onDuas)
             }
         }
     }

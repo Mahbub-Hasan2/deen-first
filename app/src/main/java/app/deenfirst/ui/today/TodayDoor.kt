@@ -301,7 +301,7 @@ private fun BoxScope.SunriseMark(share: Float, clock: String) {
         Modifier.offset(0.dp, (y - 10).dp).size(68.dp, 20.dp).clearAndSetSemantics { contentDescription = said },
         Arrangement.spacedBy(3.dp, Alignment.End), Alignment.CenterVertically,
     ) {
-        Icon(painterResource(R.drawable.ic_today), null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.tertiary)
+        Icon(painterResource(R.drawable.ic_adhkar), null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.tertiary)
         Text(clock, style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp).snug(), color = MaterialTheme.colorScheme.tertiary, maxLines = 1, softWrap = false)
     }
 }
@@ -364,7 +364,7 @@ private fun TimesBelow(stations: List<Station>, marks: DoorMarks?, sunrise: Stri
                 }
             }
             if (sunrise != null) Row(Modifier.align(Alignment.CenterHorizontally).semantics(mergeDescendants = true) {}, Arrangement.spacedBy(4.dp), Alignment.CenterVertically) {
-                Icon(painterResource(R.drawable.ic_today), null, Modifier.size(16.dp), tint = c.tertiary)
+                Icon(painterResource(R.drawable.ic_adhkar), null, Modifier.size(16.dp), tint = c.tertiary)
                 Text(stringResource(R.string.prayer_sunrise) + " " + sunrise, style = MaterialTheme.typography.bodySmall, color = c.tertiary)
             }
         }

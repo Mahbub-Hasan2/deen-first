@@ -357,7 +357,7 @@ private fun Reviewed(status: Verification, review: ScholarReview?) =
     Small(stringResource(name(status)) + if (review == null) "" else ": " + review.name + ", " + review.date)
 
 private fun icon(s: DuaSection) = when (s) {
-    DuaSection.MORNING_EVENING -> R.drawable.ic_today
+    DuaSection.MORNING_EVENING -> R.drawable.ic_adhkar
     DuaSection.NIGHT -> R.drawable.ic_moon
     DuaSection.PRAYER -> R.drawable.ic_salah
     DuaSection.DAILY -> R.drawable.ic_home

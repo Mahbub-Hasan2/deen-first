@@ -144,7 +144,7 @@ private fun Progress(app: DeenFirstApp, index: QuranIndex, onPlan: () -> Unit, o
                                 RowLine()
                                 SalahEntry(app, LocalDate.parse(today), onSalah)
                                 RowLine()
-                                LineItem(stringResource(R.string.fasting_title), text = stringResource(R.string.fasting_entry), icon = R.drawable.ic_today, onClick = onFasting)
+                                LineItem(stringResource(R.string.fasting_title), text = stringResource(R.string.fasting_entry), icon = R.drawable.ic_adhkar, onClick = onFasting)
                                 RowLine()
                                 LineItem(stringResource(R.string.calendar_title), text = hijriToday ?: stringResource(R.string.settings_hijri_text), icon = R.drawable.ic_calendar, onClick = onCalendar)
                             }

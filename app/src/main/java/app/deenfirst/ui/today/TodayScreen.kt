@@ -259,7 +259,7 @@ fun TodayScreen(app: DeenFirstApp, links: TodayLinks) {
                 if (!fasting) item(key = "ramadan") { hijri?.let { RamadanToday(it, prayer, wide, links.ramadan) } }
                 item(key = "more") {
                     val more = listOf(
-                        More(R.drawable.ic_quran, R.string.dua_title, links.duas), More(R.drawable.ic_beads, R.string.more_tasbih_title, links.amal),
+                        More(R.drawable.ic_duas, R.string.dua_title, links.duas), More(R.drawable.ic_beads, R.string.more_tasbih_title, links.amal),
                         More(R.drawable.ic_calendar, R.string.calendar_title, links.calendar), More(R.drawable.ic_all, R.string.more_all, links.more),
                     )
                     MoreToFind(more, Modifier.widthIn(max = Space.maxWidth).padding(horizontal = 16.dp).padding(top = 20.dp, bottom = 28.dp))

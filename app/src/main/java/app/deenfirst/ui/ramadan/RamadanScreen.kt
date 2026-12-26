@@ -296,7 +296,7 @@ internal fun RamadanPage(app: DeenFirstApp, calendar: HijriCalendar, c: PrayerCh
         RowLine()
         LineItem(stringResource(R.string.reminders_title), text = stringResource(R.string.ramadan_reminders), icon = R.drawable.ic_bell, onClick = onReminders)
         if (!running) RowLine()
-        if (!running) LineItem(stringResource(R.string.fasting_title), text = stringResource(R.string.fasting_entry), icon = R.drawable.ic_today, onClick = onFasting)
+        if (!running) LineItem(stringResource(R.string.fasting_title), text = stringResource(R.string.fasting_entry), icon = R.drawable.ic_adhkar, onClick = onFasting)
         RowLine()
         LineItem(stringResource(R.string.ramadan_first_day), text = localDay(state.first) + ", " + sourceText(calendar, state.month), icon = R.drawable.ic_calendar, onClick = onCalendar)
     }

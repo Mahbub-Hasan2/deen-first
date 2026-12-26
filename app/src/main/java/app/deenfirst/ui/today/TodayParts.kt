@@ -77,11 +77,11 @@ fun MoreScreen(links: TodayLinks, onBack: () -> Unit) = SubScreen(stringResource
         ),
         R.string.tab_quran to listOf(
             More(R.drawable.ic_bookmark_border, R.string.more_quran_title, links.quran), More(R.drawable.ic_search, R.string.more_search_title, links.search),
-            More(R.drawable.ic_quran, R.string.dua_title, links.duas), More(R.drawable.ic_flag, R.string.plan_title, links.plan),
+            More(R.drawable.ic_duas, R.string.dua_title, links.duas), More(R.drawable.ic_flag, R.string.plan_title, links.plan),
         ),
         R.string.more_days to listOf(
-            More(R.drawable.ic_calendar, R.string.calendar_title, links.calendar), More(R.drawable.ic_clock, R.string.ramadan_title, links.ramadan),
-            More(R.drawable.ic_today, R.string.fasting_title, links.fasting),
+            More(R.drawable.ic_calendar, R.string.calendar_title, links.calendar), More(R.drawable.ic_moon, R.string.ramadan_title, links.ramadan),
+            More(R.drawable.ic_adhkar, R.string.fasting_title, links.fasting),
         ),
         R.string.more_habits to listOf(
             More(R.drawable.ic_beads, R.string.more_tasbih_title, links.amal), More(R.drawable.ic_bell, R.string.reminders_title, links.reminders),

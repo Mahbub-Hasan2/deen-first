@@ -165,7 +165,7 @@ fun PrayerScreen(app: DeenFirstApp, onBack: () -> Unit, onSettings: () -> Unit, 
             RowLine()
             LineItem(stringResource(R.string.salah_title), text = stringResource(R.string.salah_entry), icon = R.drawable.ic_salah, onClick = onSalah)
             RowLine()
-            LineItem(stringResource(R.string.ramadan_title), text = stringResource(R.string.ramadan_entry), icon = R.drawable.ic_clock, onClick = onRamadan)
+            LineItem(stringResource(R.string.ramadan_title), text = stringResource(R.string.ramadan_entry), icon = R.drawable.ic_moon, onClick = onRamadan)
         }
     }
 }

@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
@@ -61,6 +62,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -207,11 +209,11 @@ private fun Main(app: DeenFirstApp, themeMode: ThemeMode, open: String?, onOpene
             bottomBar = {
                 if (onTab && !wide) {
                     val edge = MaterialTheme.colorScheme.outlineVariant
-                    // Lower than Material's bar, with the name close to its icon.
+                    // Lower than Material's bar, with the name close to its icon. Large letters make it higher.
                     Row(
                         Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background)
                             .drawBehind { drawLine(edge, Offset.Zero, Offset(size.width, 0f), 1.dp.toPx()) }
-                            .windowInsetsPadding(NavigationBarDefaults.windowInsets).padding(start = 8.dp, end = 8.dp, bottom = 8.dp).selectableGroup(),
+                            .windowInsetsPadding(NavigationBarDefaults.windowInsets).selectableGroup(),
                     ) {
                         Tab.entries.forEach { tab -> TabButton(tab, isOpen(tab), Modifier.weight(1f)) { go(tab) } }
                     }
@@ -363,18 +365,18 @@ private fun TabRail(isOpen: (Tab) -> Boolean, go: (Tab) -> Unit) {
 
 // Colour, a filled icon and heavier letters: the open page is never shown by colour alone.
 @Composable
-private fun TabIcon(tab: Tab, selected: Boolean) = Icon(painterResource(if (selected) tab.chosen else tab.icon), contentDescription = null)
+private fun TabIcon(tab: Tab, selected: Boolean) = Icon(painterResource(if (selected) tab.chosen else tab.icon), contentDescription = null, Modifier.size(26.dp))
 
 @Composable
 private fun TabButton(tab: Tab, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val ink = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
     Column(
         modifier.clip(MaterialTheme.shapes.medium).selectable(selected, role = Role.Tab, onClick = onClick).heightIn(min = 68.dp).padding(vertical = 4.dp),
-        Arrangement.spacedBy(2.dp, Alignment.CenterVertically), Alignment.CenterHorizontally,
+        Arrangement.spacedBy(3.dp, Alignment.CenterVertically), Alignment.CenterHorizontally,
     ) {
         CompositionLocalProvider(LocalContentColor provides ink) {
             TabIcon(tab, selected)
-            ProvideTextStyle(MaterialTheme.typography.labelMedium.snug()) { TabName(tab, selected) }
+            ProvideTextStyle(MaterialTheme.typography.labelMedium.copy(fontSize = 13.sp).snug(16.sp)) { TabName(tab, selected) }
         }
     }
 }
@@ -384,6 +386,6 @@ private fun TabButton(tab: Tab, selected: Boolean, modifier: Modifier, onClick: 
 private fun TabName(tab: Tab, selected: Boolean) {
     val d = LocalDensity.current
     CompositionLocalProvider(LocalDensity provides Density(d.density, d.fontScale.coerceAtMost(1.3f))) {
-        Text(stringResource(tab.label), fontWeight = if (selected) FontWeight.Bold else null, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(stringResource(tab.label), fontWeight = if (selected) FontWeight.SemiBold else null, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }

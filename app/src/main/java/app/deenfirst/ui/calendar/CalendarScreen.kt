@@ -110,7 +110,7 @@ fun CalendarScreen(app: DeenFirstApp, onBack: () -> Unit, onFasting: () -> Unit)
             RowLine()
             LineItem(stringResource(R.string.calendar_calculated), text = stringResource(nameOf(calendar.method)), icon = R.drawable.ic_info, onClick = { how = true })
             RowLine()
-            LineItem(stringResource(R.string.fasting_title), text = stringResource(R.string.fasting_entry), icon = R.drawable.ic_today, onClick = onFasting)
+            LineItem(stringResource(R.string.fasting_title), text = stringResource(R.string.fasting_entry), icon = R.drawable.ic_adhkar, onClick = onFasting)
         }
         if (how) DetailSheet({ how = false }) {
             Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
