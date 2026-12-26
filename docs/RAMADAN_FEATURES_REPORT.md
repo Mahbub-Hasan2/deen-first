@@ -12,7 +12,7 @@ Before: only the fasting record. No countdown, no Suhoor or Iftar times.
 
 | Where | What |
 |---|---|
-| Today | From 60 days before: "Ramadan begins in … days" with the expected date, and on the day before also the end of the first Suhoor. In Ramadan: the day, the end of Suhoor, Fajr, Iftar, and the time left to the next one. For three days after: "Ramadan has ended" |
+| Today | From ten days before: "Ramadan begins in … days" with the expected date, and on the day before also the end of the first Suhoor. In Ramadan: the day, the end of Suhoor, Fajr, Iftar, and the time left to the next one. For three days after: "Ramadan has ended" |
 | Ramadan page (from Today and Prayer times) | The same, the first day and what it rests on, minutes of care, and all days with every time |
 | Reminders | Before Suhoor ends (10 to 90 minutes), at Iftar, the evening before Ramadan, and at sunrise. All off until chosen |
 

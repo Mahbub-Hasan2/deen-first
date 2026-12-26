@@ -101,8 +101,8 @@ private fun firstSuhoor(s: RamadanState, c: PrayerChoices): String? {
     return stringResource(R.string.ramadan_first_suhoor, localTime(fast.suhoorEnds.atZone(c.zone).toLocalTime()))
 }
 
-/** Whether Today speaks of Ramadan: in the two months before it, during it, and for a few days after. */
-private fun RamadanState.onToday() = this !is RamadanState.Coming || days <= 60
+/** Whether Today speaks of Ramadan: in the ten days before it, during it, and for a few days after. */
+private fun RamadanState.onToday() = this !is RamadanState.Coming || days <= 10
 
 /** Ramadan on Today: one quiet row before and after it, the two times of the fast during it and on the night before. */
 @Composable

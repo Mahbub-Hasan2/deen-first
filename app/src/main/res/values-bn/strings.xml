@@ -672,8 +672,9 @@
     <string name="fasting_private">এই হিসাব শুধু আপনিই দেখেন। এটি এই ফোনেই থাকে, অ্যাপ লকের সঙ্গে এর সম্পর্ক নেই, আর আপনি বললে তবেই ব্যাকআপে যায়। কোনো দিন ফাঁকা থাকা মানে শুধু কিছু লেখা হয়নি।</string>
 
     <string name="adhan_title">আজান</string>
-    <string name="adhan_entry">নামাজের সময় আজান বাজান</string>
-    <string name="adhan_is_on">নামাজের সময় আজান বাজবে</string>
+    <string name="adhan_entry">নামাজের সময় নিজের রেকর্ডিং বাজান</string>
+    <string name="adhan_is_on">নামাজের সময় আপনার রেকর্ডিং বাজবে</string>
+    <string name="adhan_empty">অ্যাপে এখনো কোনো আজান নেই। মালিকের স্পষ্ট অনুমতি থাকলে তবেই আমরা রেকর্ডিং যোগ করি। ততদিন আপনার ফোন থেকে একটি যোগ করতে পারেন।</string>
     <string name="adhan_add">রেকর্ডিং যোগ করুন</string>
     <string name="adhan_added">রেকর্ডিং যোগ হয়েছে।</string>
     <string name="adhan_not_added">এই ফাইল যোগ করা যায়নি। ১৫ মিনিট পর্যন্ত লম্বা একটি অডিও ফাইল বাছুন।</string>
@@ -687,7 +688,7 @@
     <string name="adhan_same">একই</string>
     <string name="adhan_volume">আওয়াজ</string>
     <string name="adhan_volume_text">ফোনের অ্যালার্মের আওয়াজের তুলনায়</string>
-    <string name="adhan_recordings">আজানের রেকর্ডিং</string>
+    <string name="adhan_recordings">আপনার রেকর্ডিং</string>
     <string name="adhan_play">বাজান</string>
     <string name="adhan_pause">থামান</string>
     <string name="adhan_stop">বন্ধ করুন</string>
@@ -695,10 +696,6 @@
     <string name="adhan_delete_text">রেকর্ডিংটি অ্যাপ থেকে মুছে যাবে। ফোনের মূল ফাইলটি থেকে যাবে।</string>
     <string name="adhan_exact">ঠিক সময়ে আজান বাজাতে Android-এ সঠিক সময়ের অ্যালার্মের অনুমতি লাগে। না দিলে শুধু নোটিফিকেশন আসবে।</string>
     <string name="adhan_respects">ফোন সাইলেন্ট বা ভাইব্রেটে থাকলে, Do Not Disturb চালু থাকলে, আপনার নীরব সময়ে আর কলের মধ্যে এটি বাজবে না; তখন শুধু নোটিফিকেশন আসবে। নোটিফিকেশন থেকেই বন্ধ করা যায়।</string>
-    <string name="adhan_own">অ্যাপের আজান</string>
-    <string name="adhan_own_text">দিয়েছেন bagustris, জাপানের এক বনপথে। CC0, freesound.org</string>
-    <string name="adhan_fajr_quiet">শুধু নোটিফিকেশন</string>
-    <string name="adhan_fajr_note">অ্যাপের আজানে ফজরের বাড়তি বাক্য “আস-সালাতু খাইরুম মিনান-নাউম” নেই। তাই ফজরে এটি নিজে থেকে বাজবে না। চাইলে ফজরের জন্য আলাদা রেকর্ডিং বাছুন।</string>
 
     <string name="dua_title">দোয়া ও আযকার</string>
     <string name="dua_entry">কুরআন ও হাদিস থেকে, অর্থসহ</string>
@@ -716,12 +713,23 @@
     <string name="dua_daily">দৈনন্দিন</string>
     <string name="dua_need">প্রয়োজনে</string>
     <string name="dua_always">সব সময়</string>
-    <string name="dua_from_hadith">হাদিস থেকে</string>
-    <string name="dua_from_quran">কুরআন থেকে</string>
     <string name="dua_recite">রঙিন অংশটি পড়ার। বাকিটা হাদিসের বর্ণনা।</string>
     <string name="dua_grade">মান: %1$s</string>
     <string name="dua_hadith_source">সূত্র: HadeethEnc.com, হাদিস %1$s, সংস্করণ %2$s</string>
     <string name="dua_at_source">সূত্রে দেখুন</string>
+    <string name="dua_details">বিস্তারিত</string>
+    <string name="dua_details_hint">পুরো হাদিস, মান ও সূত্র</string>
+    <string name="dua_details_quran">কোথায় আছে, সূত্র ও যাচাই</string>
+    <string name="dua_count">%1$sটি দোয়া ও আযকার</string>
+    <string name="dua_count_short">%1$sটি দোয়া</string>
+    <string name="dua_times">%1$s বার</string>
+    <string name="dua_whole">পুরো হাদিস</string>
+    <string name="dua_morning">সকালে</string>
+    <string name="dua_evening">সন্ধ্যায়</string>
+    <string name="dua_morning_begins">সকালে শুরু হবে এভাবে</string>
+    <string name="dua_enter">ঢোকার সময়</string>
+    <string name="dua_leave">বের হওয়ার সময়</string>
+    <string name="dua_words_from">কিছু শব্দ একই সূত্রের হাদিস %1$s থেকে নেওয়া</string>
     <string name="hadith_bukhari">সহীহ বুখারী</string>
     <string name="hadith_muslim">সহীহ মুসলিম</string>
     <string name="hadith_abu_dawud">সুনান আবু দাউদ</string>
@@ -881,15 +889,10 @@
     <string name="focus_how_2">আগের লক্ষ্যগুলো পূরণ হলে মধ্যরাত পর্যন্ত অ্যাপগুলো স্বাভাবিকভাবে খুলবে।</string>
     <string name="focus_how_3">কল, এসএমএস, সেটিংস ও জরুরি কল কখনো আটকানো হয় না।</string>
     <string name="focus_how_4">এখান থেকেই বন্ধ করা যায়। মধ্যম ও কঠোর মোডে নিয়ম হালকা করলে তা আপনার বেছে নেওয়া সময় পরে কার্যকর হয়।</string>
-    <string name="today_adhkar">সকাল-সন্ধ্যার আযকার</string>
-    <string name="today_adhkar_text">কুরআন ও হাদিস থেকে পড়ুন</string>
-    <string name="today_adhkar_morning">সকাল</string>
-    <string name="today_adhkar_evening">সন্ধ্যা</string>
     <string name="today_adhkar_done">হয়েছে</string>
     <string name="today_adhkar_open">আজ বাকি</string>
     <string name="today_timetable">পুরো সময়সূচি</string>
     <string name="today_calculated">হিসাব করা: %1$s</string>
-    <string name="more_title">Deen First-এ আরও যা আছে</string>
     <string name="more_all">সব দেখুন</string>
     <string name="more_less">কম দেখুন</string>
     <string name="more_quran_title">আমার কুরআন তাক</string>
@@ -922,7 +925,7 @@
     <string name="library_try_word_what">আরবি পাঠ ও অনুবাদের শব্দ</string>
 
     <!-- Today with the living door -->
-    <string name="today_place_calculated">%1$s, হিসাব করা: %2$s</string>
+    <string name="today_place_calculated">%1$s, হিসাব করা সময়</string>
     <string name="today_all_done">আজকের সব লক্ষ্য পূরণ</string>
     <string name="today_praise">আলহামদুলিল্লাহ</string>
     <string name="today_quran_begin">যেকোনো সূরা দিয়ে শুরু করুন</string>

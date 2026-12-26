@@ -9,6 +9,7 @@ import app.deenfirst.content.QuranIndex
 import app.deenfirst.content.QuranSearch
 import app.deenfirst.content.SuraNames
 import app.deenfirst.content.TanzilParsers
+import app.deenfirst.content.Quoted
 import app.deenfirst.content.Trio
 import app.deenfirst.content.Verification
 import java.io.File
@@ -71,7 +72,8 @@ class DuaPassagesTest {
 
 class HadithDuasTest {
     private val lines = File(assets, HadithDuas.ASSET).readLines()
-    private val data = HadithDuas.parse(lines.asSequence())
+    private val partLines = File(assets, HadithDuas.PARTS).readLines()
+    private val data = HadithDuas.parse(lines.asSequence(), partLines.asSequence())
     private val all = data.all
 
     @Test fun everyHadithIsWholeWithGradeSourceAndVersion() {
@@ -104,13 +106,53 @@ class HadithDuasTest {
     }
 
     @Test fun aListWithoutSourceOrWithAHoleIsRefused() {
-        fun refused(why: String, l: List<String>) = try { HadithDuas.parse(l.asSequence()); fail(why) } catch (_: IllegalArgumentException) {}
+        fun refused(why: String, l: List<String>) = try { HadithDuas.parse(l.asSequence(), partLines.asSequence()); fail(why) } catch (_: IllegalArgumentException) {}
         refused("no source", lines.filter { !it.startsWith("# source") })
         refused("no licence", lines.filter { !it.startsWith("# licence") })
         val row = lines.first { !it.startsWith("#") }.split('\t')
         val head = lines.filter { it.startsWith("#") }
         listOf(7, 9, 10, 12, 15).forEach { i -> refused("column $i", head + row.toMutableList().apply { set(i, "") }.joinToString("\t")) }
         refused("a column missing", head + row.dropLast(1).joinToString("\t"))
+    }
+
+    /** What is read directly is never written anew: every word of it stands in a hadith of the publisher, or in the Quran. */
+    @Test fun whatIsReadDirectlyIsWordForWordFromItsSource() = all.forEach { d ->
+        assertTrue(d.id, d.parts.isNotEmpty())
+        d.parts.forEach { p ->
+            assertTrue(d.id, p.times in 0..100)
+            p.quran?.let { q ->
+                assertTrue(d.id, q.first in 1..q.last && q.last <= meta.suras[q.sura - 1].ayas)
+                assertTrue(d.id, p.arabic == null && p.bn == null && p.en == null)
+            }
+            listOf<Pair<Quoted?, (Trio) -> String>>(p.arabic to { it.ar }, p.bn to { it.bn }, p.en to { it.en }).forEach { (q, of) ->
+                if (q == null) return@forEach
+                assertEquals(d.id, q.text.trim(), q.text)
+                // Hadith 5475 is not in the app; the build script found these three in it.
+                if (q.from == "5475") return@forEach assertTrue(q.text, q.text in setOf("سُبْحَانَ اللهِ", "الْحَمْدُ لِلهِ", "اللهُ أَكْبَرُ"))
+                val whole = of(all.first { it.id == (q.from ?: d.id) }.text)
+                val at = whole.indexOf(q.text)
+                assertTrue("${d.id}: ${q.text}", at >= 0)
+                val end = at + q.text.length
+                assertTrue(d.id, end == whole.length || !whole[end].isLetter() && Character.getType(whole[end]) != Character.NON_SPACING_MARK.toInt())
+            }
+        }
+    }
+
+    /** A dua without its meaning in a language is known, not an accident. */
+    @Test fun onlyOnePartHasNoBengaliMeaning() {
+        assertEquals(listOf("3008"), all.filter { d -> d.parts.any { it.arabic != null && it.bn == null } }.map { it.id })
+        assertTrue(all.all { d -> d.parts.all { it.quran != null || it.en != null } })
+    }
+
+    @Test fun badPartsAreRefused() {
+        fun refused(why: String, l: List<String>) = try { HadithDuas.parse(lines.asSequence(), l.asSequence()); fail(why) } catch (_: IllegalArgumentException) {}
+        refused("a hadith without parts", partLines.filter { !it.startsWith("5503\t") })
+        val row = partLines.first { it.startsWith("5503\t") }.split('\t')
+        val others = partLines.filter { !it.startsWith("5503\t") }
+        refused("a column missing", others + row.dropLast(1).joinToString("\t"))
+        refused("words without a source", others + row.toMutableList().apply { set(3, "words") }.joinToString("\t"))
+        refused("nothing to say", others + row.toMutableList().apply { set(3, "") }.joinToString("\t"))
+        refused("a bad passage", others + row.toMutableList().apply { set(3, ""); set(6, "112") }.joinToString("\t"))
     }
 }
 

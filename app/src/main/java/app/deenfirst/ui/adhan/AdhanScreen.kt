@@ -47,6 +47,7 @@ import app.deenfirst.domain.ReminderSettings
 import app.deenfirst.ui.SwitchRow
 import app.deenfirst.ui.ValueRow
 import app.deenfirst.ui.components.ChoiceSheet
+import app.deenfirst.ui.components.EmptyState
 import app.deenfirst.ui.components.Group
 import app.deenfirst.ui.components.IconAction
 import app.deenfirst.ui.components.LightSlider
@@ -72,7 +73,7 @@ import kotlinx.coroutines.withContext
 
 private enum class Choosing { ALL, FAJR }
 
-/** The app's adhan and the recordings the user added, how they sound, and whether they are played at prayer times. */
+/** The recordings the user added, how they sound, and whether they are played at prayer times. */
 @Composable
 fun AdhanScreen(app: DeenFirstApp, onBack: () -> Unit) {
     val context = LocalContext.current
@@ -127,18 +128,24 @@ fun AdhanScreen(app: DeenFirstApp, onBack: () -> Unit) {
         val s = saved ?: return@SubScreen
         val chosen = recordings.find { it.id == s.adhanFile }
         val fajr = recordings.find { it.id == s.adhanFajr }
-        // The app's own adhan has no words for Fajr, so "the same" would not be true there.
-        val quietFajr = fajr == null && chosen?.own != false
-        val otherwise = stringResource(if (quietFajr) R.string.adhan_fajr_quiet else R.string.adhan_same)
+        if (recordings.isEmpty()) {
+            Group {
+                EmptyState(stringResource(R.string.adhan_empty), icon = R.drawable.ic_bell) {
+                    MainButton(stringResource(if (busy) R.string.backup_working else R.string.adhan_add), ::add, enabled = !busy)
+                }
+                message?.let { Note(stringResource(it), color = MaterialTheme.colorScheme.primary) }
+                Note(stringResource(R.string.adhan_rights))
+            }
+            return@SubScreen
+        }
         Group {
             SwitchRow(stringResource(R.string.adhan_on), s.adhanOn && chosen != null, stringResource(R.string.adhan_on_text)) { on ->
                 save { it.copy(adhanOn = on, prayersOn = it.prayersOn || on, adhanFile = it.adhanFile?.takeIf { f -> app.adhan.file(f) != null } ?: recordings.first().id) }
             }
             RowLine()
-            ValueRow(stringResource(R.string.adhan_which), chosen?.let { name(it) } ?: stringResource(R.string.adhan_none)) { choosing = Choosing.ALL }
+            ValueRow(stringResource(R.string.adhan_which), chosen?.name ?: stringResource(R.string.adhan_none)) { choosing = Choosing.ALL }
             RowLine()
-            ValueRow(stringResource(R.string.adhan_fajr), fajr?.let { name(it) } ?: otherwise) { choosing = Choosing.FAJR }
-            if (quietFajr) Note(stringResource(R.string.adhan_fajr_note), Modifier.padding(bottom = 10.dp))
+            ValueRow(stringResource(R.string.adhan_fajr), fajr?.name ?: stringResource(R.string.adhan_same)) { choosing = Choosing.FAJR }
             RowLine()
             Volume(s.adhanVolume, player::setVolume) { v -> save { it.copy(adhanVolume = v) } }
         }
@@ -153,7 +160,6 @@ fun AdhanScreen(app: DeenFirstApp, onBack: () -> Unit) {
             recordings.forEachIndexed { i, r ->
                 if (i > 0) RowLine()
                 val playing = trying == r.id && !held
-                val called = name(r)
                 val press = {
                     message = null
                     when {
@@ -166,12 +172,12 @@ fun AdhanScreen(app: DeenFirstApp, onBack: () -> Unit) {
                     }
                 }
                 LineItem(
-                    called, text = if (r.own) stringResource(R.string.adhan_own_text) else null, leading = {
+                    r.name, leading = {
                         FilledIconButton(press, Modifier.padding(end = 14.dp).size(44.dp)) {
-                            Icon(painterResource(if (playing) R.drawable.ic_pause else R.drawable.ic_play), stringResource(if (playing) R.string.adhan_pause else R.string.adhan_play) + " " + called, Modifier.size(24.dp))
+                            Icon(painterResource(if (playing) R.drawable.ic_pause else R.drawable.ic_play), stringResource(if (playing) R.string.adhan_pause else R.string.adhan_play) + " " + r.name, Modifier.size(24.dp))
                         }
                     },
-                ) { if (!r.own) IconAction(R.drawable.ic_delete, stringResource(R.string.delete) + " " + called, { removing = r }, tint = MaterialTheme.colorScheme.onSurfaceVariant) }
+                ) { IconAction(R.drawable.ic_delete, stringResource(R.string.delete) + " " + r.name, { removing = r }, tint = MaterialTheme.colorScheme.onSurfaceVariant) }
             }
             message?.let { Note(stringResource(it), color = MaterialTheme.colorScheme.primary) }
             SideButton(stringResource(if (busy) R.string.backup_working else R.string.adhan_add), ::add, Modifier.fillMaxWidth().padding(horizontal = Space.inside).padding(top = 14.dp), enabled = !busy)
@@ -179,9 +185,9 @@ fun AdhanScreen(app: DeenFirstApp, onBack: () -> Unit) {
         Text(stringResource(R.string.adhan_rights) + "\n\n" + stringResource(R.string.adhan_respects), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
         choosing?.let { which ->
-            val none = if (which == Choosing.FAJR) listOf<Pair<String?, String>>(null to otherwise) else emptyList()
+            val none = if (which == Choosing.FAJR) listOf<Pair<String?, String>>(null to stringResource(R.string.adhan_same)) else emptyList()
             ChoiceSheet(
-                stringResource(if (which == Choosing.FAJR) R.string.adhan_fajr else R.string.adhan_which), none + recordings.map { it.id to name(it) },
+                stringResource(if (which == Choosing.FAJR) R.string.adhan_fajr else R.string.adhan_which), none + recordings.map { it.id to it.name },
                 if (which == Choosing.FAJR) fajr?.id else chosen?.id, { choosing = null },
             ) { id -> save { if (which == Choosing.FAJR) it.copy(adhanFajr = id) else it.copy(adhanFile = id) } }
         }
@@ -198,8 +204,8 @@ fun AdhanScreen(app: DeenFirstApp, onBack: () -> Unit) {
                         recordings = app.adhan.all()
                         save { x ->
                             x.copy(
-                                adhanFile = if (x.adhanFile == r.id) recordings.first().id else x.adhanFile,
-                                adhanFajr = x.adhanFajr.takeIf { it != r.id },
+                                adhanFile = if (x.adhanFile == r.id) recordings.firstOrNull()?.id else x.adhanFile,
+                                adhanFajr = x.adhanFajr.takeIf { it != r.id }, adhanOn = x.adhanOn && recordings.isNotEmpty(),
                             )
                         }
                     }) { Text(stringResource(R.string.delete)) }
@@ -209,9 +215,6 @@ fun AdhanScreen(app: DeenFirstApp, onBack: () -> Unit) {
         }
     }
 }
-
-@Composable
-private fun name(r: AdhanRecording) = if (r.own) stringResource(R.string.adhan_own) else r.name
 
 @Composable
 private fun Volume(percent: Int, onMove: (Int) -> Unit, onSave: (Int) -> Unit) {

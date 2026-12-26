@@ -21,14 +21,14 @@ Everything that code can do is done. The rest needs a person, a permission or a 
 | Can code solve it? | No, the texts are never changed here |
 | Next step | Write to HadeethEnc.com; after a new version run `content/hadith/build_hadith.py` again |
 
-## 3. Someone who listens to the adhan
+## 3. An adhan recording in the app
 
 | Question | Answer |
 |---|---|
-| What is missing? | Someone who knows the adhan should listen to the one in the app once. It was checked by its spectrum only: twelve phrases, all there |
+| What is missing? | A clear recording with a documented free licence. Until then the user adds one from the phone |
+| Best candidate | ["The Adhan" by Aaqib Azeez](https://commons.wikimedia.org/wiki/File:The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3), Wikimedia Commons, CC0; the uploader writes on the talk page to be the reciter. The sound was not checked yet. It is not said to have the words of Fajr |
 | Can code solve it? | No |
-| Licence? | CC0, given by the one who called it |
-| Next step | Settings, Reminders, Adhan, play. A second recording with the words of Fajr would be welcome; its owner's written permission is needed |
+| Next step | Get the file, listen to it, then add it with its checksum and licence |
 
 ## 4. Spelling of the Bengali sura names
 

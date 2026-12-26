@@ -5,7 +5,8 @@ Changes since the audit of December 2026. Earlier history is in the pull request
 ## Unreleased
 
 - Duas and adhkar: 37 hadiths with supplications and adhkar were added, whole and unchanged from HadeethEnc.com, in sections: morning and evening, night, prayer, every day, in need, at any time. Of the supplications in the Quran the 15 most recited ones stayed. A scholar's review is still open, and the page says so.
-- Adhan: the app now brings one (bagustris, CC0). It is off until it is turned on. It lacks the added words of Fajr, so at Fajr only the notification comes unless another recording is chosen.
+- The page "Duas and adhkar" is new: first the occasions, then the duas of one, then the dua itself in large letters with its meaning and how often it is said. A swipe leads to the next. The whole hadith, its grade, source and review are under "Details".
+- Today is calmer: no row for adhkar and no heading above the shortcuts, which are now duas, tasbih, calendar and everything else. Ramadan has its row from ten days before it. Below the door stand only the place and that the times are calculated; the method is on the page of the prayer times.
 - Ten Bengali sura names are spelled as in the Bengali Wikipedia; in some of them letters had run together.
 - New app icon: a D whose first stroke is lit, on green, with a one-colour version for themed icons. The opening screen, the notifications, the store icon and the banners show it too; when the app opens, the lit stroke becomes the way in. Inside the app the door still shows how far the day's list is. All files are in `docs/brand/`.
 - New design, part 1 of 6 (see `design/`): white pages, or deep green ones in the dark, with lists directly on the page and hairlines between the rows; round tabs; a bar below without a mark behind the open page. The living door (`SkyDoor`) is built. The colours of the reader and of the page of the app lock are unchanged.

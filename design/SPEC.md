@@ -93,7 +93,7 @@ Top to bottom: greeting with both dates and two icons on the page itself (no col
 - A tap on a ring chooses it. The bar below shows the chosen goal and its one action, with a small pointer to the ring. First choice: the first open goal, goals of the lock before others. The action is the existing one: read, open the plan, +1, done.
 - What `QuranCompanion` and `CountLine` offer beside that (change the goal, "read elsewhere", pause, open the counter) moves behind a long press on the ring and a "more" button in the bar. Nothing may get lost.
 - All done: title "আজকের সব লক্ষ্য পূরণ", at the end "আলহামদুলিল্লাহ". No confetti.
-- `WelcomeBackCard`, `PendingCard`, `UnusualChoice` and `AdhkarPreview` stay with their conditions, as plain rows or one tonal ground between the door and the goals; adhkar below Deen Focus. While Ramadan lasts, its two times stand directly below the door.
+- `WelcomeBackCard`, `PendingCard`, `UnusualChoice` and `AdhkarPreview` stay with their conditions, as plain rows or one tonal ground between the door and the goals; adhkar below Deen Focus. While Ramadan lasts, its two times stand directly below the door. (Changed on 26 December 2026 at the owner's wish for a calmer page: no `AdhkarPreview`; the duas are the first shortcut below.)
 - "More": four tools and "see all", which opens 48.
 
 ## 6. Quran (13 to 23, 58)

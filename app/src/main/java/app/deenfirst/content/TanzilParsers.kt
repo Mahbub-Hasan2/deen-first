@@ -3,7 +3,6 @@
 // The files themselves are never modified: we only read them.
 package app.deenfirst.content
 
-import app.deenfirst.adhan.AdhanLibrary
 import java.security.MessageDigest
 
 /** One line of a Tanzil "sura|aya|text" file: the Quran text or a translation. */
@@ -122,7 +121,7 @@ object ContentChecksums {
         MushafLines.ASSET to "660aae4aa79829c509e1c62379b598d51d885d8ff005bde034289c1ad572430f",
         DuaPassage.ASSET to "bdac5204bc822556d3405bf46013adde9d237011fa69b866121054bc618a9075",
         HadithDuas.ASSET to "95a8d60f6428e7abedfdbf99c6e04a031a0f056312a4c88108079b3b99a7726e",
-        AdhanLibrary.OWN_ASSET to "9b6f356c5a472ac105442c6da68c5bf95e6560f5f535c076ccf9d238eae1b0d0",
+        HadithDuas.PARTS to "0f3d43ead21bd1f4ab1130933f7c81931feeb9cda3491ee68ab940892170f291",
         SuraNames.BENGALI to "e3e615087c287bd803b24ebdad97ae0564702f7bce7d9653bccb3e28ac94785d",
         Land.ASSET to "e2e756d0ff2df343d61f6f361bab31e5ccbee3e849b6c4095e0f5b1ae18284f0",
     )

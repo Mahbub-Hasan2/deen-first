@@ -44,7 +44,7 @@ The references come from the [hadith-api](https://github.com/fawazahmed0/hadith-
 
 ## The hadiths
 
-Each hadith is shown whole. The words to recite are only coloured; their places stand in the file and a test makes sure that they begin and end with whole words.
+A dua opens with the words that are said and their translation, cut out by script as exact words of the publisher (`content/hadith/parts.tsv`); a test compares each of them with the whole text. The whole hadith is under "Details", with the words to recite coloured; their places stand in the file and a test makes sure that they begin and end with whole words.
 
 As a second look, the marked words of the 32 hadiths that have such words were compared with a digital copy of the six collections (hadith-api with its numbers, only for comparing). In 28 all of them stand there letter by letter. Four differ in single words, as narrations and editions do: 5485 (Abu Dawud 5074), 5882 (Muslim 6894), 3504 (at-Tirmidhi 3426), 5141 (Muslim 6921).
 

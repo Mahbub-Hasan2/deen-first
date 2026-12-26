@@ -1,0 +1,57 @@
+# What is said, for reading it directly. SPDX-License-Identifier: GPL-3.0-or-later
+# hadith | how often (0: the hadith names no number) | when | Arabic | Bengali | English | passage of the Quran
+# Arabic: plain words, "from … to"; Bengali and English: the exact words of the publisher's translation, "from … to". Nothing is reworded.
+# "@id:" takes the words from another hadith of HadeethEnc.com. when: "-", morning, evening, morning_begins, enter, leave.
+6082|3|-||||112:1-4
+6082|3|-||||113:1-5
+6082|3|-||||114:1-6
+5503|0|-|اللهم انت ربي … يغفر الذنوب الا انت|হে আল্লাহ, আপনিই আমার … ক্ষমা করবে না|O Allah, You are my Lord … forgive sins but You|
+5490|0|morning|اللهم بك اصبحنا … النشور|হে আল্লাহ! আপনার অনুগ্রহে … আমাদের প্রত্যাবর্তন|O Allah, by You we … the Resurrection|
+5490|0|evening|بك امسينا وبك اصبحنا … النشور|হে আল্লাহ! আপনারই সাহায্যে … আমাদের প্রত্যাবর্তন|By You we have reached the evening … the resurrection|
+3008|0|evening|امسينا وامسى … لا شريك له|আমরা ও সারা রাজ্য … কোন শরীক নেই|The evening has reached … without any partner|
+3008|0|evening|له الملك وله … في القبر|তাঁরই জন্য সমস্ত রাজত্ব … হতে আশ্রয় চাচ্ছি। হে আমার রব! আমি তোমার নিকট অলসতা এবং বার্ধক্যের মন্দ হতে পানাহ চাচ্ছি। হে আমার রব! আমি তোমার নিকট জাহান্নামের এবং কবরের সকল প্রকার আযাব হতে আশ্রয় চাচ্ছি|To Him belongs the dominion … torment in the grave|
+3008|0|morning_begins|اصبحنا واصبح … لله||The morning has reached … belongs to Allah|
+6093|3|-|بسم الله الذي … العليم|আল্লাহর নামে যাঁর … ও মহাজ্ঞানী|In the name of Allah, with Whose … the All-Knowing|
+5485|0|-|اللهم اني اسالك العافية … من تحتي|হে আল্লাহ! আমি আপনার নিকট দুনিয়া … আশ্রয় চাইছি|O Allah, I ask You for well-being … from beneath me|
+5508|3|-|سبحان الله وبحمده … كلماته|আমি আল্লাহর পবিত্রতা … (অগণিত অসংখ্য)|Glory be to Allah … ink of His words|
+65905|100|-|لا اله الا الله … قدير|@65102:আল্লাহ্ ব্যতীত সত্য … উপরই ক্ষমতাশীল|There is no god but Allah. … over all things|
+5879|0|-||||112:1-4
+5879|0|-||||113:1-5
+5879|0|-||||114:1-6
+6034|0|-|باسمك ربي … الصالحين|হে আমার রব! আমি তোমারই … বান্দাদের করে থাক|In Your Name, O my Lord … righteous slaves|
+5882|0|-|الحمد لله الذي … مؤوي|সেই আল্লাহর সমস্ত … ও আশ্রয়দাতা নেই|Praise be to Allah Who … give them shelter|
+6076|33|-|@5475:سبحان الله … سبحان الله|সুবহানাল্লাহ|glory be to Allah|
+6076|33|-|@5475:الحمد لله … الحمد لله|আল্ হাম্দুলিল্লাহ|praise be to Allah|
+6076|34|-|@5475:الله اكبر … الله اكبر|আল্লাহু আকবার|Allah is the Most Great|
+6274|0|-||||2:285-286
+10947|3|-|استغفر الله … الله|আমি আপনার নিকট ক্ষমা প্রার্থনা করছি|I seek forgiveness from Allah|
+10947|0|-|اللهم انت السلام … والاكرام|হে আল্লাহ! আপনিই সালাম … মহা সম্মানিত|O Allah, You are As-Salām … Glory and Honor|
+10948|33|-|@5475:سبحان الله … سبحان الله|@6076:সুবহানাল্লাহ|@6076:glory be to Allah|
+10948|33|-|@5475:الحمد لله … الحمد لله|@6076:আল্ হাম্দুলিল্লাহ|@6076:praise be to Allah|
+10948|33|-|@5475:الله اكبر … الله اكبر|@6076:আল্লাহু আকবার|@6076:Allah is the Most Great|
+10948|1|-|لا اله الا الله … قدير|@65102:আল্লাহ্ ব্যতীত সত্য … উপরই ক্ষমতাশীল|There is no god except Allah. … Omnipotent over everything|
+10950|0|-||||2:255-255
+3518|0|-|اللهم اعني … عبادتك|হে আল্লাহ! আপনার জিকির … সাহায্য করুন|O Allah, help me … worship You|
+65102|0|-|لا اله الا الله … منك الجد|আল্লাহ্ ব্যতীত সত্য … তোমার থেকেই সম্মান|There is no god but Allah, alone … against You|
+10930|0|-|اللهم اغفر لي … وارزقني|হে আল্লাহ! আমাকে ক্ষমা … রিজিক দান করুন|O Allah, forgive me … provide for me|
+5377|0|-|اللهم صل على … حميد مجيد|হে আল্লাহ! তুমি মুহাম্মাদের উপর … প্রশংসিত ও মহিমান্বিত|O Allah, bestow Your grace … All-Glorious|
+5377|0|-|اللهم بارك … حميد مجيد|হে আল্লাহ! তুমি বরকত নাযিল … প্রশংসিত ও মহিমান্বিত|O Allah, bless Muhammad … All-Glorious|
+3103|0|-|اللهم اني اعوذ … الدجال|হে আল্লাহ ! আমি আপনার … দাজ্জাল এর ফিতনা থেকে|O Allah, I seek refuge … Dajjāl (Antichrist)|
+10635|0|-|اللهم رب هذه … وعدته|হে আল্লাহ এই পূর্ণাঙ্গ … তুমি তাঁকে দিয়েছো|O Allah, Lord of this … You have promised him|
+65092|0|enter|اللهم افتح لي … رحمتك|হে আল্লাহ! তুমি তোমার … জন্য খুলে দাও|O Allah, open for me … Your mercy|
+65092|0|leave|اللهم اني اسالك … فضلك|আমি আপনার কাছে … অনুগ্রহপ্রার্থনা করছি|O Allah, I ask You … Your bounty|
+3504|0|-|بسم الله توكلت … الا بالله|আমি আল্লাহর উপর ভরসা … করা সম্ভব নয়|In the name of Allah; … save in Allah|
+3150|0|-|اللهم اني اعوذ … والخبائث|হে আল্লাহ! আমি আপনার … আশ্রয় গ্রহণ করছি|O Allah, I seek refuge … female devils|
+5431|0|-|الحمد لله الذي … ولا قوة|সকল প্রশংসা আল্লাহ … ও সামর্থ ব্যতীত|Praise be to Allah who … on my part|
+5141|0|-|لا اله الا الله العظيم … العرش الكريم|আল্লাহ ছাড়া কোনো সত্য … মর্যাদাবান ‘আরশের রব|There is no god but Allah, the Most Great … the Noble Throne|
+5542|0|-|اذهب الباس … سقما|হে মানুষের রব! … অবশিষ্ট না রাখে|Remove the harm … behind no illness|
+5884|0|-|اللهم اكفني … سواك|হে আল্লাহ! তোমার হালালের … আত্মনির্ভরশীল কর|O Allah, suffice me … anyone besides You|
+5489|0|-|اللهم اني اعوذ … الاعداء|হে আল্লাহ, আমি ঋণের … আশ্রয় প্রার্থনা করছি|O Allah, I seek refuge … gloat of the enemies|
+5488|0|-|اللهم اني اعوذ … سخطك|হে আল্লাহ! আমি তোমার … প্রকার অসন্তুষ্টি থেকে|O Allah, I seek refuge … all of Your wrath|
+5502|0|-|اللهم ربنا … النار|হে আমাদের রব … থেকে রক্ষা করুন|O Allah our Lord … torment of the Fire|
+3142|0|-|يا مقلب … دينك|হে অন্তরসমূহের পরিবর্তনকারী … প্রতিষ্ঠিত (দৃঢ়) রাখো|O Turner of the hearts … upon Your religion|
+3596|0|-|اللهم اني اسالك … والغنى|হে আল্লাহ! আমি আপনার … সচ্ছলতা প্রার্থনা করি|O Allah, I ask You … self-sufficiency|
+5482|0|-|اللهم اصلح … كل شر|হে আল্লাহ! আপনি আমার … অকল্যাণ থেকে পরিত্রাণদায়ক করুন|O Allah, set right … from every evil|
+5507|0|-|سبحان الله العظيم … العظيم|আমি ঘোষণা করছি মহান আল্লাহ … পূত-পবিত্র|glory be to Allah, the Majestic|
+5507|0|-|سبحان الله وبحمده … وبحمده|আমি আল্লাহ তা‘আলার … পবিত্রতা ঘোষণা করছি|glory and praise be to Allah|
+65906|0|-|رضيت بالله … رسولا|আমি আল্লাহকে রব হিসেবে … পেয়ে সন্তুষ্ট|I am pleased with Allah … as a Messenger|

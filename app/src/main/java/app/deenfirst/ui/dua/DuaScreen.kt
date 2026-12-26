@@ -3,24 +3,41 @@ package app.deenfirst.ui.dua
 
 import android.content.Intent
 import android.net.Uri
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -29,16 +46,20 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.intl.LocaleList
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -46,11 +67,14 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.deenfirst.DeenFirstApp
 import app.deenfirst.R
+import app.deenfirst.content.DuaMoment
+import app.deenfirst.content.DuaPart
 import app.deenfirst.content.DuaPassage
 import app.deenfirst.content.DuaSection
 import app.deenfirst.content.HadithDua
 import app.deenfirst.content.HadithRef
 import app.deenfirst.content.QuranData
+import app.deenfirst.content.QuranPlace
 import app.deenfirst.content.ScholarReview
 import app.deenfirst.content.Translation
 import app.deenfirst.content.Trio
@@ -58,97 +82,239 @@ import app.deenfirst.content.Verification
 import app.deenfirst.content.splitBasmala
 import app.deenfirst.data.ReaderSettings
 import app.deenfirst.domain.Passage
-import app.deenfirst.ui.components.Chips
+import app.deenfirst.ui.components.BackButton
+import app.deenfirst.ui.components.DeepPanel
 import app.deenfirst.ui.components.Group
+import app.deenfirst.ui.components.IconAction
+import app.deenfirst.ui.components.IconMark
 import app.deenfirst.ui.components.LineItem
 import app.deenfirst.ui.components.QuietButton
 import app.deenfirst.ui.components.RowLine
 import app.deenfirst.ui.components.StarNumber
 import app.deenfirst.ui.components.outset
-import app.deenfirst.ui.components.veryLarge
+import app.deenfirst.ui.components.starPattern
+import app.deenfirst.ui.quran.LoadState
 import app.deenfirst.ui.quran.Opening
 import app.deenfirst.ui.quran.QuranFont
 import app.deenfirst.ui.quran.QuranLines
 import app.deenfirst.ui.quran.WithQuran
-import app.deenfirst.ui.quran.arabicName
 import app.deenfirst.ui.quran.ayahName
 import app.deenfirst.ui.quran.ayahPlace
 import app.deenfirst.ui.quran.localNumber
 import app.deenfirst.ui.quran.rememberQuran
 import app.deenfirst.ui.screens.SubScreen
 import app.deenfirst.ui.screens.open
+import app.deenfirst.ui.theme.Palette
 import app.deenfirst.ui.theme.Space
+import app.deenfirst.ui.theme.rowName
+import app.deenfirst.ui.theme.section
 import app.deenfirst.ui.theme.snug
+import kotlinx.coroutines.launch
 
-/** Duas and adhkar from the bundled Quran and from HadeethEnc.com, each with its source and what is known about its checking. */
+/** One dua as it is read: a hadith, with the passages of the Quran it names, or a passage of its own. */
+private class Entry(val hadith: HadithDua?, val passages: List<DuaPassage>)
+
+/** The duas of a section. A passage that a hadith of the section already names is read there and not listed again. */
+private fun entries(data: QuranData, section: DuaSection): List<Entry> {
+    val passages = data.duas.filter { it.mayBeShown && it.section == section }
+    val told = data.hadiths?.all.orEmpty().filter { it.section == section }.map { h ->
+        val named = h.parts.mapNotNull { it.quran }
+        Entry(h, passages.filter { QuranPlace(it.sura, it.first, it.last) in named })
+    }
+    return told + passages.filter { p -> told.none { p in it.passages } }.map { Entry(null, listOf(it)) }
+}
+
+/**
+ * Duas and adhkar in three steps: the occasions, the duas of one, and the dua itself, ready to be read.
+ * Everything about a dua (the whole hadith, its grade, source and review) is there on request.
+ */
 @Composable
 fun DuaScreen(app: DeenFirstApp, onBack: () -> Unit, onOpen: (Opening) -> Unit) {
     val quran = rememberQuran(app.quran)
     val settings by app.readerPrefs.settings.collectAsStateWithLifecycle(ReaderSettings())
-    var open by rememberSaveable { mutableStateOf<String?>(null) }
-    var section by rememberSaveable { mutableStateOf(DuaSection.MORNING_EVENING) }
-    SubScreen(stringResource(R.string.dua_title), onBack) {
-        WithQuran(quran) { data ->
-            Column(verticalArrangement = Arrangement.spacedBy(Space.between)) {
-                val passages = data.duas.filter { it.mayBeShown }
-                val hadiths = data.hadiths?.all.orEmpty()
-                if (passages.any { it.review == null } || hadiths.any { it.review == null }) Row(Modifier.padding(top = 4.dp), Arrangement.spacedBy(12.dp)) {
-                    Icon(painterResource(R.drawable.ic_info), null, Modifier.size(22.dp), tint = MaterialTheme.colorScheme.primary)
-                    Column {
-                        Text(stringResource(R.string.dua_pending_title), style = MaterialTheme.typography.labelLarge.snug())
-                        Text(stringResource(R.string.dua_pending_text), style = MaterialTheme.typography.bodyMedium.snug(21.sp), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
+    var section by rememberSaveable { mutableStateOf<DuaSection?>(null) }
+    var at by rememberSaveable { mutableStateOf<Int?>(null) }
+    val s = section
+    val i = at
+    BackHandler(s != null) { if (i != null) at = null else section = null }
+    val data = (quran as? LoadState.Ready)?.data
+    when {
+        s == null || data == null -> SubScreen(stringResource(R.string.dua_title), onBack) { WithQuran(quran) { Occasions(it) { o -> section = o } } }
+        i == null -> SubScreen(stringResource(name(s)), { section = null }) {
+            Group { entries(data, s).forEachIndexed { n, e -> if (n > 0) RowLine(); EntryRow(n, e, data) { at = n } } }
+        }
+        else -> Reading(stringResource(name(s)), entries(data, s), i, data, settings, { at = null }, onOpen)
+    }
+}
+
+/** The occasions: the adhkar of morning and evening first, the others beside each other. */
+@Composable
+private fun Occasions(data: QuranData, onChoose: (DuaSection) -> Unit) = Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    val first = DuaSection.MORNING_EVENING
+    DeepPanel {
+        Row(
+            Modifier.clickable(role = Role.Button) { onChoose(first) }.starPattern(Palette.Mint.copy(alpha = 0.22f)).padding(horizontal = 22.dp, vertical = 26.dp),
+            Arrangement.spacedBy(12.dp), Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(name(first)), style = MaterialTheme.typography.headlineMedium.snug())
+                Text(stringResource(R.string.dua_count, localNumber(entries(data, first).size)), Modifier.padding(top = 2.dp), style = MaterialTheme.typography.bodyMedium.snug())
+            }
+            Icon(painterResource(icon(first)), null, Modifier.size(36.dp), tint = Palette.Glow)
+        }
+    }
+    val columns = if (LocalDensity.current.fontScale > 1.3f) 1 else 2
+    DuaSection.entries.filter { it != first }.chunked(columns).forEach { row ->
+        Row(Modifier.height(IntrinsicSize.Min), Arrangement.spacedBy(12.dp)) {
+            row.forEach { s -> Occasion(s, entries(data, s).size, Modifier.weight(1f).fillMaxHeight()) { onChoose(s) } }
+        }
+    }
+    Column(Modifier.padding(top = 12.dp), Arrangement.spacedBy(8.dp)) {
+        if (data.duas.any { it.mayBeShown && it.review == null } || data.hadiths?.all.orEmpty().any { it.review == null })
+            Small(stringResource(R.string.dua_pending_title) + ": " + stringResource(R.string.dua_pending_text))
+        Small(stringResource(R.string.dua_more))
+    }
+}
+
+@Composable
+private fun Occasion(s: DuaSection, count: Int, modifier: Modifier, onClick: () -> Unit) = Column(
+    modifier.clip(MaterialTheme.shapes.large).background(MaterialTheme.colorScheme.surfaceContainerLow).clickable(role = Role.Button, onClick = onClick).padding(18.dp),
+    Arrangement.SpaceBetween,
+) {
+    val c = MaterialTheme.colorScheme
+    Icon(painterResource(icon(s)), null, Modifier.size(28.dp), tint = c.primary)
+    Column(Modifier.padding(top = 18.dp)) {
+        Text(stringResource(name(s)), style = MaterialTheme.typography.section.snug())
+        Text(stringResource(R.string.dua_count_short, localNumber(count)), style = MaterialTheme.typography.bodySmall.snug(), color = c.onSurfaceVariant)
+    }
+}
+
+/** What a dua is called, and for a passage of the Quran where it stands. */
+@Composable
+private fun titleOf(e: Entry, data: QuranData): String = e.hadith?.label?.of(language()) ?: ayahName(data.index, range(data, e.passages.first().place()))
+
+private fun DuaPassage.place() = QuranPlace(sura, first, last)
+private fun range(data: QuranData, p: QuranPlace) = Passage(data.index.globalIndex(p.sura, p.first), data.index.globalIndex(p.sura, p.last))
+
+@Composable
+private fun language() = LocalConfiguration.current.locales[0].language.let { if (it == "bn" || it == "ar") it else "en" }
+
+@Composable
+private fun EntryRow(n: Int, e: Entry, data: QuranData, onClick: () -> Unit) = LineItem(
+    titleOf(e, data), onClick = onClick,
+    // The names of some already say how often.
+    text = if (e.hadith == null) ayahPlace(data.index, range(data, e.passages.first().place())) else null,
+    leading = { StarNumber(localNumber(n + 1), Modifier.padding(end = 14.dp)) },
+)
+
+/** The duas of a section one after the other: a swipe or a button at the foot leads to the next. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun Reading(section: String, all: List<Entry>, start: Int, data: QuranData, settings: ReaderSettings, onBack: () -> Unit, onOpen: (Opening) -> Unit) {
+    val pager = rememberPagerState(start) { all.size }
+    val scope = rememberCoroutineScope()
+    val c = MaterialTheme.colorScheme
+    fun go(by: Int) { scope.launch { pager.animateScrollToPage((pager.currentPage + by).coerceIn(all.indices)) } }
+    Scaffold(
+        topBar = { TopAppBar(title = { Text(section, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge) }, navigationIcon = { BackButton(onBack) }) },
+        bottomBar = {
+            Row(Modifier.fillMaxWidth().background(c.background).navigationBarsPadding().padding(horizontal = Space.edge, vertical = 8.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
+                IconAction(R.drawable.ic_backward, stringResource(R.string.previous), { go(-1) }, enabled = pager.currentPage > 0, tint = c.primary)
+                Text(
+                    localNumber(pager.currentPage + 1) + " / " + localNumber(all.size), Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                    style = MaterialTheme.typography.labelLarge, color = c.onSurfaceVariant,
+                )
+                IconAction(R.drawable.ic_forward, stringResource(R.string.next), { go(1) }, enabled = pager.currentPage < all.lastIndex, tint = c.primary)
+            }
+        },
+    ) { padding ->
+        HorizontalPager(pager, Modifier.padding(padding).consumeWindowInsets(padding).fillMaxSize()) { page ->
+            Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), Alignment.TopCenter) {
+                Column(Modifier.widthIn(max = Space.maxWidth).fillMaxWidth().padding(horizontal = Space.edge).padding(top = 4.dp, bottom = 24.dp), Arrangement.spacedBy(16.dp)) {
+                    One(all[page], data, settings, onOpen)
                 }
-                Chips(DuaSection.entries.map { it to stringResource(name(it)) }, section, Modifier.outset(Space.inside)) { section = it; open = null }
-                fun toggle(id: String) { open = if (open == id) null else id }
-                val told = hadiths.filter { it.section == section }
-                if (told.isNotEmpty()) Group(stringResource(R.string.dua_from_hadith)) {
-                    told.forEachIndexed { i, d ->
-                        if (i > 0 && d.id != open && told[i - 1].id != open) RowLine()
-                        HadithRow(d, data.hadiths!!.version, settings, d.id == open) { toggle(d.id) }
-                    }
-                }
-                val list = passages.filter { it.section == section }
-                if (list.isNotEmpty()) Group(stringResource(R.string.dua_from_quran)) {
-                    list.forEachIndexed { i, d ->
-                        if (i > 0 && d.id != open && list[i - 1].id != open) RowLine()
-                        DuaRow(d, data, settings, d.id == open, { toggle(d.id) }, onOpen)
-                    }
-                }
-                Text(stringResource(R.string.dua_more), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
 }
 
-/** What a touch on a row unfolds: its head, which folds it again, and the whole text under it. */
+/** One dua: its name, the words with their meaning, and everything else on request. */
 @Composable
-private fun Unfolded(title: String, text: String, onToggle: () -> Unit, content: @Composable () -> Unit) = Column(
-    Modifier.fillMaxWidth().padding(vertical = 4.dp).clip(RoundedCornerShape(22.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(horizontal = 18.dp),
-    Arrangement.spacedBy(10.dp),
-) {
-    val state = stringResource(R.string.dua_open)
+private fun One(e: Entry, data: QuranData, settings: ReaderSettings, onOpen: (Opening) -> Unit) {
+    val c = MaterialTheme.colorScheme
+    Text(titleOf(e, data), Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall.snug())
+    val parts = e.hadith?.parts ?: e.passages.map { DuaPart(0, null, null, null, null, it.place()) }
+    parts.forEachIndexed { i, p ->
+        val moment = p.moment
+        if (moment != null && moment != parts.getOrNull(i - 1)?.moment) Text(stringResource(name(moment)), Modifier.padding(top = if (i > 0) 8.dp else 0.dp), style = MaterialTheme.typography.section.snug(), color = c.primary)
+        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(c.surfaceContainerLow).padding(horizontal = 20.dp, vertical = 22.dp), Arrangement.spacedBy(16.dp)) {
+            if (p.quran != null) {
+                val range = range(data, p.quran).let { it.first..it.last }
+                val texts = range.map { splitBasmala(p.quran.sura, data.index.ayaOf(it), data.arabic[it]) to data.index.ayaOf(it) }
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                    texts.first().first.first?.let { Text(it, Modifier.fillMaxWidth(), textAlign = TextAlign.Center, fontFamily = QuranFont, fontSize = settings.arabicSizeSp.sp, lineHeight = (settings.arabicSizeSp * 1.8f).sp, color = c.primary) }
+                }
+                QuranLines(texts.map { (t, a) -> t.second to a }, settings, TextAlign.Center)
+                Translations(settings) { t -> range.joinToString(" ") { data.translations.getValue(t)[it] } }
+            } else if (p.arabic != null) {
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                    Text(
+                        p.arabic.text, Modifier.fillMaxWidth(), textAlign = TextAlign.Center,
+                        style = MaterialTheme.typography.bodyLarge.copy(fontSize = settings.arabicSizeSp.sp, lineHeight = (settings.arabicSizeSp * 1.9f).sp, localeList = LocaleList("ar"), textDirection = TextDirection.Rtl),
+                    )
+                }
+                Translations(settings) { t -> (if (t == Translation.BN_BENGALI) p.bn else p.en)?.text }
+            }
+            if (p.times > 1) Text(
+                stringResource(R.string.dua_times, localNumber(p.times)),
+                Modifier.align(Alignment.CenterHorizontally).background(c.primary, CircleShape).padding(horizontal = 16.dp, vertical = 5.dp), style = MaterialTheme.typography.labelLarge, color = c.onPrimary,
+            )
+        }
+    }
+    Details(e, data, settings, onOpen)
+}
+
+/** Closed at first: whoever only wants to read the dua is not held up by it. */
+@Composable
+private fun Details(e: Entry, data: QuranData, settings: ReaderSettings, onOpen: (Opening) -> Unit) {
+    var open by rememberSaveable { mutableStateOf(false) }
+    val state = stringResource(if (open) R.string.dua_open else R.string.dua_closed)
     Row(
-        Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onToggle).semantics { stateDescription = state }.heightIn(min = 48.dp).padding(top = 14.dp),
-        Arrangement.spacedBy(12.dp), Alignment.CenterVertically,
+        Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium).clickable(role = Role.Button) { open = !open }.semantics { stateDescription = state }.heightIn(min = 64.dp),
+        Arrangement.spacedBy(14.dp), Alignment.CenterVertically,
     ) {
+        IconMark(R.drawable.ic_info)
         Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold).snug())
-            Text(text, style = MaterialTheme.typography.bodySmall.snug(), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(R.string.dua_details), style = MaterialTheme.typography.rowName.snug())
+            Text(stringResource(if (e.hadith != null) R.string.dua_details_hint else R.string.dua_details_quran), style = MaterialTheme.typography.bodySmall.snug(), color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         // The arrow is mirrored in Arabic, so it has to turn the other way there.
-        val up = if (LocalLayoutDirection.current == LayoutDirection.Rtl) 90f else -90f
-        Icon(painterResource(R.drawable.ic_forward), null, Modifier.size(22.dp).rotate(up), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        val down = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -90f else 90f
+        Icon(painterResource(R.drawable.ic_forward), null, Modifier.size(22.dp).rotate(if (open) -down else down), tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
-    content()
+    if (!open) return
+    if (e.hadith != null) WholeHadith(e.hadith, data.hadiths!!.version, settings)
+    e.passages.forEach { d ->
+        val p = range(data, d.place())
+        val sura = data.index.suraOf(p.first)
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            val whole = if (d.first == 1 && d.last == sura.ayas) stringResource(R.string.library_whole, localNumber(sura.ayas)) + ", " else ""
+            Text(ayahName(data.index, p), style = MaterialTheme.typography.rowName.snug())
+            Small(whole + ayahPlace(data.index, p))
+            if (d.refs.isNotEmpty()) Small(stringResource(R.string.dua_time_from, d.refs.map { stringResource(name(it.collection)) + " " + localNumber(it.number) }.joinToString("; ")))
+            Reviewed(d.status, d.review)
+            QuietButton(stringResource(R.string.dua_in_quran), { onOpen(Opening(p.first, side = true, ayah = true)) }, Modifier.outset(12.dp))
+        }
+    }
 }
 
 /** The chosen translations. Bengali and English are left-to-right even when the app itself is in Arabic. */
 @Composable
-private fun Translations(settings: ReaderSettings, text: (Translation) -> String) = CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-    val style = MaterialTheme.typography.bodyLarge.copy(fontSize = settings.translationSizeSp.sp, lineHeight = (settings.translationSizeSp * 1.6f).sp)
+private fun Translations(settings: ReaderSettings, scale: Float = 1f, text: (Translation) -> String?) = CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+    val style = MaterialTheme.typography.bodyLarge.copy(fontSize = (settings.translationSizeSp * scale).sp, lineHeight = (settings.translationSizeSp * scale * 1.55f).sp)
     Translation.entries.filter { if (it == Translation.BN_BENGALI) settings.showBengali else settings.showEnglish }.forEach { t ->
-        Text(text(t), Modifier.fillMaxWidth(), style = style)
+        val said = text(t)
+        if (said != null) Text(said, Modifier.fillMaxWidth(), style = style)
     }
 }
 
@@ -157,70 +323,55 @@ private fun Small(text: String) = Text(text, style = MaterialTheme.typography.bo
 
 /** A whole hadith, unchanged. The words to recite stand out by colour only, so that nothing is cut out of it. */
 @Composable
-private fun HadithRow(d: HadithDua, version: Trio, settings: ReaderSettings, open: Boolean, onToggle: () -> Unit) {
-    val language = LocalConfiguration.current.locales[0].language.let { if (it == "bn" || it == "ar") it else "en" }
-    val closed = stringResource(R.string.dua_closed)
-    if (!open) {
-        LineItem(d.label.of(language), Modifier.semantics { stateDescription = closed }, text = d.collected.of(language), onClick = onToggle)
-        return
+private fun WholeHadith(d: HadithDua, version: Trio, settings: ReaderSettings) = Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    val language = language()
+    val c = MaterialTheme.colorScheme
+    Text(stringResource(R.string.dua_whole), Modifier.semantics { heading() }, style = MaterialTheme.typography.section.snug())
+    val arabic = buildAnnotatedString {
+        append(d.text.ar)
+        d.recite.forEach { addStyle(SpanStyle(color = c.primary), it.first, it.last + 1) }
     }
-    Unfolded(d.label.of(language), d.collected.of(language), onToggle) {
-        val c = MaterialTheme.colorScheme
-        val arabic = buildAnnotatedString {
-            append(d.text.ar)
-            d.recite.forEach { addStyle(SpanStyle(color = c.primary), it.first, it.last + 1) }
-        }
-        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-            Text(
-                arabic, Modifier.fillMaxWidth(), color = if (d.recite.isEmpty()) c.onSurface else c.onSurfaceVariant,
-                style = MaterialTheme.typography.bodyLarge.copy(fontSize = 22.sp, lineHeight = 42.sp, localeList = LocaleList("ar"), textDirection = TextDirection.Rtl),
-            )
-        }
-        if (d.recite.isNotEmpty()) Small(stringResource(R.string.dua_recite))
-        Translations(settings) { t -> if (t == Translation.BN_BENGALI) d.text.bn else d.text.en }
-        d.note?.let { Small(it.of(language)) }
-        Small(stringResource(R.string.dua_grade, d.grade.of(language)))
-        Small(stringResource(R.string.dua_hadith_source, localNumber(d.id.toInt()), version.of(language)))
-        Reviewed(if (d.review == null) Verification.PENDING_SCHOLAR else Verification.SCHOLAR_VERIFIED, d.review)
-        val context = LocalContext.current
-        QuietButton(
-            stringResource(R.string.dua_at_source),
-            { context.open(Intent(Intent.ACTION_VIEW, Uri.parse(d.link(language))), R.string.about_no_browser) }, Modifier.outset(12.dp).padding(bottom = 6.dp),
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+        Text(
+            arabic, Modifier.fillMaxWidth(), color = if (d.recite.isEmpty()) c.onSurface else c.onSurfaceVariant,
+            style = MaterialTheme.typography.bodyLarge.copy(fontSize = 20.sp, lineHeight = 38.sp, localeList = LocaleList("ar"), textDirection = TextDirection.Rtl),
         )
     }
+    if (d.recite.isNotEmpty()) Small(stringResource(R.string.dua_recite))
+    Translations(settings, 0.92f) { t -> if (t == Translation.BN_BENGALI) d.text.bn else d.text.en }
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        d.note?.let { Small(it.of(language)) }
+        Small(stringResource(R.string.dua_grade, d.grade.of(language)))
+        Small(d.collected.of(language))
+        val others = d.parts.flatMap { listOf(it.arabic, it.bn, it.en) }.mapNotNull { it?.from }.distinct()
+        if (others.isNotEmpty()) Small(stringResource(R.string.dua_words_from, others.map { localNumber(it.toInt()) }.joinToString(", ")))
+        Small(stringResource(R.string.dua_hadith_source, localNumber(d.id.toInt()), version.of(language)))
+        Reviewed(if (d.review == null) Verification.PENDING_SCHOLAR else Verification.SCHOLAR_VERIFIED, d.review)
+    }
+    val context = LocalContext.current
+    QuietButton(stringResource(R.string.dua_at_source), { context.open(Intent(Intent.ACTION_VIEW, Uri.parse(d.link(language))), R.string.about_no_browser) }, Modifier.outset(12.dp))
 }
 
 @Composable
 private fun Reviewed(status: Verification, review: ScholarReview?) =
     Small(stringResource(name(status)) + if (review == null) "" else ": " + review.name + ", " + review.date)
 
-@Composable
-private fun DuaRow(d: DuaPassage, data: QuranData, settings: ReaderSettings, open: Boolean, onToggle: () -> Unit, onOpen: (Opening) -> Unit) {
-    val p = Passage(data.index.globalIndex(d.sura, d.first), data.index.globalIndex(d.sura, d.last))
-    // By name and place. A part of the text would say something else than the whole; one touch shows all of it.
-    val title = ayahName(data.index, p)
-    val sura = data.index.suraOf(p.first)
-    val place = (if (d.first == 1 && d.last == sura.ayas) stringResource(R.string.library_whole, localNumber(sura.ayas)) + ", " else "") + ayahPlace(data.index, p)
-    if (!open) {
-        val name = @Composable { Text(arabicName(sura), fontFamily = QuranFont, fontSize = 23.sp, color = MaterialTheme.colorScheme.primary, maxLines = 1) }
-        val large = veryLarge()
-        val closed = stringResource(R.string.dua_closed)
-        LineItem(
-            title, Modifier.semantics { stateDescription = closed }, text = place, onClick = onToggle,
-            leading = { StarNumber(localNumber(sura.index), Modifier.padding(end = 14.dp)) },
-            trailing = { if (!large) Box(Modifier.padding(start = 12.dp)) { name() } },
-            under = if (large) name else null,
-        )
-        return
-    }
-    Unfolded(title, place, onToggle) {
-        val ayahs = p.first..p.last
-        QuranLines(ayahs.map { i -> data.index.ayaOf(i).let { a -> splitBasmala(d.sura, a, data.arabic[i]).second to a } }, settings)
-        Translations(settings) { t -> ayahs.joinToString(" ") { data.translations.getValue(t)[it] } }
-        if (d.refs.isNotEmpty()) Small(stringResource(R.string.dua_time_from, d.refs.map { stringResource(name(it.collection)) + " " + localNumber(it.number) }.joinToString("; ")))
-        Reviewed(d.status, d.review)
-        QuietButton(stringResource(R.string.dua_in_quran), { onOpen(Opening(p.first, side = true, ayah = true)) }, Modifier.outset(12.dp).padding(bottom = 6.dp))
-    }
+private fun icon(s: DuaSection) = when (s) {
+    DuaSection.MORNING_EVENING -> R.drawable.ic_today
+    DuaSection.NIGHT -> R.drawable.ic_moon
+    DuaSection.PRAYER -> R.drawable.ic_salah
+    DuaSection.DAILY -> R.drawable.ic_home
+    DuaSection.NEED -> R.drawable.ic_shield
+    DuaSection.ALWAYS -> R.drawable.ic_beads
+    DuaSection.QURAN -> R.drawable.ic_quran
+}
+
+private fun name(m: DuaMoment) = when (m) {
+    DuaMoment.MORNING -> R.string.dua_morning
+    DuaMoment.EVENING -> R.string.dua_evening
+    DuaMoment.MORNING_BEGINS -> R.string.dua_morning_begins
+    DuaMoment.ENTER -> R.string.dua_enter
+    DuaMoment.LEAVE -> R.string.dua_leave
 }
 
 private fun name(s: DuaSection) = when (s) {

@@ -5,52 +5,29 @@ import android.content.Context
 import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.provider.OpenableColumns
-import app.deenfirst.content.ContentChecksums
-import app.deenfirst.content.TanzilParsers
-import app.deenfirst.domain.Prayer
-import app.deenfirst.domain.ReminderSettings
 import java.io.File
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/** [id] is the file name of a recording here; [name] is what the user's file was called, empty for the [own] one of the app. */
-data class AdhanRecording(val id: String, val name: String, val own: Boolean = false)
+/** A recording the user added. [id] is its file name here; [name] is what the file was called. */
+data class AdhanRecording(val id: String, val name: String)
 
 class NotARecordingException : IOException("Not a usable audio file")
 
 /**
- * The adhan that comes with the app, and the recordings the user added from the phone. Those are copied into the app's
- * own storage, so that they still work when the original is moved, and they are never sent anywhere.
+ * The adhan recordings the user added from the phone. They are copied into the app's own storage, so that they still
+ * work when the original is moved, and they are never sent anywhere.
  *
- * The app's own adhan was given under CC0 by the one who called it; see CONTENT_LICENSES.md.
+ * The app brings no recording of its own: none with a documented licence has been found yet.
+ * See docs/REMAINING_EXTERNAL_REQUIREMENTS.md for what is needed to add one.
  */
 class AdhanLibrary(private val context: Context) {
     private val dir get() = folder(context)
 
-    fun all(): List<AdhanRecording> = listOf(AdhanRecording(OWN, "", own = true)) + dir.listFiles().orEmpty().filter { !it.name.endsWith(PART) }.sortedBy { it.name }.map { AdhanRecording(it.name, it.name.substringAfter('-')) }
+    fun all(): List<AdhanRecording> = dir.listFiles().orEmpty().filter { !it.name.endsWith(PART) }.sortedBy { it.name }.map { AdhanRecording(it.name, it.name.substringAfter('-')) }
 
-    /**
-     * The recording for [prayer]. The app's own adhan lacks the words that belong to Fajr ("prayer is better than sleep"),
-     * so it sounds at Fajr only when the user chose it for Fajr; else the ordinary notification comes.
-     */
-    fun file(prayer: Prayer, s: ReminderSettings): File? =
-        if (prayer == Prayer.FAJR) file(s.adhanFajr) ?: file(s.adhanFile.takeIf { it != OWN }) else file(s.adhanFile)
-
-    fun file(id: String?): File? = if (id == OWN) own() else id?.let { n -> dir.listFiles().orEmpty().find { it.name == n } }
-
-    /** The app's own adhan as a file, taken out of the package when it is first needed. Outside [folder], which is the user's. */
-    private fun own(): File? {
-        val file = File(context.noBackupFilesDir, OWN)
-        val sum = ContentChecksums.expected.getValue(OWN_ASSET)
-        fun intact() = file.exists() && TanzilParsers.sha256Hex(file.readBytes()) == sum
-        return try {
-            if (!intact()) context.assets.open(OWN_ASSET).use { input -> file.outputStream().use { input.copyTo(it) } }
-            file.takeIf { intact() }
-        } catch (_: IOException) {
-            null
-        }
-    }
+    fun file(id: String?): File? = id?.let { n -> dir.listFiles().orEmpty().find { it.name == n } }
 
     /** Copies the chosen file, and keeps it only when it really is sound of a sensible length. */
     suspend fun add(uri: Uri): AdhanRecording = withContext(Dispatchers.IO) {
@@ -80,8 +57,7 @@ class AdhanLibrary(private val context: Context) {
         }
     }
 
-    /** The app's own one stays. */
-    fun remove(id: String) { if (id != OWN) file(id)?.delete() }
+    fun remove(id: String) { file(id)?.delete() }
 
     private fun displayName(uri: Uri): String = runCatching {
         context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { if (it.moveToFirst()) it.getString(0) else null }
@@ -102,8 +78,6 @@ class AdhanLibrary(private val context: Context) {
     }
 
     companion object {
-        const val OWN = "deen-first-adhan.ogg"
-        const val OWN_ASSET = "adhan/kakusenkei.ogg"
         private const val PART = ".part"
         private const val MAX_BYTES = 30L * 1024 * 1024
         private const val MAX_MILLIS = 15L * 60 * 1000
