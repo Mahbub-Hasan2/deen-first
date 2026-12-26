@@ -6,7 +6,7 @@ Deen First puts the user's own Quran and Amal goals for the day before the apps 
 
 ## The door
 
-The mark of the app is a door with a pointed arch (`ui/components/Door.kt`). Light rises in it as the goals of the day are done. It appears where the order matters: on the lock screen, in Deen Focus, in the counter, in the first steps, on About and as the app icon.
+The picture inside the app is a door with a pointed arch (`ui/components/Door.kt`). Light rises in it as the goals of the day are done. It appears where the order matters: on Today, on the lock screen, in Deen Focus and in the counter. Where the app shows itself, its icon stands and not a door: on About, on the first page of the welcome and beside the app's name in the steps for Android's settings (`AppMark`).
 
 - It shows how far the user's own list is. It never measures worship, and no text may suggest that it does.
 - It is a shape, not calligraphy. Quran text is never used as decoration.
@@ -28,11 +28,11 @@ The first screen is a companion for the day, not a dashboard. It answers in this
 
 ## Icon and opening
 
-The app icon is a door that stands open at night: two plain leaves, golden light falling on the way in, and the moon. Nothing else belongs in it: no ornament, no outlines, no text. Gold is kept for this door and is used nowhere as a button.
+The app icon is a D whose first stroke is lit, on deep green. The files, the sizes and the rules are in [brand/](brand/). Gold is kept for light and is used nowhere as a button.
 
-- Opening the app from its icon shows the same door on a dark wall; it opens and Today appears through it (`ui/components/Opening.kt`). It takes under a second, waits for nothing else, and does not come after a notification or the lock screen.
+- Opening the app from its icon shows the same mark on the dark ground; the lit stroke opens and Today appears through it (`ui/components/Opening.kt`). It takes under a second, waits for nothing else, and does not come after a notification or the lock screen.
 - The light on the way of the day walks to its place once. A ring springs a little when its goal is reached. Nothing else moves by itself.
-- `ic_splash.xml` and `Opening.kt` must keep the same door size.
+- `ic_splash.xml` and `Opening.kt` must keep the same size and place of the stroke.
 
 ## Settings
 
@@ -41,7 +41,7 @@ Every row says what it is set to now. The language opens a sheet with the choice
 ## Icons, sizes and spacing
 
 - An icon before a name is always an `IconMark`: 22 dp in Emerald on a 40 dp sage ground, on every screen. No icon has a colour of its own.
-- Buttons are at least 52 dp high, everything else that can be tapped at least 48 dp. Groups have 22 dp corners, 20 dp inside and 24 dp between them.
+- Buttons are at least 52 dp high, everything else that can be tapped at least 48 dp. Rows lie directly on the page with a hairline between them. Panels have 28 dp corners, tiles 20 dp; there are 24 dp between two groups.
 - `+` is only for adding and counting on, a tick only for something done or chosen.
 
 ## Reading the Quran
@@ -120,15 +120,14 @@ A direction for prayer must never look more certain than it is.
 
 ## Colours: Emerald Serenity (`ui/theme/Color.kt`)
 
-Emerald carries the app, warm ivory gives it room, and warm light stands only for light: the sun, the next prayer and what is done.
+Emerald carries the app, white pages give it room (deep green ones in the dark), and warm light stands only for light: the sun, the next prayer and what is done.
 
 | Name | Value | Used for |
 | --- | --- | --- |
 | Deep | `#0B3B2E` | Lock screen, panels |
 | Emerald | `#0A6B4F` | Actions and progress in the light theme |
 | Mint | `#8FD9BC` | Actions and progress in the dark theme, frame of the door |
-| Ivory | `#F8F5EC` | Light background |
-| Glow | `#FFE7B3` | The sun, the light in the door, the next prayer |
+| Glow | `#FFE7B3` | The sun, the light in the door, the next prayer. In the dark theme the light of a count and of a juz is green: `#3A7A63` to `#2B6450`, with white numbers |
 | Date | `#7A5420` | Waiting changes, lock goals |
 
 There is no red, also not for errors. A state is always written in words too. `ColorContrastTest` checks every pair for WCAG AA.
@@ -146,11 +145,11 @@ Lines are higher than Material's defaults, because Bengali and Arabic have signs
 - `SubScreen` for every page behind the tabs, `Group` for things that belong together, `LineItem` / `SwitchRow` / `ChoiceRow` / `ValueRow` / `AdjustRow` for rows, `RowLine` between them.
 - `tight()` between a name and the smaller words under it; the font itself leaves room there.
 - `Tabs` for two or three pages beside each other.
-- Rings (`TodayGoals`) for the goals of today, `GoalLine` for a goal in a list, `Chips` for a few short choices.
-- `TallDoor` for a page about a time of day (prayer times, Ramadan), `CountDoor` for a count, `MonthGrid` for every calendar.
+- Rings (`TodayGoals`) for the goals of today, `Chips` for a few short choices.
+- The tall door (`tallDoor()` in `TallDoor.kt`) for a page about a time of day (prayer times, Ramadan), `CountDoor` for a count, `MonthGrid` for every calendar.
 - `FormField` for something to write, `OnOff` for a switch, `LightSlider` for a slider, `ReminderRow` for a switch with a time.
-- `MainButton` for the one main action, `SideButton` and `QuietButton` beside it, `Notice` for something worth knowing now, `Tag` for a short state, `EmptyState` for a page without anything yet, `FormSheet` for a form.
-- `Space` has the distances: 16 dp to the edge of the screen, 20 dp inside a group, 24 dp between groups, at most 640 dp wide.
+- `MainButton` for the one main action, `SideButton` and `QuietButton` beside it, `Notice` for something worth knowing now, `EmptyState` for a page without anything yet, `FormSheet` for a form.
+- `Space` has the distances: 20 dp to the edge of the screen, 20 dp inside a surface, 24 dp between groups, at most 640 dp wide.
 - Touch targets are at least 48 dp. A row with a switch turns as a whole.
 - Motion only answers what the user did, and is short. The Quran page has none beyond turning it, in under a quarter of a second; when the phone asks for less motion, pages change at once.
 

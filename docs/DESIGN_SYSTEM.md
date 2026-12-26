@@ -45,13 +45,18 @@ Edge 20, inside a surface 20, between groups 24, between related surfaces 12 dp.
 | A row | `LineItem`, `SwitchRow`, `ChoiceRow`, `ValueRow`, `AdjustRow` | on, off, disabled |
 | The next prayer and the five of the day | `TodayDoor` | no place, times only, marks, times below |
 | The goals on Today | `TodayGoals`: rings, one bar, one action | open, done, resting, chosen, asked for by the lock |
-| A goal in a list | `GoalLine` | open, done |
-| State of the lock | `FocusRow` (Today), `FocusHead` (its page) | off, no app, no permission, no goal, open, done |
+| State of the lock | `FocusRow` (Today), the panel in `FocusHome.kt` (its page) | off, no app, no permission, no goal, open, done |
 | Adhkar | `AdhkarPreview` | not on the list, open, done |
 | Finding a feature | `MoreToFind` | four, all; fewer columns with large letters |
 | Share of something | `Bar`, `Ring`, `Door` | |
-| Main and second action | `MainButton`, `SideButton` | |
-| A state worth knowing | `Notice`, `Tag`, `EmptyState` | |
+| A page about a time of day | `tallDoor()`: prayer times, Suhoor and Iftar | |
+| A count | `CountDoor` | counting, reached |
+| A month | `MonthGrid`, `MonthLegend` | today, chosen, full, some, still to come |
+| The app itself | `AppMark`, never a door | |
+| Something to write, to pull, to switch | `FormField`, `LightSlider`, `OnOff`, `ReminderRow` | focused, on, off |
+| A few short choices | `Chips`, `Pills`, `Tabs` | chosen |
+| Main, second and quiet action | `MainButton`, `SideButton`, `QuietButton` | |
+| A state worth knowing | `Notice`, `EmptyState` | |
 | Questions | `FormSheet`, `ChoiceSheet` | |
 | More about one thing | `DetailSheet` with `SheetTitle` | |
 
