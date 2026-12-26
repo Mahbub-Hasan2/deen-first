@@ -18,6 +18,8 @@ Bundled Quran content. **Never edit these files by hand.** Each file is stored e
 
 ### City list
 
+`assets/dua/hadith.tsv` holds hadiths with supplications, unchanged from HadeethEnc.com; see [hadith/README.md](hadith/README.md). `assets/dua/parts.tsv` marks the words to say in them, for reading a dua directly.
+
 `assets/dua/passages.tsv` holds places in the Quran and how far each entry has been checked, no texts; see [docs/ISLAMIC_CONTENT_VERIFICATION.md](../docs/ISLAMIC_CONTENT_VERIFICATION.md). `assets/names/suras.bn.tsv` holds the Bengali sura names; see [names/README.md](names/README.md).
 
 `assets/cities/cities.tsv` holds place names and coordinates for prayer times, so that choosing a city needs no internet. It is **not** religious content.

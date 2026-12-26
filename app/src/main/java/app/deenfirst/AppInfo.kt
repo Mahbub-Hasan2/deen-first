@@ -28,6 +28,7 @@ object AppInfo {
         "Material Symbols (Google)" to "Apache-2.0",
         "Natural Earth (map outlines)" to "Public domain",
         "Wikidata (Bengali sura names)" to "CC0 1.0",
+        "Hadiths and their translations (HadeethEnc.com)" to "Republished unchanged under the publisher's terms",
         "GeoNames, all-the-cities" to "CC BY 4.0, MIT",
     )
 }

@@ -19,6 +19,7 @@ class QuranData(
     val translations: Map<Translation, Array<String>>,
     val mushaf: MushafLines,
     val duas: List<DuaPassage> = emptyList(),
+    val hadiths: HadithDuas? = null,
 )
 
 class ContentCorruptedException(path: String) : Exception("Bundled content failed its integrity check: $path")
@@ -58,6 +59,7 @@ class QuranRepository(private val context: Context) {
         val mushaf = MushafLines.parse(bytes(MushafLines.ASSET).toString(Charsets.UTF_8).lineSequence())
         check(mushaf.pageCount == index.pageCount)
         val duas = DuaPassage.parse(bytes(DuaPassage.ASSET).toString(Charsets.UTF_8).lineSequence())
-        return QuranData(index, arabic, translations, mushaf, duas)
+        val hadiths = HadithDuas.parse(bytes(HadithDuas.ASSET).toString(Charsets.UTF_8).lineSequence(), bytes(HadithDuas.PARTS).toString(Charsets.UTF_8).lineSequence())
+        return QuranData(index, arabic, translations, mushaf, duas, hadiths)
     }
 }
