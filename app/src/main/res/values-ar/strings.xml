@@ -933,7 +933,6 @@
     <string name="today_plan_behind">يشمل ذلك %1$s %2$s من الأيام السابقة</string>
     <string name="today_rest">يوم راحة</string>
     <string name="today_ramadan_expected">اليوم المتوقع: %1$s</string>
-    <string name="today_open">افتح</string>
     <string name="today_undo">تراجع</string>
     <string name="today_more_for">المزيد: %1$s</string>
     <string name="salah_whole">سجل الصلاة كاملًا</string>

@@ -932,7 +932,6 @@
     <string name="today_plan_behind">আগের দিনের %1$s %2$s ধরা আছে</string>
     <string name="today_rest">আজ বিশ্রাম</string>
     <string name="today_ramadan_expected">সম্ভাব্য দিন %1$s</string>
-    <string name="today_open">খুলুন</string>
     <string name="today_undo">ফিরিয়ে নিন</string>
     <string name="today_more_for">%1$s: আরও</string>
     <string name="salah_whole">পুরো নামাজের হিসাব</string>

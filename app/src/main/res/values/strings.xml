@@ -935,7 +935,6 @@
     <string name="today_plan_behind">Includes %1$s %2$s from before</string>
     <string name="today_rest">Rest day</string>
     <string name="today_ramadan_expected">Expected on %1$s</string>
-    <string name="today_open">Open</string>
     <string name="today_undo">Undo</string>
     <string name="today_more_for">More for %1$s</string>
     <string name="salah_whole">Full Salah tracker</string>

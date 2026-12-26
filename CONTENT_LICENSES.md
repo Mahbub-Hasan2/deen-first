@@ -14,6 +14,7 @@ The GPL licence covers the **code only**. The content below is bundled with the 
 | Interface font: Anek Bangla, reduced to the normal width and weights 400–700 | Copyright 2021 The Anek Project Authors (https://github.com/EkType/Anek) | SIL Open Font License 1.1 |
 | Outline of the land on the Qibla map (1:110m) | [Natural Earth](https://www.naturalearthdata.com), stored as numbers by `content/map/build_coast.py` | Public domain |
 | Icons: Material Symbols Rounded | Google | Apache-2.0 |
+| Icons of the navigation, of Today and of what they stand for elsewhere (`design/today-v3/icons`) | Drawn for Deen First | GPL-3.0-or-later |
 | Prayer-time calculation: Adhan (`adhan2` 0.0.7) | [Batoul Apps](https://github.com/batoulapps/adhan-kotlin) | MIT licence |
 | Line breaks of the printed Madinah Mushaf (number of words per line; no text) | The King Fahd Complex Mushaf, 1405 AH edition; counted from the page data of [quran-madina-html](https://github.com/tarekeldeeb/quran-madina-html) (Waqf GPL 2.0, layout by [DigitalKhatt](https://github.com/DigitalKhatt/digitalkhatt.org)) | Facts about the printed page, stored as numbers |
 | Time zone of each city | npm package `@photostructure/tz-lookup`, checked against the country table of the IANA time zone database | CC0 1.0 / public domain |

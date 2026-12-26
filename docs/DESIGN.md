@@ -6,7 +6,7 @@ Deen First puts the user's own Quran and Amal goals for the day before the apps 
 
 ## The door
 
-The picture inside the app is a door with a pointed arch (`ui/components/Door.kt`). Light rises in it as the goals of the day are done. It appears where the order matters: on Today, on the lock screen, in Deen Focus and in the counter. Where the app shows itself, its icon stands and not a door: on About, on the first page of the welcome and beside the app's name in the steps for Android's settings (`AppMark`).
+The picture inside the app is a door with a pointed arch (`ui/components/Door.kt`). Light rises in it as the goals of the day are done. It appears where the order matters: on the pages of the prayer times and of Ramadan, on the lock screen, in Deen Focus and in the counter. Where the app shows itself, its icon stands and not a door: on About, on the first page of the welcome and beside the app's name in the steps for Android's settings (`AppMark`).
 
 - It shows how far the user's own list is. It never measures worship, and no text may suggest that it does.
 - It is a shape, not calligraphy. Quran text is never used as decoration.
@@ -15,14 +15,12 @@ The picture inside the app is a door with a pointed arch (`ui/components/Door.kt
 
 The first screen is a companion for the day, not a dashboard. It answers in this order: when is the next prayer, what comes before my apps, and what is left of today's goals. What else the app can do stands at the end. The parts are listed in [HOME_DASHBOARD_REDESIGN.md](HOME_DASHBOARD_REDESIGN.md).
 
-- **The living door** (`ui/today/TodayDoor.kt`, drawn by `SkyDoor`) has the sky of the hour, from the calculated prayer times. Inside stands the next prayer, with its time and the time left. The five prayers stand on the frame, and the light walks along it with the time. That is about the clock.
-- **The marks** on the frame are about the user's own notes, and only about them: an empty ring means that nothing is noted, never that a prayer was missed. The first touch notes "prayed", a second touch or a long press opens the sheet. Whoever does not note prayers sees small dots without ticks. Between midnight and Fajr the times and marks are those of the evening before, and a line says so.
-- On a low or narrow screen and with large letters the prayers stand below the door instead of around it.
-- **The goals** (`ui/today/TodayGoals.kt`) are rings in the user's own order. One bar below shows the chosen goal and its one action. The first choice is the first open goal, with those that the lock asks for before others. Everything else about a goal is behind the button with three dots, and behind a long press on the ring.
-- **The light below the door** grows with the share of the goals that are done.
+- **The sky** (`ui/today/TodaySky.kt`, drawn by `SkyArt.kt`) fills the width up to the top of the phone and has the colours of the hour, from the calculated prayer times. In the arch stand the next prayer, its time and the time left. The drawing is built once for a part of the day; a new minute only writes the words again.
+- **The five prayers** (`PrayerRow.kt`) stand below the horizon, joined by a line that is golden up to the present. That is about the clock. The marks are about the user's own notes, and only about them: an empty ring means that nothing is noted, never that a prayer was missed. The first touch notes "prayed", a second touch or a long press opens the sheet. Whoever does not note prayers sees small dots. Between midnight and Fajr the times and marks are those of the evening before, and a line says so. With large letters they are a list.
+- **The goals** (`TodayGoals.kt`) stand in one card, in the user's own order. Below them is the chosen goal with its one action. The first choice is the first open goal, with those that the lock asks for before others. A touch on the words, or a long press on a goal, opens everything else about it.
+- **App lock and Ramadan** (`TodayTiles.kt`) are two equal tiles. The lock says what it does at this moment (`LockWords`) and is never called on while nothing could be held back. Ramadan is there from sixty days before it and on the first two days of Shawwal, by the user's own calendar; its date never stands without "expected". While it lasts, its times stand first on the sheet.
 - **When a goal is reached** its ring closes with a tick, and the words beside the title name it for six seconds, also to TalkBack. With all goals done the title says so, and beside it stands "Alhamdulillah". No points, no confetti.
 - Paused goals and rest days are quiet and do not count.
-- **Deen Focus** (`FocusPanel.kt`) says in one row what the app lock does at this moment and what comes next. It never calls the lock active while nothing could be held back.
 - The page of Deen Focus and the lock screen explain it with one picture: goals on a line, the door, the apps behind it (`ui/lock/`). In these doors the light means how much of the goals is done, or how much of the short pause has passed. The lock screen stays on Deep in both themes.
 - A small lock at a ring or beside a name means that the lock asks for this goal. It is shown only while the lock works.
 
@@ -31,7 +29,7 @@ The first screen is a companion for the day, not a dashboard. It answers in this
 The app icon is a D whose first stroke is lit, on deep green. The files, the sizes and the rules are in [brand/](brand/). Gold is kept for light and is used nowhere as a button.
 
 - Opening the app from its icon shows the same mark on the dark ground; the lit stroke opens and Today appears through it (`ui/components/Opening.kt`). It takes under a second, waits for nothing else, and does not come after a notification or the lock screen.
-- The light on the way of the day walks to its place once. A ring springs a little when its goal is reached. Nothing else moves by itself.
+- When Today is first seen, the line of light in the arch and the golden line of the prayers are drawn once and the rings fill. Nothing else moves by itself, and nothing moves when the phone's animations are off.
 - `ic_splash.xml` and `Opening.kt` must keep the same size and place of the stroke.
 
 ## Settings

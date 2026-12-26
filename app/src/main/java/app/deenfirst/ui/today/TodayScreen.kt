@@ -43,6 +43,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
@@ -370,7 +371,9 @@ private fun GoalsTitle(allDone: Boolean, done: Int, all: Int, news: String?, onA
     }
     val add = stringResource(R.string.amal_add)
     Row(
-        Modifier.clip(MaterialTheme.shapes.small).clickable(role = Role.Button, onClick = onAdd).semantics { contentDescription = add }.heightIn(min = 43.dp).padding(start = 8.dp, end = 4.dp, bottom = 7.dp),
+        // Large enough for a finger, without moving the card below it.
+        Modifier.layout { m, room -> m.measure(room).let { p -> layout(p.width, p.height - 5.dp.roundToPx()) { p.place(0, 0) } } }
+            .clip(MaterialTheme.shapes.small).clickable(role = Role.Button, onClick = onAdd).semantics { contentDescription = add }.heightIn(min = 48.dp).padding(start = 8.dp, end = 4.dp, bottom = 12.dp),
         Arrangement.spacedBy(3.dp), Alignment.CenterVertically,
     ) {
         Icon(painterResource(R.drawable.ic_add), null, Modifier.size(19.dp), tint = c.primary)
