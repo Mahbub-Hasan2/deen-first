@@ -23,7 +23,7 @@ What is in the app, judged from the code and from running it, not from the exist
 | Amal tracker | Present but broken in one case | Counters and yes/no Amal, targets, lock goals, own reminder | Test | **Fast taps lose counts** (B1) |
 | Tasbih counter | Present but broken in one case | Full-screen counter with haptics at 33, 100 and the target | Test, picture | **B1**; a blank page without a way back if the Amal is gone (B4) |
 | Morning and evening Adhkar | Partially implemented | The last three suras with their references; can be ticked off as an Amal | Test | Texts from the hadith are missing: they need permission and a scholar |
-| Dua library | Partially implemented | 31 supplications of the Quran, marked as not yet reviewed | Test | Duas from the hadith: same condition |
+| Dua library | Implemented | 37 hadiths and 23 passages of the Quran, marked as not yet reviewed | Test | A scholar's review |
 | Qibla | Fully working | Great circle, compass with trust levels, map, sun | Test (21 tests), picture | Real sensors cannot be tested here |
 | Ramadan | Fully working | Countdown, Suhoor, Iftar, timetable of the month, reminders | Test, picture | Not yet seen on a real phone |
 | Hijri date and calendar | Fully working | Two calculated calendars, first day of a month set by the user, shift of all months, month view | Test | Changes at midnight, not at Maghrib |
@@ -32,7 +32,7 @@ What is in the app, judged from the code and from running it, not from the exist
 | Audio centre | Missing | | | See Quran audio |
 | Progress and statistics | Fully working | Khatm, calendar, week, totals, reasons | Test, picture | |
 | Reminders | Needs improvement | Quran, Amal, Khatm, each prayer, before a prayer, quiet hours | Test | **Silently dropped when Android delivers late** (B2) |
-| Adhan sound | Partially implemented | Plays recordings the user adds, at prayer times | Test | No bundled recording: needs a licence. Not yet heard on a real phone |
+| Adhan sound | Implemented | Plays the adhan of the app (CC0) or recordings the user adds, at prayer times | Test | Not yet heard on a real phone |
 | Widget | Fully working | Next prayer and goals of today | Test | One size and design |
 | Focus times | Fully working | Weekly focus times and focus around prayers | Test | |
 | App lock | Fully working | Three modes, limits, pause before opening, emergency opening, waiting time for softer rules; phone, SMS, settings and launcher can never be blocked | Test (29 tests) | A daily limit ignores use that began before midnight. Looks once per second in the standard mode |

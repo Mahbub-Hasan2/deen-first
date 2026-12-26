@@ -2,47 +2,40 @@
 
 Everything that code can do is done. The rest needs a person, a permission or a phone.
 
-## 1. Morning and evening adhkar, and duas from the hadith
+## 1. A scholar's review of the duas and adhkar
 
 | Question | Answer |
 |---|---|
-| What is missing? | Arabic texts from the hadith, Bengali translation, Bengali pronunciation, repetitions, and a review |
-| Why is it pending? | No collection with a clear permission was found, and the project does not write religious texts itself |
-| Can code solve it? | No. The page, the states, the checks and the list of references are ready |
-| External source? | Yes: a printed or digital edition whose publisher agrees |
-| Licence? | Yes: written permission to redistribute text and translation in a free, GPL-licensed app without advertising |
-| Qualified scholar? | **Yes** |
-| Next step | Send `content/review/morning-evening-hadith.tsv` to a scholar (for example from a recognised madrasa or an Islamic studies faculty) and ask which collection they recommend. Then ask its publisher for permission |
-
-## 2. The passages on "Duas from the Quran"
-
-| Question | Answer |
-|---|---|
-| What is missing? | A scholar's yes to the choice of the 39 passages, and to the times given for 8 of them |
-| Why is it pending? | Nobody qualified has looked at it. The app says so on the page |
+| What is missing? | A scholar's yes to the 37 hadiths and 23 passages of the Quran: the choice, the times, the headings, and which words are marked for reciting |
+| Why is it pending? | Nobody qualified has looked at it. The app says so on the page and beside every entry |
 | Can code solve it? | No |
-| External source? Licence? | No. The text is the Quran text the app already holds |
+| External source? Licence? | No. The texts come unchanged from HadeethEnc.com and Tanzil |
 | Qualified scholar? | **Yes** |
-| Next step | Give the same scholar `content/assets/dua/passages.tsv`; record the answer as described in [ISLAMIC_CONTENT_VERIFICATION.md](ISLAMIC_CONTENT_VERIFICATION.md) |
+| Next step | Give a scholar `content/assets/dua/hadith.tsv` and `passages.tsv`; record the answer as described in [ISLAMIC_CONTENT_VERIFICATION.md](ISLAMIC_CONTENT_VERIFICATION.md) |
 
-## 3. An adhan recording in the app
+## 2. Faults to report to HadeethEnc.com
 
 | Question | Answer |
 |---|---|
-| What is missing? | A recording that may be given to everyone with the app |
-| Why is it pending? | No recording with a documented licence was found |
-| Can code solve it? | Playing, pausing, volume, choice, Fajr and prayer times work already, with recordings the user adds |
-| External source? | Yes: one recording, better a second one for Fajr |
-| Licence? | **Yes**, written: "I, *name*, recited this adhan and allow it to be used, copied and redistributed under CC BY 4.0" (or CC0), with date and signature |
-| Qualified scholar? | Not for the licence. Someone who knows the adhan should listen to it once |
-| Next step | Ask a muezzin you know to record it in a quiet room (OGG or MP3, mono, about 3 minutes, below 3 MB) and to sign the sentence above |
+| What is missing? | Four small faults in the texts, listed in ISLAMIC_CONTENT_VERIFICATION.md. The terms ask to tell the publisher |
+| Can code solve it? | No, the texts are never changed here |
+| Next step | Write to HadeethEnc.com; after a new version run `content/hadith/build_hadith.py` again |
+
+## 3. Someone who listens to the adhan
+
+| Question | Answer |
+|---|---|
+| What is missing? | Someone who knows the adhan should listen to the one in the app once. It was checked by its spectrum only: twelve phrases, all there |
+| Can code solve it? | No |
+| Licence? | CC0, given by the one who called it |
+| Next step | Settings, Reminders, Adhan, play. A second recording with the words of Fajr would be welcome; its owner's written permission is needed |
 
 ## 4. Spelling of the Bengali sura names
 
 | Question | Answer |
 |---|---|
-| What is missing? | A look at the spelling by someone who knows; it is not uniform |
-| Why is it pending? | The list comes from volunteers (Wikidata). It was not changed, because no better spelling could be proved |
+| What is missing? | A look at the spelling by someone who knows. It agrees with the Bengali Wikipedia, which is not uniform either |
+| Why is it pending? | The list comes from volunteers (Wikidata). Ten spellings were corrected after the Bengali Wikipedia on 26 December 2026 |
 | Can code solve it? | The import and all checks are ready |
 | External source? Licence? | Only for another list, for example that of the Islamic Foundation Bangladesh: then written permission |
 | Qualified scholar? | Helpful, not required |

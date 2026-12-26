@@ -162,11 +162,11 @@ class ReminderScheduler(private val app: DeenFirstApp) {
         return true
     }
 
-    /** Lets the user's own recording sound. False when it may not or cannot; then the ordinary notification comes. */
+    /** Lets the chosen adhan sound. False when it may not or cannot; then the ordinary notification comes. */
     private suspend fun callToPrayer(prayer: Prayer, late: Duration): Boolean {
         val s = app.reminderPrefs.settings.first()
         if (!s.adhanOn || !mayNotify()) return false // without a notification there would be nothing to stop it with
-        val file = (if (prayer == Prayer.FAJR) app.adhan.file(s.adhanFajr) else null) ?: app.adhan.file(s.adhanFile)
+        val file = app.adhan.file(prayer, s)
         val audio = app.getSystemService(AudioManager::class.java)
         val moment = AdhanMoment(
             on = s.adhanOn, hasRecording = file != null, exact = canBeExact(), late = late, quietHours = s.isQuiet(LocalTime.now()),

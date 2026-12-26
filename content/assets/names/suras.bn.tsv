@@ -1,7 +1,7 @@
 # Bengali names of the 114 suras
-# source: Wikidata, Bengali labels of the items that are an instance of surah (Q234262); see content/names/
+# source: Wikidata, Bengali labels of the items that are an instance of surah (Q234262); 10 spellings from the article titles of the Bengali Wikipedia; see content/names/
 # licence: CC0 1.0
-# checked by: content/names/build_suras_bn.py (number and Arabic name against Tanzil). The spelling has not been reviewed by a person.
+# checked by: content/names/build_suras_bn.py (number and Arabic name against Tanzil). The spelling was compared with the list in the Bengali Wikipedia on 2026-12-26; no scholar or language editor has reviewed it.
 1|الفاتحة|Al-Faatiha|ফাতিহা
 2|البقرة|Al-Baqara|বাকারা
 3|آل عمران|Aal-i-Imraan|আল-ইমরান
@@ -28,9 +28,9 @@
 24|النور|An-Noor|নূর
 25|الفرقان|Al-Furqaan|ফুরকান
 26|الشعراء|Ash-Shu'araa|শুআরা
-27|النمل|An-Naml|নম্ল
+27|النمل|An-Naml|নম্‌ল
 28|القصص|Al-Qasas|কাসাস
-29|العنكبوت|Al-Ankaboot|আনকাবূত
+29|العنكبوت|Al-Ankaboot|আনকাবুত
 30|الروم|Ar-Room|রুম
 31|لقمان|Luqman|লোকমান
 32|السجدة|As-Sajda|সিজদাহ
@@ -38,7 +38,7 @@
 34|سبإ|Saba|সাবা
 35|فاطر|Faatir|ফাতির
 36|يس|Yaseen|ইয়াসীন
-37|الصافات|As-Saaffaat|সাফফাত
+37|الصافات|As-Saaffaat|সাফ্‌ফাত
 38|ص|Saad|ছোয়াদ
 39|الزمر|Az-Zumar|যুমার
 40|غافر|Al-Ghaafir|মু'মিন
@@ -47,9 +47,9 @@
 43|الزخرف|Az-Zukhruf|যুখরুফ
 44|الدخان|Ad-Dukhaan|দোখান
 45|الجاثية|Al-Jaathiya|জাসিয়াহ
-46|الأحقاف|Al-Ahqaf|আহ্ক্বাফ
+46|الأحقاف|Al-Ahqaf|আহকাফ
 47|محمد|Muhammad|মুহাম্মদ
-48|الفتح|Al-Fath|ফাত্হ
+48|الفتح|Al-Fath|ফাতহ
 49|الحجرات|Al-Hujuraat|হুজুরাত
 50|ق|Qaaf|ক্বাফ
 51|الذاريات|Adh-Dhaariyat|যারিয়াত
@@ -84,15 +84,15 @@
 80|عبس|Abasa|আবাসা
 81|التكوير|At-Takwir|তাকভীর
 82|الإنفطار|Al-Infitaar|ইনফিতার
-83|المطففين|Al-Mutaffifin|মুতাফ্ফিফীন
+83|المطففين|Al-Mutaffifin|মুতাফ্‌ফিফীন
 84|الإنشقاق|Al-Inshiqaaq|ইনশিকাক
 85|البروج|Al-Burooj|বুরুজ
 86|الطارق|At-Taariq|তারিক্ব
 87|الأعلى|Al-A'laa|আ’লা
 88|الغاشية|Al-Ghaashiya|গাশিয়াহ্
-89|الفجر|Al-Fajr|ফাজ্র
+89|الفجر|Al-Fajr|ফাজ্‌র
 90|البلد|Al-Balad|বালাদ
-91|الشمس|Ash-Shams|শাম্স
+91|الشمس|Ash-Shams|শাম্‌স
 92|الليل|Al-Lail|লাইল
 93|الضحى|Ad-Dhuhaa|দুহা
 94|الشرح|Ash-Sharh|ইনশিরাহ
@@ -102,13 +102,13 @@
 98|البينة|Al-Bayyina|বাইয়্যিনাহ
 99|الزلزلة|Az-Zalzala|যিলযাল
 100|العاديات|Al-Aadiyaat|আদিয়াত
-101|القارعة|Al-Qaari'a|ক্বারিয়াহ
+101|القارعة|Al-Qaari'a|কারিয়াহ
 102|التكاثر|At-Takaathur|তাকাসুর
 103|العصر|Al-Asr|আছর
 104|الهمزة|Al-Humaza|হুমাযাহ
 105|الفيل|Al-Fil|ফীল
 106|قريش|Quraish|কুরাইশ
-107|الماعون|Al-Maa'un|আল মাউন
+107|الماعون|Al-Maa'un|মাউন
 108|الكوثر|Al-Kawthar|কাওসার
 109|الكافرون|Al-Kaafiroon|কাফিরুন
 110|النصر|An-Nasr|নাসর

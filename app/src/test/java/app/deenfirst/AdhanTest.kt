@@ -12,7 +12,10 @@ import android.net.Uri
 import android.os.Looper
 import app.deenfirst.adhan.AdhanLibrary
 import app.deenfirst.adhan.AdhanPlayer
+import app.deenfirst.adhan.AdhanRecording
 import app.deenfirst.adhan.AdhanService
+import app.deenfirst.content.ContentChecksums
+import app.deenfirst.content.TanzilParsers
 import app.deenfirst.domain.AdhanMoment
 import app.deenfirst.domain.NextReminder
 import app.deenfirst.domain.ReminderKind
@@ -63,11 +66,16 @@ class AdhanMomentTest {
         assertEquals(0.25f, AdhanMoment.gain(50))
     }
 
-    /** The app may only bring recordings whose licence is written down; today there is none. */
-    @Test fun noRecordingIsBundled() {
+    /** The app may only bring recordings whose licence is written down, and only exactly those. */
+    @Test fun everyBundledRecordingHasItsLicenceWrittenDown() {
         val sounds = setOf("mp3", "ogg", "opus", "m4a", "aac", "wav", "flac")
         val found = listOf(File("src/main"), File("../content")).flatMap { d -> d.walk().filter { it.extension.lowercase() in sounds }.toList() }
-        assertEquals(emptyList<File>(), found)
+        val licences = File("../CONTENT_LICENSES.md").readText()
+        found.forEach { f ->
+            assertTrue("${f.name} is not in CONTENT_LICENSES.md", f.name in licences)
+            assertEquals(f.name, ContentChecksums.expected[f.relativeTo(File("../content/assets")).path], TanzilParsers.sha256Hex(f.readBytes()))
+        }
+        assertEquals(listOf("kakusenkei.ogg"), found.map { it.name })
     }
 }
 
@@ -106,6 +114,24 @@ class AdhanPartsTest {
         assertEquals("the service brings the notification itself", 0, shown.size())
         app.adhan.remove("2-f.mp3")
         assertEquals("1-a.mp3", prayerBegins(ReminderKind.FAJR)?.getStringExtra("file"))
+    }
+
+    private val own = listOf(AdhanRecording(AdhanLibrary.OWN, "", own = true))
+
+    /** Its words are not those of the Fajr adhan, so it is not used there unless the user says so. */
+    @Test fun theAppsOwnAdhanSoundsButNotAtFajrByItself(): Unit = runBlocking {
+        val s = ReminderSettings(prayersOn = true, adhanOn = true, adhanFile = AdhanLibrary.OWN)
+        app.reminderPrefs.set(s)
+        assertEquals(AdhanLibrary.OWN, prayerBegins()?.getStringExtra("file"))
+        assertNull(prayerBegins(ReminderKind.FAJR))
+        assertEquals("the ordinary notification instead", 1, shown.size())
+        app.reminderPrefs.set(s.copy(adhanFajr = AdhanLibrary.OWN))
+        assertEquals(AdhanLibrary.OWN, prayerBegins(ReminderKind.FAJR)?.getStringExtra("file"))
+        val file = app.adhan.file(AdhanLibrary.OWN)!!
+        file.writeText("damaged")
+        assertEquals("a damaged copy is taken anew", 999_192L, app.adhan.file(AdhanLibrary.OWN)!!.length())
+        app.adhan.remove(AdhanLibrary.OWN)
+        assertEquals(own, app.adhan.all())
     }
 
     @Test fun otherwiseTheOrdinaryNotificationComes(): Unit = runBlocking {
@@ -165,7 +191,7 @@ class AdhanPartsTest {
         val uri = Uri.parse("content://files/photo")
         shadowOf(app.contentResolver).registerInputStreamSupplier(uri) { ByteArrayInputStream(ByteArray(2_000)) }
         try { app.adhan.add(uri); fail("a photo was accepted") } catch (_: IOException) {}
-        assertEquals(emptyList<Any>(), app.adhan.all())
+        assertEquals(own, app.adhan.all())
         assertEquals("nothing half copied stays", 0, AdhanLibrary.folder(app).listFiles()!!.size)
 
         // The copy has a name of its own; the pretended reader knows sound by it.
@@ -174,10 +200,10 @@ class AdhanPartsTest {
         org.robolectric.shadows.ShadowMediaMetadataRetriever.addMetadata(DataSource.toDataSource(part), MediaMetadataRetriever.METADATA_KEY_DURATION, "180000")
         val r = app.adhan.add(uri)
         assertEquals("adhan", r.name)
-        assertEquals(listOf(r), app.adhan.all())
+        assertEquals(own + r, app.adhan.all())
         assertEquals(2_000L, app.adhan.file(r.id)!!.length())
         app.backup.deleteEverything()
-        assertEquals("deleting everything takes the recordings too", emptyList<Any>(), app.adhan.all())
+        assertEquals("deleting everything takes the user's recordings too", own, app.adhan.all())
     }
 
     @Test fun aLateAlarmTellsWithoutCalling(): Unit = runBlocking {
