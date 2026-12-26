@@ -3,16 +3,21 @@ package app.deenfirst.ui
 
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DatePicker
@@ -30,6 +35,7 @@ import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -55,6 +61,7 @@ import app.deenfirst.ui.components.LineItem
 import app.deenfirst.ui.components.Notice
 import app.deenfirst.ui.quran.localNumber
 import app.deenfirst.ui.theme.Space
+import app.deenfirst.ui.theme.rowName
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
@@ -142,17 +149,26 @@ fun SwitchRow(label: String, checked: Boolean, text: String? = null, onChange: (
 @Composable
 fun ValueRow(label: String, value: String, onClick: () -> Unit) = LineItem(label, value = value, onClick = onClick)
 
+/** The round mark before one of several answers. */
+@Composable
+private fun ChoiceMark(selected: Boolean) {
+    val c = MaterialTheme.colorScheme
+    Box(Modifier.size(24.dp).border(2.dp, if (selected) c.primary else c.outline, CircleShape), Alignment.Center) {
+        if (selected) Box(Modifier.size(12.dp).background(c.primary, CircleShape))
+    }
+}
+
 /** One of several answers. */
 @Composable
 fun ChoiceRow(label: String, selected: Boolean, text: String? = null, onClick: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().selectable(selected = selected, onClick = onClick, role = Role.RadioButton)
-            .heightIn(min = 52.dp).padding(horizontal = Space.inside, vertical = 6.dp),
+            .heightIn(min = 64.dp).padding(horizontal = Space.inside, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        RadioButton(selected = selected, onClick = null)
-        Column(Modifier.padding(start = 16.dp)) {
-            Text(label, style = MaterialTheme.typography.bodyLarge)
+        ChoiceMark(selected)
+        Column(Modifier.padding(start = 14.dp)) {
+            Text(label, style = MaterialTheme.typography.rowName)
             if (text != null) Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }

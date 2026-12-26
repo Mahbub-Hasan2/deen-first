@@ -53,7 +53,6 @@
     <string name="today_read_now">اقرأ الآن</string>
     <string name="today_edit_goal">تعديل هدف القرآن</string>
     <string name="today_progress">%1$s من %2$s %3$s</string>
-    <string name="today_done_all">أُنجزت جميع أهداف اليوم. الحمد لله.</string>
     <string name="unit_pages">صفحات</string>
     <string name="unit_ayahs">آيات</string>
     <string name="unit_minutes">دقائق</string>
@@ -458,7 +457,6 @@
 
     <string name="today_next_prayer">الصلاة القادمة</string>
     <string name="today_done_of">تم %1$s من %2$s</string>
-    <string name="today_finished">تم</string>
     <string name="today_read_more">تابع القراءة</string>
     <string name="today_goal_done">تم اليوم: %1$s</string>
 
@@ -575,7 +573,6 @@
     <string name="salah_company">تفاصيل اختيارية</string>
     <string name="salah_mark">تسجيلها كمصلّاة</string>
     <string name="salah_change">تعديل</string>
-    <string name="salah_open">فتح سجل الصلاة</string>
     <string name="salah_hint">المس الصلاة لتسجيلها، والمسها مرة أخرى لإضافة التفاصيل أو لإزالة التسجيل.</string>
     <string name="salah_before_fajr">حتى يدخل وقت الفجر تظهر هنا صلوات اليوم السابق.</string>
     <string name="salah_history">التقويم</string>
@@ -879,7 +876,6 @@
 
     <string name="focus_name">الدين أولًا</string>
     <string name="focus_off_title">ابنِ عادتك اليومية في الدين</string>
-    <string name="focus_off_text">اختر الأهداف التي تأتي أولًا كل يوم، والتطبيقات التي تنتظر حتى تتمها. كل القواعد بيدك ويمكنك تغييرها لاحقًا.</string>
     <string name="focus_set_up">إعداد الدين أولًا</string>
     <string name="focus_later">ليس الآن</string>
     <string name="focus_on">الدين أولًا مفعّل</string>
@@ -893,7 +889,6 @@
     <string name="focus_no_access">ينقص إذن، لذلك لا يُحجب أي تطبيق.</string>
     <string name="focus_no_apps">لم تختر أي تطبيق بعد، لذلك لا يُحجب شيء.</string>
     <string name="focus_no_goals">لم يُختر هدف يأتي أولًا اليوم، لذلك لا ينتظر أي تطبيق هدفًا.</string>
-    <string name="focus_view">عرض إعدادات القفل</string>
     <string name="focus_finish">إكمال الإعداد</string>
     <string name="focus_off_state">الدين أولًا متوقف</string>
     <string name="focus_off_state_text">لا يُحجب أي تطبيق الآن.</string>
@@ -906,8 +901,6 @@
     <string name="focus_how_2">بعد إتمام الأهداف الأولى تُفتح التطبيقات كالمعتاد حتى منتصف الليل.</string>
     <string name="focus_how_3">لا تُحجب المكالمات والرسائل والإعدادات ومكالمات الطوارئ أبدًا.</string>
     <string name="focus_how_4">يمكنك إيقافه من هنا. في الوضعين المتوازن والصارم يسري التخفيف بعد مدة الانتظار التي اخترتها.</string>
-    <string name="today_first">قبل تطبيقاتك</string>
-    <string name="today_also">وأيضًا اليوم</string>
     <string name="today_quran_first">ابدأ بالفاتحة أو بأي سورة، وسيُحفظ هنا موضع توقفك.</string>
     <string name="today_adhkar">أذكار الصباح والمساء</string>
     <string name="today_adhkar_text">اقرأ المقاطع من القرآن</string>
@@ -915,34 +908,20 @@
     <string name="today_adhkar_evening">المساء</string>
     <string name="today_adhkar_done">تم</string>
     <string name="today_adhkar_open">باقٍ اليوم</string>
-    <string name="today_adhkar_none">ليس في قائمتك</string>
     <string name="today_timetable">الجدول الكامل</string>
     <string name="today_calculated">حساب: %1$s</string>
     <string name="more_title">المزيد في Deen First</string>
     <string name="more_all">عرض الكل</string>
     <string name="more_less">عرض أقل</string>
-    <string name="more_qibla">اعرف الاتجاه</string>
-    <string name="more_calendar">التواريخ والشهور</string>
-    <string name="more_fasting">سجلك الخاص</string>
-    <string name="more_duas">مع الترجمة</string>
-    <string name="more_salah">أسبوعك وشهرك</string>
-    <string name="more_quran">المفضلة والتلاوة اليومية</string>
     <string name="more_quran_title">رف القرآن</string>
-    <string name="more_search">ابحث عن كلمة أو آية</string>
     <string name="more_search_title">البحث في القرآن</string>
-    <string name="more_tasbih">عدّ الأذكار والأعمال</string>
     <string name="more_tasbih_title">عدّاد التسبيح</string>
-    <string name="more_plan">أتمها في موعد</string>
-    <string name="more_reminders">في أوقاتك</string>
-    <string name="more_adhan">تسجيلك الخاص</string>
-    <string name="more_ramadan">أوقات السحور والإفطار</string>
     <string name="amal_today">تم اليوم %1$s من %2$s</string>
     <string name="amal_not_yet">لم يتم اليوم</string>
     <string name="amal_done">تم اليوم</string>
 
     <string name="focus_how_show">عرض</string>
 
-    <string name="focus_more">الأهداف قبل التطبيقات المختارة</string>
     <string name="focus_goals_covered">مع خطة ختمة جادة، يُحتسب المقدار الأكبر من الاثنين.</string>
 
     <string name="library_see_all">عرض الكل</string>
@@ -967,4 +946,17 @@
     <string name="library_try_place_what">آية، ويمكن كتابتها ٢:٢٥٥</string>
     <string name="library_try_word">الصبر</string>
     <string name="library_try_word_what">كلمات من النص العربي والترجمات</string>
+
+    <!-- Today with the living door -->
+    <string name="today_place_calculated">%1$s، حساب: %2$s</string>
+    <string name="today_all_done">أُنجزت جميع أهداف اليوم</string>
+    <string name="today_praise">الحمد لله</string>
+    <string name="today_quran_begin">ابدأ بأي سورة</string>
+    <string name="today_plan_behind">يشمل ذلك %1$s %2$s من الأيام السابقة</string>
+    <string name="today_rest">يوم راحة</string>
+    <string name="today_ramadan_expected">اليوم المتوقع: %1$s</string>
+    <string name="today_open">افتح</string>
+    <string name="today_undo">تراجع</string>
+    <string name="today_more_for">المزيد: %1$s</string>
+    <string name="salah_whole">سجل الصلاة كاملًا</string>
 </resources>

@@ -1,20 +1,18 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.deenfirst.ui.today
 
-import androidx.compose.animation.core.FiniteAnimationSpec
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.VisibilityThreshold
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -22,16 +20,10 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.CornerSize
-import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.FilledTonalIconButton
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -48,21 +40,19 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.deenfirst.DeenFirstApp
 import app.deenfirst.R
+import app.deenfirst.content.QuranIndex
 import app.deenfirst.data.ActivePlan
 import app.deenfirst.data.ChangeKind
 import app.deenfirst.data.GoalRepository
@@ -80,10 +70,9 @@ import app.deenfirst.domain.RamadanState
 import app.deenfirst.lock.LockController
 import app.deenfirst.ui.PendingCard
 import app.deenfirst.ui.amal.labelText
-import app.deenfirst.ui.components.Bar
-import app.deenfirst.ui.components.DoneLine
-import app.deenfirst.ui.components.GoalLine
+import app.deenfirst.ui.components.LineItem
 import app.deenfirst.ui.components.MainButton
+import app.deenfirst.ui.components.Note
 import app.deenfirst.ui.components.Notice
 import app.deenfirst.ui.components.RowLine
 import app.deenfirst.ui.hijriText
@@ -93,15 +82,15 @@ import app.deenfirst.ui.prayer.rememberNow
 import app.deenfirst.ui.quran.LoadState
 import app.deenfirst.ui.quran.localNumber
 import app.deenfirst.ui.quran.rememberQuran
+import app.deenfirst.ui.quran.suraName
 import app.deenfirst.ui.ramadan.RamadanToday
 import app.deenfirst.ui.rememberOnResume
 import app.deenfirst.ui.rememberRuleChange
-import app.deenfirst.ui.salah.SalahToday
 import app.deenfirst.ui.salah.rememberMarking
 import app.deenfirst.ui.salah.rememberSalahDay
 import app.deenfirst.ui.theme.Space
-import app.deenfirst.ui.theme.skyOf
-import app.deenfirst.ui.theme.tight
+import app.deenfirst.ui.theme.rowName
+import app.deenfirst.ui.theme.snug
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlinx.coroutines.delay
@@ -162,9 +151,10 @@ fun TodayScreen(app: DeenFirstApp, links: TodayLinks) {
     val salahOn by app.settings.salahOnToday.collectAsStateWithLifecycle(null)
     val salahDay = rememberSalahDay(prayer)
     val salah by remember(salahDay) { app.salah.since(salahDay) }.collectAsStateWithLifecycle(null)
-    val markSalah = rememberMarking(app, salahDay, salah?.get(salahDay).orEmpty())
+    val marking = rememberMarking(app, salahDay, salah?.get(salahDay).orEmpty(), links.salah)
     var editGoal by remember { mutableStateOf(false) }
-    val quran = (rememberQuran(app.quran) as? LoadState.Ready)?.data?.index
+    val quranFiles = rememberQuran(app.quran)
+    val quran = (quranFiles as? LoadState.Ready)?.data?.index
     val read = { links.read(reader.lastIndex.coerceAtLeast(0)) }
 
     val quranPaused = GoalRepository.QURAN in paused
@@ -179,125 +169,115 @@ fun TodayScreen(app: DeenFirstApp, links: TodayLinks) {
 
     val parts by remember(day) { app.lockStatus.asked(day) }.collectAsStateWithLifecycle(emptyList())
 
-    val part = rememberDayPart(prayer)
     val list = rememberLazyListState()
     val moved by remember { derivedStateOf { list.canScrollBackward } }
     val counted = parts.count { it.complete }
     val date = LocalDate.parse(day)
-    val quranTitle = stringResource(R.string.today_quran_title)
     val focus = lock?.let { FocusState.of(it, access.works, status) }
     val focusClosed by app.settings.focusHintClosed.collectAsStateWithLifecycle(true)
-    val khatmTitle = stringResource(R.string.khatm_title)
 
-    // One list, in the user's own order. What is done moves to its own part below.
-    val lines = buildList {
+    // The user's own order: the Quran, the Khatm plan, make-ups, and the Amal as they are arranged there.
+    val all = buildList {
+        val quranFirst = lockActive && status?.items?.any { it.goal == LockGoal.QURAN } == true
+        if (quranProgress != null || quranFiles is LoadState.Failed) add(quranGoal(quran, reader.lastIndex, goal, quranProgress, quranFirst, quranPaused, read) { close ->
+            LineItem(stringResource(R.string.today_edit_goal), icon = R.drawable.ic_edit, onClick = { close(); editGoal = true })
+            if (quranProgress?.complete == true && !quranPaused) {
+                RowLine()
+                Row(
+                    Modifier.fillMaxWidth().toggleable(day in confirmed, role = Role.Checkbox, onValueChange = { scope.launch { goals.setConfirmed(day, it) } })
+                        .heightIn(min = 64.dp).padding(horizontal = Space.inside),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(stringResource(R.string.today_confirm), Modifier.weight(1f), style = MaterialTheme.typography.rowName)
+                    Checkbox(checked = day in confirmed, onCheckedChange = null, Modifier.padding(start = 12.dp))
+                }
+            }
+        })
         // The lock itself says whether it asks for the plan, for the reading goal, or for both.
         val khatmFirst = lockActive && status?.items?.any { it.goal == LockGoal.KHATM } == true
-        plan?.let { p -> add(Line("khatm", khatmTitle, p.today.progress.complete && !p.today.restDay, p.today.restDay, khatmFirst) { m -> PlanLine(p, khatmFirst, m, links.plan) }) }
+        plan?.let { add(planGoal(it, khatmFirst, links.plan)) }
         makeUps.forEach { u ->
-            add(Line("m${u.id}", u.name, u.done >= u.target, false, u.createdDay < day && lockActive) { mod ->
-                CountLine(app, u.name, stringResource(R.string.make_up_label), u.createdDay < day && lockActive, false, u.kind, u.done, u.target, mod, { links.makeUp(u.id) }) {
+            key("m", u.id) {
+                add(countGoal(app, "m${u.id}", u.name, stringResource(R.string.make_up_label), u.createdDay < day && lockActive, false, u.kind, u.done, u.target, { links.makeUp(u.id) }, null) {
                     scope.launch { app.lockLog.addToMakeUp(u.id, it) }
-                }
-            })
+                })
+            }
         }
         amal.forEach { a ->
-            val count = logs?.get(a.id) ?: 0
-            add(Line("a${a.id}", a.name, count >= a.dailyTarget && a.id !in paused, a.id in paused, a.lockTarget && lockActive) { mod ->
-                CountLine(app, a.name, if (a.label == AmalLabel.PERSONAL) null else labelText(a.label), a.lockTarget && lockActive, a.id in paused, a.kind, count, a.dailyTarget, mod, { links.counter(a.id) }) {
+            key("a", a.id) {
+                val note = if (a.label == AmalLabel.PERSONAL) null else labelText(a.label)
+                add(countGoal(app, "a${a.id}", a.name, note, a.lockTarget && lockActive, a.id in paused, a.kind, logs?.get(a.id) ?: 0, a.dailyTarget, { links.counter(a.id) }, links.amal) {
                     scope.launch { goals.addToAmal(a, it, day) }
-                }
-            })
+                })
+            }
         }
     }
-    // Reading has a place of its own above the list, and stays there when it is done.
-    val quranLine = Line("quran", quranTitle, quranProgress?.complete == true && !quranPaused, quranPaused, false) {}
-    val finished = lines.filter { it.done }
     val ready = quranProgress != null && status != null && logs != null
     // Everything is read from the phone first; what was already done is not news, and nothing slides into place.
     var settled by remember(day) { mutableStateOf(false) }
     LaunchedEffect(day, ready) { if (ready) { delay(600); settled = true } }
-    val news = rememberNews(day, (listOf(quranLine) + lines).filter { it.done }, settled)
-    val shown = if (ready) lines else emptyList()
-    // Only a goal that is reached moves, down to the others that are done.
-    val move = if (settled) spring(stiffness = Spring.StiffnessMediumLow, visibilityThreshold = IntOffset.VisibilityThreshold) else null
-
+    val news = rememberNews(day, all.filter { it.done }, settled)
     val today = rememberNow().atZone(prayer?.zone ?: ZoneId.systemDefault()).toLocalDate()
     // While the fast lasts, its two times belong near the top.
     val fasting = remember(hijri, today) { hijri?.let { RamadanState.on(today, it) } } is RamadanState.Running
-    val part12 = Modifier.widthIn(max = Space.maxWidth).padding(horizontal = Space.edge).padding(top = 12.dp)
-    val part24 = Modifier.widthIn(max = Space.maxWidth).padding(horizontal = Space.edge).padding(top = Space.between)
+    val wide = Modifier.widthIn(max = Space.maxWidth).padding(horizontal = Space.edge)
+    val share = if (allDone) 1f else if (parts.isEmpty()) 0f else counted.toFloat() / parts.size
+    val hijriToday = hijri?.of(date)
 
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Box {
             LazyColumn(Modifier.fillMaxSize(), list, horizontalAlignment = Alignment.CenterHorizontally) {
-                item(key = "sky") { Sky(part, date, hijri?.of(date)?.let { hijriText(it) }, prayer, links.prayer, links.qibla, links.calendar, links.settings) }
-                if (salahOn == true && prayer != null) item(key = "salah") {
-                    SalahToday(
-                        salahDay, rememberNow().atZone(prayer?.zone ?: ZoneId.systemDefault()).toLocalDate(), salah?.get(salahDay).orEmpty(),
-                        Modifier.widthIn(max = Space.maxWidth).padding(horizontal = Space.edge).padding(top = 12.dp), links.salah,
-                    ) { if (salah != null) markSalah(it) }
+                item(key = "head") { TodayHeader(date, hijriToday?.let { hijriText(it) }, links.calendar, links.qibla, links.settings) }
+                item(key = "door") {
+                    val c = prayer
+                    val onToday = salahOn
+                    // Both are read from the phone in a moment; until then the place of the door stays free.
+                    if (c == null || onToday == null) Spacer(Modifier.height(364.dp))
+                    else TodayDoor(salahDay, c, share, hijriToday?.day, if (onToday) DoorMarks(salah?.get(salahDay).orEmpty(), { if (salah != null) marking.mark(it) }, marking.open) else null, links.prayer)
                 }
-                prayer?.let { c ->
-                    item(key = "unusual") {
-                        UnusualChoice(app, c, rememberNow().atZone(c.zone).toLocalDate(), Modifier.widthIn(max = Space.maxWidth).padding(horizontal = Space.edge).padding(top = 12.dp))
-                    }
-                }
-                if (fasting) item(key = "ramadan") { hijri?.let { RamadanToday(it, prayer, part12, links.ramadan) } }
-                // Put aside, the invitation is still found under "More".
-                if (focus != null && !(focus == FocusState.OFF && focusClosed)) item(key = "focus") {
-                    lock?.let { FocusPanel(focus, it, status, part12, links.lock) { scope.launch { app.settings.closeFocusHint() } } }
-                }
-                item(key = "day") { DayProgress(allDone, counted, parts.size, news) }
+                // While Ramadan lasts, its two times stand directly below the door.
+                if (fasting) item(key = "ramadan") { hijri?.let { RamadanToday(it, prayer, wide.padding(bottom = 16.dp), links.ramadan) } }
                 item(key = "notices") {
-                    Column(Modifier.widthIn(max = Space.maxWidth).padding(horizontal = Space.edge), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Column(wide, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        prayer?.let { c -> UnusualChoice(app, c, rememberNow().atZone(c.zone).toLocalDate()) }
                         WelcomeBackCard(app, day, read)
                         PendingCard(app, setOf(ChangeKind.QURAN_GOAL, ChangeKind.AMAL, ChangeKind.PAUSE, ChangeKind.KHATM))
                     }
                 }
-                item(key = "quran") {
-                    if (ready || quran == null) QuranCompanion(
-                        quran, reader.lastIndex, goal, quranProgress, lockActive && status?.items?.any { it.goal == LockGoal.QURAN } == true, quranPaused, day in confirmed,
-                        Modifier.widthIn(max = Space.maxWidth).padding(horizontal = Space.edge), read, { editGoal = true },
-                    ) { scope.launch { goals.setConfirmed(day, it) } }
-                }
-                val open = shown.filter { !it.done && !it.resting } + shown.filter { it.resting }
-                val (first, also) = open.partition { it.first }
-                if (first.isNotEmpty()) item(key = "first") { PartTitle(stringResource(R.string.today_first), Modifier.animateItem(null, move, null), lock = true) }
-                segment(first, move)
-                if (also.isNotEmpty()) {
-                    item(key = "also") { PartTitle(stringResource(R.string.today_also), Modifier.animateItem(null, move, null)) }
-                    segment(also, move)
-                }
-                if (ready && finished.isNotEmpty()) {
-                    item(key = "finished") {
-                        PartTitle(stringResource(R.string.today_finished), Modifier.animateItem(null, move, null))
+                item(key = "goals") {
+                    Column(Modifier.widthIn(max = Space.maxWidth).padding(horizontal = 16.dp).padding(top = 2.dp)) {
+                        GoalsTitle(allDone, counted, parts.size, news)
+                        if (ready || quranFiles is LoadState.Failed) TodayGoals(day, all, links.amal.takeIf { all.size == 1 }, Modifier.padding(top = 10.dp))
+                        else Spacer(Modifier.height(224.dp))
                     }
-                    segment(finished, move)
                 }
-                if (ready) item(key = "adhkar") { AdhkarPreview(amal, logs.orEmpty(), part24, links.duas) }
-                if (!fasting) item(key = "ramadan") { hijri?.let { RamadanToday(it, prayer, part12, links.ramadan) } }
+                // Put aside, the invitation is still found under "More".
+                if (focus != null && !(focus == FocusState.OFF && focusClosed)) item(key = "focus") {
+                    FocusRow(focus, status, wide.padding(top = 6.dp), links.lock) { scope.launch { app.settings.closeFocusHint() } }
+                }
+                if (ready) item(key = "adhkar") { AdhkarPreview(amal, logs.orEmpty(), wide, links.duas) }
+                if (!fasting) item(key = "ramadan") { hijri?.let { RamadanToday(it, prayer, wide, links.ramadan) } }
                 item(key = "more") {
                     val more = buildList {
-                        add(More(R.drawable.ic_qibla, R.string.qibla_title, R.string.more_qibla, links.qibla))
-                        add(More(R.drawable.ic_calendar, R.string.calendar_title, R.string.more_calendar, links.calendar))
-                        add(More(R.drawable.ic_beads, R.string.more_tasbih_title, R.string.more_tasbih, links.amal))
-                        if (focus == FocusState.OFF && focusClosed) add(More(R.drawable.ic_lock, R.string.focus_name, R.string.focus_more, links.lock))
-                        add(More(R.drawable.ic_today, R.string.fasting_title, R.string.more_fasting, links.fasting))
-                        add(More(R.drawable.ic_quran, R.string.dua_title, R.string.more_duas, links.duas))
-                        add(More(R.drawable.ic_salah, R.string.salah_title, R.string.more_salah, links.salah))
-                        add(More(R.drawable.ic_bookmark_border, R.string.more_quran_title, R.string.more_quran, links.quran))
-                        add(More(R.drawable.ic_search, R.string.more_search_title, R.string.more_search, links.search))
-                        add(More(R.drawable.ic_flag, R.string.plan_title, R.string.more_plan, links.plan))
-                        add(More(R.drawable.ic_clock, R.string.ramadan_title, R.string.more_ramadan, links.ramadan))
-                        add(More(R.drawable.ic_bell, R.string.reminders_title, R.string.more_reminders, links.reminders))
-                        add(More(R.drawable.ic_play, R.string.adhan_title, R.string.more_adhan, links.adhan))
+                        add(More(R.drawable.ic_beads, R.string.more_tasbih_title, links.amal))
+                        add(More(R.drawable.ic_calendar, R.string.calendar_title, links.calendar))
+                        add(More(R.drawable.ic_quran, R.string.dua_title, links.duas))
+                        add(More(R.drawable.ic_today, R.string.fasting_title, links.fasting))
+                        if (focus == FocusState.OFF && focusClosed) add(More(R.drawable.ic_lock, R.string.focus_name, links.lock))
+                        add(More(R.drawable.ic_qibla, R.string.qibla_title, links.qibla))
+                        add(More(R.drawable.ic_salah, R.string.salah_title, links.salah))
+                        add(More(R.drawable.ic_bookmark_border, R.string.more_quran_title, links.quran))
+                        add(More(R.drawable.ic_search, R.string.more_search_title, links.search))
+                        add(More(R.drawable.ic_flag, R.string.plan_title, links.plan))
+                        add(More(R.drawable.ic_clock, R.string.ramadan_title, links.ramadan))
+                        add(More(R.drawable.ic_bell, R.string.reminders_title, links.reminders))
+                        add(More(R.drawable.ic_play, R.string.adhan_title, links.adhan))
                     }
-                    MoreToFind(more, Modifier.widthIn(max = Space.maxWidth).padding(horizontal = Space.edge).padding(vertical = Space.between))
+                    MoreToFind(more, Modifier.widthIn(max = Space.maxWidth).padding(horizontal = 16.dp).padding(top = 18.dp, bottom = 24.dp))
                 }
             }
             // The phone's clock stays readable when the list has moved up under it.
-            if (moved) Spacer(Modifier.fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars).background(skyOf(part).first))
+            if (moved) Spacer(Modifier.fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars).background(MaterialTheme.colorScheme.background))
         }
     }
 
@@ -341,32 +321,9 @@ fun planUnitText(unit: PlanUnit): String = stringResource(if (unit == PlanUnit.A
 internal fun progressText(p: GoalProgress, unit: String): String =
     stringResource(R.string.today_progress, localNumber(p.done.coerceAtMost(p.target)), localNumber(p.target), unit)
 
-/** One goal of today. [resting] goals are paused or have their day off; [first] ones come before the chosen apps. */
-private class Line(val key: String, val name: String, val done: Boolean, val resting: Boolean, val first: Boolean, val view: @Composable (Modifier) -> Unit)
-
-/** Goals on one surface, like the groups of every other screen, while each row can still move on its own. */
-private fun LazyListScope.segment(lines: List<Line>, move: FiniteAnimationSpec<IntOffset>?) =
-    itemsIndexed(lines, key = { _, it -> it.key }) { i, line ->
-        val large = MaterialTheme.shapes.large
-        val flat = CornerSize(0.dp)
-        val first = i == 0
-        val last = i == lines.lastIndex
-        val shape = large.copy(
-            topStart = if (first) large.topStart else flat, topEnd = if (first) large.topEnd else flat,
-            bottomStart = if (last) large.bottomStart else flat, bottomEnd = if (last) large.bottomEnd else flat,
-        )
-        Column(
-            Modifier.animateItem(null, move, null).widthIn(max = Space.maxWidth).padding(horizontal = Space.edge)
-                .clip(shape).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(top = if (first) 8.dp else 0.dp, bottom = if (last) 8.dp else 0.dp),
-        ) {
-            line.view(Modifier)
-            if (!last) RowLine()
-        }
-    }
-
 /** The name of a goal for a few seconds after it was reached, also when it was reached on another page. */
 @Composable
-private fun rememberNews(day: String, finished: List<Line>, settled: Boolean): String? {
+private fun rememberNews(day: String, finished: List<TodayGoal>, settled: Boolean): String? {
     var known by rememberSaveable(day) { mutableStateOf<List<String>?>(null) }
     var news by remember(day) { mutableStateOf<String?>(null) }
     val keys = finished.map { it.key }
@@ -380,53 +337,95 @@ private fun rememberNews(day: String, finished: List<Line>, settled: Boolean): S
     return news
 }
 
-/** The name of a part of the list. The lock beside it says that these goals come before the chosen apps. */
+/** What today is about, and how many of its goals are done. A goal that was just reached is named here for a moment. */
 @Composable
-private fun PartTitle(text: String, modifier: Modifier, lock: Boolean = false) = Row(
-    modifier.widthIn(max = Space.maxWidth).fillMaxWidth().padding(horizontal = Space.inside).padding(top = Space.between, bottom = 8.dp),
-    verticalAlignment = Alignment.CenterVertically,
+private fun GoalsTitle(allDone: Boolean, done: Int, all: Int, news: String?) = FlowRow(
+    Modifier.fillMaxWidth().padding(horizontal = 4.dp), Arrangement.SpaceBetween, itemVerticalAlignment = Alignment.CenterVertically,
 ) {
-    val quiet = MaterialTheme.colorScheme.onSurfaceVariant
-    if (lock) Icon(painterResource(R.drawable.ic_lock), null, Modifier.padding(end = 6.dp).size(16.dp), tint = quiet)
-    Text(text, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleSmall, color = quiet)
+    Text(
+        stringResource(if (allDone) R.string.today_all_done else R.string.today_goals),
+        Modifier.padding(end = 12.dp).semantics { heading() }, style = MaterialTheme.typography.titleLarge.snug(),
+    )
+    val text = when {
+        allDone -> stringResource(R.string.today_praise)
+        news != null -> stringResource(R.string.today_goal_done, news)
+        all > 0 -> stringResource(R.string.today_done_of, localNumber(done), localNumber(all))
+        else -> return@FlowRow
+    }
+    Text(
+        text, Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        style = MaterialTheme.typography.bodyMedium.snug(), fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.primary,
+    )
 }
 
-/** How many of the day's goals are done, in words and as a line. */
+/** "1/4 pages": what stands below a ring. TalkBack hears the words of [progressText] instead. */
 @Composable
-private fun DayProgress(allDone: Boolean, done: Int, all: Int, news: String?) {
-    Column(Modifier.widthIn(max = Space.maxWidth).fillMaxWidth().padding(horizontal = Space.inside).padding(top = Space.between, bottom = 14.dp), tight()) {
-        Text(
-            stringResource(if (allDone) R.string.today_done_all else R.string.today_goals),
-            Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge,
-        )
-        if (!allDone && all > 0) {
-            Text(
-                news?.let { stringResource(R.string.today_goal_done, it) } ?: stringResource(R.string.today_done_of, localNumber(done), localNumber(all)),
-                Modifier.semantics { liveRegion = LiveRegionMode.Polite }, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary,
-            )
-            if (done > 0) Bar(done.toFloat() / all, Modifier.padding(top = 12.dp), 6.dp)
-        }
-    }
+private fun shortProgress(p: GoalProgress, unit: String? = null): String =
+    localNumber(p.done.coerceAtMost(p.target)) + "/" + localNumber(p.target) + unit?.let { " $it" }.orEmpty()
+
+/** The daily reading. [last] is below zero for someone who has not read here yet; nothing is made up for them. */
+@Composable
+private fun quranGoal(
+    index: QuranIndex?, last: Int, goal: QuranGoal, progress: GoalProgress?, lock: Boolean, paused: Boolean, read: () -> Unit, more: @Composable ColumnScope.(() -> Unit) -> Unit,
+): TodayGoal {
+    val name = stringResource(R.string.today_quran_title)
+    val unit = unitText(goal.unit)
+    val done = progress?.complete == true && !paused
+    val sura = if (last >= 0) index?.suraOf(last) else null
+    val rest = stringResource(R.string.paused)
+    return TodayGoal(
+        "quran", R.drawable.ic_quran, name, if (paused) rest else progress?.let { shortProgress(it, unit) }.orEmpty(), if (paused) rest else progress?.let { progressText(it, unit) }.orEmpty(),
+        progress?.fraction ?: 0f, done, paused, lock,
+        sura?.let { suraName(it) } ?: name, sura?.name,
+        if (sura != null && index != null) stringResource(R.string.quran_ayah_n, localNumber(index.ayaOf(last))) + ", " + stringResource(R.string.quran_page_n, localNumber(index.pageOf(last)))
+        else stringResource(R.string.today_quran_begin),
+        GoalAction(stringResource(if (done) R.string.today_read_more else R.string.today_read_now), run = read), more,
+    )
 }
 
 /** Today's share of the Khatm plan. */
 @Composable
-private fun PlanLine(p: ActivePlan, first: Boolean, modifier: Modifier, onOpen: () -> Unit) {
-    val t = p.today.progress
+private fun planGoal(p: ActivePlan, lock: Boolean, open: () -> Unit): TodayGoal {
+    val name = stringResource(R.string.khatm_title)
+    val unit = planUnitText(p.plan.unit)
     val rest = p.today.restDay
-    val title = stringResource(R.string.khatm_title)
-    val open = modifier.clickable(role = Role.Button, onClick = onOpen)
-    val text = if (rest) stringResource(R.string.plan_rest_today) else progressText(t, planUnitText(p.plan.unit))
-    val forward = @Composable { Icon(painterResource(R.drawable.ic_forward), null, Modifier.padding(end = 4.dp).size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant) }
-    if (!rest && t.complete) DoneLine(title, text, open, forward)
-    else GoalLine(
-        title, text, if (rest) 0f else t.fraction, false, open, lock = first,
-        note = listOfNotNull(
-            if (p.today.behind > 0) stringResource(R.string.plan_behind, localNumber(p.today.behind), planUnitText(p.plan.unit)) else null,
-            p.today.suggested?.let { stringResource(R.string.plan_suggested, localDate(it)) },
-        ).joinToString("\n").ifEmpty { null },
-        action = forward,
-    )
+    val progress = p.today.progress
+    val said = if (rest) stringResource(R.string.plan_rest_today) else progressText(progress, unit)
+    return TodayGoal(
+        "khatm", R.drawable.ic_flag, name, if (rest) stringResource(R.string.today_rest) else shortProgress(progress, unit), said,
+        if (rest) 0f else progress.fraction, progress.complete && !rest, rest, lock, name, null,
+        if (!rest && p.today.behind > 0) stringResource(R.string.today_plan_behind, localNumber(p.today.behind), unit) else said,
+        GoalAction(stringResource(R.string.today_open), run = open),
+    ) { close ->
+        if (p.today.behind > 0 || p.today.suggested != null) Column(Modifier.padding(horizontal = Space.inside).padding(bottom = 8.dp), Arrangement.spacedBy(6.dp)) { PlanNotes(p) }
+        LineItem(stringResource(R.string.plan_title), icon = R.drawable.ic_flag, onClick = { close(); open() })
+    }
+}
+
+/** An Amal or a make-up commitment. A counter goes one further with each touch; its own page can also count back. */
+@Composable
+private fun countGoal(
+    app: DeenFirstApp, key: String, name: String, note: String?, lock: Boolean, paused: Boolean, kind: AmalKind, count: Int, target: Int,
+    onCounter: () -> Unit, onEdit: (() -> Unit)?, onChange: (Int) -> Unit,
+): TodayGoal {
+    val done = count >= target
+    val feel = rememberCountHaptics(app, target)
+    val counter = kind == AmalKind.COUNTER
+    val rest = stringResource(R.string.paused)
+    val state = stringResource(if (done) R.string.today_adhkar_done else R.string.today_adhkar_open)
+    val said = if (paused) rest else if (counter) stringResource(R.string.counter_of, localNumber(count), localNumber(target)) else state
+    val action = if (counter) GoalAction("+" + localNumber(1), stringResource(R.string.amal_add_one), again = done) { onChange(1); feel(count + 1) }
+    else GoalAction(stringResource(if (done) R.string.today_undo else R.string.today_adhkar_done), again = done) { onChange(if (done) -1 else 1); if (!done) feel(target) }
+    return TodayGoal(
+        key, if (counter) R.drawable.ic_beads else R.drawable.ic_amal, name, if (paused || !counter) said else shortProgress(GoalProgress(count, target)), said,
+        GoalProgress(count, target).fraction, done && !paused, paused, lock, name, null, listOfNotNull(said, note).joinToString(", "), action,
+    ) { close ->
+        if (counter) LineItem(stringResource(R.string.counter_open), icon = R.drawable.ic_beads, onClick = { close(); onCounter() })
+        if (counter && onEdit != null) RowLine()
+        // The target, a pause and the lock are changed where all Amal are.
+        if (onEdit != null) LineItem(stringResource(R.string.amal_edit), icon = R.drawable.ic_edit, onClick = { close(); onEdit() })
+        if (!counter && onEdit == null && note != null) Note(note)
+    }
 }
 
 /** Behind schedule: said plainly, with what the plan already does about it. Never changes the date (C23). */
@@ -437,25 +436,4 @@ fun PlanNotes(p: ActivePlan) {
         Text(stringResource(R.string.plan_behind, localNumber(p.today.behind), unit), style = MaterialTheme.typography.bodyMedium)
     }
     p.today.suggested?.let { Text(stringResource(R.string.plan_suggested, localDate(it)), style = MaterialTheme.typography.bodyMedium) }
-}
-
-/** An Amal or a make-up commitment. A counter opens in full screen when its row is tapped; there it can also count on and back. */
-@Composable
-private fun CountLine(
-    app: DeenFirstApp, name: String, note: String?, lock: Boolean, paused: Boolean, kind: AmalKind, count: Int, target: Int,
-    modifier: Modifier, onOpen: () -> Unit, onChange: (Int) -> Unit,
-) {
-    val done = count >= target
-    val feel = rememberCountHaptics(app, target)
-    val counter = kind == AmalKind.COUNTER
-    val open = if (counter) modifier.clickable(onClickLabel = stringResource(R.string.counter_open), onClick = onOpen)
-    else modifier.toggleable(done, role = Role.Checkbox) { onChange(if (it) 1 else -1); if (it) feel(target) }
-    val amount = if (counter) stringResource(R.string.counter_of, localNumber(count), localNumber(target)) else null
-    if (done && !paused) DoneLine(name, amount ?: note, open)
-    else GoalLine(name, if (paused) stringResource(R.string.paused) else amount, GoalProgress(count, target).fraction, false, open, note = note, lock = lock) {
-        if (counter) FilledTonalIconButton(onClick = { onChange(1); feel(count + 1) }, Modifier.size(48.dp)) {
-            val addOne = stringResource(R.string.amal_add_one)
-            Text("+" + localNumber(1), Modifier.semantics { contentDescription = addOne }, style = MaterialTheme.typography.titleMedium)
-        }
-    }
 }

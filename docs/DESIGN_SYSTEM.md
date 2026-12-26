@@ -29,7 +29,9 @@ Gold means light: the door, the sun, the next prayer. It is never a button. The 
 | body | 17, 15, 14 | Text |
 | label | 16, 14, 14 | Buttons, tabs |
 
-Bengali and Latin: Anek Bangla. Arabic interface: the phone's font. Quran and sura names in Arabic: the Mushaf font only, 32 sp on Today, 38 sp on the Quran tab.
+Bengali and Latin: Anek Bangla. Arabic interface: the phone's font. Quran and sura names in Arabic: the Mushaf font only, 22 sp on Today, 38 sp on the Quran tab.
+
+Anek keeps room for Bengali signs above and below every text. `snug()` leaves it out, so that a name and the line under it stand as close as in the drawings; other languages keep the height of their font.
 
 ## Distance and size
 
@@ -41,14 +43,16 @@ Edge 20, inside a surface 20, between groups 24, between related surfaces 12 dp.
 | --- | --- | --- |
 | Things that belong together | `Group`, `RowLine` | |
 | A row | `LineItem`, `SwitchRow`, `ChoiceRow`, `ValueRow`, `AdjustRow` | on, off, disabled |
-| A goal on Today | `GoalLine`, `DoneLine` | open, done, resting, first |
-| State of the lock | `FocusPanel` (Today), `FocusHead` (its page) | off, no app, no permission, no goal, open, done |
-| Reading | `QuranCompanion` | nothing read, open, done, paused |
+| The next prayer and the five of the day | `TodayDoor` | no place, times only, marks, times below |
+| The goals on Today | `TodayGoals`: rings, one bar, one action | open, done, resting, chosen, asked for by the lock |
+| A goal in a list | `GoalLine` | open, done |
+| State of the lock | `FocusRow` (Today), `FocusHead` (its page) | off, no app, no permission, no goal, open, done |
 | Adhkar | `AdhkarPreview` | not on the list, open, done |
-| Finding a feature | `MoreToFind` | four, all; one column with large letters |
+| Finding a feature | `MoreToFind` | four, all; fewer columns with large letters |
 | Share of something | `Bar`, `Ring`, `Door` | |
 | Main and second action | `MainButton`, `SideButton` | |
 | A state worth knowing | `Notice`, `Tag`, `EmptyState` | |
 | Questions | `FormSheet`, `ChoiceSheet` | |
+| More about one thing | `DetailSheet` with `SheetTitle` | |
 
 Every page has at most one filled button in view that is the next step.

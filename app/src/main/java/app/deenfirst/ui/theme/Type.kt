@@ -13,6 +13,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineHeightStyle
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.deenfirst.R
@@ -34,6 +35,17 @@ private val anekLanguages = setOf("bn", "as", "en", "ms", "id", "fr", "es", "de"
 @ReadOnlyComposable
 fun tight(): Arrangement.Vertical =
     if (LocalConfiguration.current.locales[0].language in anekLanguages) Arrangement.spacedBy((-5).dp) else Arrangement.Top
+
+/**
+ * One line exactly as high as the drawings have it, for names with something close above or below them. Anek's own room for signs is left out;
+ * other languages keep the height of their font, because their letters may need it.
+ */
+@Composable
+@ReadOnlyComposable
+fun TextStyle.snug(height: TextUnit = (fontSize.value * 1.3f).sp): TextStyle =
+    if (LocalConfiguration.current.locales[0].language in anekLanguages) copy(
+        lineHeight = height, lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.Both, LineHeightStyle.Mode.Tight),
+    ) else this
 
 /** What a row is called. */
 val Typography.rowName: TextStyle get() = titleMedium.copy(fontSize = 16.sp, lineHeight = 24.sp)

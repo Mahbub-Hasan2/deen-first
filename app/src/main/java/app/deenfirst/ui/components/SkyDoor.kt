@@ -144,7 +144,7 @@ private class DoorArt(private val look: DoorSky, private val day: Int?, private 
         for (x in -2..3) for (y in 0..5) addPath(star, Offset(172f + 46 * x, 6f + 46 * y))
     }
     private val moon = day?.let(::moonPath)
-    private val spill = spillOfLight(if (dark) Color(0xFFC99B45) else Color(0xFFFFCF73))
+    private val spill = spillOfLight(spillColor(dark))
 
     /** [hills] is how far the two hills still have to rise, [spillShown] and [sunShown] how much of the two lights is there. */
     fun DrawScope.draw(share: Float, walked: Float?, sunriseAt: Float?, hills: Pair<Float, Float>, spillShown: Float, sunShown: Float, mirrored: Boolean) {
@@ -156,7 +156,7 @@ private class DoorArt(private val look: DoorSky, private val day: Int?, private 
         }) {
             // In Arabic the day goes from right to left, and the light with it. Only the moon keeps its side.
             fun turned(block: DrawScope.() -> Unit) = if (mirrored) scale(-1f, 1f, Offset(MIDDLE, 0f), block) else block()
-            val onPage = if (dark) .18f + .5f * share else .18f + .82f * share
+            val onPage = spillAlpha(share, dark)
             drawImage(spill, dstOffset = IntOffset(SPILL_LEFT, SPILL_TOP), dstSize = IntSize(spill.width * CELL, spill.height * CELL), alpha = (onPage * spillShown).coerceIn(0f, 1f))
             clipPath(outline) {
                 drawRect(sky, Offset(78f, 44f), Size(234f, 288f))
@@ -185,8 +185,11 @@ private class DoorArt(private val look: DoorSky, private val day: Int?, private 
                 }
             }
             turned {
-                drawPath(way.path, page, style = Stroke(11f))
-                drawPath(way.path, track, style = Stroke(3f, cap = StrokeCap.Round))
+                // Without the times of a place there is no way of the light, only the door.
+                if (walked != null) {
+                    drawPath(way.path, page, style = Stroke(11f))
+                    drawPath(way.path, track, style = Stroke(3f, cap = StrokeCap.Round))
+                }
                 if (walked != null && walked > 0f) {
                     way.walked(walked, walkedPath)
                     drawPath(walkedPath, Palette.Gold, style = Stroke(3f, cap = StrokeCap.Round))
@@ -206,6 +209,10 @@ private class DoorArt(private val look: DoorSky, private val day: Int?, private 
 private val STAR_LIGHT = Color(0xFFFFF6DF)
 private val MOON_LIGHT = Color(0xFFFFF1CC)
 private val MOON_MARKS = listOf(Offset(191f, 89f) to 2.6f, Offset(198.5f, 95.5f) to 1.9f, Offset(199f, 87f) to 1.2f)
+
+/** The light on the page below the door, and how much of it is there. */
+internal fun spillColor(dark: Boolean) = if (dark) Color(0xFFC99B45) else Color(0xFFFFCF73)
+internal fun spillAlpha(share: Float, dark: Boolean) = .18f + share * if (dark) .5f else .82f
 
 private const val CELL = 2
 private const val SPILL_LEFT = 20

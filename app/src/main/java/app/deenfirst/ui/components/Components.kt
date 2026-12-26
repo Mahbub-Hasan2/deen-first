@@ -83,6 +83,7 @@ import app.deenfirst.ui.theme.Space
 import app.deenfirst.ui.theme.deepGround
 import app.deenfirst.ui.theme.rowName
 import app.deenfirst.ui.theme.section
+import app.deenfirst.ui.theme.snug
 import app.deenfirst.ui.theme.tight
 
 /**
@@ -145,7 +146,7 @@ fun <T> ChoiceSheet(title: String, choices: List<Pair<T, String>>, selected: T, 
     }
 }
 
-/** One row: what it is, what it is set to, and where it leads. */
+/** One row: what it is, what it is set to, and where it leads. With [strong], the smaller line says what to do next. */
 @Composable
 fun LineItem(
     title: String,
@@ -153,6 +154,7 @@ fun LineItem(
     text: String? = null,
     @DrawableRes icon: Int? = null,
     value: String? = null,
+    strong: Boolean = false,
     onClick: (() -> Unit)? = null,
     trailing: (@Composable RowScope.() -> Unit)? = null,
 ) {
@@ -162,9 +164,12 @@ fun LineItem(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) IconMark(icon, Modifier.padding(end = 14.dp))
-        Column(Modifier.weight(1f), tight()) {
-            Text(title, style = MaterialTheme.typography.rowName)
-            if (text != null) Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.rowName.snug())
+            if (text != null) Text(
+                text, style = MaterialTheme.typography.bodySmall.snug(), fontWeight = if (strong) FontWeight.SemiBold else null,
+                color = if (strong) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
         if (value != null) {
             Text(
@@ -174,7 +179,7 @@ fun LineItem(
         }
         if (trailing != null) trailing()
         else if (onClick != null && value == null) {
-            Icon(painterResource(R.drawable.ic_forward), null, Modifier.padding(start = 8.dp).size(22.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            Icon(painterResource(R.drawable.ic_forward), null, Modifier.padding(start = 8.dp).size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -248,6 +253,20 @@ fun Bar(fraction: Float, modifier: Modifier = Modifier, height: Dp = 8.dp, track
     ) {
         Box(Modifier.fillMaxHeight().fillMaxWidth(shown).background(color, CircleShape))
     }
+}
+
+/** A page of choices about one thing, from below: a short grip, the name of the thing and a quieter line under it. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun DetailSheet(onDismiss: () -> Unit, content: @Composable () -> Unit) = ModalBottomSheet(
+    onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+    dragHandle = { Box(Modifier.padding(top = 12.dp, bottom = 16.dp).size(36.dp, 4.dp).background(MaterialTheme.colorScheme.outline, CircleShape)) },
+) { content() }
+
+@Composable
+fun SheetTitle(title: String, text: String) = Column(Modifier.padding(horizontal = Space.inside).padding(bottom = 8.dp)) {
+    Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall.snug())
+    Text(text, style = MaterialTheme.typography.bodyMedium.snug(), color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
 /** A form that comes up from below, within reach of the thumb. */
@@ -333,22 +352,6 @@ fun NameWithLock(name: String, lock: Boolean) = Row(verticalAlignment = Alignmen
     }
 }
 
-/** A goal that is reached: smaller and quieter than what is still open, and it asks for nothing. */
-@Composable
-fun DoneLine(title: String, text: String?, modifier: Modifier = Modifier, action: @Composable () -> Unit = {}) {
-    val c = MaterialTheme.colorScheme
-    Row(modifier.fillMaxWidth().heightIn(min = 52.dp).padding(start = 26.dp, end = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(28.dp).background(c.secondaryContainer, CircleShape), contentAlignment = Alignment.Center) {
-            Icon(painterResource(R.drawable.ic_check), null, Modifier.size(18.dp), tint = c.primary)
-        }
-        Column(Modifier.weight(1f).padding(start = 22.dp, end = 14.dp), tight()) {
-            Text(title, style = MaterialTheme.typography.bodyLarge)
-            if (text != null) Text(text, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
-        }
-        action()
-    }
-}
-
 /**
  * A few pages beside each other, on one round tonal ground; the open one is filled.
  * With large letters, or names too long for the screen, the row can be moved sideways.
@@ -393,7 +396,7 @@ fun <T> Chips(choices: List<Pair<T, String>>, selected: T, modifier: Modifier = 
 fun Choice(selected: Boolean, name: String, onClick: () -> Unit) {
     val c = MaterialTheme.colorScheme
     FilterChip(
-        selected, onClick, { Text(name, Modifier.padding(horizontal = 4.dp, vertical = 8.dp), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium) },
+        selected, onClick, { Text(name, Modifier.padding(vertical = 8.dp), style = MaterialTheme.typography.bodyMedium) },
         shape = CircleShape, colors = FilterChipDefaults.filterChipColors(labelColor = c.onSurface, selectedContainerColor = c.primary, selectedLabelColor = c.onPrimary),
         border = FilterChipDefaults.filterChipBorder(true, selected, borderColor = c.outline),
     )
