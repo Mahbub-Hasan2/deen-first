@@ -949,13 +949,11 @@
 
     <!-- The Quran tab of the new design -->
     <string name="quran_read_here">اقرأ من هنا</string>
-    <string name="quran_start_text">حيث تتوقف، ستجد المصحف مفتوحًا على الصفحة نفسها في المرة القادمة.</string>
-    <string name="quran_start_fatiha">ابدأ بالفاتحة</string>
-    <string name="quran_other_sura">اختر سورة أخرى</string>
     <string name="quran_amount_today">%1$s اليوم</string>
     <string name="quran_book">افتح المصحف، الصفحتان %1$s و%2$s، موضعك الآية %3$s</string>
     <string name="quran_book_start">افتح المصحف، الصفحتان %1$s و%2$s</string>
-    <string name="quran_you_are_at">أنت عند الآية %1$s من %2$s</string>
+    <string name="quran_you_are_at">أنت هنا، الآية %1$s</string>
+    <string name="quran_ayah_n_within">الآية %1$s</string>
     <string name="quran_ayah_from">من الآية %1$s</string>
     <string name="quran_open_juz">افتح الجزء</string>
     <string name="quran_doors_note">الضوء في الباب هو مقدار ما قُرئ منه في الختمة.</string>

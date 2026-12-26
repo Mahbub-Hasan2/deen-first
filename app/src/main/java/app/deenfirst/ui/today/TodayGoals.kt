@@ -128,11 +128,11 @@ internal fun fieldWidth(card: Float, goals: Int, least: Float, share: Boolean = 
     return (card - CARD_EDGE - FIELD_GAP * whole) / (whole + PART)
 }
 
-/** The grounds of the card. The dark theme has tones of its own here, as in design/today-v3; checked in ColorContrastTest. */
-internal class CardTones(val card: Color, val chosen: Color, val track: Color, val trackChosen: Color)
+/** The grounds of the cards on Today and on the Quran tab, and the edge of an [empty] place. The dark theme has tones of its own here, as in both designs; checked in ColorContrastTest. */
+internal class CardTones(val card: Color, val chosen: Color, val track: Color, val trackChosen: Color, val empty: Color)
 
-internal val LightCard = CardTones(Color(0xFFF1F5EF), Color.White, Color(0xFFD8E3D5), Color(0xFFE3EBE0))
-internal val DarkCard = CardTones(Color(0xFF16291F), Color(0xFF23402F), Color(0xFF2B463A), Color(0xFF33513F))
+internal val LightCard = CardTones(Color(0xFFF1F5EF), Color.White, Color(0xFFD8E3D5), Color(0xFFE3EBE0), Color(0xFFC3D2C6))
+internal val DarkCard = CardTones(Color(0xFF16291F), Color(0xFF23402F), Color(0xFF2B463A), Color(0xFF33513F), Color(0xFF3E5B4C))
 
 @Composable
 internal fun cardTones() = if (isLight(MaterialTheme.colorScheme)) LightCard else DarkCard

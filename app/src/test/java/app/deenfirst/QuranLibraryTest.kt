@@ -140,6 +140,17 @@ class QuranLibraryTest {
         assertEquals("without a history only the place itself", listOf(4), recentVisits(index, shelf.copy(keepHistory = false), all).map { it.sura })
     }
 
+    @Test fun aSuraIsOnTheShelfOnlyOnce() {
+        val early = index.globalIndex(18, 10)
+        val late = index.globalIndex(18, 98)
+        val all = listOf(Opened(10, 18, early), Opened(20, 36), Opened(30, 18, late), Opened(40, 67), Opened(50, 36))
+        val shown = recentVisits(index, Shelf(), all)
+        assertEquals("each sura only once, the latest first", listOf(36, 67, 18), shown.map { it.sura })
+        assertEquals("with its latest place", late, shown.last().ayah)
+        assertEquals("the place of this shelf is the latest", listOf(Visit(18, early), Visit(36, null), Visit(67, null)), recentVisits(index, Shelf(sidePlace = early), all))
+        assertTrue("the history itself keeps every place", OpenHistory.recent(all) { null }.map { it.first.ayah }.containsAll(listOf(early, late)))
+    }
+
     @Test fun aPlaceIsToldFromWordsThatWereFound() {
         listOf("2:255", "১৮:১০", "kahf 10").forEach { assertTrue(it, search.find(it).run { place && ayahs.isNotEmpty() }) }
         listOf("mercy", "ইয়াসিন", "36", "115").forEach { assertFalse(it, search.find(it).place) }

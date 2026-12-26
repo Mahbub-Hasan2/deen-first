@@ -33,6 +33,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
@@ -51,8 +52,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -61,6 +68,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -94,6 +102,7 @@ import app.deenfirst.ui.digits
 import app.deenfirst.ui.theme.Space
 import app.deenfirst.ui.theme.section
 import app.deenfirst.ui.theme.snug
+import app.deenfirst.ui.today.cardTones
 
 /** Where the reader opens. [side]: a visit from the shelf, which leaves the main reading place alone. [ayah]: this very ayah was asked for. */
 data class Opening(val index: Int, val side: Boolean = false, val ayah: Boolean = false)
@@ -131,7 +140,7 @@ internal fun passageRef(index: QuranIndex, p: Passage): String {
 @Composable
 internal fun placeName(index: QuranIndex, p: Passage): String {
     val s = index.suraOf(p.first)
-    return if (p == s.passage()) suraName(s) else suraName(s) + ", " + ayahsOf(index, p)
+    return if (p == s.passage()) suraName(s) else suraName(s) + comma() + ayahsOf(index, p)
 }
 
 /** "Ayah 255" or "Ayah 285 to 286". */
@@ -161,31 +170,56 @@ internal fun Modifier.pressed(source: MutableInteractionSource): Modifier {
     return graphicsLayer { scaleX = scale; scaleY = scale }
 }
 
-/** Suras as tiles of one size, [most] beside each other; fewer when the letters are large. */
+/** Suras as tiles of one size, three beside each other on a phone; fewer when the letters are large. A place left in the last line leads to [onAdd]. */
 @Composable
-internal fun SuraTiles(suras: List<SuraInfo>, most: Int, onOpen: (SuraInfo) -> Unit) = BoxWithConstraints(Modifier.padding(horizontal = Space.edge)) {
-    val room = (maxWidth / (100.dp * LocalDensity.current.fontScale.coerceAtLeast(1f))).toInt()
-    val columns = if (maxWidth >= 560.dp) room.coerceIn(1, 2 * most) else room.coerceIn(1, most)
+internal fun SuraTiles(suras: List<SuraInfo>, onOpen: (SuraInfo) -> Unit, onAdd: () -> Unit) = BoxWithConstraints(Modifier.padding(horizontal = 16.dp)) {
+    val room = (maxWidth / (100.dp * (1 + (LocalDensity.current.fontScale - 1).coerceAtLeast(0f) / 2))).toInt()
+    val columns = room.coerceIn(1, if (maxWidth >= 560.dp) 6 else 3)
+    val places: List<SuraInfo?> = if (suras.isNotEmpty() && suras.size % columns == 0) suras else suras + null
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        suras.chunked(columns).forEach { row ->
+        places.chunked(columns).forEach { row ->
             Row(Modifier.height(IntrinsicSize.Min), Arrangement.spacedBy(10.dp)) {
-                row.forEach { s -> SuraTile(s, Modifier.weight(1f).fillMaxHeight()) { onOpen(s) } }
+                row.forEach { s ->
+                    val place = Modifier.weight(1f).fillMaxHeight()
+                    if (s != null) SuraTile(s, place) { onOpen(s) } else AddTile(place, onAdd)
+                }
                 repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
             }
         }
     }
 }
 
+private val TileShape = RoundedCornerShape(20.dp)
+
 /** The name as the Mushaf writes it, and below it the name in the reader's language. In Arabic one name is enough. */
 @Composable
 private fun SuraTile(s: SuraInfo, modifier: Modifier, onClick: () -> Unit) {
     val c = MaterialTheme.colorScheme
     val source = remember { MutableInteractionSource() }
-    Surface(onClick, modifier.pressed(source), shape = MaterialTheme.shapes.medium, color = c.surfaceContainerLow, interactionSource = source) {
-        Column(Modifier.heightIn(min = 92.dp).padding(start = 6.dp, end = 6.dp, top = 8.dp, bottom = 10.dp), if (isArabicUi()) Arrangement.Center else Arrangement.SpaceBetween, Alignment.CenterHorizontally) {
-            Box(Modifier.weight(1f, fill = false).heightIn(min = 44.dp), Alignment.Center) { ArabicName(s.name, 30.sp) }
-            if (!isArabicUi()) Text(suraName(s), style = MaterialTheme.typography.bodyMedium.snug(), fontWeight = FontWeight.Medium, color = c.onSurface, textAlign = TextAlign.Center)
+    Surface(onClick, modifier.pressed(source), shape = TileShape, color = cardTones().card, interactionSource = source) {
+        Column(Modifier.heightIn(min = 84.dp).padding(horizontal = 6.dp, vertical = 10.dp), Arrangement.spacedBy(2.dp, Alignment.CenterVertically), Alignment.CenterHorizontally) {
+            ArabicName(s.name, 27.sp)
+            if (!isArabicUi()) Text(suraName(s), style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp).snug(), color = c.onSurface, textAlign = TextAlign.Center)
         }
+    }
+}
+
+/** An empty place among the tiles. */
+@Composable
+private fun AddTile(modifier: Modifier, onClick: () -> Unit) {
+    val c = MaterialTheme.colorScheme
+    val edge = cardTones().empty
+    val label = stringResource(R.string.library_add) + comma() + stringResource(R.string.library_shortcuts)
+    Column(
+        modifier.clip(TileShape).clickable(role = Role.Button, onClick = onClick).semantics { contentDescription = label }.drawBehind {
+            val line = 1.5.dp.toPx()
+            val dash = PathEffect.dashPathEffect(floatArrayOf(4.5.dp.toPx(), 4.dp.toPx()))
+            drawRoundRect(edge, Offset(line / 2, line / 2), Size(size.width - line, size.height - line), CornerRadius(20.dp.toPx() - line / 2), Stroke(line, pathEffect = dash))
+        }.heightIn(min = 84.dp).padding(horizontal = 6.dp, vertical = 10.dp),
+        Arrangement.spacedBy(4.dp, Alignment.CenterVertically), Alignment.CenterHorizontally,
+    ) {
+        Icon(painterResource(R.drawable.ic_add), null, Modifier.size(24.dp), tint = c.primary)
+        Text(stringResource(R.string.today_add), style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp, fontWeight = FontWeight.SemiBold).snug(), color = c.primary, textAlign = TextAlign.Center)
     }
 }
 
@@ -245,7 +279,7 @@ internal fun AyahActions(
             StarNumber(localNumber(sura.index), size = 48.dp)
             Column(Modifier.weight(1f)) {
                 Text(if (named) stringResource(R.string.library_kursi) else suraName(sura), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge.copy(fontSize = 22.sp).snug())
-                Text((if (named) placeName(index, passage) else ayahsOf(index, passage)) + ", " + page, style = MaterialTheme.typography.bodyMedium.snug(), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text((if (named) placeName(index, passage) else ayahsOf(index, passage)) + comma() + page, style = MaterialTheme.typography.bodyMedium.snug(), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             if (!isArabicUi()) ArabicName(sura.name, 30.sp, Modifier.widthIn(max = 130.dp))
         }
@@ -284,7 +318,7 @@ internal fun AyahActions(
 @Composable
 private fun RoundAction(icon: Int, name: String, modifier: Modifier) = Column(modifier.padding(horizontal = 4.dp), Arrangement.spacedBy(6.dp), Alignment.CenterHorizontally) {
     val c = MaterialTheme.colorScheme
-    Box(Modifier.size(52.dp).background(c.surfaceContainerLow, CircleShape), Alignment.Center) { Icon(painterResource(icon), null, Modifier.size(24.dp), tint = c.primary) }
+    Box(Modifier.size(52.dp).background(cardTones().card, CircleShape), Alignment.Center) { Icon(painterResource(icon), null, Modifier.size(24.dp), tint = c.primary) }
     Text(name, style = MaterialTheme.typography.bodySmall.snug(), textAlign = TextAlign.Center)
 }
 
@@ -322,9 +356,9 @@ internal fun ArrangeList(title: String, items: List<String>, onMove: (Int, Int) 
         itemsIndexed(items) { i, name ->
             Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(start = Space.inside, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(name, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-                IconAction(R.drawable.ic_up, stringResource(R.string.library_move_up) + ", " + name, { onMove(i, -1) }, enabled = i > 0)
-                IconAction(R.drawable.ic_up, stringResource(R.string.library_move_down) + ", " + name, { onMove(i, 1) }, Modifier.rotate(180f), enabled = i < items.lastIndex)
-                IconAction(R.drawable.ic_delete, stringResource(R.string.library_remove) + ", " + name, { onRemove(i) })
+                IconAction(R.drawable.ic_up, stringResource(R.string.library_move_up) + comma() + name, { onMove(i, -1) }, enabled = i > 0)
+                IconAction(R.drawable.ic_up, stringResource(R.string.library_move_down) + comma() + name, { onMove(i, 1) }, Modifier.rotate(180f), enabled = i < items.lastIndex)
+                IconAction(R.drawable.ic_delete, stringResource(R.string.library_remove) + comma() + name, { onRemove(i) })
             }
         }
         item { MainButton(stringResource(R.string.library_add), onAdd, Modifier.fillMaxWidth().padding(horizontal = Space.inside, vertical = 12.dp)) }
@@ -380,4 +414,4 @@ internal fun rangeOf(sura: SuraInfo, from: String, to: String): Passage? {
 @Composable
 internal fun suraDetails(s: SuraInfo): String =
     (suraMeaning(s)?.let { "$it, " } ?: "") + stringResource(if (s.type == "Meccan") R.string.quran_meccan else R.string.quran_medinan) +
-        ", " + stringResource(R.string.quran_sura_ayahs, localNumber(s.ayas))
+        comma() + stringResource(R.string.quran_sura_ayahs, localNumber(s.ayas))

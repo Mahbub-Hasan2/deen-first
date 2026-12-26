@@ -2,6 +2,7 @@
 // The top of the Quran tab: the open book at the reader's place, and how far today and the Khatm are.
 package app.deenfirst.ui.quran
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -10,7 +11,6 @@ import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -18,12 +18,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -45,17 +49,20 @@ import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -68,15 +75,13 @@ import app.deenfirst.domain.GoalProgress
 import app.deenfirst.domain.QuranGoal
 import app.deenfirst.ui.components.LitArch
 import app.deenfirst.ui.components.SHEET_CORNER
-import app.deenfirst.ui.components.outset
 import app.deenfirst.ui.components.sheetPath
 import app.deenfirst.ui.progress.khatmPercent
 import app.deenfirst.ui.quran.place
 import app.deenfirst.ui.theme.Green
 import app.deenfirst.ui.theme.Palette
-import app.deenfirst.ui.theme.Space
-import app.deenfirst.ui.theme.rowName
 import app.deenfirst.ui.theme.snug
+import app.deenfirst.ui.today.cardTones
 import app.deenfirst.ui.today.rememberToday
 import app.deenfirst.ui.today.unitText
 import kotlinx.coroutines.flow.combine
@@ -194,74 +199,87 @@ internal class GreenArt(size: Size, private val unit: Float, point: Float, priva
     }
 }
 
+/** Lines as high as in the drawing; the Arabic letters of the app need a little more. */
+@Composable
+@ReadOnlyComposable
+private fun TextStyle.tight(height: TextUnit) = if (LocalConfiguration.current.locales[0].language == "ar") copy(lineHeight = height * 1.1f) else snug(height)
+
+/** The Arabic letters come from a font that keeps more room above and below them than the drawing has. Only that empty room is taken away. */
+@Composable
+private fun Modifier.closer(by: TextUnit): Modifier = if (!isArabicUi()) this else layout { m, c ->
+    val p = m.measure(c)
+    val less = by.roundToPx().coerceAtMost(p.height / 3)
+    layout(p.width, p.height - less) { p.place(0, -less / 2) }
+}
+
 /** The name in the hand of the Mushaf, and the place in the reader's own words. In Arabic one name is enough. */
 @Composable
 private fun PlaceWords(index: QuranIndex, at: Int) = Column(horizontalAlignment = Alignment.CenterHorizontally) {
     val sura = index.suraOf(at)
     val type = MaterialTheme.typography
     val ayah = stringResource(R.string.quran_ayah_n, localNumber(index.ayaOf(at)))
-    ArabicName(sura.name, 38.sp, Modifier.widthIn(max = 230.dp), Palette.Glow)
+    // The arch is narrow where the name begins: a longer one is written a little smaller, so that it never touches the line.
+    ArabicName(sura.name, 38.sp, Modifier.widthIn(max = 84.dp), Palette.Glow)
     Text(
-        if (isArabicUi()) ayah else stringResource(R.string.today_sura_ayah, suraName(sura), localNumber(index.ayaOf(at))), Modifier.semantics { heading() },
-        style = type.titleMedium.copy(fontSize = 19.sp, fontWeight = FontWeight.SemiBold).snug(24.7.sp), color = Color.White, textAlign = TextAlign.Center,
+        if (isArabicUi()) ayah else stringResource(R.string.today_sura_ayah, suraName(sura), localNumber(index.ayaOf(at))), Modifier.closer(3.sp).semantics { heading() },
+        style = type.titleMedium.copy(fontSize = 19.sp, fontWeight = FontWeight.SemiBold).tight(24.7.sp), color = Color.White, textAlign = TextAlign.Center,
     )
     Text(
-        stringResource(R.string.quran_page_n, localNumber(index.pageOf(at))) + ", " + stringResource(R.string.quran_juz_n, localNumber(index.juzOf(at))),
-        style = type.bodyMedium.copy(fontSize = 14.sp).snug(), color = Palette.OnDeep, textAlign = TextAlign.Center,
+        stringResource(R.string.quran_page_n, localNumber(index.pageOf(at))) + comma() + stringResource(R.string.quran_juz_n, localNumber(index.juzOf(at))), Modifier.closer(9.sp),
+        style = type.bodyMedium.copy(fontSize = 14.sp).tight(18.2.sp), color = Palette.OnDeep, textAlign = TextAlign.Center,
     )
 }
 
-/** Today's amount, and the Khatm with one bar for each of the 30 parts. [juz] is empty while the Khatm has not begun. */
+/** The first card of the sheet: today's amount, and the Khatm with one bar for each of the 30 parts. */
 @Composable
 internal fun Amounts(reading: Pair<QuranGoal, GoalProgress>?, read: Int, juz: List<GoalProgress>, onClick: () -> Unit) {
+    val tones = cardTones()
     val c = MaterialTheme.colorScheme
     val type = MaterialTheme.typography
-    // With large letters the two stand below each other.
-    val below = LocalDensity.current.fontScale > 1.3f
-    val today: @Composable (Modifier) -> Unit = { modifier ->
-        Row(modifier.heightIn(min = 74.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
-            RoundShare(reading?.second?.fraction ?: 0f, 50.dp, 5.dp) { Icon(painterResource(R.drawable.ic_quran), null, Modifier.size(22.dp), tint = c.primary) }
+    val today: @Composable () -> Unit = {
+        Row(Modifier.heightIn(min = 46.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
+            RoundShare(reading?.second?.fraction ?: 0f, 46.dp, 3.5.dp) { Icon(painterResource(R.drawable.ic_quran), null, Modifier.size(21.dp), tint = c.primary) }
             if (reading != null) Column {
                 val (goal, p) = reading
-                Text(localNumber(p.done.coerceAtMost(p.target)) + "/" + localNumber(p.target), style = type.bodyLarge.copy(fontSize = 17.sp, fontWeight = FontWeight.SemiBold).snug())
-                Text(stringResource(R.string.quran_amount_today, unitText(goal.unit)), style = type.bodySmall.snug(), color = c.onSurfaceVariant)
+                Text(localNumber(p.done.coerceAtMost(p.target)) + "/" + localNumber(p.target), Modifier.closer(3.sp), style = type.bodyLarge.copy(fontSize = 17.sp, fontWeight = FontWeight.SemiBold).tight(20.4.sp))
+                Text(stringResource(R.string.quran_amount_today, unitText(goal.unit, p.target)), Modifier.closer(9.sp), style = type.bodySmall.copy(fontSize = 14.sp).tight(18.2.sp), color = c.onSurfaceVariant)
             }
         }
     }
-    val khatm: @Composable (Modifier) -> Unit = { modifier ->
-        Column(modifier, Arrangement.Center) {
-            Row(Modifier.fillMaxWidth().padding(bottom = 7.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.khatm_title), Modifier.weight(1f), style = type.rowName.snug(), fontWeight = FontWeight.SemiBold)
-                Text(stringResource(R.string.khatm_percent, khatmPercent(read)), style = type.bodyMedium.snug(), fontWeight = FontWeight.SemiBold, color = c.primary)
+    val khatm: @Composable () -> Unit = {
+        Column {
+            Row(Modifier.fillMaxWidth().padding(bottom = 6.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
+                Text(stringResource(R.string.khatm_title), Modifier.weight(1f), style = type.bodyMedium.copy(fontSize = 15.sp, fontWeight = FontWeight.SemiBold).tight(19.5.sp))
+                Text(stringResource(R.string.khatm_percent, khatmPercent(read)), style = type.bodyMedium.copy(fontSize = 15.sp, fontWeight = FontWeight.SemiBold).tight(19.5.sp), color = c.primary)
             }
             JuzBars(juz)
         }
     }
-    val line = c.outlineVariant
-    val row = Modifier.padding(horizontal = Space.edge).padding(top = 12.dp).fillMaxWidth().outset(10.dp).clip(MaterialTheme.shapes.small).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 10.dp)
-    if (below) Column(row.padding(bottom = 8.dp)) { today(Modifier); khatm(Modifier) }
-    else Row(row.height(IntrinsicSize.Min), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
-        today(Modifier.widthIn(min = 132.dp))
-        khatm(
-            Modifier.weight(1f).fillMaxHeight().drawBehind {
-                val x = if (layoutDirection == LayoutDirection.Rtl) size.width else 0f
-                drawLine(line, Offset(x, 0f), Offset(x, size.height), 1.dp.toPx())
-            }.padding(start = 16.dp, top = 6.dp, bottom = 6.dp),
-        )
+    val card = Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(tones.card).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 16.dp, vertical = 14.dp)
+    // With large letters the two stand below each other.
+    if (LocalDensity.current.fontScale > 1.3f) Column(card, Arrangement.spacedBy(14.dp)) {
+        today()
+        HorizontalDivider(color = tones.track)
+        khatm()
+    } else Row(card.height(IntrinsicSize.Min), Arrangement.spacedBy(16.dp), Alignment.CenterVertically) {
+        Box(Modifier.widthIn(min = 125.dp)) { today() }
+        VerticalDivider(color = tones.track)
+        Box(Modifier.weight(1f)) { khatm() }
     }
 }
 
 @Composable
 private fun JuzBars(juz: List<GoalProgress>) {
+    val track = cardTones().track
     val c = MaterialTheme.colorScheme
     Spacer(
-        Modifier.fillMaxWidth().height(26.dp).drawBehind {
+        Modifier.fillMaxWidth().height(22.dp).drawBehind {
             val gap = 2.dp.toPx()
             val wide = (size.width - gap * (JUZ - 1)) / JUZ
-            val round = CornerRadius(3.dp.toPx().coerceAtMost(wide / 2))
+            val round = CornerRadius(2.dp.toPx().coerceAtMost(wide / 2))
             for (i in 0 until JUZ) {
                 val x = (wide + gap) * if (layoutDirection == LayoutDirection.Rtl) JUZ - 1 - i else i
-                drawRoundRect(c.surfaceContainerHighest, Offset(x, 0f), Size(wide, size.height), round)
+                drawRoundRect(track, Offset(x, 0f), Size(wide, size.height), round)
                 val part = juz.getOrNull(i) ?: continue
                 // The first ayahs show too.
                 if (part.done > 0) (size.height * part.fraction).coerceAtLeast(2.dp.toPx()).let { drawRoundRect(c.primary, Offset(x, size.height - it), Size(wide, it), round) }
@@ -275,13 +293,14 @@ private const val JUZ = 30
 /** A ring that is filled as far as [share], with something small in its middle. The words beside it say the same. */
 @Composable
 internal fun RoundShare(share: Float, size: Dp, line: Dp, content: @Composable () -> Unit) {
+    val track = cardTones().track
     val c = MaterialTheme.colorScheme
     Box(
         Modifier.size(size).drawBehind {
             val width = line.toPx()
             val area = Size(this.size.width - width, this.size.height - width)
             val from = Offset(width / 2, width / 2)
-            drawArc(c.surfaceContainerHighest, 0f, 360f, false, from, area, style = Stroke(width))
+            drawArc(track, 0f, 360f, false, from, area, style = Stroke(width))
             if (share > 0f) drawArc(c.primary, -90f, 360f * share.coerceAtMost(1f), false, from, area, style = Stroke(width, cap = StrokeCap.Round))
         },
         contentAlignment = Alignment.Center,

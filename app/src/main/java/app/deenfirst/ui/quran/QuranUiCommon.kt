@@ -55,6 +55,10 @@ internal fun quranText(ayahs: List<Pair<String, Int>>): AnnotatedString {
 @Composable
 fun isArabicUi(): Boolean = LocalConfiguration.current.locales[0].language == "ar"
 
+/** What stands between two parts of a line. Arabic has a comma of its own. */
+@Composable
+internal fun comma(): String = if (isArabicUi()) "، " else ", "
+
 /** Numbers in the UI language's own digits (e.g. Bengali ১২৩). */
 @Composable
 fun localNumber(n: Int): String = numberIn(LocalConfiguration.current.locales[0], n)

@@ -948,13 +948,11 @@
 
     <!-- The Quran tab of the new design -->
     <string name="quran_read_here">এখান থেকে পড়ি</string>
-    <string name="quran_start_text">যেখানে থামবেন, পরের বার কুরআন ঠিক সেই পাতায় খোলা থাকবে।</string>
-    <string name="quran_start_fatiha">ফাতিহা দিয়ে শুরু করি</string>
-    <string name="quran_other_sura">অন্য সূরা বাছি</string>
-    <string name="quran_amount_today">%1$s আজ</string>
+    <string name="quran_amount_today">আজ %1$s</string>
     <string name="quran_book">কুরআন খুলুন, পৃষ্ঠা %1$s ও %2$s, আপনার জায়গা আয়াত %3$s</string>
     <string name="quran_book_start">কুরআন খুলুন, পৃষ্ঠা %1$s ও %2$s</string>
-    <string name="quran_you_are_at">আপনি আয়াত %1$s-তে, মোট %2$s</string>
+    <string name="quran_you_are_at">আপনি এখানে, আয়াত %1$s</string>
+    <string name="quran_ayah_n_within">আয়াত %1$s</string>
     <string name="quran_ayah_from">আয়াত %1$s থেকে</string>
     <string name="quran_open_juz">পারা খুলুন</string>
     <string name="quran_doors_note">দরজার আলো মানে খতমে কতটুকু পড়া হয়েছে।</string>

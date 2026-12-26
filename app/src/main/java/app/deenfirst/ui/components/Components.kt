@@ -441,11 +441,11 @@ fun Tabs(names: List<Int>, selected: Int, modifier: Modifier = Modifier, ground:
 /** The same on the green top of the Quran tab. */
 @Composable
 internal fun GreenTabs(names: List<Int>, selected: Int, onSelect: (Int) -> Unit) = Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
-    Pill(names.map { stringResource(it) }, selected, Role.Tab, TabInks(Green.TABS, Color.White, Green.ON_CHOSEN, Green.ON_TABS), onSelect)
+    Pill(names.map { stringResource(it) }, selected, Role.Tab, TabInks(Green.TABS, Color.White, Green.ON_CHOSEN, Green.ON_TABS, 48.dp), onSelect)
 }
 
 /** The ground of a row of tabs, the field and the word of the open one, and the other words. */
-private class TabInks(val ground: Color, val chosen: Color, val onChosen: Color, val others: Color)
+private class TabInks(val ground: Color, val chosen: Color, val onChosen: Color, val others: Color, val high: Dp = 52.dp)
 
 @Composable
 private fun TabInks(ground: Color) = MaterialTheme.colorScheme.let { TabInks(ground, it.primary, it.onPrimary, it.onSurfaceVariant) }
@@ -461,15 +461,16 @@ private fun Pill(names: List<String>, selected: Int, kind: Role, inks: TabInks, 
     val large = LocalDensity.current.fontScale > (if (names.size > 3) 1.15f else if (names.size > 2 || kind == Role.RadioButton) 1.3f else 1.5f)
     Row(
         Modifier.widthIn(max = Space.maxWidth).fillMaxWidth().clip(CircleShape).background(inks.ground).selectableGroup()
-            .then(if (large) Modifier.horizontalScroll(rememberScrollState()) else Modifier).padding(4.dp).heightIn(min = 44.dp).height(IntrinsicSize.Min),
+            .then(if (large) Modifier.horizontalScroll(rememberScrollState()) else Modifier).padding(horizontal = 4.dp).heightIn(min = inks.high).height(IntrinsicSize.Min),
     ) {
         names.forEachIndexed { i, name ->
             val open = selected == i
             val view = remember { BringIntoViewRequester() }
             if (large) LaunchedEffect(open) { if (open) view.bringIntoView() }
             Box(
-                (if (large) Modifier else Modifier.weight(1f)).bringIntoViewRequester(view).fillMaxHeight().clip(CircleShape).background(if (open) inks.chosen else Color.Transparent)
-                    .selectable(open, role = kind, onClick = { onSelect(i) }).padding(horizontal = if (large) 18.dp else 4.dp),
+                (if (large) Modifier else Modifier.weight(1f)).bringIntoViewRequester(view).fillMaxHeight().clip(CircleShape).selectable(open, role = kind, onClick = { onSelect(i) })
+                    // The field is a little smaller than what can be touched.
+                    .padding(vertical = 4.dp).background(if (open) inks.chosen else Color.Transparent, CircleShape).padding(horizontal = if (large) 18.dp else 4.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(

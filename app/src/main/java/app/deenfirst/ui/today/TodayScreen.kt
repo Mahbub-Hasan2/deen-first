@@ -314,7 +314,10 @@ internal fun unitText(unit: GoalUnit): String = stringResource(
     },
 )
 
-/** The same for a goal of only one. */
+/** The word follows its number: "1 page", "2 pages". */
+@Composable
+internal fun unitText(unit: GoalUnit, count: Int): String = if (count == 1) oneOf(unit) else unitText(unit)
+
 @Composable
 private fun oneOf(unit: GoalUnit): String = stringResource(
     when (unit) {
@@ -394,7 +397,7 @@ private fun quranGoal(
     index: QuranIndex?, last: Int, goal: QuranGoal, progress: GoalProgress?, lock: Boolean, paused: Boolean, read: () -> Unit, more: @Composable ColumnScope.(() -> Unit) -> Unit,
 ): TodayGoal {
     val name = stringResource(R.string.today_quran_title)
-    val unit = if (progress?.target == 1) oneOf(goal.unit) else unitText(goal.unit)
+    val unit = unitText(goal.unit, progress?.target ?: 0)
     val done = progress?.complete == true && !paused
     val sura = if (last >= 0) index?.suraOf(last) else null
     val rest = stringResource(R.string.paused)

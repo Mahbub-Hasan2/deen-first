@@ -951,13 +951,11 @@
 
     <!-- The Quran tab of the new design -->
     <string name="quran_read_here">Read from here</string>
-    <string name="quran_start_text">Where you stop, the Quran will be open at that very page next time.</string>
-    <string name="quran_start_fatiha">Begin with Al-Fatiha</string>
-    <string name="quran_other_sura">Choose another surah</string>
     <string name="quran_amount_today">%1$s today</string>
     <string name="quran_book">Open Quran, pages %1$s and %2$s, your place is ayah %3$s</string>
     <string name="quran_book_start">Open Quran, pages %1$s and %2$s</string>
-    <string name="quran_you_are_at">You are at ayah %1$s of %2$s</string>
+    <string name="quran_you_are_at">You are here, ayah %1$s</string>
+    <string name="quran_ayah_n_within">ayah %1$s</string>
     <string name="quran_ayah_from">from ayah %1$s</string>
     <string name="quran_open_juz">Open juz</string>
     <string name="quran_doors_note">The light in a door is how much of it is read in the Khatm.</string>
