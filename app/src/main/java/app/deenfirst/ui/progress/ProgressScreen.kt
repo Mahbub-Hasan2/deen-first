@@ -34,6 +34,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.onClick
@@ -222,14 +223,15 @@ private fun PlanBox(plan: ActivePlan) {
         if (t.restDay) Text(stringResource(R.string.plan_rest_today), style = MaterialTheme.typography.labelLarge.snug())
         else {
             FlowRow(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, Arrangement.SpaceBetween) {
-                Text(stringResource(R.string.plan_now), style = MaterialTheme.typography.labelLarge.snug())
+                Text(stringResource(R.string.plan_now), Modifier.padding(end = 12.dp), style = MaterialTheme.typography.labelLarge.snug())
                 Text(stringResource(R.string.plan_now_amount, localNumber(t.done.coerceAtMost(t.target)), localNumber(t.target), planUnitText(plan.plan.unit)), style = MaterialTheme.typography.labelLarge.snug())
             }
             Bar(t.progress.fraction, height = 6.dp)
         }
         FlowRow(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Arrangement.spacedBy(8.dp)) {
             Until(R.string.plan_date, localDate(plan.plan.deadline), Alignment.Start)
-            t.forecast?.let { Until(R.string.plan_pace, localDate(it), Alignment.End) }
+            // With large letters it stands below the other date, and begins where that begins.
+            t.forecast?.let { Until(R.string.plan_pace, localDate(it), if (LocalDensity.current.fontScale > 1.3f) Alignment.Start else Alignment.End) }
         }
         PlanNotes(plan)
     }
