@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -60,6 +59,7 @@ import app.deenfirst.domain.DailyGoalMath
 import app.deenfirst.domain.GoalProgress
 import app.deenfirst.domain.QuranGoal
 import app.deenfirst.ui.components.DeepPanel
+import app.deenfirst.ui.components.outset
 import app.deenfirst.ui.components.starPattern
 import app.deenfirst.ui.progress.khatmPercent
 import app.deenfirst.ui.theme.Palette
@@ -161,7 +161,7 @@ internal fun Amounts(reading: Pair<QuranGoal, GoalProgress>?, read: Int, juz: Li
         }
     }
     val line = c.outlineVariant
-    val row = Modifier.padding(horizontal = Space.edge).padding(top = 12.dp).fillMaxWidth().clip(RoundedCornerShape(4.dp)).clickable(role = Role.Button, onClick = onClick)
+    val row = Modifier.padding(horizontal = Space.edge).padding(top = 12.dp).fillMaxWidth().outset(10.dp).clip(MaterialTheme.shapes.small).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 10.dp)
     if (below) Column(row.padding(bottom = 8.dp)) { today(Modifier); khatm(Modifier) }
     else Row(row.height(IntrinsicSize.Min), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
         today(Modifier.widthIn(min = 132.dp))

@@ -434,6 +434,7 @@
     <string name="today_next_prayer">الصلاة القادمة</string>
     <string name="today_next_tomorrow">الصلاة القادمة، غدًا</string>
     <string name="today_sunrise_first">الشروق %1$s، %2$s</string>
+    <string name="today_yesterday_first">صلوات الأمس، %1$s</string>
     <string name="today_done_of">تم %1$s من %2$s</string>
     <string name="today_read_more">تابع القراءة</string>
     <string name="today_goal_done">تم اليوم: %1$s</string>

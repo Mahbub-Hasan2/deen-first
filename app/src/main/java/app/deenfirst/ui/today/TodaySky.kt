@@ -5,18 +5,20 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Button
@@ -35,12 +37,20 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -55,11 +65,11 @@ import androidx.compose.ui.unit.sp
 import app.deenfirst.R
 import app.deenfirst.data.PrayerChoices
 import app.deenfirst.domain.DayPart
+import app.deenfirst.domain.Hijri
 import app.deenfirst.domain.Prayer
 import app.deenfirst.domain.PrayerState
 import app.deenfirst.domain.PrayerTimes
 import app.deenfirst.domain.Salah
-import app.deenfirst.domain.Hijri
 import app.deenfirst.domain.nextPrayer
 import app.deenfirst.ui.components.IconAction
 import app.deenfirst.ui.hijriDay
@@ -76,7 +86,6 @@ import app.deenfirst.ui.theme.Palette
 import app.deenfirst.ui.theme.Space
 import app.deenfirst.ui.theme.skyOf
 import app.deenfirst.ui.theme.snug
-import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 
@@ -179,6 +188,38 @@ private fun SkyGround(part: DayPart?, hijriDay: Int?, plan: State<SkyPlan?>, lit
     )
 }
 
+/**
+ * What lies behind the phone's clock while the sky moves up under it: the colour the sky has there, fading out just below.
+ * At rest it is not there. It is only painted again while scrolling; neither the sky nor the page is built again.
+ */
+@Composable
+internal fun ClockGround(list: LazyListState, choices: PrayerChoices?) {
+    val part = rememberDayPart(choices)
+    val color = skyOf(if (choices?.toSettings() != null) part else null).sky[0]
+    val status = WindowInsets.statusBars
+    val fade = remember(color) { Brush.verticalGradient(listOf(color, color.copy(alpha = 0f)), 0f, 1f) }
+    Spacer(
+        Modifier.fillMaxWidth().height(with(LocalDensity.current) { status.getTop(this).toDp() } + CLOCK_FADE.dp).graphicsLayer().drawBehind {
+            val sky = list.layoutInfo.visibleItemsInfo.firstOrNull()?.takeIf { it.index == 0 } ?: return@drawBehind
+            val there = clockGround(-sky.offset / density)
+            if (there == 0f) return@drawBehind
+            val clock = size.height - CLOCK_FADE.dp.toPx()
+            // The sheet is never darkened.
+            val sheet = sky.offset + sky.size - SHEET_SHOWN.dp.toPx()
+            drawRect(color, size = Size(size.width, minOf(clock, sheet).coerceAtLeast(0f)), alpha = there)
+            clipRect(bottom = sheet.coerceAtLeast(0f)) {
+                translate(top = clock) { scale(1f, CLOCK_FADE.dp.toPx(), Offset.Zero) { drawRect(fade, size = Size(size.width, 1f), alpha = there) } }
+            }
+        },
+    )
+}
+
+/** How high the colour behind the clock fades out, in dp. */
+internal const val CLOCK_FADE = 18f
+
+/** How much of it is there when the page has moved by [dp]: all of it before the first word comes near the clock. */
+internal fun clockGround(dp: Float): Float = (dp / 4f).coerceIn(0f, 1f)
+
 /** The greeting with both dates, and the ways to the Qibla and to the settings. The year of the Hijri date is only said, not shown. */
 @Composable
 private fun SkyHead(date: LocalDate, hijri: Hijri?, links: TodayLinks) = Row(Modifier.fillMaxWidth().padding(start = Space.edge - 8.dp, end = 8.dp)) {
@@ -239,17 +280,20 @@ private fun FivePrayers(day: LocalDate, choices: PrayerChoices, marks: DayMarks?
     val now = rememberNow()
     val settings = remember(choices) { choices.toSettings() }
     val times = remember(settings, day) { settings?.let { PrayerTimes.on(day, it) } }
+    val before = now.atZone(choices.zone).toLocalDate() != day
     val states = remember(times, now) { times?.let { PrayerState.of(now, it) }.orEmpty() }
     val stations = Salah.PRAYERS.map { p ->
         val clock = times?.get(p)?.atZone(choices.zone)?.toLocalTime()
         val name = stringResource(nameOf(p))
+        // Between midnight and Fajr every mark is one of yesterday, and is called so.
+        val whose = if (before && marks != null) stringResource(R.string.day_yesterday) else null
         val state = when (states[p]) {
             PrayerState.PASSED -> stringResource(R.string.prayer_passed)
             PrayerState.NOW -> stringResource(R.string.prayer_now)
             PrayerState.NEXT -> stringResource(R.string.prayer_next_state)
             else -> null
         }
-        Station(p, name, clock?.let { shortTime(it) }, listOfNotNull(listOfNotNull(name, clock?.let { localTime(it) }).joinToString(" "), state).joinToString(", "), states[p])
+        Station(p, name, clock?.let { shortTime(it) }, listOfNotNull(listOfNotNull(name, clock?.let { localTime(it) }).joinToString(" "), whose, state).joinToString(", "), states[p])
     }
     val way = times?.let { t -> DayPart.wayOf(now, Salah.PRAYERS.map { t.getValue(it) }) }
     PrayerRow(stations, marks, way, ground, lit, onPrayer)
@@ -262,7 +306,7 @@ private fun BelowPrayers(day: LocalDate, c: PrayerChoices, dawn: Boolean, marked
     val style = MaterialTheme.typography.bodySmall.snug(17.sp)
     val sunrise = remember(c, day, dawn) { if (dawn) c.toSettings()?.let { PrayerTimes.on(day, it) }?.get(Prayer.SUNRISE)?.atZone(c.zone)?.toLocalTime() else null }
     val method = c.placeName?.let { stringResource(R.string.today_place_calculated, it) } ?: stringResource(R.string.today_calculated, stringResource(nameOf(c.method)))
-    // Between midnight and Fajr the marks are still those of the evening before.
+    // Between midnight and Fajr the marks are still those of yesterday. The whole sentence stands on the page of the prayers.
     val before = rememberByNow(c, day) { it.atZone(c.zone).toLocalDate() != day }
     Column(
         // Its field reaches a little onto the sheet, so that it is high enough for a finger.
@@ -272,13 +316,16 @@ private fun BelowPrayers(day: LocalDate, c: PrayerChoices, dawn: Boolean, marked
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                if (sunrise != null) stringResource(R.string.today_sunrise_first, shortTime(sunrise), method) else method,
+                when {
+                    sunrise != null -> stringResource(R.string.today_sunrise_first, shortTime(sunrise), method)
+                    marked && before -> stringResource(R.string.today_yesterday_first, method)
+                    else -> method
+                },
                 Modifier.weight(1f, fill = false), style = style, color = quiet, textAlign = TextAlign.Center,
             )
             Icon(painterResource(R.drawable.ic_forward), null, Modifier.padding(start = 2.dp).size(16.dp), tint = CHEVRON)
         }
         if (clockDiffers(c)) Text(stringResource(R.string.prayer_there), Modifier.padding(top = 6.dp), style = style, color = quiet, textAlign = TextAlign.Center)
-        if (marked && before) Text(stringResource(R.string.salah_before_fajr), Modifier.padding(top = 6.dp), style = style, color = quiet, textAlign = TextAlign.Center)
     }
 }
 

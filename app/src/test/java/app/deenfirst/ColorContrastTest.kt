@@ -36,6 +36,9 @@ import app.deenfirst.ui.today.METHOD_ALPHA
 import app.deenfirst.ui.today.NEXT_ALPHA
 import app.deenfirst.ui.today.SkyArt
 import app.deenfirst.ui.today.SkyPlan
+import app.deenfirst.ui.today.clockGround
+import app.deenfirst.ui.theme.skyOf
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -118,6 +121,16 @@ class ColorContrastTest {
             }
         }.filter { it.first < 4.5f }
         assertTrue(low.joinToString("\n") { it.second }, low.isEmpty())
+    }
+
+    /** The phone's own clock and icons are white on the colour that lies behind them while the sky moves up under them. */
+    @Test
+    fun theClockOfThePhoneIsReadableWhileScrolling() {
+        val low = (DayPart.entries + null).map { it to ratio(Color.White, skyOf(it).sky[0]) }.filter { it.second < 4.5f }
+        assertTrue(low.toString(), low.isEmpty())
+        assertEquals("nothing changes at rest", 0f, clockGround(0f), 0f)
+        // The greeting begins 8 dp below the phone's clock.
+        assertEquals("solid before the first word arrives", 1f, clockGround(8f), 0f)
     }
 
     /** The card of goals and the two tiles below it, which have tones of their own. */

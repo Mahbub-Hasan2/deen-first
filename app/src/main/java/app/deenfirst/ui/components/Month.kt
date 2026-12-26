@@ -180,7 +180,7 @@ fun Columns(all: List<ColumnView>, chosen: Int, onChoose: (Int) -> Unit) = Row(
     all.forEachIndexed { i, v ->
         val open = i == chosen
         Column(
-            Modifier.weight(1f).heightIn(min = 142.dp).clip(MaterialTheme.shapes.small).selectable(open, role = Role.Tab) { onChoose(i) }
+            Modifier.weight(1f).heightIn(min = 142.dp).clip(RoundedCornerShape(4.dp)).selectable(open, role = Role.Tab) { onChoose(i) }
                 .clearAndSetSemantics { contentDescription = v.label; selected = open; role = Role.Tab; onClick { onChoose(i); true } },
             Arrangement.spacedBy(6.dp, Alignment.Bottom), Alignment.CenterHorizontally,
         ) {

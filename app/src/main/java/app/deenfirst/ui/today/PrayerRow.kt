@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -92,7 +93,8 @@ internal fun PrayerRow(stations: List<Station>, marks: DayMarks?, way: Float?, g
     ) {
         stations.forEach { s ->
             Column(
-                Modifier.weight(1f).clip(MaterialTheme.shapes.medium).station(s, marks, onPrayer).padding(top = 4.dp, bottom = 2.dp), Arrangement.spacedBy(5.dp), Alignment.CenterHorizontally,
+                // A name may be nearly as wide as its field, so the corners stay small.
+                Modifier.weight(1f).clip(RoundedCornerShape(6.dp)).station(s, marks, onPrayer).padding(top = 4.dp, bottom = 2.dp), Arrangement.spacedBy(5.dp), Alignment.CenterHorizontally,
             ) {
                 Text(s.name, style = style, fontWeight = if (s.now) FontWeight.Bold else FontWeight.Medium, color = if (s.now) Palette.Glow else Color.White, maxLines = 1, softWrap = false)
                 PrayerMark(marks?.of?.get(s.prayer)?.state, marks == null, s.state, ground)

@@ -4,6 +4,7 @@ Changes since the audit of December 2026. Earlier history is in the pull request
 
 ## Unreleased
 
+- Today, after a try on a real phone: no letter is cut beside the button of a goal (and wherever else a touch field was as narrow as its words); between midnight and Fajr one line says that the marks are yesterday's, and TalkBack says it with every prayer; while scrolling, the colour of the sky lies behind the phone's clock.
 - Quran search: choose a surah, give the number of an ayah, see the ayah and go to it. Typing "Al-Baqara 255" or "2:255" works as before.
 - Adhan: the app now brings one (Aaqib Azeez, CC0, Wikimedia Commons). It is off until it is turned on. It lacks the added words of Fajr, so at Fajr only the notification comes unless another recording is chosen.
 - Today has its final design (`design/today-v3/`): a sky over the whole width with the colours of the hour, the next prayer in an arch and the five prayers below it; the goals in one card with one action; app lock and Ramadan as two equal tiles; four shortcuts with one word each; new icons and a clearer bar below. The app lock is always found on Today under this name. Ramadan is counted from sixty days before it (was ten), and its end is told for two days (was three). A counter with a target above ten opens its page from Today; "+1" is in its sheet. A touch on the words of a goal opens what stood behind the three dots. Prayer times, goals, the rules of the lock and all data are unchanged.

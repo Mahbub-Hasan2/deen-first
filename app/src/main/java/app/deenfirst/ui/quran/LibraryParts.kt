@@ -89,6 +89,7 @@ import app.deenfirst.ui.components.LineItem
 import app.deenfirst.ui.components.MainButton
 import app.deenfirst.ui.components.Note
 import app.deenfirst.ui.components.StarNumber
+import app.deenfirst.ui.components.outset
 import app.deenfirst.ui.digits
 import app.deenfirst.ui.theme.Space
 import app.deenfirst.ui.theme.section
@@ -146,7 +147,7 @@ internal fun SectionTitle(text: String, action: String? = null, modifier: Modifi
     Row(modifier.fillMaxWidth().padding(horizontal = Space.edge).heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(text, Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.section.snug())
         if (action != null) Text(
-            action, Modifier.clip(MaterialTheme.shapes.small).clickable(role = Role.Button, onClick = onAction).heightIn(min = 48.dp).wrapContentHeight().padding(start = 12.dp),
+            action, Modifier.padding(start = 12.dp).outset(10.dp).clip(MaterialTheme.shapes.small).clickable(role = Role.Button, onClick = onAction).heightIn(min = 48.dp).wrapContentHeight().padding(horizontal = 10.dp),
             style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary,
         )
     }

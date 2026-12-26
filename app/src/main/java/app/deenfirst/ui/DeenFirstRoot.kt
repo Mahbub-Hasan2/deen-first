@@ -371,7 +371,7 @@ private fun TabIcon(tab: Tab, selected: Boolean) = Icon(painterResource(if (sele
 private fun TabButton(tab: Tab, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val ink = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
     Column(
-        modifier.clip(MaterialTheme.shapes.medium).selectable(selected, role = Role.Tab, onClick = onClick).heightIn(min = 68.dp).padding(vertical = 4.dp),
+        modifier.clip(MaterialTheme.shapes.small).selectable(selected, role = Role.Tab, onClick = onClick).heightIn(min = 68.dp).padding(vertical = 4.dp),
         Arrangement.spacedBy(3.dp, Alignment.CenterVertically), Alignment.CenterHorizontally,
     ) {
         CompositionLocalProvider(LocalContentColor provides ink) {

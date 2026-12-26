@@ -280,7 +280,7 @@ private fun Details(e: Entry, data: QuranData, settings: ReaderSettings, onOpen:
     var open by rememberSaveable { mutableStateOf(false) }
     val state = stringResource(if (open) R.string.dua_open else R.string.dua_closed)
     Row(
-        Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium).clickable(role = Role.Button) { open = !open }.semantics { stateDescription = state }.heightIn(min = 64.dp),
+        Modifier.fillMaxWidth().outset(10.dp).clip(MaterialTheme.shapes.medium).clickable(role = Role.Button) { open = !open }.semantics { stateDescription = state }.heightIn(min = 64.dp).padding(horizontal = 10.dp),
         Arrangement.spacedBy(14.dp), Alignment.CenterVertically,
     ) {
         IconMark(R.drawable.ic_info)

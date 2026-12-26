@@ -83,6 +83,7 @@ import app.deenfirst.ui.components.MainButton
 import app.deenfirst.ui.components.Note
 import app.deenfirst.ui.components.Notice
 import app.deenfirst.ui.components.RowLine
+import app.deenfirst.ui.components.outset
 import app.deenfirst.ui.localDate
 import app.deenfirst.ui.prayer.UnusualChoice
 import app.deenfirst.ui.prayer.rememberByNow
@@ -274,7 +275,8 @@ fun TodayScreen(app: DeenFirstApp, links: TodayLinks) {
                     MoreToFind(more, Modifier.widthIn(max = Space.maxWidth).padding(horizontal = 16.dp).padding(top = 16.dp, bottom = 22.dp))
                 }
             }
-            // The phone's clock stays readable when the list has moved up under it.
+            // The phone's clock stays readable when the list has moved up under it: first on the sky, then on the sheet.
+            if (!moved) ClockGround(list, prayer)
             if (moved) Spacer(Modifier.fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars).background(MaterialTheme.colorScheme.background))
         }
     }
@@ -373,7 +375,7 @@ private fun GoalsTitle(allDone: Boolean, done: Int, all: Int, news: String?, onA
     Row(
         // Large enough for a finger, without moving the card below it.
         Modifier.layout { m, room -> m.measure(room).let { p -> layout(p.width, p.height - 5.dp.roundToPx()) { p.place(0, 0) } } }
-            .clip(MaterialTheme.shapes.small).clickable(role = Role.Button, onClick = onAdd).semantics { contentDescription = add }.heightIn(min = 48.dp).padding(start = 8.dp, end = 4.dp, bottom = 12.dp),
+            .outset(6.dp).clip(MaterialTheme.shapes.small).clickable(role = Role.Button, onClick = onAdd).semantics { contentDescription = add }.heightIn(min = 48.dp).padding(start = 14.dp, end = 10.dp, bottom = 12.dp),
         Arrangement.spacedBy(3.dp), Alignment.CenterVertically,
     ) {
         Icon(painterResource(R.drawable.ic_add), null, Modifier.size(19.dp), tint = c.primary)

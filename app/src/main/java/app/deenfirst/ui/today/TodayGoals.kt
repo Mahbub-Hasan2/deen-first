@@ -38,8 +38,8 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.key
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -82,6 +82,7 @@ import androidx.compose.ui.unit.sp
 import app.deenfirst.R
 import app.deenfirst.ui.components.DetailSheet
 import app.deenfirst.ui.components.SheetTitle
+import app.deenfirst.ui.components.outset
 import app.deenfirst.ui.quran.QuranFont
 import app.deenfirst.ui.quran.isArabicUi
 import app.deenfirst.ui.theme.isLight
@@ -285,7 +286,8 @@ private fun GoalAct(g: TodayGoal, ring: Boolean?, onAct: () -> Unit, onMore: () 
     val tones = cardTones()
     val words = @Composable { m: Modifier ->
         Row(
-            m.clip(MaterialTheme.shapes.medium).combinedClickable(role = Role.Button, onClickLabel = stringResource(R.string.today_more_for, g.name), onLongClick = null, onClick = onMore).heightIn(min = 48.dp),
+            // The field is wider than the words by its rounding, so that no letter is cut and the words stay where they are.
+            m.outset(10.dp).clip(MaterialTheme.shapes.small).combinedClickable(role = Role.Button, onClickLabel = stringResource(R.string.today_more_for, g.name), onLongClick = null, onClick = onMore).heightIn(min = 48.dp).padding(horizontal = 10.dp, vertical = 4.dp),
             Arrangement.spacedBy(12.dp), Alignment.CenterVertically,
         ) {
             if (ring != null) GoalRing(g, 50, ring, tones, chosen = false)
