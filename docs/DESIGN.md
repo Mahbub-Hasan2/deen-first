@@ -147,7 +147,7 @@ Lines are higher than Material's defaults, because Bengali and Arabic have signs
 - `tight()` between a name and the smaller words under it; the font itself leaves room there.
 - `Tabs` for two or three pages beside each other.
 - Rings (`TodayGoals`) for the goals of today, `GoalLine` for a goal in a list, `Chips` for a few short choices.
-- `TallDoor` for a page about a time of day (prayer times, Ramadan), `CountDoor` for a count, `Month` for every calendar.
+- `TallDoor` for a page about a time of day (prayer times, Ramadan), `CountDoor` for a count, `MonthGrid` for every calendar.
 - `FormField` for something to write, `OnOff` for a switch, `LightSlider` for a slider, `ReminderRow` for a switch with a time.
 - `MainButton` for the one main action, `SideButton` and `QuietButton` beside it, `Notice` for something worth knowing now, `Tag` for a short state, `EmptyState` for a page without anything yet, `FormSheet` for a form.
 - `Space` has the distances: 16 dp to the edge of the screen, 20 dp inside a group, 24 dp between groups, at most 640 dp wide.
