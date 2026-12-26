@@ -9,6 +9,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -32,6 +33,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -52,6 +54,8 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -68,16 +72,21 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.OffsetMapping
+import androidx.compose.ui.text.input.TransformedText
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -85,6 +94,7 @@ import androidx.compose.ui.unit.offset
 import androidx.compose.ui.unit.sp
 import app.deenfirst.R
 import app.deenfirst.ui.ChoiceRow
+import app.deenfirst.ui.quran.numberIn
 import app.deenfirst.ui.theme.Space
 import app.deenfirst.ui.theme.deepGround
 import app.deenfirst.ui.theme.rowName
@@ -115,6 +125,28 @@ internal fun GroupTitle(title: String, action: Pair<String, () -> Unit>? = null)
         heading(Modifier)
         TextButton(action.second, Modifier.outset(4.dp).heightIn(min = 48.dp), contentPadding = PaddingValues(horizontal = 4.dp)) { Text(action.first, style = MaterialTheme.typography.titleSmall) }
     }
+}
+
+/** A field to write in, its name above the text. With [number], digits are shown as the language writes them. */
+@Composable
+fun FormField(value: String, onChange: (String) -> Unit, label: String, modifier: Modifier = Modifier, number: Boolean = false) {
+    val c = MaterialTheme.colorScheme
+    val interaction = remember { MutableInteractionSource() }
+    val focused by interaction.collectIsFocusedAsState()
+    val locale = LocalConfiguration.current.locales[0]
+    val shown = remember(number, locale) {
+        if (!number) VisualTransformation.None
+        else VisualTransformation { t -> TransformedText(AnnotatedString(t.text.map { if (it in '0'..'9') numberIn(locale, it - '0') else it.toString() }.joinToString("")), OffsetMapping.Identity) }
+    }
+    TextField(
+        value, onChange, modifier.fillMaxWidth().border(if (focused) 2.dp else 1.dp, if (focused) c.primary else c.outline, MaterialTheme.shapes.extraSmall),
+        label = { Text(label) }, singleLine = true, interactionSource = interaction, shape = MaterialTheme.shapes.extraSmall, visualTransformation = shown,
+        keyboardOptions = if (number) KeyboardOptions(keyboardType = KeyboardType.Number) else KeyboardOptions.Default,
+        colors = TextFieldDefaults.colors(
+            focusedContainerColor = Color.Transparent, unfocusedContainerColor = Color.Transparent,
+            focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent,
+        ),
+    )
 }
 
 /** Wider than its place by [by] at the start and at the end. */
@@ -430,7 +462,7 @@ fun <T> Chips(choices: List<Pair<T, String>>, selected: T, modifier: Modifier = 
 fun Choice(selected: Boolean, name: String, onClick: () -> Unit) {
     val c = MaterialTheme.colorScheme
     FilterChip(
-        selected, onClick, { Text(name, Modifier.padding(horizontal = 4.dp, vertical = 10.dp), style = MaterialTheme.typography.bodyMedium) },
+        selected, onClick, { Text(name, Modifier.padding(vertical = 10.dp), style = MaterialTheme.typography.bodyMedium) },
         shape = CircleShape, colors = FilterChipDefaults.filterChipColors(labelColor = c.onSurface, selectedContainerColor = c.primary, selectedLabelColor = c.onPrimary),
         border = FilterChipDefaults.filterChipBorder(true, selected, borderColor = c.outline),
     )

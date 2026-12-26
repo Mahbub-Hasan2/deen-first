@@ -6,10 +6,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -22,7 +20,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.deenfirst.DeenFirstApp
@@ -43,6 +40,7 @@ import app.deenfirst.ui.NumberDialog
 import app.deenfirst.ui.PendingCard
 import app.deenfirst.ui.ValueRow
 import app.deenfirst.ui.components.DeepPanel
+import app.deenfirst.ui.components.FormField
 import app.deenfirst.ui.components.Group
 import app.deenfirst.ui.components.MainButton
 import app.deenfirst.ui.components.Note
@@ -121,11 +119,7 @@ private fun PlanEditor(app: DeenFirstApp, saved: Saved, index: QuranIndex, onBac
         RowLine()
         ChoiceRow(stringResource(R.string.plan_start_position), start == KhatmStart.POSITION) { start = KhatmStart.POSITION }
         if (start == KhatmStart.POSITION) {
-            OutlinedTextField(
-                page, { page = digits(it).take(3) }, Modifier.fillMaxWidth().padding(horizontal = Space.inside, vertical = 6.dp), singleLine = true,
-                label = { Text(stringResource(R.string.plan_start_page, localNumber(index.pageCount))) },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-            )
+            FormField(page, { page = digits(it).take(3) }, stringResource(R.string.plan_start_page, localNumber(index.pageCount)), Modifier.padding(horizontal = Space.inside, vertical = 6.dp), number = true)
         }
         if (running && start != KhatmStart.CONTINUE) Note(stringResource(R.string.khatm_restart_text))
     }

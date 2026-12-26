@@ -8,18 +8,13 @@ import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import app.deenfirst.ui.components.OnOff
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -28,14 +23,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -43,6 +33,7 @@ import app.deenfirst.DeenFirstApp
 import app.deenfirst.R
 import app.deenfirst.domain.Prayer
 import app.deenfirst.domain.ReminderSettings
+import app.deenfirst.ui.ReminderRow
 import app.deenfirst.ui.SwitchRow
 import app.deenfirst.ui.TimeDialog
 import app.deenfirst.ui.ValueRow
@@ -64,7 +55,6 @@ import app.deenfirst.ui.rememberOnResume
 import app.deenfirst.ui.screens.SubScreen
 import app.deenfirst.ui.screens.openSettings
 import app.deenfirst.ui.theme.Space
-import app.deenfirst.ui.theme.snug
 import java.time.LocalTime
 import kotlinx.coroutines.launch
 
@@ -211,13 +201,3 @@ fun RemindersScreen(app: DeenFirstApp, onBack: () -> Unit, onPrayer: () -> Unit,
 @Composable
 private fun beforeText(minutes: Int): String =
     if (minutes == 0) stringResource(R.string.state_off) else stringResource(R.string.reminders_before_value, localNumber(minutes))
-
-/** A name, what it is set to while it is on, and its switch. The value and the switch are touched on their own. */
-@Composable
-private fun ReminderRow(title: String, on: Boolean, value: String, onValue: () -> Unit, text: String? = null, onChange: (Boolean) -> Unit) = LineItem(title, text = text) {
-    if (on) Text(
-        value, Modifier.widthIn(max = 160.dp).clip(MaterialTheme.shapes.small).clickable(role = Role.Button, onClick = onValue).heightIn(min = 48.dp).wrapContentHeight().padding(start = 8.dp, end = 14.dp),
-        style = MaterialTheme.typography.labelLarge.snug(), color = MaterialTheme.colorScheme.primary, textAlign = TextAlign.End,
-    )
-    OnOff(on, onChange, Modifier.semantics { contentDescription = title })
-}

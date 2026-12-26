@@ -34,7 +34,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicText
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
@@ -66,7 +65,6 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
@@ -84,6 +82,7 @@ import app.deenfirst.content.splitBasmala
 import app.deenfirst.data.ReaderSettings
 import app.deenfirst.domain.Passage
 import app.deenfirst.ui.components.DetailSheet
+import app.deenfirst.ui.components.FormField
 import app.deenfirst.ui.components.FormSheet
 import app.deenfirst.ui.components.IconAction
 import app.deenfirst.ui.components.LineItem
@@ -342,7 +341,7 @@ internal fun SuraPicker(data: QuranData, without: List<Int>, onDismiss: () -> Un
             SheetTitle(stringResource(R.string.library_choose_sura))
             OutlinedTextField(
                 text, { text = it }, Modifier.fillMaxWidth().padding(horizontal = Space.inside, vertical = 4.dp), singleLine = true,
-                label = { Text(stringResource(R.string.library_choose_sura)) }, leadingIcon = { Icon(painterResource(R.drawable.ic_search), null) },
+                shape = CircleShape, label = { Text(stringResource(R.string.library_choose_sura)) }, leadingIcon = { Icon(painterResource(R.drawable.ic_search), null) },
             )
             LazyColumn {
                 items(suras, key = { it.index }) { s -> ListRow(localNumber(s.index), suraName(s), suraDetails(s), arabicName(s)) { onPick(s) } }
@@ -360,10 +359,7 @@ internal fun RangeSheet(sura: SuraInfo, onDismiss: () -> Unit, onSave: (Passage)
     FormSheet(suraName(sura), onDismiss, canSave = passage != null, onSave = { passage?.let(onSave) }) {
         Row(Modifier.padding(horizontal = Space.inside), Arrangement.spacedBy(12.dp)) {
             listOf(Triple(R.string.library_from, from) { t: String -> from = t }, Triple(R.string.library_to, to) { t: String -> to = t }).forEach { (name, value, set) ->
-                OutlinedTextField(
-                    value, { set(digits(it).take(3)) }, Modifier.weight(1f), singleLine = true, label = { Text(stringResource(name)) }, isError = passage == null,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                )
+                FormField(value, { set(digits(it).take(3)) }, stringResource(name), Modifier.weight(1f), number = true)
             }
         }
         Note(

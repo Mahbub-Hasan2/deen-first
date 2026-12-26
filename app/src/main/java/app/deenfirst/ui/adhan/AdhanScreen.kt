@@ -177,7 +177,7 @@ fun AdhanScreen(app: DeenFirstApp, onBack: () -> Unit) {
                             Icon(painterResource(if (playing) R.drawable.ic_pause else R.drawable.ic_play), stringResource(if (playing) R.string.adhan_pause else R.string.adhan_play) + " " + r.name, Modifier.size(24.dp))
                         }
                     },
-                ) { IconAction(R.drawable.ic_delete, stringResource(R.string.delete) + " " + r.name, { removing = r }, Modifier.outset(4.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant) }
+                ) { IconAction(R.drawable.ic_delete, stringResource(R.string.delete) + " " + r.name, { removing = r }, tint = MaterialTheme.colorScheme.onSurfaceVariant) }
             }
             message?.let { Note(stringResource(it), color = MaterialTheme.colorScheme.primary) }
             SideButton(stringResource(if (busy) R.string.backup_working else R.string.adhan_add), ::add, Modifier.fillMaxWidth().padding(horizontal = Space.inside).padding(top = 14.dp), enabled = !busy)

@@ -5,6 +5,7 @@ import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,19 +17,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SelectableDates
-import app.deenfirst.ui.components.OnOff
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimeInput
@@ -51,10 +50,10 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -65,10 +64,12 @@ import app.deenfirst.data.ChangeKind
 import app.deenfirst.data.PendingChange
 import app.deenfirst.domain.Hijri
 import app.deenfirst.ui.components.Choice
+import app.deenfirst.ui.components.FormField
 import app.deenfirst.ui.components.IconAction
 import app.deenfirst.ui.components.LineItem
 import app.deenfirst.ui.components.Note
 import app.deenfirst.ui.components.Notice
+import app.deenfirst.ui.components.OnOff
 import app.deenfirst.ui.quran.localNumber
 import app.deenfirst.ui.theme.Space
 import app.deenfirst.ui.theme.rowName
@@ -156,6 +157,16 @@ fun SwitchRow(label: String, checked: Boolean, text: String? = null, onChange: (
     }
 }
 
+/** A name, what it is set to while it is on, and its switch. The value and the switch are touched on their own. */
+@Composable
+internal fun ReminderRow(title: String, on: Boolean, value: String, onValue: () -> Unit, text: String? = null, onChange: (Boolean) -> Unit) = LineItem(title, text = text) {
+    if (on) Text(
+        value, Modifier.widthIn(max = 160.dp).clip(MaterialTheme.shapes.small).clickable(role = Role.Button, onClick = onValue).heightIn(min = 48.dp).wrapContentHeight().padding(start = 8.dp, end = 14.dp),
+        style = MaterialTheme.typography.labelLarge.snug(), color = MaterialTheme.colorScheme.primary, textAlign = TextAlign.End,
+    )
+    OnOff(on, onChange, Modifier.semantics { contentDescription = title })
+}
+
 /** A row with a value that opens an editor. */
 @Composable
 fun ValueRow(label: String, value: String, onClick: () -> Unit) = LineItem(label, value = value, onClick = onClick)
@@ -209,11 +220,7 @@ fun NumberDialog(title: String, text: String?, value: Int?, range: IntRange, non
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (text != null) Text(text)
-                OutlinedTextField(
-                    input, { input = digits(it).take(4) }, singleLine = true,
-                    label = { Text(localNumber(range.first) + " – " + localNumber(range.last)) },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                )
+                FormField(input, { input = digits(it).take(4) }, localNumber(range.first) + " – " + localNumber(range.last), number = true)
             }
         },
         confirmButton = { TextButton(enabled = number != null, onClick = { onSave(number) }) { Text(stringResource(R.string.save)) } },

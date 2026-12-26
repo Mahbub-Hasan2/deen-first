@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -37,7 +36,6 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.core.location.LocationManagerCompat
@@ -56,6 +54,7 @@ import app.deenfirst.domain.Prayer
 import app.deenfirst.domain.PrayerTimes
 import app.deenfirst.domain.nextPrayer
 import app.deenfirst.ui.SwitchRow
+import app.deenfirst.ui.components.FormField
 import app.deenfirst.ui.components.Group
 import app.deenfirst.ui.components.LineItem
 import app.deenfirst.ui.components.Note
@@ -208,9 +207,8 @@ fun PlaceEditor(c: PrayerChoices, onReading: (Location) -> Unit = {}, found: (@C
         return
     }
     Row(Modifier.padding(horizontal = Space.inside).padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        val number = KeyboardOptions(keyboardType = KeyboardType.Text)
-        OutlinedTextField(lat, { lat = it }, Modifier.weight(1f), label = { Text(stringResource(R.string.prayer_latitude)) }, singleLine = true, keyboardOptions = number)
-        OutlinedTextField(lon, { lon = it }, Modifier.weight(1f), label = { Text(stringResource(R.string.prayer_longitude)) }, singleLine = true, keyboardOptions = number)
+        FormField(lat, { lat = it }, stringResource(R.string.prayer_latitude), Modifier.weight(1f))
+        FormField(lon, { lon = it }, stringResource(R.string.prayer_longitude), Modifier.weight(1f))
     }
     val newLat = parseCoordinate(lat, 90.0)
     val newLon = parseCoordinate(lon, 180.0)

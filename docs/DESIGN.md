@@ -36,7 +36,7 @@ The app icon is a door that stands open at night: two plain leaves, golden light
 
 ## Settings
 
-Every row says what it is set to now. Language and theme open a sheet with the choices. What the app does with data, and that a backup is not encrypted, stands beside the backup itself. The things people change most come first: Quran goal, app lock, reminders, prayer times. A setting that also exists elsewhere uses the same editor in both places.
+Every row says what it is set to now. The language opens a sheet with the choices; the theme is chosen in place. Backup, restoring and privacy open from one row, so that what the app does with data stands beside the backup itself. The things people change most come first: Quran goal, app lock, reminders, prayer times. A setting that also exists elsewhere uses the same editor in both places.
 
 ## Icons, sizes and spacing
 
@@ -74,7 +74,7 @@ Nothing may stand between the reader and the text.
 
 ## Progress
 
-Khatm and the daily history are two tabs, because they answer two questions: how far the Quran has been read, and what each day held. In the calendar a full circle is a day with all goals done, a pale one a day with some, a ring is today, and days still to come are quiet numbers. An empty day has no mark at all.
+The share of the Khatm, then 30 doors with the light of what was read. Khatm and the daily history are two tabs, because they answer two questions: how far the Quran has been read, and what each day held. In the calendar a full circle is a day with all goals done, a pale one a day with some, a ring is today, and days still to come are quiet numbers. An empty day has no mark at all.
 
 ## The short pause
 
@@ -86,7 +86,7 @@ Someone may switch on a pause of five seconds before their chosen apps open, als
 
 ## The widget (`widget/TodayWidget.kt`)
 
-The next prayer with its time, a bar and how many of today's goals are done, on the green of the sky. Without a place it shows only the goals. It follows the app's language and direction, not the phone's, and touching it opens Today.
+The next prayer with its time and how many of today's goals are done, on the sky of that part of the day (`ui/components/WidgetArt.kt` draws it as a bitmap; all words are text). `layoutFor` chooses the arrangement: small, middle or wide; with large letters the one with fewer things. The sky changes only when the widget is updated anyway, so it does not know sunrise. Without a place it shows only the goals. It follows the app's language and direction, not the phone's, and touching it opens Today.
 
 ## Sunrise
 
@@ -147,7 +147,9 @@ Lines are higher than Material's defaults, because Bengali and Arabic have signs
 - `tight()` between a name and the smaller words under it; the font itself leaves room there.
 - `Tabs` for two or three pages beside each other.
 - Rings (`TodayGoals`) for the goals of today, `GoalLine` for a goal in a list, `Chips` for a few short choices.
-- `MainButton` for the one main action, `SideButton` beside it, `Notice` for something worth knowing now, `Tag` for a short state, `EmptyState` for a page without anything yet, `FormSheet` for a form.
+- `TallDoor` for a page about a time of day (prayer times, Ramadan), `CountDoor` for a count, `Month` for every calendar.
+- `FormField` for something to write, `OnOff` for a switch, `LightSlider` for a slider, `ReminderRow` for a switch with a time.
+- `MainButton` for the one main action, `SideButton` and `QuietButton` beside it, `Notice` for something worth knowing now, `Tag` for a short state, `EmptyState` for a page without anything yet, `FormSheet` for a form.
 - `Space` has the distances: 16 dp to the edge of the screen, 20 dp inside a group, 24 dp between groups, at most 640 dp wide.
 - Touch targets are at least 48 dp. A row with a switch turns as a whole.
 - Motion only answers what the user did, and is short. The Quran page has none beyond turning it, in under a quarter of a second; when the phone asks for less motion, pages change at once.

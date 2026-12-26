@@ -7,6 +7,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -22,10 +23,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -48,7 +47,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.app.NotificationManagerCompat
@@ -63,13 +61,14 @@ import app.deenfirst.data.db.AmalLabel
 import app.deenfirst.domain.GoalProgress
 import app.deenfirst.ui.PauseRow
 import app.deenfirst.ui.PendingCard
+import app.deenfirst.ui.ReminderRow
 import app.deenfirst.ui.SwitchRow
 import app.deenfirst.ui.TimeDialog
-import app.deenfirst.ui.ValueRow
 import app.deenfirst.ui.components.AddChip
 import app.deenfirst.ui.components.Chips
 import app.deenfirst.ui.components.CountDoor
 import app.deenfirst.ui.components.EmptyState
+import app.deenfirst.ui.components.FormField
 import app.deenfirst.ui.components.FormSheet
 import app.deenfirst.ui.components.Group
 import app.deenfirst.ui.components.GroupTitle
@@ -82,7 +81,6 @@ import app.deenfirst.ui.components.Pills
 import app.deenfirst.ui.components.Ring
 import app.deenfirst.ui.components.RowLine
 import app.deenfirst.ui.components.SideButton
-import app.deenfirst.ui.components.outset
 import app.deenfirst.ui.digits
 import app.deenfirst.ui.localTime
 import app.deenfirst.ui.quran.localNumber
@@ -244,7 +242,7 @@ private fun AmalRow(a: AmalEntity, count: Int, paused: Boolean, counted: Boolean
         counter -> stringResource(R.string.counter_of, localNumber(count), localNumber(a.dailyTarget))
         else -> stringResource(if (done) R.string.amal_done else R.string.amal_not_yet)
     }
-    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).padding(end = Space.inside), verticalAlignment = Alignment.CenterVertically) {
         Row(act.weight(1f).fillMaxHeight().heightIn(min = 64.dp).padding(start = Space.inside, top = 10.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             Ring(if (paused) 0f else count.toFloat() / a.dailyTarget, done, if (paused) R.drawable.ic_pause else if (counter) R.drawable.ic_beads else R.drawable.ic_amal)
             Column(Modifier.weight(1f).padding(start = 14.dp, end = 8.dp)) {
@@ -255,7 +253,7 @@ private fun AmalRow(a: AmalEntity, count: Int, paused: Boolean, counted: Boolean
                 )
             }
         }
-        IconAction(R.drawable.ic_edit, stringResource(R.string.amal_edit) + ": " + a.name, onEdit, Modifier.outset(4.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        IconAction(R.drawable.ic_edit, stringResource(R.string.amal_edit) + ": " + a.name, onEdit, tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -287,30 +285,21 @@ private fun AmalDialog(
             onSave(initial.copy(name = name.trim(), kind = kind, dailyTarget = parsedTarget!!, label = label, lockTarget = lock, reminderMinute = reminder))
         },
     ) {
-        val field = Modifier.fillMaxWidth().padding(horizontal = Space.inside, vertical = 6.dp)
-        OutlinedTextField(name, { name = it.take(60) }, field, label = { Text(stringResource(R.string.amal_name)) }, singleLine = true)
+        val field = Modifier.padding(horizontal = Space.inside, vertical = 6.dp)
+        FormField(name, { name = it.take(60) }, stringResource(R.string.amal_name), field)
         Pills(listOf(AmalKind.COUNTER to stringResource(R.string.amal_kind_counter), AmalKind.CHECK to stringResource(R.string.amal_kind_check)), kind, Modifier.padding(vertical = 6.dp)) { kind = it }
-        if (kind == AmalKind.COUNTER) {
-            OutlinedTextField(
-                target, { target = digits(it).take(5) }, field,
-                label = { Text(stringResource(R.string.amal_target)) },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), singleLine = true,
-            )
-        }
+        if (kind == AmalKind.COUNTER) FormField(target, { target = digits(it).take(5) }, stringResource(R.string.amal_target), field, number = true)
         SwitchRow(stringResource(R.string.goal_lock_target), lock) { lock = it }
         RowLine()
-        SwitchRow(stringResource(R.string.amal_reminder), reminder != null) { on ->
+        ReminderRow(stringResource(R.string.amal_reminder), reminder != null, reminder?.let { localTime(LocalTime.ofSecondOfDay(it * 60L)) }.orEmpty(), { editTime = true }) { on ->
             reminder = if (on) 9 * 60 else null
             if (on && Build.VERSION.SDK_INT >= 33 && !NotificationManagerCompat.from(context).areNotificationsEnabled()) {
                 askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
             }
         }
-        reminder?.let { m ->
-            ValueRow(stringResource(R.string.reminders_time), localTime(LocalTime.ofSecondOfDay(m * 60L))) { editTime = true }
-        }
         if (initial.id != 0L) { RowLine(); PauseRow(paused, onPause) }
-        GroupTitle(stringResource(R.string.amal_label))
-        Chips(AmalLabel.entries.map { it to labelText(it) }, label) { label = it }
+        Box(Modifier.padding(horizontal = Space.inside).padding(top = 12.dp)) { GroupTitle(stringResource(R.string.amal_label)) }
+        Chips((listOf(AmalLabel.PERSONAL) + (AmalLabel.entries - AmalLabel.PERSONAL)).map { it to labelText(it) }, label) { label = it }
         if (label != AmalLabel.PERSONAL) Note(stringResource(R.string.amal_label_note))
     }
     if (editTime) {
