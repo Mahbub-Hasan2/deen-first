@@ -4,11 +4,11 @@ package app.deenfirst.ui.progress
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -20,8 +20,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import app.deenfirst.DeenFirstApp
 import app.deenfirst.R
 import app.deenfirst.content.QuranIndex
@@ -39,10 +42,14 @@ import app.deenfirst.ui.DaysPicker
 import app.deenfirst.ui.NumberDialog
 import app.deenfirst.ui.PendingCard
 import app.deenfirst.ui.ValueRow
+import app.deenfirst.ui.components.DeepPanel
 import app.deenfirst.ui.components.Group
 import app.deenfirst.ui.components.MainButton
 import app.deenfirst.ui.components.Note
-import app.deenfirst.ui.components.Notice
+import app.deenfirst.ui.components.Pills
+import app.deenfirst.ui.components.QuietButton
+import app.deenfirst.ui.components.RowLine
+import app.deenfirst.ui.components.starPattern
 import app.deenfirst.ui.digits
 import app.deenfirst.ui.localDate
 import app.deenfirst.ui.quran.WithQuran
@@ -50,7 +57,9 @@ import app.deenfirst.ui.quran.localNumber
 import app.deenfirst.ui.quran.rememberQuran
 import app.deenfirst.ui.rememberRuleChange
 import app.deenfirst.ui.screens.SubScreen
+import app.deenfirst.ui.theme.Palette
 import app.deenfirst.ui.theme.Space
+import app.deenfirst.ui.theme.snug
 import app.deenfirst.ui.today.planUnitText
 import java.time.LocalDate
 import kotlinx.coroutines.flow.first
@@ -96,18 +105,20 @@ private fun PlanEditor(app: DeenFirstApp, saved: Saved, index: QuranIndex, onBac
 
     val unit = planUnitText(plan.unit)
     PendingCard(app, setOf(ChangeKind.KHATM))
+    // What the choices below mean for one day.
+    PreviewPanel(preview, today, remaining, unit, if (valid) null else stringResource(R.string.plan_start_page, localNumber(index.pageCount)))
     Group(stringResource(R.string.plan_deadline)) {
-        listOf(30, 60).forEach { n ->
-            ChoiceRow(stringResource(R.string.days_n, localNumber(n)), plan.deadline == today.plusDays(n - 1L)) { plan = plan.copy(deadline = today.plusDays(n - 1L)) }
+        val chosen = listOf(30, 60).find { plan.deadline == today.plusDays(it - 1L) } ?: 0
+        Pills(listOf(30, 60).map { it to stringResource(R.string.days_n, localNumber(it)) } + (0 to stringResource(R.string.choose_date)), chosen) { n ->
+            if (n == 0) pickDate = true else plan = plan.copy(deadline = today.plusDays(n - 1L))
         }
-        ValueRow(stringResource(R.string.plan_date), localDate(plan.deadline)) { pickDate = true }
     }
-    // What the chosen date means for a day, next to the date itself.
-    if (valid) PreviewCard(preview, today, remaining, unit)
 
     Group(stringResource(R.string.plan_start)) {
         if (running) ChoiceRow(stringResource(R.string.plan_start_continue), start == KhatmStart.CONTINUE) { start = KhatmStart.CONTINUE }
+        if (running) RowLine()
         ChoiceRow(stringResource(R.string.plan_start_beginning), start == KhatmStart.BEGINNING) { start = KhatmStart.BEGINNING }
+        RowLine()
         ChoiceRow(stringResource(R.string.plan_start_position), start == KhatmStart.POSITION) { start = KhatmStart.POSITION }
         if (start == KhatmStart.POSITION) {
             OutlinedTextField(
@@ -120,18 +131,18 @@ private fun PlanEditor(app: DeenFirstApp, saved: Saved, index: QuranIndex, onBac
     }
 
     Group(stringResource(R.string.plan_unit)) {
-        listOf(PlanUnit.PAGES to R.string.goal_unit_pages, PlanUnit.JUZ to R.string.goal_unit_juz, PlanUnit.AYAHS to R.string.goal_unit_ayahs).forEach { (u, name) ->
-            ChoiceRow(stringResource(name), plan.unit == u) {
-                val sameMeasure = (u == PlanUnit.AYAHS) == (plan.unit == PlanUnit.AYAHS)
-                val max = if (sameMeasure || plan.dailyMax == 0) plan.dailyMax
-                else if (u == PlanUnit.AYAHS) KhatmPlanMath.DEFAULT_MAX_AYAHS else KhatmPlanMath.DEFAULT_MAX_PAGES
-                plan = plan.copy(unit = u, dailyMax = max)
-            }
+        val units = listOf(PlanUnit.PAGES to R.string.goal_unit_pages, PlanUnit.JUZ to R.string.goal_unit_juz, PlanUnit.AYAHS to R.string.goal_unit_ayahs)
+        Pills(units.map { (u, name) -> u to stringResource(name) }, plan.unit) { u ->
+            val sameMeasure = (u == PlanUnit.AYAHS) == (plan.unit == PlanUnit.AYAHS)
+            val max = if (sameMeasure || plan.dailyMax == 0) plan.dailyMax
+            else if (u == PlanUnit.AYAHS) KhatmPlanMath.DEFAULT_MAX_AYAHS else KhatmPlanMath.DEFAULT_MAX_PAGES
+            plan = plan.copy(unit = u, dailyMax = max)
         }
     }
 
     Group(stringResource(R.string.plan_kind)) {
         ChoiceRow(stringResource(R.string.plan_normal), !plan.serious, stringResource(R.string.plan_normal_text)) { plan = plan.copy(serious = false) }
+        RowLine()
         ChoiceRow(stringResource(R.string.plan_serious), plan.serious, stringResource(R.string.plan_serious_text)) { plan = plan.copy(serious = true) }
     }
 
@@ -141,7 +152,9 @@ private fun PlanEditor(app: DeenFirstApp, saved: Saved, index: QuranIndex, onBac
 
     Group(stringResource(R.string.plan_missed)) {
         ChoiceRow(stringResource(R.string.plan_spread), plan.catchUp == CatchUp.SPREAD) { plan = plan.copy(catchUp = CatchUp.SPREAD) }
+        RowLine()
         ChoiceRow(stringResource(R.string.plan_next_day), plan.catchUp == CatchUp.NEXT_DAY) { plan = plan.copy(catchUp = CatchUp.NEXT_DAY) }
+        RowLine()
         ValueRow(
             stringResource(R.string.plan_max),
             if (plan.dailyMax == 0) stringResource(R.string.plan_no_max) else localNumber(plan.dailyMax) + " " + unit,
@@ -155,10 +168,10 @@ private fun PlanEditor(app: DeenFirstApp, saved: Saved, index: QuranIndex, onBac
         if (lighter) confirm = c else { change(c); onBack() }
     }, Modifier.fillMaxWidth(), enabled = valid && remaining > 0)
     if (old != null) {
-        TextButton(modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp), onClick = {
+        QuietButton(stringResource(R.string.plan_remove), {
             val c = Change.khatm(null)
             if (old.serious) confirm = c else { change(c); onBack() }
-        }) { Text(stringResource(R.string.plan_remove)) }
+        }, Modifier.fillMaxWidth())
     }
     }
 
@@ -180,14 +193,23 @@ private fun PlanEditor(app: DeenFirstApp, saved: Saved, index: QuranIndex, onBac
     }
 }
 
+/** How much a day the plan asks for and when it ends; [missing] says what still has to be written for that. */
 @Composable
-private fun PreviewCard(plan: KhatmPlan, today: LocalDate, remaining: Int, unit: String) {
+private fun PreviewPanel(plan: KhatmPlan, today: LocalDate, remaining: Int, unit: String, missing: String?) {
     val days = KhatmPlanMath.readingDays(today, plan.deadline, plan.restDays)
     val perDay = if (days == 0) remaining else (remaining + days - 1) / days
     val suggested = KhatmPlanMath.today(plan, today, remaining, 0, 0, 0).suggested
-    Notice(
-        stringResource(R.string.plan_per_day, localNumber(perDay), unit),
-        stringResource(R.string.plan_reading_days, localNumber(days)) + if (suggested != null) "\n" + stringResource(R.string.plan_suggested, localDate(suggested)) else "",
-        icon = R.drawable.ic_quran,
-    )
+    val type = MaterialTheme.typography
+    DeepPanel {
+        Column(Modifier.starPattern(Palette.Mint.copy(alpha = 0.22f)).padding(20.dp).semantics(mergeDescendants = true) {}) {
+            Text(stringResource(R.string.plan_daily), style = type.bodyMedium)
+            if (missing != null) Text(missing, style = type.titleLarge)
+            else {
+                Text(localNumber(perDay) + " " + unit, style = type.displaySmall.copy(fontSize = 40.sp, fontWeight = FontWeight.SemiBold).snug(48.sp))
+                Text(stringResource(R.string.plan_ends, localDate(plan.deadline)), Modifier.padding(top = 6.dp), style = type.bodyMedium, color = Palette.Glow)
+                Text(stringResource(R.string.plan_reading_days, localNumber(days)), style = type.bodySmall, color = Palette.OnDeep)
+                if (suggested != null) Text(stringResource(R.string.plan_suggested, localDate(suggested)), Modifier.padding(top = 6.dp), style = type.bodySmall, color = Palette.OnDeep)
+            }
+        }
+    }
 }

@@ -26,7 +26,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
+import app.deenfirst.ui.components.OnOff
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -183,7 +183,7 @@ private fun Rule(@DrawableRes icon: Int, @StringRes title: Int, text: String, on
         Row(Modifier.fillMaxWidth().toggleable(on, role = Role.Switch, onValueChange = onChange).heightIn(min = 48.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
             IconMark(icon)
             Text(stringResource(title), Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.section.snug())
-            Switch(on, onCheckedChange = null)
+            OnOff(on, null)
         }
         Text(text, Modifier.padding(top = 4.dp), style = MaterialTheme.typography.bodyMedium.snug(20.25.sp), color = MaterialTheme.colorScheme.onSurfaceVariant)
         more()

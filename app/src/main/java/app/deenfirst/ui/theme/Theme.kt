@@ -41,7 +41,7 @@ object Space {
 
 /** Large for panels, medium for tiles, small for the ground of an icon. Buttons and tabs are fully round. */
 private val DeenShapes = Shapes(
-    extraSmall = RoundedCornerShape(6.dp), small = RoundedCornerShape(12.dp), medium = RoundedCornerShape(20.dp),
+    extraSmall = RoundedCornerShape(16.dp), small = RoundedCornerShape(12.dp), medium = RoundedCornerShape(20.dp),
     large = RoundedCornerShape(28.dp), extraLarge = RoundedCornerShape(28.dp),
 )
 

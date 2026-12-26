@@ -6,18 +6,27 @@ import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
+import android.os.Build
+import android.os.Bundle
+import android.util.SizeF
+import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
 import androidx.core.content.ContextCompat
+import androidx.core.os.BundleCompat
 import app.deenfirst.DeenFirstApp
 import app.deenfirst.MainActivity
 import app.deenfirst.R
 import app.deenfirst.domain.Day
+import app.deenfirst.domain.DayPart
 import app.deenfirst.domain.Prayer
+import app.deenfirst.domain.PrayerTimes
 import app.deenfirst.domain.nextPrayer
 import app.deenfirst.ui.clock
+import app.deenfirst.ui.components.WidgetArt
 import app.deenfirst.ui.prayer.nameOf
 import app.deenfirst.ui.quran.numberIn
+import app.deenfirst.ui.shortIn
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
@@ -41,6 +50,13 @@ class TodayWidget : AppWidgetProvider() {
             // Setting the alarm again also draws the widget and lets the alarm know when it changes next.
             try { app.reminders.reschedule() } finally { result?.finish() }
         }
+    }
+
+    /** Another size needs another ground, and perhaps another arrangement. Nothing else has changed. */
+    override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, id: Int, options: Bundle) {
+        val app = context.applicationContext as DeenFirstApp
+        val result = goAsync()
+        app.scope.launch { try { app.widget.update() } finally { result?.finish() } }
     }
 }
 
@@ -66,30 +82,103 @@ class TodayWidgetUpdater(private val app: DeenFirstApp) {
         val choices = app.prayerPrefs.choices.first()
         val next = choices.toSettings()?.let { nextPrayer(now, choices.zone, it) }
         val asked = app.lockStatus.asked(Day.key()).first()
-        val views = draw(next?.let { it.first to it.second.atZone(choices.zone).toLocalTime() }, asked.count { it.complete }, asked.size)
-        manager?.updateAppWidget(ids, views)
+        // Nothing wakes the widget at sunrise, so the morning has the light of the day from the start.
+        val part = choices.toSettings()?.let { PrayerTimes.on(now.atZone(choices.zone).toLocalDate(), it) }?.let { DayPart.at(now, it) }?.let { if (it == DayPart.DAWN) DayPart.DAY else it }
+        val shown = Shown(next?.let { it.first to it.second.atZone(choices.zone).toLocalTime() }, choices.placeName, part, asked.count { it.complete }, asked.size, app.lockStatus.nextGoal(Day.key()).first())
+        ids.forEach { manager?.updateAppWidget(it, views(shown, manager?.getAppWidgetOptions(it) ?: Bundle.EMPTY)) }
         val midnight = LocalDate.now().plusDays(1).atStartOfDay(ZoneId.systemDefault()).toInstant()
         listOfNotNull(next?.second, midnight).min()
     }
 
-    private fun draw(next: Pair<Prayer, LocalTime>?, done: Int, all: Int): RemoteViews {
+    /** What the widget says, in whichever size. */
+    private class Shown(val next: Pair<Prayer, LocalTime>?, val place: String?, val part: DayPart?, val done: Int, val all: Int, val after: String?)
+
+    /** From Android 12 on the home screen names every size the widget can have, and picks between them itself. Before that there is one arrangement. */
+    private fun views(shown: Shown, options: Bundle): RemoteViews {
+        if (Build.VERSION.SDK_INT >= 31) {
+            val sizes = BundleCompat.getParcelableArrayList(options, AppWidgetManager.OPTION_APPWIDGET_SIZES, SizeF::class.java).orEmpty().filter { it.width > 0 && it.height > 0 }.distinct().take(MOST_SIZES)
+            if (sizes.isNotEmpty()) return RemoteViews(sizes.associateWith { draw(shown, it, layoutFor(it.forLetters(), shown.next != null)) })
+        }
+        val wide = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH).takeIf { it > 0 } ?: 250
+        val high = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT).takeIf { it > 0 } ?: 140
+        return draw(shown, SizeF(wide.toFloat(), high.toFloat()), R.layout.widget_today)
+    }
+
+    /** Large letters need the room of a smaller widget. */
+    private fun SizeF.forLetters() = app.resources.configuration.fontScale.coerceAtLeast(1f).let { SizeF(width / it, height / it) }
+
+    private fun draw(shown: Shown, size: SizeF, layout: Int): RemoteViews {
         val c = ContextCompat.getContextForLanguage(app)
         val locale = c.resources.configuration.locales[0]
-        return RemoteViews(app.packageName, R.layout.widget_today).apply {
+        val rtl = c.resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL
+        // Twice the size in dp is sharp enough for a ground without fine lines, and keeps the pictures small.
+        val unit = c.resources.displayMetrics.density.coerceAtMost(2f)
+        val next = shown.next
+        val room = size.forLetters()
+        return RemoteViews(app.packageName, layout).apply {
             // The app's language can differ from the phone's, and with it the direction.
-            setInt(R.id.widget, "setLayoutDirection", if (c.resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR)
-            setTextViewText(R.id.widget_label, c.getString(if (next == null) R.string.widget_title else R.string.today_next_prayer))
-            setViewVisibility(R.id.widget_prayer, if (next == null) View.GONE else View.VISIBLE)
-            next?.let { (prayer, time) ->
-                setTextViewText(R.id.widget_name, c.getString(nameOf(prayer)))
-                setTextViewText(R.id.widget_time, clock(time, locale))
+            setInt(R.id.widget, "setLayoutDirection", if (rtl) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR)
+            setImageViewBitmap(R.id.widget_picture, WidgetArt.ground(size.width, size.height, unit, shown.part, rtl))
+            val count = c.getString(R.string.widget_count, numberIn(locale, shown.done), numberIn(locale, shown.all))
+            val done = c.getString(if (layout == R.layout.widget_wide) R.string.amal_today else R.string.today_done_of, numberIn(locale, shown.done), numberIn(locale, shown.all))
+            when (layout) {
+                R.layout.widget_goals -> {
+                    setTextViewText(R.id.widget_label, c.getString(R.string.today_goals))
+                    setTextViewText(R.id.widget_name, count)
+                    val after = shown.after?.ifEmpty { c.getString(R.string.today_quran_title) }
+                    setTextViewText(R.id.widget_place, after?.let { c.getString(R.string.focus_next, it) }.orEmpty())
+                    setViewVisibility(R.id.widget_place, if (after == null || room.height < ROOM_FOR_PLACE) View.GONE else View.VISIBLE)
+                }
+                R.layout.widget_wide -> {
+                    val place = shown.place
+                    setTextViewText(R.id.widget_label, if (next == null) c.getString(R.string.today_goals) else if (place == null) c.getString(R.string.today_next_prayer) else c.getString(R.string.widget_next_place, place))
+                    setTextViewText(R.id.widget_name, next?.let { c.getString(nameOf(it.first)) } ?: count)
+                    setImageViewBitmap(R.id.widget_door, WidgetArt.door(if (shown.all == 0) 0f else shown.done.toFloat() / shown.all, unit))
+                    setViewVisibility(R.id.widget_goals, if (next == null) View.GONE else View.VISIBLE)
+                }
+                else -> {
+                    setTextViewText(R.id.widget_label, c.getString(if (next == null) R.string.widget_title else R.string.today_next_prayer))
+                    next?.let { setTextViewText(R.id.widget_name, c.getString(nameOf(it.first))) }
+                }
             }
-            setTextViewText(R.id.widget_goals, c.getString(R.string.today_done_of, numberIn(locale, done), numberIn(locale, all)))
-            setProgressBar(R.id.widget_bar, all.coerceAtLeast(1), done, false)
+            if (layout == R.layout.widget_prayer || layout == R.layout.widget_goals) {
+                setTextViewTextSize(R.id.widget_name, TypedValue.COMPLEX_UNIT_SP, if (room.width < NARROW) 21f else 27f)
+                setViewVisibility(R.id.widget_label, if (room.height < LOW) View.GONE else View.VISIBLE)
+            }
+            if (layout == R.layout.widget_today) {
+                setViewVisibility(R.id.widget_prayer, if (next == null) View.GONE else View.VISIBLE)
+                // A low widget has no room for four lines; the name and the time say what they are.
+                setViewVisibility(R.id.widget_label, if (next != null && room.height < LOW) View.GONE else View.VISIBLE)
+            }
+            if (layout == R.layout.widget_prayer) {
+                setTextViewText(R.id.widget_place, shown.place.orEmpty())
+                setViewVisibility(R.id.widget_place, if (shown.place == null || room.height < ROOM_FOR_PLACE) View.GONE else View.VISIBLE)
+            }
+            if (layout != R.layout.widget_goals) {
+                next?.let { setTextViewText(R.id.widget_time, if (layout == R.layout.widget_prayer) shortIn(it.second, locale, c) else clock(it.second, locale)) }
+                setViewVisibility(R.id.widget_time, if (next == null) View.GONE else View.VISIBLE)
+            }
+            if (layout == R.layout.widget_today || layout == R.layout.widget_wide) setTextViewText(R.id.widget_goals, done)
+            if (layout == R.layout.widget_today || layout == R.layout.widget_goals) setProgressBar(R.id.widget_bar, shown.all.coerceAtLeast(1), shown.done, false)
             setOnClickPendingIntent(
                 R.id.widget,
                 PendingIntent.getActivity(app, 300, MainActivity.intent(app, MainActivity.OPEN_TODAY), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE),
             )
+        }
+    }
+
+    companion object {
+        private const val MOST_SIZES = 6
+        private const val LOW = 130f
+        private const val NARROW = 150f
+        private const val ROOM_FOR_PLACE = 150f
+
+        /** The three drawings, and the arrangement with everything where neither the square nor the wide one fits. */
+        internal fun layoutFor(size: SizeF, prayer: Boolean): Int = when {
+            size.width >= 290 && size.height >= 156 -> R.layout.widget_wide
+            size.width >= 180 -> R.layout.widget_today
+            prayer -> R.layout.widget_prayer
+            else -> R.layout.widget_goals
         }
     }
 }

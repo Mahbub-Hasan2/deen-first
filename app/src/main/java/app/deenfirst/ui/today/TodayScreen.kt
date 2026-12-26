@@ -126,6 +126,7 @@ class TodayLinks(
     val fasting: () -> Unit,
     val reminders: () -> Unit,
     val adhan: () -> Unit,
+    val more: () -> Unit,
 )
 
 @Composable
@@ -258,22 +259,11 @@ fun TodayScreen(app: DeenFirstApp, links: TodayLinks) {
                 if (ready) item(key = "adhkar") { AdhkarPreview(amal, logs.orEmpty(), wide, links.duas) }
                 if (!fasting) item(key = "ramadan") { hijri?.let { RamadanToday(it, prayer, wide, links.ramadan) } }
                 item(key = "more") {
-                    val more = buildList {
-                        add(More(R.drawable.ic_beads, R.string.more_tasbih_title, links.amal))
-                        add(More(R.drawable.ic_calendar, R.string.calendar_title, links.calendar))
-                        add(More(R.drawable.ic_quran, R.string.dua_title, links.duas))
-                        add(More(R.drawable.ic_today, R.string.fasting_title, links.fasting))
-                        if (focus == FocusState.OFF && focusClosed) add(More(R.drawable.ic_lock, R.string.focus_name, links.lock))
-                        add(More(R.drawable.ic_qibla, R.string.qibla_title, links.qibla))
-                        add(More(R.drawable.ic_salah, R.string.salah_title, links.salah))
-                        add(More(R.drawable.ic_bookmark_border, R.string.more_quran_title, links.quran))
-                        add(More(R.drawable.ic_search, R.string.more_search_title, links.search))
-                        add(More(R.drawable.ic_flag, R.string.plan_title, links.plan))
-                        add(More(R.drawable.ic_clock, R.string.ramadan_title, links.ramadan))
-                        add(More(R.drawable.ic_bell, R.string.reminders_title, links.reminders))
-                        add(More(R.drawable.ic_play, R.string.adhan_title, links.adhan))
-                    }
-                    MoreToFind(more, Modifier.widthIn(max = Space.maxWidth).padding(horizontal = 16.dp).padding(top = 18.dp, bottom = 24.dp))
+                    val more = listOf(
+                        More(R.drawable.ic_beads, R.string.more_tasbih_title, links.amal), More(R.drawable.ic_calendar, R.string.calendar_title, links.calendar),
+                        More(R.drawable.ic_quran, R.string.dua_title, links.duas), More(R.drawable.ic_today, R.string.fasting_title, links.fasting),
+                    )
+                    MoreToFind(more, Modifier.widthIn(max = Space.maxWidth).padding(horizontal = 16.dp).padding(top = 18.dp, bottom = 24.dp), links.more)
                 }
             }
             // The phone's clock stays readable when the list has moved up under it.

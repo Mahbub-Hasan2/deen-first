@@ -93,14 +93,11 @@
     <string name="khatm_started">بدأت في %1$s</string>
     <string name="khatm_completed">اكتملت الختمة في %1$s. الحمد لله.</string>
     <string name="khatm_completed_count">الختمات المكتملة: %1$s</string>
-    <string name="khatm_continue">متابعة الختمة</string>
     <string name="khatm_new">بدء ختمة جديدة</string>
     <string name="khatm_restart">البدء من جديد</string>
     <string name="khatm_restart_title">هل تريد بدء هذه الختمة من جديد؟</string>
     <string name="khatm_restart_text">ستبدأ الختمة الحالية من الصفر. ويبقى سجل قراءتك اليومي.</string>
-    <string name="khatm_note">تُحسب الآية بعد بقائها بضع ثوانٍ على الشاشة، بأي ترتيب. اضغط على جزء لفتحه.</string>
     <string name="khatm_juz_progress">الجزء %1$s: %2$s من %3$s آية</string>
-    <string name="progress_week">آخر ٧ أيام</string>
     <string name="progress_reading">الآيات: %1$s · الصفحات: %2$s · الدقائق: %3$s</string>
     <string name="progress_amal_week">الأعمال، آخر ٧ أيام</string>
     <string name="progress_amal_days">الأيام المكتملة: %1$s</string>
@@ -135,7 +132,7 @@
     <string name="asr_standard">القياسي (الشافعي والمالكي والحنبلي)</string>
     <string name="asr_hanafi">الحنفي (متأخر)</string>
     <string name="reminders_title">التذكيرات</string>
-    <string name="reminders_text">تذكيرات لطيفة في الأوقات التي تختارها، ولا تظهر للأهداف المكتملة.</string>
+    <string name="reminders_text">لا تظهر للأهداف المكتملة.</string>
     <string name="reminders_prayers">مواقيت الصلاة</string>
     <string name="reminders_blocked">إشعارات Deen First متوقفة، لذلك لا يمكن إظهار التذكيرات.</string>
     <string name="reminders_exact_text">قد يؤخّر Android التذكيرات لتوفير البطارية. اسمح بالمنبّهات الدقيقة لتصلك في وقتها.</string>
@@ -164,7 +161,6 @@
     <string name="gate_emergency_text">تُفتح كل التطبيقات لمدة %1$s دقيقة. بعدها تعود أهدافك أولًا.</string>
     <string name="gate_emergency_confirm">فتح</string>
     <string name="gate_phone_note">الهاتف والرسائل ومكالمات الطوارئ متاحة دائمًا.</string>
-    <string name="backup_title">النسخ الاحتياطي والخصوصية</string>
     <string name="backup_text">النسخة الاحتياطية ملف واحد فيه كل ما حفظته هنا. أنت تختار مكان حفظه، والتطبيق لا يرسله إلى أي مكان.</string>
     <string name="backup_save">حفظ نسخة احتياطية</string>
     <string name="backup_saved">حُفظت النسخة الاحتياطية.</string>
@@ -194,6 +190,7 @@
     <string name="pause">إيقاف هذا الهدف مؤقتًا</string>
     <string name="pause_end">إنهاء الإيقاف</string>
     <string name="pause_text">لا حاجة إلى ذكر سبب، وأيام الإيقاف لا تُحسب.</string>
+    <string name="pause_short">لا يلزم ذكر السبب</string>
     <string name="pause_today">اليوم</string>
     <string name="counter_open">فتح العدّاد</string>
     <string name="counter_hint">اضغط في أي مكان هنا للعدّ</string>
@@ -221,12 +218,11 @@
     <string name="settings_hijri_text">إذا أُعلن يوم آخر حيث تعيش فاضبط أول الشهر هنا.</string>
     <string name="plan_title">خطة الختمة</string>
     <string name="plan_make">ضع خطة</string>
-    <string name="plan_edit">تعديل الخطة</string>
     <string name="plan_remove">إزالة الخطة</string>
     <string name="plan_deadline">الإتمام خلال</string>
     <string name="plan_date">تاريخ الإتمام</string>
     <string name="plan_start">البدء من</string>
-    <string name="plan_start_continue">متابعة ما قرأته حتى الآن</string>
+    <string name="plan_start_continue">من حيث وصلتُ</string>
     <string name="plan_start_beginning">بداية القرآن</string>
     <string name="plan_start_position">صفحة أختارها</string>
     <string name="plan_start_page">الصفحة (١ إلى %1$s)</string>
@@ -242,12 +238,8 @@
     <string name="plan_next_day">أضفه إلى اليوم التالي</string>
     <string name="plan_max">الحد الأقصى في اليوم</string>
     <string name="plan_no_max">بلا حد أقصى</string>
-    <string name="plan_per_day">نحو %1$s %2$s يوميًا</string>
     <string name="plan_reading_days">أيام القراءة: %1$s</string>
     <string name="plan_suggested">ضمن حدّك اليومي قد تنتهي الختمة نحو %1$s. يبقى التاريخ كما حددته.</string>
-    <string name="plan_forecast">بوتيرة الأسبوع الماضي: نحو %1$s</string>
-    <string name="plan_until">الإتمام قبل %1$s</string>
-    <string name="plan_today">اليوم: %1$s من %2$s %3$s</string>
     <string name="plan_rest_today">اليوم يوم راحة في خطتك.</string>
     <string name="plan_behind">تشمل الخطة %1$s %2$s من الأيام السابقة.</string>
     <string name="plan_lighter_title">هل تريد تخفيف هذه الخطة؟</string>
@@ -376,7 +368,7 @@
     <string name="privacy_7">يُنشأ ملف النسخ الاحتياطي عند طلبك فقط، ولا يُضاف إليه سجلا الصلاة والصيام إلا إذا وافقت. ويمكنك حمايته بكلمة مرور، ومن دونها يستطيع كل من يملك الملف قراءته. لا تُحفظ كلمة المرور في أي مكان، فلا يمكن استعادتها إن نُسيت. وتسجيل الأذان الذي تضيفه يبقى على هذا الهاتف.</string>
     <string name="privacy_8">يمكنك حذف كل شيء من الإعدادات في أي وقت أو بإزالة التطبيق.</string>
 
-    <string name="settings_vibrate_text">أقوى عند ٣٣ و١٠٠ وعند الهدف، ومرة واحدة عند استقبال القبلة</string>
+    <string name="settings_vibrate_text">أقوى قليلًا عند ٣٣ و١٠٠ والهدف</string>
     <string name="reader_with_translation">مع الترجمة</string>
     <string name="reader_only_quran">القرآن فقط</string>
     <string name="reader_large_page">حروف أكبر (تُمرَّر الصفحة)</string>
@@ -404,8 +396,6 @@
     <string name="counter_of">%1$s من %2$s</string>
     <string name="amal_yours">أعمالك</string>
     <string name="amal_empty">أضف ما تود فعله كل يوم. الأهداف من اختيارك.</string>
-    <string name="about_stands_for">مبادئ Deen First</string>
-    <string name="about_open">مفتوح المصدر</string>
     <string name="about_contribute">شارك في بناء Deen First</string>
     <string name="about_contribute_text">أبلغ عن مشكلة أو ترجم أو حسّن الشيفرة.</string>
 
@@ -429,9 +419,7 @@
     <string name="amal_per_day">%1$s في اليوم</string>
     <string name="amal_once">مرة في اليوم</string>
     <string name="total_ayahs">الآيات المقروءة</string>
-    <string name="total_time">وقت القراءة</string>
     <string name="total_days">الأيام النشطة</string>
-    <string name="hours_minutes">%1$s س %2$s د</string>
     <string name="state_off">متوقف</string>
 
     <string name="greeting">السلام عليكم</string>
@@ -513,7 +501,7 @@
     <string name="qibla_km">%1$s كم</string>
     <string name="qibla_degrees">%1$s° %2$s</string>
     <string name="qibla_place">مكانك</string>
-    <string name="qibla_place_text">اختير سابقًا. غيّره إن كنت في مكان آخر.</string>
+    <string name="qibla_place_text">إن كنت في مكان آخر فغيّره.</string>
     <string name="qibla_place_now">قُرئ الآن، بدقة %1$s كم</string>
     <string name="qibla_place_also">يُستخدم هذا المكان أيضًا لمواقيت الصلاة.</string>
     <string name="qibla_compass">البوصلة</string>
@@ -548,9 +536,8 @@
 
     <string name="salah_title">سجل الصلاة</string>
     <string name="salah_today">صلوات اليوم</string>
-    <string name="salah_entry">سجلك الخاص للصلوات الخمس</string>
+    <string name="salah_entry">ما تسجله بنفسك</string>
     <string name="salah_count">سُجّلت %1$s من ٥</string>
-    <string name="salah_left">بقيت %1$s يمكنك تسجيلها متى شئت</string>
     <string name="salah_all">سُجّلت الصلوات الخمس</string>
     <string name="salah_done">صليت</string>
     <string name="salah_on_time">صليت في الوقت</string>
@@ -561,7 +548,7 @@
     <string name="salah_company">تفاصيل اختيارية</string>
     <string name="salah_mark">تسجيلها كمصلّاة</string>
     <string name="salah_change">تعديل</string>
-    <string name="salah_hint">المس الصلاة لتسجيلها، والمسها مرة أخرى لإضافة التفاصيل أو لإزالة التسجيل.</string>
+    <string name="salah_hint">المس الصلاة لتسجيلها، والمسها مرة أخرى لإضافة المزيد أو لحذفها.</string>
     <string name="salah_before_fajr">حتى يدخل وقت الفجر تظهر هنا صلوات اليوم السابق.</string>
     <string name="salah_history">التقويم</string>
     <string name="salah_all_prayers">الكل</string>
@@ -752,9 +739,9 @@
     <string name="ramadan_reminders">للسحور والإفطار ومساء ما قبل رمضان</string>
     <string name="ramadan_care">دقائق الاحتياط</string>
     <string name="ramadan_care_text">ينتهي السحور ببداية الفجر، والإفطار عند المغرب. يمكنك إن شئت أن تنهي السحور قبل ذلك بقليل أو أن تنتظر قليلًا قبل الإفطار. هذا اختيارك، ولا يقول التطبيق إنه واجب.</string>
-    <string name="ramadan_care_suhoor">إنهاء السحور قبل الفجر (دقائق)</string>
+    <string name="ramadan_care_suhoor">إنهاء السحور قبل الفجر</string>
     <string name="ramadan_care_suhoor_now">اليوم: بداية الفجر %1$s، نهاية السحور %2$s</string>
-    <string name="ramadan_care_iftar">تأخير الإفطار (دقائق)</string>
+    <string name="ramadan_care_iftar">تأخير الإفطار</string>
     <string name="ramadan_care_iftar_now">اليوم: المغرب %1$s، الإفطار %2$s</string>
     <string name="ramadan_timetable">جدول الشهر</string>
     <string name="ramadan_timetable_text">اضغط على يوم لعرض كل أوقاته.</string>
@@ -847,8 +834,7 @@
     <string name="hijri_announced">معلن: %1$s (قُرئ في %2$s)</string>
     <string name="hijri_reported">من %1$s، وليس إعلانًا رسميًا (قُرئ في %2$s)</string>
     <string name="hijri_follows">محسوب، ومعدّل بإعلان لشهر آخر</string>
-    <string name="updates_title">التحديثات</string>
-    <string name="updates_on">قراءة التحديثات من الإنترنت</string>
+    <string name="updates_on">التحديثات من الإنترنت</string>
     <string name="updates_text">بدايات الأشهر الهجرية وتصحيحات أوقات الصلاة، مرة في اليوم تقريبًا. ترى Google بلدك فقط. ويعمل كل شيء بلا إنترنت أيضًا.</string>
     <string name="updates_now">تحقق الآن</string>
     <string name="updates_checking">جارٍ التحقق…</string>
@@ -1059,4 +1045,47 @@
     <string name="gate_open_anyway_left">افتح على أي حال (المتبقي اليوم: %1$s)</string>
     <string name="gate_sample">معاينة: لا يُفتح شيء هنا ولا يُحتسب شيء.</string>
     <string name="gate_some_app">التطبيق</string>
+    <string name="go_on">متابعة</string>
+    <string name="salah_this_week">هذا الأسبوع</string>
+    <string name="salah_in_time">في الوقت</string>
+    <string name="salah_in_jamaah">في جماعة</string>
+    <string name="progress_ayahs_week">آخر ٧ أيام، الآيات المقروءة</string>
+    <string name="total_hours">ساعات القراءة</string>
+    <string name="khatm_touch">تُحسب الآية بعد بقائها بضع ثوانٍ على الشاشة، بأي ترتيب. المس الجزء لفتح أول آية لم تقرأها فيه.</string>
+    <string name="plan_now">اليوم</string>
+    <string name="plan_now_amount">%1$s من %2$s %3$s</string>
+    <string name="plan_pace">بوتيرة الأسبوع الماضي</string>
+    <string name="sentence_end">.</string>
+    <string name="hours_short">%1$s:%2$s</string>
+    <string name="qibla_check_text">بالخريطة والشمس</string>
+    <string name="ramadan_days_left">الأيام المتبقية</string>
+    <string name="ramadan_day_left">يوم متبقٍ</string>
+    <string name="ramadan_moon">قد يتغير بحسب رؤية الهلال.</string>
+    <string name="ramadan_write_fast">سجّل صيام اليوم</string>
+    <string name="ramadan_only_you">لا يراه أحد سواك</string>
+    <string name="ramadan_minutes">%1$s د</string>
+    <string name="amal_enlarge">تكبير</string>
+    <string name="amal_plus_one">+%1$s</string>
+    <string name="plan_daily">كل يوم نحو</string>
+    <string name="plan_ends">ينتهي في %1$s</string>
+    <string name="more_page">ما يوجد في Deen First</string>
+    <string name="more_prayer">الصلاة</string>
+    <string name="more_days">الأيام والصيام</string>
+    <string name="more_habits">عادات كل يوم</string>
+    <string name="updates_daily">مرة في اليوم تقريبًا</string>
+    <string name="settings_data">بياناتك</string>
+    <string name="backup_entry">النسخ الاحتياطي والاستعادة</string>
+    <string name="backup_entry_text">تبقى على هذا الهاتف فقط</string>
+    <string name="about_entry">مجاني بالكامل ومفتوح المصدر</string>
+    <string name="settings_hijri_moved">لقد غيّرت التواريخ.</string>
+    <string name="reminders_goals">الأهداف</string>
+    <string name="reminders_quiet_short">تصل دون صوت</string>
+    <string name="onboarding_times">أوقات اليوم، قارنها بمسجدك</string>
+    <string name="onboarding_previous">السابق</string>
+    <string name="prayer_coordinates">كتابة الإحداثيات بنفسك</string>
+    <string name="about_policy">مبادئنا</string>
+    <string name="about_no_tracking">بلا تتبّع. بياناتك تبقى على هاتفك.</string>
+    <string name="about_text_kept">نص القرآن دون تغيير، ومصدره مشروع تنزيل.</string>
+    <string name="widget_count">%1$s من %2$s</string>
+    <string name="widget_next_place">الصلاة القادمة، %1$s</string>
 </resources>

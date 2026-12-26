@@ -1,25 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.deenfirst.ui.salah
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -32,21 +22,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.onClick
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.deenfirst.DeenFirstApp
@@ -60,12 +39,19 @@ import app.deenfirst.domain.SalahPeriod
 import app.deenfirst.domain.SalahState
 import app.deenfirst.domain.SalahSummary
 import app.deenfirst.ui.SwitchRow
-import app.deenfirst.ui.components.Bar
 import app.deenfirst.ui.components.Chips
+import app.deenfirst.ui.components.ColumnView
+import app.deenfirst.ui.components.Columns
+import app.deenfirst.ui.components.DayLook
+import app.deenfirst.ui.components.DayView
 import app.deenfirst.ui.components.Group
-import app.deenfirst.ui.components.IconAction
 import app.deenfirst.ui.components.LineItem
+import app.deenfirst.ui.components.MonthGrid
+import app.deenfirst.ui.components.MonthHead
+import app.deenfirst.ui.components.MonthLegend
 import app.deenfirst.ui.components.Note
+import app.deenfirst.ui.components.Numbers
+import app.deenfirst.ui.components.Pills
 import app.deenfirst.ui.components.RowLine
 import app.deenfirst.ui.localDate
 import app.deenfirst.ui.localDay
@@ -74,8 +60,8 @@ import app.deenfirst.ui.prayer.nameOf
 import app.deenfirst.ui.quran.localNumber
 import app.deenfirst.ui.screens.SubScreen
 import app.deenfirst.ui.theme.Space
-import app.deenfirst.ui.theme.tight
-import java.time.DayOfWeek
+import app.deenfirst.ui.theme.rowName
+import app.deenfirst.ui.theme.snug
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.YearMonth
@@ -117,8 +103,12 @@ fun SalahScreen(app: DeenFirstApp, onBack: () -> Unit) {
         }
         SummaryCard(marks, today)
         Group {
+            RowLine()
             SwitchRow(stringResource(R.string.salah_on_today), onToday) { scope.launch { app.settings.setSalahOnToday(it) } }
-            Note(stringResource(R.string.salah_private))
+            Text(
+                stringResource(R.string.salah_private) + " " + stringResource(R.string.salah_honest), Modifier.padding(horizontal = Space.inside),
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }
@@ -131,45 +121,30 @@ private fun DayCard(
     val c = MaterialTheme.colorScheme
     val large = LocalDensity.current.fontScale > 1.3f
     Group {
-        Row(Modifier.padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconAction(R.drawable.ic_backward, stringResource(R.string.previous), { onMove(-1) }, enabled = more)
-            Column(Modifier.weight(1f).semantics(mergeDescendants = true) { heading() }, tight(), Alignment.CenterHorizontally) {
-                Text(if (day == today) stringResource(R.string.salah_today) else localDay(day), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
-                Text(if (day == today) localDay(day) else day.year.let { localNumber(it) }, style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
-            }
-            IconAction(R.drawable.ic_forward, stringResource(R.string.next), { onMove(1) }, enabled = day < today)
-        }
-        Column(Modifier.padding(horizontal = Space.inside).padding(top = 4.dp, bottom = 10.dp), Arrangement.spacedBy(6.dp)) {
-            Bar(marks.size / 5f, height = 6.dp)
-            Text(
-                if (marks.size == 5) stringResource(R.string.salah_all)
-                else stringResource(R.string.salah_count, localNumber(marks.size)) + "\n" + stringResource(R.string.salah_left, localNumber(5 - marks.size)),
-                style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant,
-            )
-        }
-        Salah.PRAYERS.forEach { p ->
-            RowLine()
+        MonthHead(if (day == today) stringResource(R.string.salah_today) else localDay(day), if (day == today) localDay(day) else localNumber(day.year), more, day < today, onMove = onMove)
+        Spacer(Modifier.height(4.dp))
+        Salah.PRAYERS.forEachIndexed { i, p ->
+            if (i > 0) RowLine()
             val time = timeOf(p)?.let { localTime(it) }
             Row(
-                Modifier.fillMaxWidth().markable(p, marks[p], onMark).heightIn(min = 60.dp).padding(horizontal = Space.inside, vertical = 6.dp),
+                Modifier.fillMaxWidth().markable(p, marks[p], onMark).heightIn(min = 64.dp).padding(horizontal = Space.inside, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                MarkCircle(marks[p]?.state)
-                Column(Modifier.weight(1f).padding(horizontal = 16.dp), tight()) {
-                    Text(stringResource(nameOf(p)), style = MaterialTheme.typography.titleMedium)
-                    if (time != null && large) Text(time, style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
-                    Text(markText(marks[p]), style = MaterialTheme.typography.bodyMedium, color = if (marks[p] == null) c.onSurfaceVariant else c.primary)
+                MarkCircle(marks[p]?.state, 34.dp)
+                Column(Modifier.weight(1f).padding(horizontal = 14.dp)) {
+                    Text(stringResource(nameOf(p)), style = MaterialTheme.typography.rowName.snug())
+                    if (time != null && large) Text(time, style = MaterialTheme.typography.bodyMedium.snug(), color = c.onSurfaceVariant)
+                    Text(markText(marks[p]), style = MaterialTheme.typography.bodySmall.snug(), color = if (marks[p] == null) c.onSurfaceVariant else c.primary)
                 }
                 if (time != null && !large) Text(time, style = MaterialTheme.typography.bodyMedium, color = c.onSurfaceVariant)
             }
         }
-        RowLine()
-        Note(stringResource(R.string.salah_hint))
+        Text(
+            (if (marks.size == 5) stringResource(R.string.salah_all) else stringResource(R.string.salah_count, localNumber(marks.size))) + stringResource(R.string.sentence_end) + " " + stringResource(R.string.salah_hint),
+            Modifier.padding(horizontal = Space.inside).padding(top = 6.dp), style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant,
+        )
     }
 }
-
-/** How a day looks in the calendar, for all prayers together or for one of them. */
-private enum class Look { FULL, PALE, OPEN }
 
 /** One month of marks. With one prayer chosen it is the history of that prayer. */
 @Composable
@@ -180,135 +155,74 @@ private fun SalahCalendar(marks: SalahMarks, today: LocalDate, chosen: LocalDate
     val locale = LocalConfiguration.current.locales[0]
     Group(stringResource(R.string.salah_history)) {
         Chips(listOf<Pair<Prayer?, String>>(null to stringResource(R.string.salah_all_prayers)) + Salah.PRAYERS.map { it to stringResource(nameOf(it)) }, only) { only = it }
-        Column(Modifier.padding(horizontal = 12.dp, vertical = 4.dp), Arrangement.spacedBy(6.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                IconAction(R.drawable.ic_backward, stringResource(R.string.previous), { back++ }, enabled = back < MONTHS_BACK)
-                Text(
-                    month.month.getDisplayName(TextStyle.FULL_STANDALONE, locale) + " " + localNumber(month.year),
-                    Modifier.weight(1f), textAlign = TextAlign.Center, style = MaterialTheme.typography.titleMedium,
-                )
-                IconAction(R.drawable.ic_forward, stringResource(R.string.next), { back-- }, enabled = back > 0)
+        Spacer(Modifier.height(4.dp))
+        MonthHead(month.month.getDisplayName(TextStyle.FULL_STANDALONE, locale) + " " + localNumber(month.year), before = back < MONTHS_BACK, after = back > 0) { back -= it }
+        MonthGrid(month.atDay(1), month.lengthOfMonth()) { d ->
+            val written = marks[d].orEmpty()
+            val prayer = only
+            val look = when {
+                prayer != null -> when (written[prayer]?.state) { null -> DayLook.PLAIN; SalahState.LATE -> DayLook.PALE; else -> DayLook.FULL }
+                written.size == 5 -> DayLook.FULL
+                written.isNotEmpty() -> DayLook.PALE
+                else -> DayLook.PLAIN
             }
-            Row {
-                (0L..6L).forEach { i ->
-                    Text(
-                        DayOfWeek.SATURDAY.plus(i).getDisplayName(TextStyle.NARROW_STANDALONE, locale), Modifier.weight(1f).clearAndSetSemantics {},
-                        textAlign = TextAlign.Center, style = MaterialTheme.typography.labelMedium,
-                    )
-                }
-            }
-            val blanks = (month.atDay(1).dayOfWeek.value - DayOfWeek.SATURDAY.value + 7) % 7
-            (List(blanks) { null } + (1..month.lengthOfMonth()).map { month.atDay(it) }).chunked(7).forEach { week ->
-                Row {
-                    week.forEach { d -> if (d == null) Box(Modifier.weight(1f)) else DayCell(d, marks[d].orEmpty(), only, d == today, d == chosen, Salah.canMark(d, today), Modifier.weight(1f)) { onDay(d) } }
-                    repeat(7 - week.size) { Box(Modifier.weight(1f)) }
-                }
-            }
-            FlowRow(Modifier.padding(start = 8.dp, top = 6.dp, bottom = 8.dp), Arrangement.spacedBy(16.dp)) {
-                val names = if (only == null) listOf(Look.FULL to R.string.salah_five, Look.PALE to R.string.salah_any) else listOf(Look.FULL to R.string.salah_done, Look.PALE to R.string.salah_late)
-                (names + (Look.OPEN to R.string.salah_none)).forEach { (look, name) ->
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.size(12.dp).look(look, legend = true))
-                        Text(stringResource(name), Modifier.padding(start = 6.dp), style = MaterialTheme.typography.bodySmall)
-                    }
-                }
-            }
+            val can = Salah.canMark(d, today)
+            val said = if (prayer != null) markText(written[prayer]) else stringResource(R.string.salah_count, localNumber(written.size))
+            DayView(
+                localNumber(d.dayOfMonth), listOfNotNull(if (d == today) stringResource(R.string.tab_today) else null, localDate(d), said.takeIf { can }).joinToString(", "), look,
+                ring = d == chosen, strong = d == today, quiet = !can, chosen = d == chosen, onOpen = if (can) ({ onDay(d) }) else null,
+            )
         }
+        val names = if (only == null) arrayOf(DayLook.FULL to R.string.salah_five, DayLook.PALE to R.string.salah_any) else arrayOf(DayLook.FULL to R.string.salah_done, DayLook.PALE to R.string.salah_late)
+        MonthLegend(*names, DayLook.PLAIN to R.string.salah_none)
     }
 }
 
+/** What was written this week, in three numbers. All weeks and months, with every count, open below them. */
 @Composable
-private fun Modifier.look(look: Look, legend: Boolean = false): Modifier {
-    val c = MaterialTheme.colorScheme
-    return clip(CircleShape).then(
-        when (look) {
-            Look.FULL -> Modifier.background(c.primary)
-            Look.PALE -> Modifier.background(c.primary.copy(alpha = 0.3f))
-            Look.OPEN -> if (legend) Modifier.border(1.dp, c.outline, CircleShape) else Modifier
-        },
-    )
-}
-
-@Composable
-private fun DayCell(
-    date: LocalDate, marks: Map<Prayer, SalahMark>, only: Prayer?, isToday: Boolean, chosen: Boolean, canOpen: Boolean, modifier: Modifier, onOpen: () -> Unit,
-) {
-    val c = MaterialTheme.colorScheme
-    val look = when {
-        only != null -> when (marks[only]?.state) { null -> Look.OPEN; SalahState.LATE -> Look.PALE; else -> Look.FULL }
-        marks.size == 5 -> Look.FULL
-        marks.isNotEmpty() -> Look.PALE
-        else -> Look.OPEN
-    }
-    val said = if (only != null) markText(marks[only]) else stringResource(R.string.salah_count, localNumber(marks.size))
-    val label = listOfNotNull(if (isToday) stringResource(R.string.tab_today) else null, localDate(date), said.takeIf { canOpen }).joinToString(", ")
-    val ring = if (chosen) Modifier.border(2.dp, c.primary, CircleShape).padding(3.dp) else Modifier
-    Box(
-        modifier.aspectRatio(1f).clip(CircleShape).then(if (canOpen) Modifier.selectable(chosen, role = Role.Button, onClick = onOpen) else Modifier)
-            .clearAndSetSemantics {
-                contentDescription = label
-                if (canOpen) { selected = chosen; role = Role.Button; onClick { onOpen(); true } }
-            }.padding(2.dp).then(ring).look(look),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            localNumber(date.dayOfMonth), softWrap = false, overflow = TextOverflow.Visible, style = MaterialTheme.typography.bodyMedium, fontWeight = if (isToday) FontWeight.Bold else null,
-            color = when { look == Look.FULL -> c.onPrimary; !canOpen -> c.outline; else -> c.onSurface },
+private fun SummaryCard(marks: SalahMarks, today: LocalDate) {
+    var all by rememberSaveable { mutableStateOf(false) }
+    val week = remember(marks, today) { SalahSummary.of(marks, SalahPeriod.weeks(1, today).single()) }
+    Group(stringResource(R.string.salah_summary), action = stringResource(if (all) R.string.more_less else R.string.more_all) to { all = !all }) {
+        Numbers(
+            localNumber(week.recorded) to stringResource(R.string.salah_this_week), localNumber(week.onTime) to stringResource(R.string.salah_in_time),
+            localNumber(week.jamaah) to stringResource(R.string.salah_in_jamaah),
         )
+        if (all) {
+            Spacer(Modifier.height(16.dp))
+            Periods(marks, today)
+        }
     }
 }
 
 /** Weeks or months beside each other, and in words what was recorded in the chosen one. */
 @Composable
-private fun SummaryCard(marks: SalahMarks, today: LocalDate) {
+private fun Periods(marks: SalahMarks, today: LocalDate) {
     var months by rememberSaveable { mutableStateOf(false) }
     val periods = remember(months, today) { if (months) SalahPeriod.months(MONTHS, today) else SalahPeriod.weeks(WEEKS, today) }
     var chosen by rememberSaveable(months) { mutableIntStateOf(periods.lastIndex) }
-    val all = remember(marks, periods) { periods.map { SalahSummary.of(marks, it) } }
-    val s = all[chosen]
-    val c = MaterialTheme.colorScheme
+    val sums = remember(marks, periods) { periods.map { SalahSummary.of(marks, it) } }
+    val s = sums[chosen]
     val locale = LocalConfiguration.current.locales[0]
-    Group(stringResource(R.string.salah_summary)) {
-        Chips(listOf(false to stringResource(R.string.salah_weeks), true to stringResource(R.string.salah_months)), months) { months = it }
-        val max = all.maxOf { it.recorded }.coerceAtLeast(1)
-        Row(Modifier.fillMaxWidth().padding(horizontal = Space.inside).padding(top = 10.dp)) {
-            all.forEachIndexed { i, one ->
-                val p = periods[i]
-                val label = stringResource(R.string.salah_period, localDate(p.from), localDate(p.to)) + ": " + stringResource(R.string.salah_recorded) + " " + localNumber(one.recorded)
-                Column(
-                    Modifier.weight(1f).clip(MaterialTheme.shapes.small).selectable(i == chosen, role = Role.Tab) { chosen = i }
-                        .clearAndSetSemantics { contentDescription = label; selected = i == chosen; role = Role.Tab; onClick { chosen = i; true } },
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    Box(Modifier.height(80.dp), contentAlignment = Alignment.BottomCenter) {
-                        if (one.recorded > 0) Box(
-                            Modifier.width(22.dp).height((80f * one.recorded / max).coerceAtLeast(4f).dp).clip(RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp))
-                                .background(if (i == chosen) c.primary else c.primary.copy(alpha = 0.4f)),
-                        )
-                    }
-                    HorizontalDivider(color = c.outlineVariant)
-                    Text(
-                        if (months) p.from.month.getDisplayName(TextStyle.SHORT_STANDALONE, locale) else localNumber(p.from.dayOfMonth),
-                        Modifier.padding(vertical = 8.dp), style = MaterialTheme.typography.labelMedium, maxLines = 1,
-                        fontWeight = if (i == chosen) FontWeight.Bold else null,
-                    )
-                }
-            }
-        }
-        Text(
-            stringResource(R.string.salah_period, localDate(periods[chosen].from), localDate(periods[chosen].to)),
-            Modifier.padding(horizontal = Space.inside, vertical = 4.dp), style = MaterialTheme.typography.titleSmall,
-        )
-        LineItem(stringResource(R.string.salah_recorded), value = localNumber(s.recorded))
-        listOf(
-            R.string.salah_on_time to s.onTime, R.string.salah_late to s.late, R.string.salah_untimed to s.untimed,
-            R.string.salah_jamaah to s.jamaah, R.string.salah_alone to s.alone,
-        ).filter { it.second > 0 }.forEach { (name, n) -> Count(stringResource(name), n) }
-        if (s.recorded > 0) {
-            RowLine()
-            Salah.PRAYERS.forEach { p -> Count(stringResource(nameOf(p)), s.perPrayer[p] ?: 0) }
-        }
-        Note(stringResource(R.string.salah_honest))
+    Pills(listOf(false to stringResource(R.string.salah_weeks), true to stringResource(R.string.salah_months)), months) { months = it }
+    val recorded = stringResource(R.string.salah_recorded)
+    Columns(
+        sums.mapIndexed { i, one ->
+            val p = periods[i]
+            ColumnView(
+                one.recorded, localNumber(one.recorded), if (months) p.from.month.getDisplayName(TextStyle.SHORT_STANDALONE, locale) else localNumber(p.from.dayOfMonth),
+                stringResource(R.string.salah_period, localDate(p.from), localDate(p.to)) + ": " + recorded + " " + localNumber(one.recorded),
+            )
+        }, chosen,
+    ) { chosen = it }
+    LineItem(recorded, text = stringResource(R.string.salah_period, localDate(periods[chosen].from), localDate(periods[chosen].to)), value = localNumber(s.recorded))
+    listOf(
+        R.string.salah_on_time to s.onTime, R.string.salah_late to s.late, R.string.salah_untimed to s.untimed,
+        R.string.salah_jamaah to s.jamaah, R.string.salah_alone to s.alone,
+    ).filter { it.second > 0 }.forEach { (name, n) -> Count(stringResource(name), n) }
+    if (s.recorded > 0) {
+        RowLine()
+        Salah.PRAYERS.forEach { p -> Count(stringResource(nameOf(p)), s.perPrayer[p] ?: 0) }
     }
 }
 

@@ -2,12 +2,11 @@
 package app.deenfirst.ui.prayer
 
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
+import app.deenfirst.ui.components.OnOff
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -35,9 +34,13 @@ import app.deenfirst.ui.ChoiceRow
 import app.deenfirst.ui.components.Group
 import app.deenfirst.ui.components.LineItem
 import app.deenfirst.ui.components.Note
+import app.deenfirst.ui.components.QuietButton
+import app.deenfirst.ui.components.RowLine
 import app.deenfirst.ui.components.SideButton
+import app.deenfirst.ui.components.outset
 import app.deenfirst.ui.localTime
 import app.deenfirst.ui.screens.SubScreen
+import app.deenfirst.ui.theme.Space
 import kotlinx.coroutines.launch
 
 /** Everything the times rest on. Only the user changes it. */
@@ -64,13 +67,12 @@ fun PrayerSettingsScreen(app: DeenFirstApp, onBack: () -> Unit, onCompare: () ->
                 c.methodIsUsual, methodText(usual),
             ) { change { app.prayerPrefs.setMethod(null) } }
             CalculationMethod.entries.filter { allMethods || (it == c.method && !c.methodIsUsual) }.forEach { m ->
+                RowLine()
                 ChoiceRow(stringResource(nameOf(m)), c.method == m && !c.methodIsUsual, methodText(m)) { change { app.prayerPrefs.setMethod(m) } }
             }
             // A method chosen in one country stays after a journey. The app says so and changes nothing by itself.
             if (!c.methodIsUsual && profile != null && c.method != usual && settings != null) Note(stringResource(R.string.prayer_method_other), color = MaterialTheme.colorScheme.primary)
-            TextButton(onClick = { allMethods = !allMethods }, Modifier.padding(horizontal = 8.dp).heightIn(min = 48.dp)) {
-                Text(stringResource(if (allMethods) R.string.prayer_methods_less else R.string.prayer_methods_all))
-            }
+            QuietButton(stringResource(if (allMethods) R.string.prayer_methods_less else R.string.prayer_methods_all), { allMethods = !allMethods }, Modifier.outset(12.dp).padding(horizontal = Space.inside))
             if (settings != null) LineItem(stringResource(R.string.compare_title), text = stringResource(R.string.compare_entry), icon = R.drawable.ic_clock, onClick = onCompare)
         }
         Group(stringResource(R.string.prayer_asr_rule)) {
@@ -78,8 +80,10 @@ fun PrayerSettingsScreen(app: DeenFirstApp, onBack: () -> Unit, onCompare: () ->
             val today = now.atZone(c.zone).toLocalDate()
             if (RegionalProfile.of(c.country) != null) {
                 ChoiceRow(stringResource(R.string.prayer_method_usual, stringResource(nameOf(usual))), c.asrIsUsual, asrToday(c, usual, today)) { change { app.prayerPrefs.setAsr(null) } }
+                RowLine()
             }
-            AsrRule.entries.forEach { a ->
+            AsrRule.entries.forEachIndexed { i, a ->
+                if (i > 0) RowLine()
                 val on = c.asr == a && (!c.asrIsUsual || RegionalProfile.of(c.country) == null)
                 ChoiceRow(stringResource(nameOf(a)), on, asrToday(c, a, today)) { change { app.prayerPrefs.setAsr(a) } }
             }
@@ -87,7 +91,8 @@ fun PrayerSettingsScreen(app: DeenFirstApp, onBack: () -> Unit, onCompare: () ->
         }
         if (HighLatitude.matters(c.latitude, c.method)) Group(stringResource(R.string.prayer_high)) {
             Note(stringResource(R.string.prayer_high_text))
-            HighLatitude.entries.forEach { h ->
+            HighLatitude.entries.forEachIndexed { i, h ->
+                if (i > 0) RowLine()
                 ChoiceRow(
                     stringResource(when (h) { HighLatitude.ANGLE -> R.string.prayer_high_angle; HighLatitude.MIDDLE -> R.string.prayer_high_middle; HighLatitude.SEVENTH -> R.string.prayer_high_seventh }),
                     c.highLatitude == h,
@@ -103,7 +108,7 @@ fun PrayerSettingsScreen(app: DeenFirstApp, onBack: () -> Unit, onCompare: () ->
                     stringResource(R.string.published_use), Modifier.toggleable(c.usePublished, role = Role.Switch) { change { app.prayerPrefs.setUsePublished(it) } },
                     text = stringResource(R.string.published_use_text, p.source, p.minutes.map { (prayer, m) -> stringResource(nameOf(prayer)) + " " + signed(m) }.joinToString()),
                     icon = R.drawable.ic_web,
-                ) { Switch(checked = c.usePublished, onCheckedChange = null, Modifier.padding(start = 12.dp)) }
+                ) { OnOff(c.usePublished, null, Modifier.padding(start = 12.dp)) }
             }
             // Measured, not guessed, but on one day only: so it is offered and never taken by itself.
             RegionalProfile.of(c.country)?.takeIf { it.method == c.method }?.check?.let { check ->
@@ -114,7 +119,8 @@ fun PrayerSettingsScreen(app: DeenFirstApp, onBack: () -> Unit, onCompare: () ->
                 )
             }
             val plain = remember(today, settings) { settings?.let { PrayerTimes.on(today, it.calculated) } }
-            Prayer.entries.forEach { p ->
+            Prayer.entries.forEachIndexed { i, p ->
+                if (i > 0) RowLine()
                 val minutes = c.adjustments[p] ?: 0
                 val before = plain?.get(p)?.atZone(c.zone)
                 val text = before?.let {

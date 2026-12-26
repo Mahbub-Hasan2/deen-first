@@ -23,6 +23,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.deenfirst.DeenFirstApp
 import app.deenfirst.R
@@ -40,6 +41,7 @@ import app.deenfirst.ui.localDate
 import app.deenfirst.ui.screens.SubScreen
 import app.deenfirst.ui.shortTime
 import app.deenfirst.ui.theme.Space
+import app.deenfirst.ui.theme.snug
 import kotlinx.coroutines.launch
 
 /** Today's times by the chosen method beside those of another one. Looking changes nothing. */
@@ -65,7 +67,7 @@ fun CompareScreen(app: DeenFirstApp, onBack: () -> Unit) {
         if (rows == null) Notice(null, stringResource(R.string.prayer_unavailable), icon = R.drawable.ic_info)
         else Group(listOfNotNull(c.placeName, localDate(today)).joinToString()) {
             Line {
-                val style = MaterialTheme.typography.bodySmall
+                val style = MaterialTheme.typography.bodySmall.copy(color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text("", Modifier.weight(1.3f))
                 listOf(R.string.compare_yours_short, R.string.compare_other_short).forEach { Text(stringResource(it), Modifier.weight(0.9f), style = style, textAlign = TextAlign.End) }
                 Text(stringResource(R.string.compare_difference), Modifier.weight(1.3f), style = style, textAlign = TextAlign.End)
@@ -73,12 +75,12 @@ fun CompareScreen(app: DeenFirstApp, onBack: () -> Unit) {
             rows.forEach { r ->
                 RowLine()
                 Line {
-                    val style = MaterialTheme.typography.bodyMedium
+                    val style = MaterialTheme.typography.bodyLarge.copy(fontSize = 16.sp).snug()
                     Text(stringResource(nameOf(r.prayer)), Modifier.weight(1.3f), style = style)
                     listOf(r.selected, r.other).forEach { Text(shortTime(it.atZone(c.zone).toLocalTime()), Modifier.weight(0.9f), style = style, textAlign = TextAlign.End) }
                     Text(
                         if (r.minutes == 0) stringResource(R.string.compare_same) else stringResource(R.string.compare_minutes, signed(r.minutes)),
-                        Modifier.weight(1.3f), style = style, textAlign = TextAlign.End, fontWeight = if (r.minutes == 0) null else FontWeight.Bold,
+                        Modifier.weight(1.3f), style = style, textAlign = TextAlign.End, fontWeight = if (r.minutes == 0) null else FontWeight.SemiBold,
                     )
                 }
             }
@@ -98,6 +100,6 @@ fun CompareScreen(app: DeenFirstApp, onBack: () -> Unit) {
 
 @Composable
 private fun Line(content: @Composable RowScope.() -> Unit) = Row(
-    Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}.heightIn(min = 44.dp).padding(horizontal = Space.inside, vertical = 6.dp),
+    Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}.heightIn(min = 52.dp).padding(horizontal = Space.inside, vertical = 6.dp),
     Arrangement.spacedBy(8.dp), Alignment.CenterVertically, content,
 )

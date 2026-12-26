@@ -3,12 +3,11 @@ package app.deenfirst.ui.prayer
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -20,6 +19,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -38,6 +38,7 @@ import app.deenfirst.ui.localDate
 import app.deenfirst.ui.localTime
 import app.deenfirst.ui.quran.localNumber
 import app.deenfirst.ui.theme.Space
+import app.deenfirst.ui.theme.snug
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -45,11 +46,10 @@ import java.util.Locale
 import kotlinx.coroutines.launch
 
 /** Below the times: what they rest on, in a few words, and a way to change it. */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun BasedOn(c: PrayerChoices, now: Instant, onChange: () -> Unit) = Group(stringResource(R.string.based_title)) {
+internal fun BasedOn(c: PrayerChoices, now: Instant, onChange: () -> Unit) = Group(stringResource(R.string.based_title), action = stringResource(R.string.based_change) to onChange) {
     var why by rememberSaveable { mutableStateOf(false) }
-    Column(Modifier.padding(horizontal = Space.inside).padding(top = 6.dp), Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.padding(horizontal = Space.inside).padding(top = 2.dp), Arrangement.spacedBy(10.dp)) {
         Fact(R.string.based_method, stringResource(nameOf(c.method)))
         Fact(R.string.based_kind, stringResource(R.string.based_calculated))
         Fact(R.string.prayer_asr, stringResource(nameOf(c.asr)))
@@ -65,16 +65,14 @@ internal fun BasedOn(c: PrayerChoices, now: Instant, onChange: () -> Unit) = Gro
         }
         if (why) Column(Modifier.padding(top = 6.dp), Arrangement.spacedBy(10.dp)) { Why(c) }
     }
-    FlowRow(Modifier.fillMaxWidth().padding(horizontal = 8.dp)) {
-        TextButton(onChange, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.based_change)) }
-        TextButton({ why = !why }, Modifier.heightIn(min = 48.dp)) { Text(stringResource(if (why) R.string.based_why_close else R.string.based_why)) }
-    }
+    TextButton({ why = !why }, Modifier.padding(start = 8.dp).heightIn(min = 48.dp)) { Text(stringResource(if (why) R.string.based_why_close else R.string.based_why), style = MaterialTheme.typography.titleSmall) }
 }
 
 @Composable
 private fun Fact(name: Int, value: String) = Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, Arrangement.spacedBy(12.dp)) {
-    Text(stringResource(name), Modifier.weight(2f), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    Text(value, Modifier.weight(3f), style = MaterialTheme.typography.bodyMedium)
+    val key = 104.dp * LocalDensity.current.fontScale.coerceIn(1f, 1.3f)
+    Text(stringResource(name), Modifier.width(key), style = MaterialTheme.typography.bodyMedium.snug(), color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Text(value, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium.snug())
 }
 
 /** The whole reason, in plain sentences. */
