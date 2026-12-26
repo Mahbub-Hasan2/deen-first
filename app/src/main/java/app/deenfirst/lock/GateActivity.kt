@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.deenfirst.lock
 
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.core.graphics.drawable.toBitmap
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -30,6 +33,7 @@ class GateActivity : AppCompatActivity() {
     /** Counts the times the screen came up, so that every wait starts from the beginning. */
     private var shown by mutableIntStateOf(0)
     private var reason by mutableStateOf<OpenReason?>(null)
+    private var icon by mutableStateOf<ImageBitmap?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -43,11 +47,13 @@ class GateActivity : AppCompatActivity() {
                     GateScreen(
                         app = app,
                         appName = nameOf(target),
+                        icon = icon,
                         hold = hold,
                         reason = reason,
                         onReason = { reason = if (reason == it) null else it },
                         onRead = { open(MainActivity.OPEN_READER) },
                         onToday = { open(MainActivity.OPEN_TODAY) },
+                        onCounter = ::open,
                         onContinue = ::continueToApp,
                         onOpenAnyway = { lifecycleScope.launch { if (app.lockLog.openAnyway(target)) continueToApp() } },
                         onEmergency = { makeUp -> lifecycleScope.launch { if (app.lockLog.emergency(makeUp)) continueToApp() } },
@@ -68,6 +74,7 @@ class GateActivity : AppCompatActivity() {
         target = intent.getStringExtra(EXTRA_APP).orEmpty()
         hold = Hold.entries.find { it.name == intent.getStringExtra(EXTRA_HOLD) } ?: Hold.GOALS
         reason = null
+        icon = runCatching { packageManager.getApplicationIcon(target).toBitmap(ICON, ICON).asImageBitmap() }.getOrNull()
         shown++
     }
 
@@ -101,6 +108,7 @@ class GateActivity : AppCompatActivity() {
     }
 
     companion object {
+        private const val ICON = 200
         private const val EXTRA_APP = "app"
         private const val EXTRA_HOLD = "hold"
         fun intent(context: Context, app: String, hold: Hold): Intent = Intent(context, GateActivity::class.java)

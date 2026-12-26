@@ -84,7 +84,6 @@ import app.deenfirst.ui.theme.deepGround
 import app.deenfirst.ui.theme.rowName
 import app.deenfirst.ui.theme.section
 import app.deenfirst.ui.theme.snug
-import app.deenfirst.ui.theme.tight
 
 /**
  * Things that belong together: their name, and below it rows on the page itself. There is no surface around them.
@@ -320,24 +319,6 @@ fun Ring(fraction: Float, done: Boolean, modifier: Modifier = Modifier) {
         },
         contentAlignment = Alignment.Center,
     ) { if (done) Icon(painterResource(R.drawable.ic_check), null, Modifier.size(22.dp), tint = c.onPrimary) }
-}
-
-/** A goal of today: how far it is, its name, and at most one thing to do. */
-@Composable
-fun GoalLine(
-    title: String, text: String?, fraction: Float, done: Boolean, modifier: Modifier = Modifier,
-    note: String? = null, lock: Boolean = false, action: @Composable () -> Unit = {},
-) {
-    val quiet = MaterialTheme.colorScheme.onSurfaceVariant
-    Row(modifier.fillMaxWidth().heightIn(min = 68.dp).padding(horizontal = Space.inside, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-        Ring(fraction, done)
-        Column(Modifier.weight(1f).padding(horizontal = 16.dp), tight()) {
-            NameWithLock(title, lock)
-            if (text != null) Text(text, style = MaterialTheme.typography.bodyMedium, color = quiet)
-            if (note != null) Text(note, style = MaterialTheme.typography.bodySmall, color = quiet)
-        }
-        action()
-    }
 }
 
 /** A small lock beside a name says that this goal opens the chosen apps. */

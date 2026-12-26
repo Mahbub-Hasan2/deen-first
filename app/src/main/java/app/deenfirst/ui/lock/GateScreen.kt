@@ -1,25 +1,33 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.deenfirst.ui.lock
 
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -29,22 +37,32 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.deenfirst.DeenFirstApp
 import app.deenfirst.R
@@ -54,7 +72,9 @@ import app.deenfirst.data.LineSpacing
 import app.deenfirst.data.MakeUpChoice
 import app.deenfirst.data.OpenReason
 import app.deenfirst.data.db.AmalKind
+import app.deenfirst.domain.DailyGoalMath
 import app.deenfirst.domain.Emergency
+import app.deenfirst.domain.GoalProgress
 import app.deenfirst.domain.GoalUnit
 import app.deenfirst.domain.Hold
 import app.deenfirst.domain.LockDay
@@ -62,19 +82,23 @@ import app.deenfirst.domain.LockGoal
 import app.deenfirst.domain.LockItem
 import app.deenfirst.domain.LockRules
 import app.deenfirst.domain.LockSettings
-import app.deenfirst.domain.PlanUnit
+import app.deenfirst.domain.LockStatus
 import app.deenfirst.domain.QuranGoal
+import app.deenfirst.domain.mayHoldLater
 import app.deenfirst.ui.ChoiceRow
 import app.deenfirst.ui.amal.suggestions
 import app.deenfirst.ui.components.Choice
-import app.deenfirst.ui.components.Door
-import app.deenfirst.ui.components.GoalLine
-import app.deenfirst.ui.components.MainButton
-import app.deenfirst.ui.components.SideButton
+import app.deenfirst.ui.components.FocusDoor
+import app.deenfirst.ui.components.IconAction
 import app.deenfirst.ui.quran.QuranFont
 import app.deenfirst.ui.quran.localNumber
+import app.deenfirst.ui.theme.GateTheme
 import app.deenfirst.ui.theme.Palette
+import app.deenfirst.ui.theme.rowName
+import app.deenfirst.ui.theme.section
+import app.deenfirst.ui.theme.snug
 import app.deenfirst.ui.today.rememberToday
+import kotlin.time.TimeSource
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 
@@ -85,133 +109,218 @@ private const val MAX_AYAH_LENGTH = 220
 fun GateScreen(
     app: DeenFirstApp,
     appName: String,
+    icon: ImageBitmap?,
     hold: Hold,
     reason: OpenReason?,
     onReason: (OpenReason) -> Unit,
     onRead: () -> Unit,
     onToday: () -> Unit,
+    onCounter: (String) -> Unit,
     onContinue: () -> Unit,
     onOpenAnyway: () -> Unit,
     onEmergency: (MakeUpChoice) -> Unit,
     onHome: () -> Unit,
+    /** Shown from the page of Deen Focus: how it looks while a goal is open, even when today's are done. */
+    sample: Boolean = false,
 ) {
-    if (hold == Hold.PAUSE) return PauseScreen(appName, reason, onReason, onContinue, onHome)
+    if (hold == Hold.PAUSE) return PauseScreen(appName, icon, reason, onReason, onContinue, onHome)
     val day = rememberToday()
-    val status by app.lockStatus.today.collectAsStateWithLifecycle(null)
+    val today by app.lockStatus.today.collectAsStateWithLifecycle(null)
     val settings by app.lockPrefs.settings.collectAsStateWithLifecycle(null)
     val used by remember(day) { app.lockLog.day(day) }.collectAsStateWithLifecycle(null)
+    val goal by app.goals.quranGoal.collectAsStateWithLifecycle(QuranGoal.DEFAULT)
+    val status = if (sample) today?.let { sampleOf(it, goal) } else today
     var emergency by remember { mutableStateOf(false) }
     val done = hold == Hold.GOALS && status?.complete == true
-
-    val items = status?.items.orEmpty().takeIf { hold == Hold.GOALS }.orEmpty()
-    val left = items.filter { !it.progress.complete }
-
-    Surface(Modifier.fillMaxSize()) {
-        Box(Modifier.safeDrawingPadding().verticalScroll(rememberScrollState()).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
-            Column(
-                Modifier.widthIn(max = 480.dp).fillMaxWidth().padding(horizontal = 24.dp, vertical = 20.dp),
-                verticalArrangement = Arrangement.spacedBy(20.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                val level = when {
-                    done -> 1f
-                    items.isEmpty() -> 0f
-                    else -> items.sumOf { it.progress.fraction.toDouble() }.toFloat() / items.size
-                }
-                Door(level, Modifier.size(84.dp, 116.dp), frame = Palette.Mint, light = Palette.Glow, line = 3.dp)
-                Text(
-                    when {
-                        done -> stringResource(R.string.gate_done)
-                        hold == Hold.GOALS -> stringResource(R.string.gate_text, appName)
-                        hold == Hold.FOCUS -> stringResource(R.string.gate_focus)
-                        hold == Hold.PRAYER -> stringResource(R.string.gate_prayer)
-                        else -> stringResource(R.string.gate_limit, appName)
-                    },
-                    Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center,
-                )
-                if (done) MainButton(stringResource(R.string.gate_open, appName), onContinue, Modifier.fillMaxWidth())
-                else {
-                    if (left.isNotEmpty()) {
-                        Column(Modifier.fillMaxWidth()) { left.forEach { GoalRow(app, it) } }
-                    }
-                    if ((left.isEmpty() && hold != Hold.PRAYER) || left.any { it.goal == LockGoal.QURAN || it.goal == LockGoal.KHATM }) {
-                        MainButton(stringResource(R.string.today_read_now), onRead, Modifier.fillMaxWidth())
-                    }
-                    if (left.any { it.goal == LockGoal.AMAL || it.goal == LockGoal.MAKE_UP }) {
-                        SideButton(stringResource(R.string.gate_open_amal), onToday, Modifier.fillMaxWidth())
-                    }
-                    NextAyah(app)
-                }
-                SideButton(stringResource(R.string.gate_home), onHome, Modifier.fillMaxWidth())
-                val s = settings
-                val u = used
-                if (!done) ReasonPicker(reason, onReason)
-                if (!done && s != null && u != null) WaysToOpen(s, u, onOpenAnyway) { emergency = true }
-                if (!done) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(painterResource(R.drawable.ic_phone), null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.primary)
-                        Text(stringResource(R.string.gate_phone_note), Modifier.padding(start = 10.dp), style = MaterialTheme.typography.bodyMedium)
-                    }
-                }
-            }
-        }
-    }
     val s = settings
+    if (done) return DoneScreen(appName, icon, later = s?.mayHoldLater == true, onContinue, onHome)
+
+    val goals = rememberFirstGoals(app, status.takeIf { hold == Hold.GOALS }).orEmpty()
+    val next = goals.firstOrNull { !it.done }
+    GatePage { height ->
+        // The first screen ends with the ways out; the question and the ayah follow below it and look out a little.
+        Column(Modifier.heightIn(min = height - 92.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Row(
+                Modifier.background(Palette.Pill, CircleShape).padding(start = 8.dp, end = 18.dp, top = 8.dp, bottom = 8.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically,
+            ) {
+                AppIcon(icon, 40.dp, ground = Palette.Pill, held = true)
+                Text(stringResource(R.string.gate_waits, appName), Modifier.weight(1f, fill = false), style = MaterialTheme.typography.rowName.snug())
+            }
+            Text(
+                when (hold) {
+                    Hold.FOCUS -> stringResource(R.string.gate_focus)
+                    Hold.PRAYER -> stringResource(R.string.gate_prayer)
+                    Hold.LIMIT -> stringResource(R.string.gate_limit, appName)
+                    else -> stringResource(R.string.gate_text)
+                },
+                Modifier.padding(top = 20.dp, bottom = 18.dp).semantics { heading() }, style = MaterialTheme.typography.headlineSmall.copy(fontSize = 26.sp, lineBreak = LineBreak.Heading).snug(), textAlign = TextAlign.Center,
+            )
+            // The light stays at the foot of the door, so that the words above it can always be read.
+            val large = LocalDensity.current.fontScale > 1.3f
+            FocusDoor((next?.item?.progress?.fraction ?: 0f) * 0.4f, if (large) Modifier.fillMaxWidth().heightIn(min = 288.dp) else Modifier.size(226.dp, 288.dp)) {
+                if (next != null) Column(Modifier.padding(horizontal = 26.dp).padding(top = if (large) 90.dp else 20.dp, bottom = if (large) 90.dp else 0.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Icon(painterResource(next.icon), null, Modifier.size(38.dp), tint = Palette.Glow)
+                    Text(next.name, Modifier.padding(top = 8.dp), style = MaterialTheme.typography.headlineSmall.copy(fontSize = 26.sp).snug(), color = Color.White, textAlign = TextAlign.Center)
+                    if (next.item.goal == LockGoal.MAKE_UP) Text(stringResource(R.string.make_up_label), style = MaterialTheme.typography.bodyMedium.snug(), color = Palette.OnDeep, textAlign = TextAlign.Center)
+                    Text(next.left, Modifier.padding(top = 4.dp), style = MaterialTheme.typography.section.snug(), color = Palette.Glow, textAlign = TextAlign.Center)
+                } else Icon(painterResource(if (hold == Hold.GOALS) R.drawable.ic_lock else if (hold == Hold.PRAYER) R.drawable.ic_salah else R.drawable.ic_clock), null, Modifier.size(38.dp), tint = Palette.Mint)
+            }
+            if (next != null) OtherGoals(goals, next, s?.mayHoldLater == true)
+            Spacer(Modifier.height(20.dp))
+            when {
+                next != null -> when (next.place.kind) {
+                    PlaceKind.READ -> MintButton(stringResource(R.string.today_read_now), onRead, high = 58.dp)
+                    PlaceKind.COUNT -> MintButton(stringResource(R.string.gate_count_now), { next.place.route?.let(onCounter) }, high = 58.dp)
+                    PlaceKind.TODAY -> MintButton(stringResource(R.string.gate_open_amal), onToday, high = 58.dp)
+                }
+                hold == Hold.FOCUS || hold == Hold.LIMIT -> MintButton(stringResource(R.string.today_read_now), onRead, high = 58.dp)
+                hold == Hold.PRAYER -> MintButton(stringResource(R.string.gate_home), onHome, high = 58.dp)
+            }
+            Spacer(Modifier.weight(1f))
+            WaysToOpen(s, used, showHome = hold != Hold.PRAYER, onHome, onOpenAnyway) { emergency = true }
+            PhoneNote(R.string.gate_phone_note, Modifier.padding(top = 6.dp))
+        }
+        ReasonPicker(reason, onReason, Modifier.padding(top = 28.dp))
+        NextAyah(app)
+    }
     if (emergency && s != null) {
         EmergencyDialog(app, s, onDismiss = { emergency = false }, onConfirm = { emergency = false; onEmergency(it) })
     }
 }
 
-/** A few quiet seconds in which light fills the door. Leaving is possible at once; nothing here counts or judges. */
+/** The same goals as today, all still open; without one, the Quran goal of the user. */
+internal fun sampleOf(today: LockStatus, goal: QuranGoal): LockStatus = when {
+    today.items.isEmpty() -> LockStatus(listOf(LockItem(LockGoal.QURAN, null, GoalProgress(0, if (goal.unit == GoalUnit.JUZ) goal.amount * DailyGoalMath.PAGES_PER_JUZ else goal.amount))))
+    today.complete -> LockStatus(today.items.map { it.copy(progress = it.progress.copy(done = 0)) })
+    else -> today
+}
+
+/** The gate stands on the deep green in both themes. */
 @Composable
-private fun PauseScreen(appName: String, reason: OpenReason?, onReason: (OpenReason) -> Unit, onContinue: () -> Unit, onHome: () -> Unit) {
-    val light = remember { Animatable(0f) }
-    LaunchedEffect(Unit) { light.animateTo(1f, tween(LockRules.PAUSE_SECONDS * 1_000, easing = LinearEasing)) }
-    val wait = countdown(LockRules.PAUSE_SECONDS)
-    Surface(Modifier.fillMaxSize()) {
-        // In the middle of the screen; scrolls when the letters are large.
-        BoxWithConstraints(Modifier.safeDrawingPadding().fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-            Column(
-                Modifier.verticalScroll(rememberScrollState()).widthIn(max = 480.dp).fillMaxWidth().heightIn(min = maxHeight).padding(horizontal = 24.dp, vertical = 20.dp),
-                verticalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterVertically),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Door(light.value, Modifier.size(116.dp, 160.dp), frame = Palette.Mint, light = Palette.Glow, line = 3.dp)
-                Text(
-                    stringResource(R.string.pause_title, appName), Modifier.padding(vertical = 12.dp).semantics { heading() },
-                    style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center,
-                )
-                MainButton(stringResource(R.string.pause_not_now), onHome, Modifier.fillMaxWidth())
-                TextButton(enabled = wait == 0, onClick = onContinue, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-                    Text(if (wait > 0) stringResource(R.string.pause_open_wait, appName, localNumber(wait)) else stringResource(R.string.gate_open, appName))
-                }
-                ReasonPicker(reason, onReason)
+private fun GatePage(content: @Composable ColumnScope.(height: Dp) -> Unit) = Surface(Modifier.fillMaxSize()) {
+    BoxWithConstraints(Modifier.safeDrawingPadding().fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+        Column(
+            Modifier.verticalScroll(rememberScrollState()).widthIn(max = 480.dp).fillMaxWidth().heightIn(min = maxHeight).padding(horizontal = 24.dp).padding(top = 28.dp, bottom = 16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) { content(this@BoxWithConstraints.maxHeight) }
+    }
+}
+
+/** What is already done, and what follows after the goal in the door. */
+@Composable
+private fun OtherGoals(goals: List<FirstGoal>, next: FirstGoal, later: Boolean) {
+    val done = goals.filter { it.done }.map { it.name }
+    val open = goals.filter { !it.done && it !== next }
+    if (open.isEmpty()) Row(Modifier.padding(top = 18.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
+        if (done.isNotEmpty()) Icon(painterResource(R.drawable.ic_check), null, Modifier.size(22.dp), tint = Palette.Mint)
+        Text(
+            if (done.isEmpty()) stringResource(R.string.gate_only_this) else stringResource(R.string.gate_then_open, joined(done)),
+            Modifier.weight(1f, fill = false), style = MaterialTheme.typography.rowName.snug(), fontWeight = FontWeight.Normal, color = Palette.OnDeep, textAlign = TextAlign.Center,
+        )
+    } else Column(Modifier.padding(top = 10.dp).fillMaxWidth()) {
+        goals.filter { it !== next }.forEachIndexed { i, g ->
+            if (i > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(vertical = 6.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+                Icon(painterResource(if (g.done) R.drawable.ic_check else g.icon), null, Modifier.size(22.dp), tint = Palette.Mint)
+                Text(g.name, Modifier.weight(1f), style = MaterialTheme.typography.rowName.snug())
+                Text(if (g.done) stringResource(R.string.today_adhkar_done) else g.left, style = MaterialTheme.typography.bodyMedium.snug(), color = Palette.OnDeep)
             }
         }
+    }
+    if (later) Text(stringResource(R.string.focus_open_rules), Modifier.padding(top = 6.dp), style = MaterialTheme.typography.bodySmall.snug(), color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+}
+
+/** The goals were done meanwhile: nothing asks for anything any more. */
+@Composable
+private fun DoneScreen(appName: String, icon: ImageBitmap?, later: Boolean, onContinue: () -> Unit, onHome: () -> Unit) = GatePage {
+    Spacer(Modifier.height(28.dp))
+    FocusDoor(1f, Modifier.size(226.dp, 288.dp)) { AppIcon(icon, 76.dp, Modifier.padding(top = 24.dp)) }
+    Text(stringResource(R.string.gate_done), Modifier.padding(top = 32.dp, bottom = 6.dp).semantics { heading() }, style = MaterialTheme.typography.headlineMedium.copy(fontSize = 28.sp).snug(), textAlign = TextAlign.Center)
+    Text(stringResource(R.string.gate_praise), style = MaterialTheme.typography.section.copy(fontSize = 20.sp), color = Palette.Glow)
+    Text(
+        stringResource(R.string.gate_done_text) + if (later) " " + stringResource(R.string.focus_open_rules) else "",
+        Modifier.padding(vertical = 16.dp), style = MaterialTheme.typography.rowName.copy(lineBreak = LineBreak.Heading), fontWeight = FontWeight.Normal, color = Palette.OnDeep, textAlign = TextAlign.Center,
+    )
+    Spacer(Modifier.weight(1f))
+    MintButton(stringResource(R.string.gate_open, appName), onContinue, high = 58.dp)
+    QuietButton(stringResource(R.string.gate_home), onHome, Modifier.fillMaxWidth())
+}
+
+/** A few quiet seconds in which light fills the door. Leaving is possible at once; nothing here counts or judges. */
+@Composable
+private fun PauseScreen(appName: String, icon: ImageBitmap?, reason: OpenReason?, onReason: (OpenReason) -> Unit, onContinue: () -> Unit, onHome: () -> Unit) {
+    var light by remember { mutableFloatStateOf(0f) }
+    // By the clock and not as an animation: also with animations switched off it takes the five seconds.
+    LaunchedEffect(Unit) {
+        val start = TimeSource.Monotonic.markNow()
+        while (light < 1f) withFrameMillis { light = (start.elapsedNow().inWholeMilliseconds / (LockRules.PAUSE_SECONDS * 1_000f)).coerceAtMost(1f) }
+    }
+    val wait = countdown(LockRules.PAUSE_SECONDS)
+    GatePage {
+        Spacer(Modifier.height(20.dp))
+        FocusDoor(light, Modifier.size(200.dp, 256.dp)) {
+            // Once the light has reached the number it is written dark.
+            if (wait > 0) Text(
+                localNumber(wait), Modifier.padding(top = 16.dp), style = MaterialTheme.typography.displayLarge.copy(fontSize = 84.sp / LocalDensity.current.fontScale.coerceAtLeast(1f), fontWeight = FontWeight.SemiBold).snug(),
+                color = if (light > 0.45f) Palette.Deep else Color.White,
+            ) else AppIcon(icon, 76.dp, Modifier.padding(top = 20.dp))
+        }
+        Text(stringResource(R.string.pause_title, appName), Modifier.padding(top = 28.dp, bottom = 22.dp).semantics { heading() }, style = MaterialTheme.typography.headlineMedium.snug(), textAlign = TextAlign.Center)
+        ReasonPicker(reason, onReason)
+        Spacer(Modifier.height(24.dp).weight(1f))
+        MintButton(stringResource(R.string.pause_not_now), onHome, high = 58.dp)
+        QuietButton(if (wait > 0) stringResource(R.string.pause_open_wait, appName, localNumber(wait)) else stringResource(R.string.gate_open, appName), onContinue, Modifier.fillMaxWidth(), enabled = wait == 0)
     }
 }
 
 @Composable
-private fun WaysToOpen(s: LockSettings, used: LockDay, onOpenAnyway: () -> Unit, onEmergency: () -> Unit) {
-    val options = LockRules.options(s, used)
-    if (options.openAnyway) {
-        val wait = countdown(LockRules.OPEN_ANYWAY_WAIT_SECONDS)
-        TextButton(enabled = wait == 0, onClick = onOpenAnyway, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-            Text(if (wait > 0) stringResource(R.string.gate_open_anyway_wait, localNumber(wait)) else stringResource(R.string.gate_open_anyway))
+private fun QuietButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) = TextButton(
+    onClick, modifier.heightIn(min = 48.dp), enabled, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+    colors = MaterialTheme.colorScheme.let { ButtonDefaults.textButtonColors(contentColor = it.onSurface, disabledContentColor = it.onSurfaceVariant) },
+) { Text(text, textAlign = TextAlign.Center) }
+
+/** Home, and exactly what the rules allow now. */
+@Composable
+private fun WaysToOpen(s: LockSettings?, used: LockDay?, showHome: Boolean, onHome: () -> Unit, onOpenAnyway: () -> Unit, onEmergency: () -> Unit) {
+    val options = if (s != null && used != null) LockRules.options(s, used) else null
+    val anyway = options?.openAnyway == true
+    FlowRow(Modifier.fillMaxWidth().padding(top = 8.dp), if (anyway && showHome) Arrangement.SpaceBetween else Arrangement.Center) {
+        if (showHome) QuietButton(stringResource(R.string.gate_home), onHome)
+        if (anyway) {
+            val wait = countdown(LockRules.OPEN_ANYWAY_WAIT_SECONDS)
+            val left = options.opensLeft
+            val text = if (left == null) stringResource(R.string.gate_open_anyway) else stringResource(R.string.gate_open_anyway_left, localNumber(left))
+            QuietButton(if (wait > 0) text + "  " + localNumber(wait) else text, onOpenAnyway, enabled = wait == 0)
         }
-        options.opensLeft?.let { Text(stringResource(R.string.gate_opens_left, localNumber(it)), style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center) }
     }
+    if (options == null || s == null || used == null) return
+    @Composable fun said(text: String) = Text(text, Modifier.padding(vertical = 4.dp), style = MaterialTheme.typography.bodyMedium.snug(), color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
     when (options.emergency) {
         Emergency.HIDDEN -> Unit
         Emergency.READY -> {
-            TextButton(onClick = onEmergency, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(stringResource(R.string.gate_emergency)) }
-            Text(
-                stringResource(R.string.gate_emergency_left, localNumber(s.emergencyCount - used.emergencies), localNumber(s.emergencyMinutes)),
-                style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center,
+            QuietButton(stringResource(R.string.gate_emergency), onEmergency)
+            said(stringResource(R.string.gate_emergency_left, localNumber(s.emergencyCount - used.emergencies), localNumber(s.emergencyMinutes)))
+        }
+        Emergency.USED_UP -> said(stringResource(R.string.gate_emergency_used))
+        Emergency.MAKE_UP_FIRST -> said(stringResource(R.string.gate_emergency_make_up_first))
+    }
+}
+
+/** What someone will see before a chosen app. Every button only closes it: nothing opens, and nothing is counted or kept. */
+@Composable
+internal fun GatePreview(app: DeenFirstApp, chosen: AppRow?, hold: Hold, onClose: () -> Unit) = Dialog(onClose, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+    GateTheme {
+        Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+            Row(Modifier.fillMaxWidth().background(Palette.Pill).windowInsetsPadding(WindowInsets.statusBars).padding(start = 24.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.gate_sample), Modifier.weight(1f).padding(vertical = 8.dp), style = MaterialTheme.typography.bodyMedium.snug(), color = MaterialTheme.colorScheme.onSurface)
+                IconAction(R.drawable.ic_close, stringResource(R.string.close), onClose, tint = MaterialTheme.colorScheme.onSurface)
+            }
+            var reason by remember { mutableStateOf<OpenReason?>(null) }
+            GateScreen(
+                app, chosen?.label ?: stringResource(R.string.gate_some_app), chosen?.icon, hold, reason, { reason = if (reason == it) null else it },
+                onClose, onClose, { onClose() }, onClose, onClose, { onClose() }, onClose, sample = true,
             )
         }
-        Emergency.USED_UP -> Text(stringResource(R.string.gate_emergency_used), style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
-        Emergency.MAKE_UP_FIRST -> Text(stringResource(R.string.gate_emergency_make_up_first), style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
     }
 }
 
@@ -234,7 +343,7 @@ private fun NextAyah(app: DeenFirstApp) {
         }.getOrNull()
     }
     val (text, place) = ayah ?: return
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(Modifier.padding(top = 28.dp), horizontalAlignment = Alignment.CenterHorizontally) {
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
         Text(text, Modifier.fillMaxWidth(), textAlign = TextAlign.Center, fontFamily = QuranFont, fontSize = 24.sp, lineHeight = (24 * LineSpacing.NORMAL.factor).sp)
     }
@@ -244,8 +353,8 @@ private fun NextAyah(app: DeenFirstApp) {
 
 /** "Why are you opening this?" Always optional; the answer stays on the phone (C18). */
 @Composable
-private fun ReasonPicker(selected: OpenReason?, onSelect: (OpenReason) -> Unit) {
-    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+private fun ReasonPicker(selected: OpenReason?, onSelect: (OpenReason) -> Unit, modifier: Modifier = Modifier) {
+    Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(stringResource(R.string.gate_why), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
             OpenReason.entries.forEach { r ->
@@ -264,28 +373,6 @@ fun reasonText(r: OpenReason): String = stringResource(
         OpenReason.OTHER -> R.string.reason_other
     },
 )
-
-@Composable
-private fun GoalRow(app: DeenFirstApp, item: LockItem) {
-    val goal by app.goals.quranGoal.collectAsStateWithLifecycle(QuranGoal.DEFAULT)
-    val plan by app.goals.khatmPlan.collectAsStateWithLifecycle(null)
-    val p = item.progress
-    val unit = when (item.goal) {
-        LockGoal.QURAN -> when (goal.unit) {
-            GoalUnit.PAGES, GoalUnit.JUZ -> R.string.unit_pages
-            GoalUnit.AYAHS -> R.string.unit_ayahs
-            GoalUnit.MINUTES -> R.string.unit_minutes
-        }
-        LockGoal.KHATM -> if (plan?.unit == PlanUnit.AYAHS) R.string.unit_ayahs else R.string.unit_pages
-        else -> null
-    }
-    val left = localNumber(p.target - p.done)
-    GoalLine(
-        item.name ?: stringResource(if (item.goal == LockGoal.KHATM) R.string.khatm_title else R.string.today_quran_title),
-        if (unit != null) stringResource(R.string.gate_left, left, stringResource(unit)) else stringResource(R.string.gate_left_times, left),
-        p.fraction, p.complete, note = if (item.goal == LockGoal.MAKE_UP) stringResource(R.string.make_up_label) else null,
-    )
-}
 
 /** A short pause and a personal commitment, so that an emergency unlock is a decision and not a reflex. */
 @Composable

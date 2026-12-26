@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import app.deenfirst.ui.theme.Palette
 
 private const val SPRING = 0.40f
 
@@ -80,3 +81,52 @@ fun Door(
         content = content,
     )
 }
+
+/** The same door with the round foot of the drawings of Deen Focus. */
+private fun roundDoor(size: Size, side: Float, top: Float, foot: Float): Path {
+    val l = side
+    val r = size.width - side
+    val b = size.height - foot
+    val w = r - l
+    val rise = (b - top) * SPRING
+    val spring = top + rise
+    val round = minOf(size.width * 0.087f, w / 4)
+    return Path().apply {
+        moveTo(l + round, b)
+        quadraticTo(l, b, l, b - round)
+        lineTo(l, spring)
+        cubicTo(l, spring - rise * 0.50f, l + w * 0.22f, top + rise * 0.30f, l + w / 2, top)
+        cubicTo(r - w * 0.22f, top + rise * 0.30f, r, spring - rise * 0.50f, r, spring)
+        lineTo(r, b - round)
+        quadraticTo(r, b, r - round, b)
+        close()
+    }
+}
+
+/**
+ * The door between a chosen app and the goals that come before it: gold rises in it from the foot. With [onDeep] it stands on
+ * the deep green and the room behind it is dark; otherwise it stands on the page.
+ */
+@Composable
+fun FocusDoor(level: Float, modifier: Modifier = Modifier, line: Dp = 5.dp, onDeep: Boolean = true, content: @Composable BoxScope.() -> Unit = {}) {
+    val frame = if (onDeep) Palette.Mint else MaterialTheme.colorScheme.primary
+    Box(
+        modifier.drawWithCache {
+            val s = line.toPx()
+            val outer = roundDoor(size, s / 2, s / 2, s / 2)
+            val inner = roundDoor(size, s * 2.2f, s * 2.9f, s * 1.75f)
+            onDrawBehind {
+                drawPath(inner, if (onDeep) Palette.Room else frame.copy(alpha = 0.09f))
+                if (level > 0f) clipPath(inner) {
+                    val top = lightTop(size.height, level.coerceAtMost(1f))
+                    drawRect(Brush.verticalGradient(listOf(Palette.LightTop, Palette.Gold), top, size.height), Offset(0f, top), Size(size.width, size.height - top))
+                }
+                drawPath(outer, frame, style = Stroke(s, join = StrokeJoin.Round))
+            }
+        },
+        contentAlignment = Alignment.Center, content = content,
+    )
+}
+
+/** Where the light in a [FocusDoor] of this [height] begins. */
+internal fun lightTop(height: Float, level: Float): Float = height * (1 - level)

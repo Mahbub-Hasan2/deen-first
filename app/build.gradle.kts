@@ -61,6 +61,8 @@ android {
     testOptions {
         unitTests.isReturnDefaultValues = true
         unitTests.isIncludeAndroidResources = true
+        // All tests share one process, and the whole Quran is loaded in many of them: Gradle's 512 MB are not enough.
+        unitTests.all { it.maxHeapSize = "2g" }
     }
 }
 

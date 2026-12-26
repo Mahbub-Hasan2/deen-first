@@ -23,6 +23,7 @@ The first screen is a companion for the day, not a dashboard. It answers in this
 - **When a goal is reached** its ring closes with a tick, and the words beside the title name it for six seconds, also to TalkBack. With all goals done the title says so, and beside it stands "Alhamdulillah". No points, no confetti.
 - Paused goals and rest days are quiet and do not count.
 - **Deen Focus** (`FocusPanel.kt`) says in one row what the app lock does at this moment and what comes next. It never calls the lock active while nothing could be held back.
+- The page of Deen Focus and the lock screen explain it with one picture: goals on a line, the door, the apps behind it (`ui/lock/`). In these doors the light means how much of the goals is done, or how much of the short pause has passed. The lock screen stays on Deep in both themes.
 - A small lock at a ring or beside a name means that the lock asks for this goal. It is shown only while the lock works.
 
 ## Icon and opening
