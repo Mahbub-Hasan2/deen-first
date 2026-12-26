@@ -29,6 +29,26 @@ fun clock(time: LocalTime, locale: Locale): String {
     return time.format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale).withDecimalStyle(DecimalStyle.of(locale)))
 }
 
+/**
+ * From one time to a later one. The part of the day is written once when it is the same for both;
+ * [brief] also leaves out the minutes when both are full hours and the part of the day is named.
+ */
+fun clockSpan(from: LocalTime, to: LocalTime, locale: Locale, brief: Boolean = false): Pair<String, String> {
+    fun part(s: String) = s.filterNot { it.isDigit() || it == ':' }.trim()
+    var a = clock(from, locale)
+    var b = clock(to, locale)
+    val part = part(a)
+    if (part.isEmpty() || part(b).isEmpty()) return a to b
+    if (part == part(b) && from < to) {
+        if (a.startsWith(part)) b = b.removePrefix(part).trim() else a = a.removeSuffix(part).trim()
+    }
+    if (brief && from.minute == 0 && to.minute == 0) {
+        val minutes = Regex(":\\p{Nd}{2}")
+        a = a.replace(minutes, ""); b = b.replace(minutes, "")
+    }
+    return a to b
+}
+
 /** Only hour and minute, where the name beside it already says which part of the day it is. */
 @Composable
 fun shortTime(time: LocalTime): String {

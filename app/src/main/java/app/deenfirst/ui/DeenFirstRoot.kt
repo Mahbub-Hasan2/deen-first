@@ -43,6 +43,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -102,6 +103,7 @@ import app.deenfirst.ui.today.MakeUpCounter
 import app.deenfirst.ui.today.TodayLinks
 import app.deenfirst.ui.today.TodayScreen
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 
 private enum class Tab(val route: String, @StringRes val label: Int, @DrawableRes val icon: Int, @DrawableRes val chosen: Int) {
     TODAY("today", R.string.tab_today, R.drawable.ic_today, R.drawable.ic_today_fill),
@@ -165,6 +167,7 @@ private fun Main(app: DeenFirstApp, themeMode: ThemeMode, open: String?, onOpene
             MainActivity.OPEN_RAMADAN -> nav.navigate(ROUTE_RAMADAN) { popUpTo(Tab.TODAY.route) }
             MainActivity.OPEN_PROGRESS -> nav.navigate(Tab.PROGRESS.route) { popUpTo(Tab.TODAY.route) { saveState = true }; launchSingleTop = true }
             MainActivity.OPEN_LOCK -> nav.navigate(ROUTE_LOCK) { popUpTo(Tab.TODAY.route) }
+            else -> if (open != null && MainActivity.isCounter(open)) nav.navigate(open) { popUpTo(Tab.TODAY.route) }
         }
         if (open != null) onOpened()
     }
@@ -316,7 +319,14 @@ private fun Main(app: DeenFirstApp, themeMode: ThemeMode, open: String?, onOpene
                     RemindersScreen(app, onBack = { nav.popBackStack() }, onPrayer = { nav.navigate(ROUTE_PRAYER) }, onAdhan = { nav.navigate(ROUTE_ADHAN) })
                 }
                 composable(ROUTE_ADHAN) { AdhanScreen(app, onBack = { nav.popBackStack() }) }
-                composable(ROUTE_LOCK) { LockScreen(app, onBack = { nav.popBackStack() }, onPrayer = { nav.navigate(ROUTE_PRAYER) }, onAmal = { go(Tab.AMAL) }) }
+                composable(ROUTE_LOCK) {
+                    val scope = rememberCoroutineScope()
+                    LockScreen(
+                        app, onBack = { nav.popBackStack() }, onPrayer = { nav.navigate(ROUTE_PRAYER) }, onAmal = { go(Tab.AMAL) },
+                        onRead = { scope.launch { nav.navigate("$ROUTE_READER/${app.readerPrefs.settings.first().lastIndex.coerceAtLeast(0)}") } },
+                        onToday = { nav.popBackStack(Tab.TODAY.route, inclusive = false) }, onCounter = { nav.navigate(it) },
+                    )
+                }
                 composable(ROUTE_ABOUT) {
                     AboutScreen(onBack = { nav.popBackStack() }, onPrivacy = { nav.navigate(ROUTE_PRIVACY) }, onLicences = { nav.navigate(ROUTE_LICENCES) })
                 }

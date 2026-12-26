@@ -24,6 +24,17 @@ internal object Palette {
     val Gold = Color(0xFFFFB843)
     /** The quieter words on a deep panel. */
     val OnDeep = Color(0xFFDDEBE4)
+    /** Words on the mint button of a deep panel. */
+    val OnMint = Color(0xFF082E20)
+    /** The dark room behind the door of Deen Focus, where its light begins, and the way to it that is still open. */
+    val Room = Color(0xFF06291F)
+    val LightTop = Color(0xFFFFF4D9)
+    val Way = Color(0xFF7FB3A0)
+    /** The ring of a step that is still missing. */
+    val Missing = Color(0xFFD9921F)
+    val Track = Color(0xFF2D6852)
+    /** A name on the ground of the lock screen. */
+    val Pill = Color(0xFF124938)
 }
 
 /** What one hour of the day looks like in the door of light (design/SPEC.md, section 4). */

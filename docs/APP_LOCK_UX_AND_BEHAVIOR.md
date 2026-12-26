@@ -14,26 +14,32 @@
 
 The first line that is true is shown, on Today and on its page alike.
 
-| State | When | Said |
+| State | When | Said on the page of Deen Focus |
 | --- | --- | --- |
-| Off | Switched off | No app is held back |
-| No app | On, nothing chosen | Not working yet |
-| No permission | On, Android's permission missing | Not working yet, no app is held back |
-| No goal | On, but nothing comes first today | On, no app waits for a goal; other rules still apply |
-| Open | A first goal is open | How many are done, which is next, how many apps wait |
-| Done | All first goals done | Goals hold nothing back until midnight; other rules still apply |
+| Off | Switched off | Never set up: the introduction and three steps. Set up before: its page with the switch off and "no app is held back" |
+| No app | On, nothing chosen | Not working yet, with the list of steps |
+| No permission | On, Android's permission missing | Not working yet, no app is held back, with the list of steps |
+| No goal | On, but nothing comes first today | On, no app waits for a goal |
+| Open | A first goal is open | What is missing until the apps open, and how many goals are done |
+| Done | All first goals done | The apps are open now, until midnight. With focus times, prayer times or limits it says only that the goals are done |
+
+With focus times, prayer times or limits one more line says that they still apply.
 
 `FocusStateTest` covers all of them. Lock marks on Today appear only while the lock works, and follow the lock's own list. With a serious Khatm plan and a reading goal in the same unit only the larger one counts, so only that one is marked.
 
-## The page
+## The pages (`ui/lock/`)
 
-The door and the state, the switch, "How it works" in four sentences (open while the lock is off), then the steps: what comes first, permissions, apps. Once the permissions are given, they move to the end of the three. Mode, pause and focus times follow.
+- **Set-up** (`SetupPages.kt`): what comes first, which app waits, permissions. Which one opens is decided in `domain/FocusSteps.kt`. Someone who has chosen an app has begun and goes on at the first missing step.
+- **Home** (`FocusHome.kt`): the switch, the goals on a line with the door and the apps, the rules, and tiles for the optional ones. Changes that are still waiting stand directly below the panel. A lock at an app is drawn only while a goal is open; while only times or limits may hold it, the picture shows neither "open" nor "locked".
+- **Extra rules** (`RulesPage.kt`): prayer times, focus times, the short pause, daily limits. Switching focus times or limits off removes them, so the page asks first. In Balanced and Strict this waits like every softer rule.
+- **The lock screen** (`GateScreen.kt`): the next goal in the door and one button for it. A reading goal opens the reader, a counted one its counter, one that is only ticked opens Today: nothing is marked by itself. The ways to open are exactly those of `LockRules.options`. For a focus time, a prayer time or a used-up limit the door has no goal and no light.
+- **The preview** uses the same screen, is marked as a sample, and all of its buttons only close it.
 
-The goals can now be switched here. Each switch is the same setting as in the goal's own form.
+The goals can be switched here. Each switch is the same setting as in the goal's own form.
 
 ## Permissions
 
-Usage access (to see which app is in front) and display over other apps, or the optional reliable mode in the F-Droid build. Each says what it is for before the button. The app never asks for them on its own.
+Usage access (to see which app is in front) and display over other apps, or the optional reliable mode in the F-Droid build. They are asked for one after the other; each says what it is for before the button. The app never opens them on its own. Later they are found under "Permissions" at the end of the page.
 
 ## Limits
 

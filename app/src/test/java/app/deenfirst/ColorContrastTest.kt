@@ -132,6 +132,16 @@ class ColorContrastTest {
         }
     }
 
+    /** The panel of Deen Focus, its door and the pages of the lock screen. */
+    @Test
+    fun deenFocusIsReadable() {
+        val text = listOf(Palette.OnMint to Palette.Mint, Color.White to Palette.Room, Palette.Glow to Palette.Room, Palette.Deep to Palette.Gold, Palette.Deep to Palette.LightTop, Color.White to Palette.Pill, Palette.Glow to Palette.Deep)
+        text.forEach { (a, b) -> assertTrue("$a on $b: ${ratio(a, b)}", ratio(a, b) >= 4.5f) }
+        // The dots of the way are drawn as in the design; the words above them say the same.
+        // Beside it the words say the same; in the dark the ring is far above the limit.
+        assertTrue(ratio(Palette.Missing, DarkColors.surface) >= 3f)
+    }
+
     @Test
     fun controlsAreVisible() = check(3f) { c ->
         mapOf(

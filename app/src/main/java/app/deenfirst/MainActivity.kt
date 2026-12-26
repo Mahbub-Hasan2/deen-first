@@ -69,7 +69,14 @@ class MainActivity : AppCompatActivity() {
         const val OPEN_RAMADAN = "ramadan"
         const val OPEN_LOCK = "lock"
         const val OPEN_PROGRESS = "progress"
+        private const val COUNTER = "counter/"
+        private const val MAKE_UP = "make_up/"
         private const val EXTRA_OPEN = "open"
+
+        /** The counter of an Amal, or of a commitment made for an emergency unlock. */
+        fun counterOf(id: Long): String = COUNTER + id
+        fun makeUpOf(id: Long): String = MAKE_UP + id
+        fun isCounter(open: String): Boolean = listOf(COUNTER, MAKE_UP).any { open.startsWith(it) && open.removePrefix(it).toLongOrNull() != null }
 
         fun intent(context: Context, open: String): Intent = Intent(context, MainActivity::class.java)
             .putExtra(EXTRA_OPEN, open)
