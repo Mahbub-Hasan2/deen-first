@@ -72,6 +72,7 @@ import app.deenfirst.domain.PrayerTimes
 import app.deenfirst.domain.Salah
 import app.deenfirst.domain.nextPrayer
 import app.deenfirst.ui.components.IconAction
+import app.deenfirst.ui.components.SHEET_CORNER
 import app.deenfirst.ui.hijriDay
 import app.deenfirst.ui.hijriText
 import app.deenfirst.ui.localDay
@@ -164,7 +165,7 @@ internal fun TodaySky(date: LocalDate, hijri: Hijri?, day: LocalDate, choices: P
         val newPlan = SkyPlan(down, longer, sheet)
         if (plan.value != newPlan) plan.value = newPlan
         val high = (sheet + SHEET_SHOWN).dp.roundToPx()
-        val g = ground.first().measure(Constraints.fixed(wide, (sheet + SkyPlan.CORNER).dp.roundToPx()))
+        val g = ground.first().measure(Constraints.fixed(wide, (sheet + SHEET_CORNER).dp.roundToPx()))
         layout(wide, high) {
             fun middle(width: Int) = (wide - width) / 2
             g.place(0, 0)

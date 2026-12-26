@@ -15,11 +15,10 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -97,11 +96,15 @@ private val Strong = Color(0xFFFFC766)
 
 /** The 30 parts as doors. The light in each is the share read in the Khatm; a touch chooses one, and the panel above opens it. */
 @Composable
-internal fun JuzDoors(data: QuranData, read: Set<Int>, start: Int, onOpen: (Int) -> Unit) {
+internal fun JuzTab(data: QuranData, read: Set<Int>, start: Int, top: GreenTop, list: LazyListState, moved: () -> Float, onOpen: (Int) -> Unit) =
+    GreenPage(top, list, moved) { item(key = "doors") { JuzDoors(data, read, start, onOpen) } }
+
+@Composable
+private fun JuzDoors(data: QuranData, read: Set<Int>, start: Int, onOpen: (Int) -> Unit) {
     val index = data.index
     var open by rememberSaveable { mutableIntStateOf(start) }
     val progress = remember(read) { KhatmMath.juzProgress(index, read) }
-    Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = Space.edge).padding(top = 10.dp, bottom = 24.dp)) {
+    Column(OnSheet.padding(horizontal = Space.edge).padding(top = 10.dp)) {
         JuzPanel(index, open, progress[open - 1]) { onOpen(index.juzStart(open)) }
         BoxWithConstraints(Modifier.padding(top = 14.dp)) {
             val columns = if (maxWidth >= 560.dp) 10 else 5

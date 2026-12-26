@@ -81,6 +81,21 @@ internal fun skyOf(part: DayPart?): TodaySky = when (part) {
     null -> TodaySky(sky(0xFF063A2D, 0xFF0A5240, 0xFF14644D, 0xFF5FA98B), Color(0xFF1A6B53), Color(0xFF8CCBB0), Color(0xFF114A3B), Color(0xFF083228), Color(0xFFBFE5CF).copy(alpha = .16f), false)
 }
 
+/** The green top of the Quran tab, design/quran-v3. It is the same at every hour and in both themes. */
+internal object Green {
+    val TOP = Color(0xFF05291F)
+    val MIDDLE = Color(0xFF0A4635)
+    val FOOT = Color(0xFF0D5C45)
+    /** Where the middle stands. */
+    const val MIDDLE_AT = .46f
+    /** The lower edge of the green that stays while a page is scrolled. */
+    val STAYS = Color(0xFF0A3A2D)
+    /** The tabs: their ground, the word of an open one, and the others. */
+    val TABS = Color.White.copy(alpha = .12f)
+    val ON_CHOSEN = Color(0xFF0A4A38)
+    val ON_TABS = Color(0xFFE4EFE9)
+}
+
 /** The ground of the few deep panels, from top to bottom. */
 internal val DeepLight = Color(0xFF0A4635) to Color(0xFF0A6B4F)
 internal val DeepDark = Color(0xFF0F4A39) to Color(0xFF0B3B2E)

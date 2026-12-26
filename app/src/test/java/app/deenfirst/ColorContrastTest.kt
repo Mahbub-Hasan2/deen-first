@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import app.deenfirst.domain.DayPart
 import app.deenfirst.ui.components.DayLight
 import app.deenfirst.ui.components.NightLight
+import app.deenfirst.ui.components.SHEET_CORNER
 import app.deenfirst.ui.theme.DarkColors
 import app.deenfirst.ui.theme.DarkReaderColors
 import app.deenfirst.ui.theme.DeepDark
@@ -109,7 +110,7 @@ class ColorContrastTest {
             // As drawn, with a high status bar, and with letters twice as large; the brightest moon.
             listOf(0 to 0, 24 to 0, 60 to 110).flatMap { (down, longer) ->
                 val plan = SkyPlan(down.toFloat(), longer.toFloat(), 412f + down + longer)
-                val size = Size(360f, plan.sheet + SkyPlan.CORNER)
+                val size = Size(360f, plan.sheet + SHEET_CORNER)
                 val drawn = ImageBitmap(size.width.toInt(), size.height.toInt())
                 val art = SkyArt(size, 1f, part, 15, plan, Color.White)
                 CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, Canvas(drawn), size) { art.draw(this, 1f) }

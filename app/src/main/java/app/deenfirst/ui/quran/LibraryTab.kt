@@ -2,23 +2,20 @@
 package app.deenfirst.ui.quran
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -88,7 +85,8 @@ private enum class Sheet { SHORTCUTS, ADD_SHORTCUT, DAILY, ADD_DAILY }
 /** The user's own shelf below the open book: what was opened lately, the suras they know, and their daily recitation. */
 @Composable
 internal fun LibraryTab(
-    data: QuranData, shelf: Shelf, opened: List<Opened>, library: QuranLibrary, onOpen: (Opening) -> Unit, onHistory: () -> Unit, top: @Composable () -> Unit,
+    data: QuranData, shelf: Shelf, opened: List<Opened>, library: QuranLibrary, onOpen: (Opening) -> Unit, onHistory: () -> Unit,
+    top: GreenTop, list: LazyListState, moved: () -> Float, first: @Composable () -> Unit,
 ) {
     val index = data.index
     val scope = rememberCoroutineScope()
@@ -97,21 +95,21 @@ internal fun LibraryTab(
     var rangeIn by rememberSaveable { mutableStateOf<Int?>(null) }
     val recent = remember(opened, shelf) { recentVisits(index, shelf, opened) }
 
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
-        item(key = "top") { top() }
-        if (recent.isNotEmpty() || !shelf.keepHistory) item(key = "recent") {
+    GreenPage(top, list, moved) {
+        item(key = "top") { Column(OnSheet.padding(top = 8.dp)) { first() } }
+        if (recent.isNotEmpty() || !shelf.keepHistory) item(key = "recent") { Column(OnSheet) {
             SectionTitle(stringResource(R.string.library_recent), stringResource(if (shelf.keepHistory) R.string.library_see_all else R.string.library_history), Modifier.padding(top = 10.dp), onHistory)
             if (recent.isEmpty()) Note(stringResource(R.string.library_history_empty))
             FlowRow(Modifier.padding(horizontal = Space.edge), Arrangement.spacedBy(8.dp)) {
                 recent.forEach { v -> PlaceChip(suraName(index.suras[v.sura - 1]) + v.ayah?.let { " " + localNumber(index.ayaOf(it)) }.orEmpty()) { onOpen(v.opening(index)) } }
             }
-        }
-        item(key = "shortcuts") {
+        } }
+        item(key = "shortcuts") { Column(OnSheet) {
             SectionTitle(stringResource(R.string.library_shortcuts), stringResource(R.string.library_edit), Modifier.padding(top = 16.dp)) { sheet = Sheet.SHORTCUTS }
             if (shelf.shortcuts.isEmpty()) Note(stringResource(R.string.library_shortcuts_empty))
             SuraTiles(shelf.shortcuts.map { index.suras[it - 1] }, 3, openSura)
-        }
-        item(key = "daily") {
+        } }
+        item(key = "daily") { Column(OnSheet) {
             val empty = shelf.daily.isEmpty()
             SectionTitle(stringResource(R.string.library_daily), if (empty) null else stringResource(R.string.library_edit), Modifier.padding(top = 20.dp)) { sheet = Sheet.DAILY }
             if (empty) LineItem(stringResource(R.string.library_daily_begin), text = stringResource(R.string.library_daily_empty), icon = R.drawable.ic_add, onClick = { sheet = Sheet.ADD_DAILY })
@@ -120,7 +118,7 @@ internal fun LibraryTab(
                 val whole = p == index.suraOf(p.first).passage()
                 DailyRow(index, p, if (whole) shelf.places[index.suraOf(p.first).index]?.takeIf { it in p } else null) { if (whole) openSura(index.suraOf(p.first)) else onOpen(Opening(p.first, side = true, ayah = true)) }
             }
-        }
+        } }
     }
 
     when (sheet) {
@@ -189,20 +187,6 @@ internal fun LibraryAyahSheet(data: QuranData, settings: ReaderSettings, shelf: 
     AyahSheet(data, settings, p, shelf.daily, onDismiss, { on -> scope.launch { library.setBookmarked(p, on) } }, { scope.launch { library.addDaily(p) } }, onOpen)
 }
 
-/** Looks like the field it opens. */
-@Composable
-internal fun SearchEntry(onSearch: () -> Unit) {
-    val c = MaterialTheme.colorScheme
-    Row(
-        Modifier.fillMaxWidth().padding(horizontal = Space.edge).padding(top = 8.dp, bottom = 6.dp).clip(CircleShape).background(c.surfaceContainerLow)
-            .clickable(role = Role.Button, onClick = onSearch).heightIn(min = 50.dp).padding(horizontal = 18.dp, vertical = 6.dp),
-        Arrangement.spacedBy(12.dp), Alignment.CenterVertically,
-    ) {
-        Icon(painterResource(R.drawable.ic_search), null, Modifier.size(23.dp), tint = c.primary)
-        Text(stringResource(R.string.library_search_hint), style = MaterialTheme.typography.bodyLarge.snug(), color = c.onSurfaceVariant)
-    }
-}
-
 /** Saved ayahs by name and place, never by a part of their text. A touch shows the whole of it, with everything that can be done. */
 @Composable
 internal fun AyahRows(index: QuranIndex, passages: List<Passage>, onShow: (Passage) -> Unit) {
@@ -241,7 +225,7 @@ internal fun Suggestions(index: QuranIndex, settings: ReaderSettings, shelf: She
 
 /** All favorites: whole suras, then ayahs. */
 @Composable
-internal fun FavoritesTab(data: QuranData, settings: ReaderSettings, shelf: Shelf, library: QuranLibrary, onOpen: (Opening) -> Unit) {
+internal fun FavoritesTab(data: QuranData, settings: ReaderSettings, shelf: Shelf, library: QuranLibrary, top: GreenTop, list: LazyListState, moved: () -> Float, onOpen: (Opening) -> Unit) {
     val index = data.index
     val scope = rememberCoroutineScope()
     val openSura = rememberSuraOpener(index, shelf, onOpen)
@@ -250,20 +234,20 @@ internal fun FavoritesTab(data: QuranData, settings: ReaderSettings, shelf: Shel
     var add by rememberSaveable { mutableStateOf(false) }
     val favorites = remember(settings.bookmarks) { favoritePassages(index, settings.bookmarks) }
     val none = favorites.isEmpty() && shelf.favoriteSuras.isEmpty()
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(top = 4.dp, bottom = 24.dp)) {
-        if (none) item {
+    GreenPage(top, list, moved) {
+        if (none) item { Column(OnSheet) {
             EmptyState(stringResource(R.string.library_favorites_none) + "\n" + stringResource(R.string.library_favorites_how), Modifier.padding(top = 24.dp), R.drawable.ic_bookmark_border) {
                 SideButton(stringResource(R.string.library_choose_sura), { add = true })
             }
-        } else item {
+        } } else item { Column(OnSheet) {
             SectionTitle(stringResource(R.string.library_favorite_suras), stringResource(if (shelf.favoriteSuras.isEmpty()) R.string.library_add else R.string.library_edit)) { if (shelf.favoriteSuras.isEmpty()) add = true else arrange = true }
             SuraTiles(shelf.favoriteSuras.map { index.suras[it - 1] }, 2, openSura)
-        }
-        if (favorites.isNotEmpty()) item {
+        } }
+        if (favorites.isNotEmpty()) item { Column(OnSheet) {
             SectionTitle(stringResource(R.string.library_favorite_ayahs), modifier = Modifier.padding(top = 22.dp))
             AyahRows(index, favorites) { ayahs = it }
-        }
-        item { Suggestions(index, settings, shelf, { scope.launch { library.setSuggestAyahs(false) } }) { ayahs = it } }
+        } }
+        item { Column(OnSheet) { Suggestions(index, settings, shelf, { scope.launch { library.setSuggestAyahs(false) } }) { ayahs = it } } }
     }
     ayahs?.let { p -> LibraryAyahSheet(data, settings, shelf, library, p, { ayahs = null }) { onOpen(Opening(p.first, side = true, ayah = true)) } }
     if (arrange) ArrangeSheet(

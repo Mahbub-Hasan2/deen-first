@@ -1,10 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.deenfirst.ui.today
 
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -17,7 +15,9 @@ import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import app.deenfirst.domain.DayPart
+import app.deenfirst.ui.components.SHEET_CORNER
 import app.deenfirst.ui.components.path
+import app.deenfirst.ui.components.sheetPath
 import app.deenfirst.ui.theme.Palette
 import app.deenfirst.ui.theme.skyOf
 import kotlin.math.PI
@@ -32,12 +32,7 @@ internal data class SkyPlan(
     val longer: Float = 0f,
     /** Where the sheet of the page begins. */
     val sheet: Float = 412f,
-) {
-    companion object {
-        /** The rounded beginning of the sheet that lies over the sky. */
-        const val CORNER = 26f
-    }
-}
+)
 
 private const val WIDTH = 360f
 private const val MIDDLE = WIDTH / 2
@@ -80,7 +75,7 @@ internal class SkyArt(size: Size, private val unit: Float, part: DayPart?, priva
     private val stretched = wide / WIDTH
     private val foot = plan.longer
     private val horizon = 312f + plan.down + foot
-    private val bottom = plan.sheet + SkyPlan.CORNER
+    private val bottom = plan.sheet + SHEET_CORNER
     private val sun = part == DayPart.DAY || part == DayPart.AFTERNOON
 
     // The light keeps its height when the arch grows, so that it stays below the words.
@@ -114,7 +109,7 @@ internal class SkyArt(size: Size, private val unit: Float, part: DayPart?, priva
     }
     private val back = hill(292f, 276f, 285f, 291f, 280f, 288f, x = listOf(54f, 112f, 180f, 300f))
     private val front = hill(306f, 292f, 300f, 304f, 294f, 301f, x = listOf(70f, 130f, 196f, 300f))
-    private val sheet = Path().apply { addRoundRect(RoundRect(0f, plan.sheet, wide, bottom + 1f, topLeftCornerRadius = CornerRadius(SkyPlan.CORNER), topRightCornerRadius = CornerRadius(SkyPlan.CORNER))) }
+    private val sheet = sheetPath(Size(wide, bottom), SHEET_CORNER)
 
     private val halo = (if (sun) SUN_HALO to .6f else MOON_LIGHT to .34f).let { (color, strength) -> Brush.radialGradient(listOf(color.copy(alpha = strength), color.copy(alpha = 0f)), Offset.Zero, 46f) }
     private val moon = moonDay?.let { moonPath(it, 12f) }

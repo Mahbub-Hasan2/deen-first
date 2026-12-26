@@ -184,6 +184,7 @@ private fun Main(app: DeenFirstApp, themeMode: ThemeMode, open: String?, onOpene
         restoreState = true
     }
     val onTab = Tab.entries.any(::isOpen)
+    val ownTop = current?.route == Tab.TODAY.route || current?.route == Tab.QURAN.route
     // Tablets have the room beside the page; phones held in landscape lack height.
     val wide = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() } >= 600.dp
 
@@ -193,14 +194,13 @@ private fun Main(app: DeenFirstApp, themeMode: ThemeMode, open: String?, onOpene
             // The rail already keeps clear of a camera or a system bar at its edge.
             if (onTab && wide) Modifier.weight(1f).consumeWindowInsets(NavigationRailDefaults.windowInsets.only(WindowInsetsSides.Start)) else Modifier.weight(1f),
             topBar = {
-                // Today has its own top.
-                if (onTab && current?.route != Tab.TODAY.route) {
+                // Today and the Quran have a top of their own.
+                if (onTab && !ownTop) {
                     TopAppBar(
                         title = {
                             Text(stringResource(Tab.entries.find { it.route == current?.route }?.label ?: R.string.app_name), Modifier.padding(start = 4.dp).semantics { heading() }, style = MaterialTheme.typography.headlineMedium)
                         },
                         actions = {
-                            if (current?.route == Tab.QURAN.route) IconAction(R.drawable.ic_search, stringResource(R.string.library_search_title), { nav.navigate(ROUTE_SEARCH) }, tint = MaterialTheme.colorScheme.onSurface)
                             IconAction(R.drawable.ic_settings, stringResource(R.string.settings), { nav.navigate(ROUTE_SETTINGS) }, tint = MaterialTheme.colorScheme.onSurface)
                         },
                     )
@@ -226,7 +226,7 @@ private fun Main(app: DeenFirstApp, themeMode: ThemeMode, open: String?, onOpene
             val below = remember { mutableStateOf(padding.calculateBottomPadding()) }
             if (onTab) {
                 below.value = padding.calculateBottomPadding()
-                if (current?.route != Tab.TODAY.route) bars.value = padding
+                if (!ownTop) bars.value = padding
             }
             val inTab = Modifier.padding(bars.value)
             val links = TodayLinks(
@@ -279,7 +279,9 @@ private fun Main(app: DeenFirstApp, themeMode: ThemeMode, open: String?, onOpene
                 composable(ROUTE_SEARCH) { QuranSearchScreen(app.quran, app.readerPrefs, onBack = { nav.popBackStack() }, onOpen = open) }
                 composable(ROUTE_HISTORY) { QuranHistoryScreen(app.quran, app.library, { nav.popBackStack() }, open) }
                 composable(Tab.QURAN.route) {
-                    Box(inTab) { QuranHomeScreen(app, { nav.navigate(ROUTE_SEARCH) }, { nav.navigate(ROUTE_HISTORY) }, { go(Tab.PROGRESS) }, open) }
+                    Box(Modifier.padding(bottom = below.value)) {
+                        QuranHomeScreen(app, { nav.navigate(ROUTE_SEARCH) }, { nav.navigate(ROUTE_SETTINGS) }, { nav.navigate(ROUTE_HISTORY) }, { go(Tab.PROGRESS) }, open)
+                    }
                 }
                 composable(
                     "$ROUTE_READER/{index}?side={side}&ayah={ayah}",

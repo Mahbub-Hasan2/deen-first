@@ -99,6 +99,7 @@ import androidx.compose.ui.unit.sp
 import app.deenfirst.R
 import app.deenfirst.ui.ChoiceRow
 import app.deenfirst.ui.quran.numberIn
+import app.deenfirst.ui.theme.Green
 import app.deenfirst.ui.theme.Space
 import app.deenfirst.ui.theme.deepGround
 import app.deenfirst.ui.theme.rowName
@@ -434,21 +435,32 @@ fun NameWithLock(name: String, lock: Boolean) = Row(verticalAlignment = Alignmen
 @Composable
 fun Tabs(names: List<Int>, selected: Int, modifier: Modifier = Modifier, ground: Color = MaterialTheme.colorScheme.surfaceContainerLow, onSelect: (Int) -> Unit) =
     Box(modifier.fillMaxWidth().padding(horizontal = Space.edge, vertical = 4.dp), contentAlignment = Alignment.Center) {
-        Pill(names.map { stringResource(it) }, selected, Role.Tab, ground, onSelect)
+        Pill(names.map { stringResource(it) }, selected, Role.Tab, TabInks(ground), onSelect)
     }
+
+/** The same on the green top of the Quran tab. */
+@Composable
+internal fun GreenTabs(names: List<Int>, selected: Int, onSelect: (Int) -> Unit) = Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
+    Pill(names.map { stringResource(it) }, selected, Role.Tab, TabInks(Green.TABS, Color.White, Green.ON_CHOSEN, Green.ON_TABS), onSelect)
+}
+
+/** The ground of a row of tabs, the field and the word of the open one, and the other words. */
+private class TabInks(val ground: Color, val chosen: Color, val onChosen: Color, val others: Color)
+
+@Composable
+private fun TabInks(ground: Color) = MaterialTheme.colorScheme.let { TabInks(ground, it.primary, it.onPrimary, it.onSurfaceVariant) }
 
 /** Two to four answers of which one holds, on the ground of the tabs, inside a group. */
 @Composable
 fun <T> Pills(choices: List<Pair<T, String>>, selected: T?, modifier: Modifier = Modifier, onSelect: (T) -> Unit) = Box(modifier.fillMaxWidth().padding(horizontal = Space.inside)) {
-    Pill(choices.map { it.second }, choices.indexOfFirst { it.first == selected }, Role.RadioButton, MaterialTheme.colorScheme.surfaceContainerLow) { onSelect(choices[it].first) }
+    Pill(choices.map { it.second }, choices.indexOfFirst { it.first == selected }, Role.RadioButton, TabInks(MaterialTheme.colorScheme.surfaceContainerLow)) { onSelect(choices[it].first) }
 }
 
 @Composable
-private fun Pill(names: List<String>, selected: Int, kind: Role, ground: Color, onSelect: (Int) -> Unit) {
-    val c = MaterialTheme.colorScheme
+private fun Pill(names: List<String>, selected: Int, kind: Role, inks: TabInks, onSelect: (Int) -> Unit) {
     val large = LocalDensity.current.fontScale > (if (names.size > 3) 1.15f else if (names.size > 2 || kind == Role.RadioButton) 1.3f else 1.5f)
     Row(
-        Modifier.widthIn(max = Space.maxWidth).fillMaxWidth().clip(CircleShape).background(ground).selectableGroup()
+        Modifier.widthIn(max = Space.maxWidth).fillMaxWidth().clip(CircleShape).background(inks.ground).selectableGroup()
             .then(if (large) Modifier.horizontalScroll(rememberScrollState()) else Modifier).padding(4.dp).heightIn(min = 44.dp).height(IntrinsicSize.Min),
     ) {
         names.forEachIndexed { i, name ->
@@ -456,13 +468,13 @@ private fun Pill(names: List<String>, selected: Int, kind: Role, ground: Color, 
             val view = remember { BringIntoViewRequester() }
             if (large) LaunchedEffect(open) { if (open) view.bringIntoView() }
             Box(
-                (if (large) Modifier else Modifier.weight(1f)).bringIntoViewRequester(view).fillMaxHeight().clip(CircleShape).background(if (open) c.primary else Color.Transparent)
+                (if (large) Modifier else Modifier.weight(1f)).bringIntoViewRequester(view).fillMaxHeight().clip(CircleShape).background(if (open) inks.chosen else Color.Transparent)
                     .selectable(open, role = kind, onClick = { onSelect(i) }).padding(horizontal = if (large) 18.dp else 4.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
                     name, style = MaterialTheme.typography.bodyMedium, fontWeight = if (open) FontWeight.Bold else FontWeight.Medium,
-                    color = if (open) c.onPrimary else c.onSurfaceVariant, maxLines = 1, softWrap = false,
+                    color = if (open) inks.onChosen else inks.others, maxLines = 1, softWrap = false,
                 )
             }
         }
