@@ -27,6 +27,11 @@ import app.deenfirst.ui.theme.PaperColors
 import app.deenfirst.ui.theme.SepiaColors
 import app.deenfirst.ui.today.CLOCK_ALPHA
 import app.deenfirst.ui.today.DATES_ALPHA
+import app.deenfirst.ui.today.DarkCard
+import app.deenfirst.ui.today.DarkEvening
+import app.deenfirst.ui.today.EveningText
+import app.deenfirst.ui.today.LightCard
+import app.deenfirst.ui.today.LightEvening
 import app.deenfirst.ui.today.METHOD_ALPHA
 import app.deenfirst.ui.today.NEXT_ALPHA
 import app.deenfirst.ui.today.SkyArt
@@ -113,6 +118,24 @@ class ColorContrastTest {
             }
         }.filter { it.first < 4.5f }
         assertTrue(low.joinToString("\n") { it.second }, low.isEmpty())
+    }
+
+    /** The card of goals and the two tiles below it, which have tones of their own. */
+    @Test
+    fun theCardsOfTodayAreReadable() {
+        val low = mutableListOf<String>()
+        fun need(name: String, least: Float, ink: Color, ground: Color) { ratio(ink, ground).let { if (it < least) low += "$name: $it" } }
+        for ((theme, c, tones) in listOf(Triple("light", LightColors, LightCard), Triple("dark", DarkColors, DarkCard))) {
+            for ((name, ground) in listOf("card" to tones.card, "chosen" to tones.chosen)) {
+                for ((what, ink) in listOf("text" to c.onSurface, "quiet" to c.onSurfaceVariant, "accent" to c.primary)) need("$theme $name $what", 4.5f, ink, ground)
+            }
+            // How far a goal is, against the rest of its ring; the count beside it says the same.
+            need("$theme ring", 3f, c.primary, tones.track)
+            need("$theme chosen ring", 3f, c.primary, tones.trackChosen)
+            need("$theme tick", 3f, c.onPrimary, c.primary)
+        }
+        for (ground in LightEvening + DarkEvening) for (ink in listOf(Color.White, Palette.Glow, EveningText)) need("Ramadan $ink on $ground", 4.5f, ink, ground)
+        assertTrue(low.joinToString("\n"), low.isEmpty())
     }
 
     @Test

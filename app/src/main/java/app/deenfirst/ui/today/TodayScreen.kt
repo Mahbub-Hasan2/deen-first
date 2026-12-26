@@ -188,7 +188,6 @@ fun TodayScreen(app: DeenFirstApp, links: TodayLinks) {
     val counted = parts.count { it.complete }
     val date = LocalDate.parse(day)
     val focus = lock?.let { FocusState.of(it, access.works, status) }
-    val focusClosed by app.settings.focusHintClosed.collectAsStateWithLifecycle(true)
 
     // The user's own order: the Quran, the Khatm plan, make-ups, and the Amal as they are arranged there.
     val all = buildList {
@@ -233,7 +232,7 @@ fun TodayScreen(app: DeenFirstApp, links: TodayLinks) {
     val news = rememberNews(day, all.filter { it.done }, settled)
     val today = rememberByNow(prayer) { it.atZone(prayer?.zone ?: ZoneId.systemDefault()).toLocalDate() }
     // While the fast lasts, its two times belong near the top.
-    val fasting = remember(hijri, today) { hijri?.let { RamadanState.on(today, it) } } is RamadanState.Running
+    val ramadan = remember(hijri, today) { hijri?.let { RamadanState.on(today, it) } }
     val wide = Modifier.widthIn(max = Space.maxWidth).padding(horizontal = Space.edge)
     val hijriToday = hijri?.of(date)
 
@@ -246,7 +245,7 @@ fun TodayScreen(app: DeenFirstApp, links: TodayLinks) {
                     TodaySky(date, hijriToday, salahDay, prayer.takeIf { salahOn != null }, marks, links)
                 }
                 // While Ramadan lasts, its two times stand first on the sheet.
-                if (fasting) item(key = "ramadan") { hijri?.let { RamadanToday(it, prayer, wide.padding(bottom = 16.dp), links.ramadan) } }
+                (ramadan as? RamadanState.Running)?.let { r -> item(key = "ramadan") { prayer?.let { RamadanToday(r, it, wide.padding(bottom = 16.dp), links.ramadan) } } }
                 item(key = "notices") {
                     Column(wide, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         prayer?.let { c -> UnusualChoice(app, c, today) }
@@ -260,17 +259,18 @@ fun TodayScreen(app: DeenFirstApp, links: TodayLinks) {
                         if (ready || quranFiles is LoadState.Failed) TodayGoals(day, all) else Spacer(Modifier.height(180.dp))
                     }
                 }
-                // Put aside, the invitation is still found under "More".
-                if (focus != null && !(focus == FocusState.OFF && focusClosed)) item(key = "focus") {
-                    FocusRow(focus, status, wide.padding(top = 6.dp), links.lock) { scope.launch { app.settings.closeFocusHint() } }
+                // Both are read from the phone in a moment, and then stand beside each other from the beginning.
+                if (hijri != null) item(key = "tiles") {
+                    val choices = prayer ?: return@item
+                    val rules = lock ?: return@item
+                    TodayTiles(focus, rules.packages.size, ramadan, choices, links.lock, links.ramadan, Modifier.widthIn(max = Space.maxWidth).fillMaxWidth().padding(horizontal = 16.dp).padding(top = 20.dp))
                 }
-                if (!fasting) item(key = "ramadan") { hijri?.let { RamadanToday(it, prayer, wide, links.ramadan) } }
                 item(key = "more") {
                     val more = listOf(
-                        More(R.drawable.ic_duas, R.string.dua_title, links.duas), More(R.drawable.ic_beads, R.string.more_tasbih_title, links.amal),
-                        More(R.drawable.ic_calendar, R.string.calendar_title, links.calendar), More(R.drawable.ic_all, R.string.more_all, links.more),
+                        More(R.drawable.ic_duas, R.string.dua_title, links.duas, R.string.today_duas), More(R.drawable.ic_beads, R.string.more_tasbih_title, links.amal, R.string.today_tasbih),
+                        More(R.drawable.ic_calendar, R.string.calendar_title, links.calendar, R.string.today_calendar), More(R.drawable.ic_all, R.string.more_all, links.more, R.string.today_more),
                     )
-                    MoreToFind(more, Modifier.widthIn(max = Space.maxWidth).padding(horizontal = 16.dp).padding(top = 20.dp, bottom = 28.dp))
+                    MoreToFind(more, Modifier.widthIn(max = Space.maxWidth).padding(horizontal = 16.dp).padding(top = 16.dp, bottom = 22.dp))
                 }
             }
             // The phone's clock stays readable when the list has moved up under it.

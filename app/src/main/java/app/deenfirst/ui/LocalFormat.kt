@@ -72,6 +72,13 @@ fun localDay(date: LocalDate): String {
     return date.format(DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "EEEEdMMMM"), locale).withDecimalStyle(DecimalStyle.of(locale)))
 }
 
+/** Only the day and its month, for places where the weekday has no room. */
+@Composable
+fun localDayOfMonth(date: LocalDate): String {
+    val locale = LocalConfiguration.current.locales[0]
+    return date.format(DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "dMMMM"), locale).withDecimalStyle(DecimalStyle.of(locale)))
+}
+
 /** A date in the UI language, with its own digits. */
 @Composable
 fun localDate(date: LocalDate): String {

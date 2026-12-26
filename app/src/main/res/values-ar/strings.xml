@@ -869,8 +869,6 @@
     <string name="published_use_text">%1$s: %2$s. دقائقك أدناه لها الأولوية.</string>
 
     <string name="focus_name">الدين أولًا</string>
-    <string name="focus_off_title">ابنِ عادتك اليومية في الدين</string>
-    <string name="focus_set_up">إعداد الدين أولًا</string>
     <string name="focus_later">ليس الآن</string>
     <string name="focus_on">الدين أولًا مفعّل</string>
     <string name="focus_done">تمت أهدافك الأولى</string>
@@ -1116,4 +1114,17 @@
     <string name="unit_page">صفحة</string>
     <string name="unit_ayah">آية</string>
     <string name="unit_minute">دقيقة</string>
+    <string name="today_lock">قفل التطبيقات</string>
+    <string name="today_lock_set_up">إعداد</string>
+    <string name="today_lock_finish">أكمل</string>
+    <string name="today_lock_about">الأهداف أولًا ثم التطبيقات</string>
+    <string name="today_lock_waits">تطبيقات تنتظر: %1$s</string>
+    <string name="today_lock_waits_one">تطبيق واحد ينتظر</string>
+    <string name="today_lock_done">تمت الأهداف</string>
+    <string name="today_days">الأيام: %1$s</string>
+    <string name="today_expected">المتوقع %1$s</string>
+    <string name="today_duas">أدعية</string>
+    <string name="today_tasbih">تسبيح</string>
+    <string name="today_calendar">التقويم</string>
+    <string name="today_more">المزيد</string>
 </resources>

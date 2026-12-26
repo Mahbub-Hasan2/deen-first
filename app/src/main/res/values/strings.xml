@@ -871,8 +871,6 @@
     <string name="published_use_text">%1$s: %2$s. Your own minutes below come first.</string>
 
     <string name="focus_name">Deen Focus</string>
-    <string name="focus_off_title">Build your daily Deen routine</string>
-    <string name="focus_set_up">Set Up Deen Focus</string>
     <string name="focus_later">Not now</string>
     <string name="focus_on">Deen Focus is on</string>
     <string name="focus_done">Your first goals are done</string>
@@ -1118,4 +1116,17 @@
     <string name="unit_page">page</string>
     <string name="unit_ayah">ayah</string>
     <string name="unit_minute">minute</string>
+    <string name="today_lock">App lock</string>
+    <string name="today_lock_set_up">Set up</string>
+    <string name="today_lock_finish">Finish</string>
+    <string name="today_lock_about">Goals first, then apps</string>
+    <string name="today_lock_waits">%1$s apps wait</string>
+    <string name="today_lock_waits_one">1 app waits</string>
+    <string name="today_lock_done">Goals done</string>
+    <string name="today_days">%1$s days</string>
+    <string name="today_expected">Expected %1$s</string>
+    <string name="today_duas">Duas</string>
+    <string name="today_tasbih">Tasbih</string>
+    <string name="today_calendar">Calendar</string>
+    <string name="today_more">More</string>
 </resources>

@@ -868,8 +868,6 @@
     <string name="published_use_text">%1$s: %2$s। নিচে আপনার বসানো মিনিট থাকলে সেটাই আগে।</string>
 
     <string name="focus_name">দ্বীন ফোকাস</string>
-    <string name="focus_off_title">প্রতিদিনের দ্বীনের রুটিন গড়ুন</string>
-    <string name="focus_set_up">দ্বীন ফোকাস চালু করুন</string>
     <string name="focus_later">এখন না</string>
     <string name="focus_on">দ্বীন ফোকাস চালু আছে</string>
     <string name="focus_done">আগের লক্ষ্যগুলো পূরণ হয়েছে</string>
@@ -1115,4 +1113,17 @@
     <string name="unit_page">পৃষ্ঠা</string>
     <string name="unit_ayah">আয়াত</string>
     <string name="unit_minute">মিনিট</string>
+    <string name="today_lock">অ্যাপ লক</string>
+    <string name="today_lock_set_up">চালু করুন</string>
+    <string name="today_lock_finish">শেষ করুন</string>
+    <string name="today_lock_about">আগে লক্ষ্য, পরে অ্যাপ</string>
+    <string name="today_lock_waits">%1$sটি অ্যাপ অপেক্ষায়</string>
+    <string name="today_lock_waits_one">১টি অ্যাপ অপেক্ষায়</string>
+    <string name="today_lock_done">লক্ষ্য পূরণ হয়েছে</string>
+    <string name="today_days">%1$s দিন</string>
+    <string name="today_expected">সম্ভাব্য %1$s</string>
+    <string name="today_duas">দোয়া</string>
+    <string name="today_tasbih">তাসবিহ</string>
+    <string name="today_calendar">ক্যালেন্ডার</string>
+    <string name="today_more">আরও</string>
 </resources>

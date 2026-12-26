@@ -18,6 +18,7 @@ import app.deenfirst.domain.RamadanState
 import app.deenfirst.domain.ReminderKind
 import app.deenfirst.domain.ReminderSettings
 import app.deenfirst.domain.Reminders
+import app.deenfirst.ui.today.hasTile
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
@@ -106,11 +107,26 @@ class RamadanStateTest {
         assertEquals(1, (on("2027-02-09", bangladesh) as RamadanState.Running).day)
     }
 
-    @Test fun theEndIsToldForThreeDaysOnlyThenTheNextOneIsCountedTo() {
+    @Test fun theEndIsToldForTwoDaysOnlyThenTheNextOneIsCountedTo() {
         val last = c.days(RAMADAN)!!.last()
         assertTrue((RamadanState.on(last, c) as RamadanState.Running).mayEnd)
-        for (i in 1L..3L) assertTrue(RamadanState.on(last.plusDays(i), c) is RamadanState.Ended)
-        assertEquals(HijriMonth(1449, 9), (RamadanState.on(last.plusDays(4), c) as RamadanState.Coming).month)
+        for (i in 1L..2L) assertTrue(RamadanState.on(last.plusDays(i), c) is RamadanState.Ended)
+        assertEquals(HijriMonth(1449, 9), (RamadanState.on(last.plusDays(3), c) as RamadanState.Coming).month)
+    }
+
+    /** The tile on Today: from sixty days before, not while Ramadan lasts, and on the first two days of Shawwal; every year. */
+    @Test fun theTileOnTodayComesAndGoesEveryYear() {
+        fun tile(day: LocalDate, calendar: HijriCalendar = c) = RamadanState.on(day, calendar)!!.hasTile()
+        for (month in listOf(RAMADAN, HijriMonth(1449, 9))) {
+            val days = c.days(month)!!
+            assertEquals(listOf(false, true, true), listOf(61L, 60L, 1L).map { tile(days.first().minusDays(it)) })
+            assertEquals(listOf(false, false), listOf(tile(days.first()), tile(days.last())))
+            assertEquals(listOf(true, true, false), listOf(1L, 2L, 3L).map { tile(days.last().plusDays(it)) })
+        }
+        // By the calendar as the user corrected it.
+        val later = c.with(RAMADAN, day("2027-02-09"))
+        assertFalse(tile(day("2026-12-10"), later))
+        assertTrue(tile(day("2026-12-11"), later))
     }
 
     @Test fun everyDayOfTwoYearsHasAState() {
