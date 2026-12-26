@@ -121,7 +121,7 @@ fun BarsOver(dark: Boolean) = AskBarIcons(statusDark = dark, navigationDark = da
 @ReadOnlyComposable
 internal fun deepGround(): Brush = (if (isLight(MaterialTheme.colorScheme)) DeepLight else DeepDark).let { Brush.verticalGradient(it.toList()) }
 
-private fun isLight(c: ColorScheme) = c.surface.luminance() > 0.5f
+internal fun isLight(c: ColorScheme) = c.surface.luminance() > 0.5f
 
 private tailrec fun Context.activity(): Activity? = when (this) {
     is Activity -> this

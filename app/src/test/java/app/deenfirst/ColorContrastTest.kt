@@ -8,7 +8,11 @@ import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import app.deenfirst.domain.DayPart
+import app.deenfirst.ui.components.DayLight
 import app.deenfirst.ui.components.DoorWay
+import app.deenfirst.ui.components.NightLight
+import app.deenfirst.ui.components.spillAlpha
+import app.deenfirst.ui.components.spillColor
 import app.deenfirst.ui.components.sunStrength
 import app.deenfirst.ui.theme.DarkColors
 import app.deenfirst.ui.theme.DarkReaderColors
@@ -22,8 +26,6 @@ import app.deenfirst.ui.theme.Palette
 import app.deenfirst.ui.theme.PaperColors
 import app.deenfirst.ui.theme.SepiaColors
 import app.deenfirst.ui.theme.doorSkyOf
-import app.deenfirst.ui.components.spillAlpha
-import app.deenfirst.ui.components.spillColor
 import app.deenfirst.ui.today.ON_LIGHT
 import app.deenfirst.ui.today.PASSED_ALPHA
 import org.junit.Assert.assertTrue
@@ -140,6 +142,12 @@ class ColorContrastTest {
         // The dots of the way are drawn as in the design; the words above them say the same.
         // Beside it the words say the same; in the dark the ring is far above the limit.
         assertTrue(ratio(Palette.Missing, DarkColors.surface) >= 3f)
+    }
+
+    /** A number in a door on the page, on the light and above it. */
+    @Test
+    fun numbersInTheDoorsAreReadable() = listOf(DayLight, NightLight).forEach { l ->
+        listOf(l.top, l.foot).forEach { on -> listOf(l.ink, l.quiet).forEach { assertTrue("$it on $on: ${ratio(it, on)}", ratio(it, on) >= 4.5f) } }
     }
 
     @Test

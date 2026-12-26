@@ -259,7 +259,7 @@ internal fun FootPage(title: String?, step: Int?, onBack: (() -> Unit)?, foot: @
                 for (i in 1..3) Box(Modifier.weight(1f).height(5.dp).background(MaterialTheme.colorScheme.let { if (i <= step) it.primary else it.surfaceContainerHighest }, CircleShape))
             }
             Text(localNumber(step) + "/" + localNumber(3), Modifier.clearAndSetSemantics { }, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        } else if (title != null) TopAppBar(title = { Text(title, style = MaterialTheme.typography.titleLarge) }, navigationIcon = { if (onBack != null) BackButton(onBack) })
+        } else if (title != null) TopAppBar(title = { Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge) }, navigationIcon = { if (onBack != null) BackButton(onBack) })
     },
     bottomBar = {
         // With very large letters the foot would hide the page, so that it stands at the end of it instead.

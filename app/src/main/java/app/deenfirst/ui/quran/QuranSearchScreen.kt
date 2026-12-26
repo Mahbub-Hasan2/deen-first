@@ -142,7 +142,7 @@ private fun Search(data: QuranData, settings: ReaderSettings, start: String, onB
                 Text(stringResource(R.string.library_search_title), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge.snug())
             }
             SearchField(text, { text = it }, Modifier.fillMaxWidth().padding(horizontal = Space.edge).focusRequester(focus)) { keyboard.clearFocus() }
-            FlowRow(Modifier.padding(horizontal = Space.edge).padding(top = 8.dp, bottom = 4.dp), Arrangement.spacedBy(8.dp)) {
+            FlowRow(Modifier.padding(horizontal = Space.edge).padding(top = 8.dp, bottom = 4.dp), Arrangement.spacedBy(8.dp), Arrangement.spacedBy(4.dp)) {
                 // Nothing chosen means everywhere; a second touch goes back to that.
                 PLACES.forEach { (value, name) -> Limit(place == value, stringResource(name)) { place = if (place == value) SearchIn.ALL else value } }
                 Limit(sura != null, sura?.let { suraName(data.index.suras[it - 1]) } ?: stringResource(R.string.library_filter_sura)) { if (sura != null) sura = null else { keyboard.clearFocus(); picker = true } }

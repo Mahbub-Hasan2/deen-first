@@ -23,7 +23,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
-import app.deenfirst.ui.components.OnOff
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -52,6 +51,7 @@ import app.deenfirst.ui.components.BackButton
 import app.deenfirst.ui.components.ChoiceSheet
 import app.deenfirst.ui.components.Group
 import app.deenfirst.ui.components.LineItem
+import app.deenfirst.ui.components.OnOff
 import app.deenfirst.ui.components.Pills
 import app.deenfirst.ui.components.RowLine
 import app.deenfirst.ui.localDate
@@ -77,7 +77,7 @@ fun SectionTitle(text: String) = Text(
 @Composable
 fun SubScreen(title: String, onBack: () -> Unit, scroll: ScrollState = rememberScrollState(), actions: @Composable RowScope.() -> Unit = {}, content: @Composable ColumnScope.() -> Unit) {
     Scaffold(
-        topBar = { TopAppBar(title = { Text(title, style = MaterialTheme.typography.titleLarge) }, navigationIcon = { BackButton(onBack) }, actions = actions) },
+        topBar = { TopAppBar(title = { Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge) }, navigationIcon = { BackButton(onBack) }, actions = actions) },
     ) { padding ->
         Box(Modifier.padding(padding).consumeWindowInsets(padding).imePadding().fillMaxWidth().verticalScroll(scroll), contentAlignment = Alignment.TopCenter) {
             Column(

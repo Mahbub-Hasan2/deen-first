@@ -53,6 +53,7 @@ import app.deenfirst.ui.components.EmptyState
 import app.deenfirst.ui.components.RowLine
 import app.deenfirst.ui.components.StarNumber
 import app.deenfirst.ui.components.Tabs
+import app.deenfirst.ui.components.veryLarge
 import app.deenfirst.ui.theme.Space
 import app.deenfirst.ui.theme.rowName
 import app.deenfirst.ui.theme.snug
@@ -196,8 +197,9 @@ internal fun ListRow(number: String, title: String, subtitle: String?, arabic: S
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.rowName.snug())
             if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodySmall.snug(), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (arabic.isNotEmpty() && veryLarge()) ArabicName(arabic, 24.sp)
         }
-        if (arabic.isNotEmpty()) ArabicName(arabic, 24.sp, Modifier.widthIn(max = 120.dp))
+        if (arabic.isNotEmpty() && !veryLarge()) ArabicName(arabic, 24.sp, Modifier.widthIn(max = 120.dp))
         trailing?.invoke()
     }
     if (line) RowLine()

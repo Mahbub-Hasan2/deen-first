@@ -35,6 +35,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -160,7 +161,8 @@ private fun ComingDoor(s: RamadanState.Coming, c: PrayerChoices) = Column(Modifi
     val more = LocalDensity.current.fontScale.coerceIn(1f, 1.4f)
     FocusDoor(0.14f, Modifier.size(180.dp * more, 214.dp * more).semantics(mergeDescendants = true) {}, 3.dp, room = DeepLight.first, foot = Palette.Glow) {
         Column(Modifier.padding(top = 34.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(localNumber(s.days), style = MaterialTheme.typography.displayLarge.copy(fontWeight = FontWeight.SemiBold).snug(66.sp), color = Color.White, softWrap = false)
+            // Only digits, so no language needs more height; with more, the words below would stand in the light.
+            Text(localNumber(s.days), style = MaterialTheme.typography.displayLarge.copy(fontWeight = FontWeight.SemiBold, lineHeight = 66.sp, lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.Both, LineHeightStyle.Mode.Tight)), color = Color.White, softWrap = false)
             Text(stringResource(if (s.days == 1) R.string.ramadan_day_left else R.string.ramadan_days_left), style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold).snug(), color = Palette.Glow, textAlign = TextAlign.Center)
         }
     }
@@ -262,7 +264,7 @@ internal fun RamadanPage(app: DeenFirstApp, calendar: HijriCalendar, c: PrayerCh
         } else if (fast == null) Notice(null, stringResource(R.string.prayer_unavailable), icon = R.drawable.ic_info)
         if (running) Group {
             RowLine()
-            LineItem(stringResource(R.string.ramadan_write_fast), text = stringResource(R.string.ramadan_only_you), icon = R.drawable.ic_today, onClick = onFasting)
+            LineItem(stringResource(R.string.ramadan_write_fast), text = stringResource(R.string.ramadan_only_you), icon = R.drawable.ic_check, onClick = onFasting)
             RowLine()
             LineItem(stringResource(R.string.ramadan_timetable), icon = R.drawable.ic_calendar, onClick = { whole = !whole })
             if (!whole) RowLine()

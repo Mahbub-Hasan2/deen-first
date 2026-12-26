@@ -55,6 +55,8 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
@@ -193,7 +195,7 @@ private fun Main(app: DeenFirstApp, themeMode: ThemeMode, open: String?, onOpene
                 if (onTab && current?.route != Tab.TODAY.route) {
                     TopAppBar(
                         title = {
-                            Text(stringResource(Tab.entries.find { it.route == current?.route }?.label ?: R.string.app_name), Modifier.padding(start = 4.dp), style = MaterialTheme.typography.headlineMedium)
+                            Text(stringResource(Tab.entries.find { it.route == current?.route }?.label ?: R.string.app_name), Modifier.padding(start = 4.dp).semantics { heading() }, style = MaterialTheme.typography.headlineMedium)
                         },
                         actions = {
                             if (current?.route == Tab.QURAN.route) IconAction(R.drawable.ic_search, stringResource(R.string.library_search_title), { nav.navigate(ROUTE_SEARCH) }, tint = MaterialTheme.colorScheme.onSurface)

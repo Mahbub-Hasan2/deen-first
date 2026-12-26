@@ -45,6 +45,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Slider
@@ -78,6 +79,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
@@ -140,7 +142,8 @@ fun FormField(value: String, onChange: (String) -> Unit, label: String, modifier
     }
     TextField(
         value, onChange, modifier.fillMaxWidth().border(if (focused) 2.dp else 1.dp, if (focused) c.primary else c.outline, MaterialTheme.shapes.extraSmall),
-        label = { Text(label) }, singleLine = true, interactionSource = interaction, shape = MaterialTheme.shapes.extraSmall, visualTransformation = shown,
+        // As high as drawn, 60 dp; with large letters it grows.
+        textStyle = LocalTextStyle.current.snug(26.sp), label = { Text(label, style = LocalTextStyle.current.snug()) }, singleLine = true, interactionSource = interaction, shape = MaterialTheme.shapes.extraSmall, visualTransformation = shown,
         keyboardOptions = if (number) KeyboardOptions(keyboardType = KeyboardType.Number) else KeyboardOptions.Default,
         colors = TextFieldDefaults.colors(
             focusedContainerColor = Color.Transparent, unfocusedContainerColor = Color.Transparent,
@@ -169,7 +172,7 @@ fun RowLine() = HorizontalDivider(Modifier.padding(horizontal = Space.inside), c
 /** Explaining text inside a group or a sheet. */
 @Composable
 fun Note(text: String, modifier: Modifier = Modifier, color: Color = MaterialTheme.colorScheme.onSurfaceVariant) =
-    Text(text, modifier.padding(horizontal = Space.inside, vertical = 6.dp), style = MaterialTheme.typography.bodyMedium, color = color)
+    Text(text, modifier.padding(horizontal = Space.inside, vertical = 6.dp), style = MaterialTheme.typography.bodySmall.snug(20.sp), color = color)
 
 /** The one way an icon stands before a name: same size, same shape, same tonal ground, on every screen. */
 @Composable
@@ -191,6 +194,10 @@ fun <T> ChoiceSheet(title: String, choices: List<Pair<T, String>>, selected: T, 
     }
 }
 
+/** Letters so large that a row has no room for two texts beside each other. */
+@Composable
+internal fun veryLarge() = LocalDensity.current.fontScale > 1.5f
+
 /** One row: what it is, what it is set to, and where it leads. With [strong], the smaller line says what to do next. */
 @Composable
 fun LineItem(
@@ -202,8 +209,14 @@ fun LineItem(
     strong: Boolean = false,
     onClick: (() -> Unit)? = null,
     leading: (@Composable RowScope.() -> Unit)? = null,
+    under: (@Composable () -> Unit)? = null,
     trailing: (@Composable RowScope.() -> Unit)? = null,
 ) {
+    // Beside each other two texts would break each other's words when the letters are very large.
+    val below = value != null && veryLarge() && (text != null || value.length > 8)
+    val said: @Composable (Modifier) -> Unit = {
+        Text(value.orEmpty(), it, textAlign = if (below) TextAlign.Start else TextAlign.End, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+    }
     Row(
         (if (onClick != null) modifier.clickable(role = Role.Button, onClick = onClick) else modifier)
             .fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = Space.inside, vertical = 10.dp),
@@ -217,13 +230,10 @@ fun LineItem(
                 text, style = MaterialTheme.typography.bodySmall.snug(), fontWeight = if (strong) FontWeight.SemiBold else null,
                 color = if (strong) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            if (below) said(Modifier)
+            under?.invoke()
         }
-        if (value != null) {
-            Text(
-                value, Modifier.padding(start = 12.dp).widthIn(max = 190.dp), textAlign = TextAlign.End,
-                style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary,
-            )
-        }
+        if (value != null && !below) said(Modifier.padding(start = 12.dp).widthIn(max = 190.dp))
         if (trailing != null) trailing()
         else if (onClick != null) {
             Icon(painterResource(R.drawable.ic_forward), null, Modifier.padding(start = 8.dp).size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -334,12 +344,19 @@ fun Bar(fraction: Float, modifier: Modifier = Modifier, height: Dp = 8.dp, track
     }
 }
 
+/** The short grip of a sheet. A touch on it closes the sheet, and a screen reader says so. */
+@Composable
+internal fun Grip() {
+    val close = stringResource(R.string.close)
+    Box(Modifier.padding(top = 12.dp, bottom = 16.dp).size(36.dp, 4.dp).background(MaterialTheme.colorScheme.outline, CircleShape).semantics { contentDescription = close })
+}
+
 /** A page of choices about one thing, from below: a short grip, the name of the thing and a quieter line under it. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DetailSheet(onDismiss: () -> Unit, content: @Composable () -> Unit) = ModalBottomSheet(
     onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-    dragHandle = { Box(Modifier.padding(top = 12.dp, bottom = 16.dp).size(36.dp, 4.dp).background(MaterialTheme.colorScheme.outline, CircleShape)) },
+    dragHandle = { Grip() },
 ) { content() }
 
 @Composable
