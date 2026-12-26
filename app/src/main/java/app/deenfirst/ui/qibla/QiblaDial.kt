@@ -37,14 +37,23 @@ import app.deenfirst.domain.CompassTrust
 import app.deenfirst.domain.turn
 import app.deenfirst.ui.quran.lessMotion
 import app.deenfirst.ui.theme.Palette
+import app.deenfirst.ui.theme.section
+import app.deenfirst.ui.theme.snug
 import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.min
+import kotlin.math.sign
 import kotlin.math.sin
 
 /** The gold band of the Kiswah, and the cloth itself. */
 private val Band = Color(0xFFE0B45A)
 private val Cloth = Color(0xFF1B1A18)
+
+/** The edge of the light inside the ring. */
+private val Cream = Color(0xFFFFF9EC)
+internal const val DIAL_WIDE = 350f
+internal const val DIAL_HIGH = 340f
 
 /** The Kaaba as a plain sign: the dark cloth, the gold band and the door. */
 internal fun DrawScope.kaaba(middle: Offset, side: Float, alpha: Float = 1f) {
@@ -72,7 +81,7 @@ internal fun DrawScope.sun(middle: Offset, radius: Float, color: Color) {
 internal fun QiblaDial(state: CompassState, bearing: Double, sun: Double?, modifier: Modifier = Modifier) {
     val c = MaterialTheme.colorScheme
     val measurer = rememberTextMeasurer()
-    val style = MaterialTheme.typography.titleMedium
+    val style = MaterialTheme.typography.section.snug()
     val names = listOf(R.string.dial_n, R.string.dial_e, R.string.dial_s, R.string.dial_w).map { stringResource(it) }
     val letters = remember(names, style) { names.map { measurer.measure(it, style) } }
     // Without a trusted compass the direction stays visible, but pale.
@@ -81,43 +90,47 @@ internal fun QiblaDial(state: CompassState, bearing: Double, sun: Double?, modif
     val light by animateFloatAsState(if (state.facing) 1f else 0f, tween(350), label = "facing")
 
     Canvas(modifier) {
-        val r = min(size.width, size.height) / 2 - 20.dp.toPx()
-        val middle = center
-        val track = r * 0.21f
+        // The drawing is 350 wide, with the middle of the ring at 175 and 180.
+        val u = min(size.width / DIAL_WIDE, size.height / DIAL_HIGH)
+        val middle = Offset(size.width / 2, 180 * u)
+        val r = 134 * u
         val heading = if (state.trust == CompassTrust.NONE) 0.0 else state.heading
 
-        drawCircle(lerp(c.surfaceContainerLow, c.secondaryContainer, light * 0.6f), r, middle)
-        if (light > 0f) drawCircle(Brush.radialGradient(listOf(Palette.Glow.copy(alpha = 0.6f * light), Palette.Glow.copy(alpha = 0f)), middle, r * 0.8f), r * 0.8f, middle)
-        drawCircle(lerp(c.secondaryContainer, c.primary, light), r - track / 2, middle, style = Stroke(track))
+        if (light > 0f) drawCircle(Brush.radialGradient(listOf(Palette.Glow.copy(alpha = light), Cream.copy(alpha = light)), middle, 118 * u), 118 * u, middle)
+        drawCircle(lerp(c.secondaryContainer, c.primary, light), r, middle, style = Stroke(32 * u))
 
+        val lines = lerp(c.onSurfaceVariant, Palette.Deep, light)
         rotate(-heading.toFloat(), middle) {
             for (i in 0 until 72) {
                 val long = i % 6 == 0
-                val from = r - track - 4.dp.toPx()
                 rotate(i * 5f, middle) {
                     drawLine(
-                        c.onSurfaceVariant.copy(alpha = if (long) 0.8f else 0.35f), middle - Offset(0f, from), middle - Offset(0f, from - (if (long) 9.dp else 5.dp).toPx()),
-                        (if (long) 1.8.dp else 1.2.dp).toPx(), StrokeCap.Round,
+                        lines.copy(alpha = if (long) 0.85f else 0.4f), middle - Offset(0f, 112 * u), middle - Offset(0f, (if (long) 103 else 107) * u),
+                        (if (long) 2f else 1.2f) * u, StrokeCap.Round,
                     )
                 }
             }
             // The needle ends before the letters, and makes room for the sign of calibration.
-            if (state.trust != CompassTrust.LOW) beam(middle, r * 0.46f, bearing, c.primary, strength)
-            letters.forEachIndexed { i, text -> letter(text, middle, r * 0.6f, i * 90.0, heading, if (i == 0) c.primary else c.onSurface) }
-            if (sun != null) sun(around(middle, r - track / 2, sun), track * 0.34f, lerp(c.tertiary, Palette.Glow, light))
-            val at = around(middle, r - track / 2, bearing)
-            drawCircle(lerp(c.surfaceContainerLow, Palette.Glow, light), track * 0.62f, at)
-            rotate(heading.toFloat(), at) { kaaba(at, track * 0.7f, strength) }
+            if (state.trust != CompassTrust.LOW) needle(middle, u, bearing, lerp(c.primary, Palette.Emerald, light), strength)
+            letters.forEachIndexed { i, text -> letter(text, middle, 88 * u, i * 90.0, heading, lerp(if (i == 0) c.primary else c.onSurface, if (i == 0) Palette.Emerald else Palette.Deep, light)) }
+            if (sun != null) sun(around(middle, r, sun), 11 * u, lerp(c.tertiary, Palette.Glow, light))
+            val at = around(middle, r, bearing)
+            drawCircle(Color.White, (22 + 2 * light) * u, at)
+            rotate(heading.toFloat(), at) { kaaba(at, (26 + 2 * light) * u, strength) }
         }
 
-        // The shorter way to turn.
-        val off = turn(heading, bearing)
-        if (state.trust.usable && state.flat && !state.facing) {
-            val a = r + 6.dp.toPx()
-            drawArc(c.primary, -90f, off.toFloat(), false, middle - Offset(a, a), Size(a * 2, a * 2), style = Stroke(3.dp.toPx(), cap = StrokeCap.Round))
+        // The shorter way to turn. The line begins beside the mark and ends just before the Kaaba.
+        val off = turn(heading, bearing).toFloat()
+        if (state.trust.usable && state.flat && !state.facing && abs(off) > 13) {
+            val a = 172 * u
+            val way = sign(off)
+            drawArc(Palette.Gold, -90f + 4 * way, off - 12 * way, false, middle - Offset(a, a), Size(a * 2, a * 2), style = Stroke(4 * u, cap = StrokeCap.Round))
         }
-        if (state.trust != CompassTrust.NONE) mark(middle, r, track, if (light > 0.5f) Palette.Gold else c.primary, c.surface)
-        if (state.trust != CompassTrust.LOW) drawCircle(c.primary, 5.dp.toPx(), middle)
+        if (state.trust != CompassTrust.NONE) {
+            val mark = Path().apply { moveTo(middle.x, 26 * u); lineTo(middle.x - 10 * u, 10 * u); lineTo(middle.x + 10 * u, 10 * u); close() }
+            drawPath(mark, c.surface, style = Stroke(4 * u))
+            drawPath(mark, c.primary)
+        }
     }
 }
 
@@ -126,14 +139,12 @@ private fun around(middle: Offset, radius: Float, degrees: Double): Offset {
     return middle + Offset((sin(a) * radius).toFloat(), (-cos(a) * radius).toFloat())
 }
 
-/** From the middle to the Kaaba, narrow like a needle. */
-private fun DrawScope.beam(middle: Offset, length: Float, bearing: Double, color: Color, strength: Float) = rotate(bearing.toFloat(), middle) {
-    val half = 7.dp.toPx()
+/** From the middle towards the Kaaba. */
+private fun DrawScope.needle(middle: Offset, u: Float, bearing: Double, color: Color, strength: Float) = rotate(bearing.toFloat(), middle) {
     val path = Path().apply {
-        moveTo(middle.x - half, middle.y)
-        quadraticTo(middle.x - half * 0.7f, middle.y - length * 0.6f, middle.x, middle.y - length + 2.dp.toPx())
-        quadraticTo(middle.x + half * 0.7f, middle.y - length * 0.6f, middle.x + half, middle.y)
-        quadraticTo(middle.x, middle.y + half * 1.6f, middle.x - half, middle.y)
+        moveTo(middle.x, middle.y - 62 * u)
+        lineTo(middle.x + 13 * u, middle.y + 14 * u)
+        quadraticTo(middle.x, middle.y + 6 * u, middle.x - 13 * u, middle.y + 14 * u)
         close()
     }
     drawPath(path, color, alpha = strength)
@@ -143,20 +154,6 @@ private fun DrawScope.beam(middle: Offset, length: Float, bearing: Double, color
 private fun DrawScope.letter(text: TextLayoutResult, middle: Offset, radius: Float, degrees: Double, heading: Double, color: Color) {
     val at = around(middle, radius, degrees)
     rotate(heading.toFloat(), at) { drawText(text, color, at - Offset(text.size.width / 2f, text.size.height / 2f)) }
-}
-
-/** Where the phone points: it does not move. */
-private fun DrawScope.mark(middle: Offset, r: Float, track: Float, color: Color, edge: Color) {
-    val w = track * 0.34f
-    val top = middle.y - r - 18.dp.toPx()
-    val path = Path().apply {
-        moveTo(middle.x - w, top)
-        lineTo(middle.x + w, top)
-        lineTo(middle.x, top + w * 1.35f)
-        close()
-    }
-    drawPath(path, edge, style = Stroke(5.dp.toPx()))
-    drawPath(path, color)
 }
 
 /** Shows how the phone is moved to calibrate the compass. */

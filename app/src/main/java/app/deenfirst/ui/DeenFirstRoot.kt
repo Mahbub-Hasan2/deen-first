@@ -100,6 +100,7 @@ import app.deenfirst.ui.screens.SettingsScreen
 import app.deenfirst.ui.theme.snug
 import app.deenfirst.ui.today.AmalCounter
 import app.deenfirst.ui.today.MakeUpCounter
+import app.deenfirst.ui.today.MoreScreen
 import app.deenfirst.ui.today.TodayLinks
 import app.deenfirst.ui.today.TodayScreen
 import kotlinx.coroutines.flow.first
@@ -114,6 +115,7 @@ private enum class Tab(val route: String, @StringRes val label: Int, @DrawableRe
 
 private const val ROUTE_SETTINGS = "settings"
 private const val ROUTE_ABOUT = "about"
+private const val ROUTE_MORE = "more"
 private const val ROUTE_READER = "reader"
 private const val ROUTE_SEARCH = "quran_search"
 private const val ROUTE_HISTORY = "quran_history"
@@ -223,6 +225,27 @@ private fun Main(app: DeenFirstApp, themeMode: ThemeMode, open: String?, onOpene
                 if (current?.route != Tab.TODAY.route) bars.value = padding
             }
             val inTab = Modifier.padding(bars.value)
+            val links = TodayLinks(
+                read = { index -> nav.navigate("$ROUTE_READER/$index") },
+                amal = { go(Tab.AMAL) },
+                prayer = { nav.navigate(ROUTE_PRAYER) },
+                salah = { nav.navigate(ROUTE_SALAH) },
+                qibla = { nav.navigate(ROUTE_QIBLA) },
+                lock = { nav.navigate(ROUTE_LOCK) },
+                plan = { nav.navigate(ROUTE_PLAN) },
+                counter = { id -> nav.navigate("$ROUTE_COUNTER/$id") },
+                makeUp = { id -> nav.navigate("$ROUTE_MAKE_UP/$id") },
+                settings = { nav.navigate(ROUTE_SETTINGS) },
+                calendar = { nav.navigate(ROUTE_CALENDAR) },
+                ramadan = { nav.navigate(ROUTE_RAMADAN) },
+                quran = { go(Tab.QURAN) },
+                search = { nav.navigate(ROUTE_SEARCH) },
+                duas = { nav.navigate(ROUTE_DUAS) },
+                fasting = { nav.navigate(ROUTE_FASTING) },
+                reminders = { nav.navigate(ROUTE_REMINDERS) },
+                adhan = { nav.navigate(ROUTE_ADHAN) },
+                more = { nav.navigate(ROUTE_MORE) },
+            )
             NavHost(
                 nav, startDestination = Tab.TODAY.route,
                 enterTransition = { fadeIn(tween(180)) }, exitTransition = { fadeOut(tween(120)) },
@@ -230,26 +253,7 @@ private fun Main(app: DeenFirstApp, themeMode: ThemeMode, open: String?, onOpene
                 composable(Tab.TODAY.route) {
                     Box(Modifier.padding(bottom = below.value)) { TodayScreen(
                         app,
-                        TodayLinks(
-                            read = { index -> nav.navigate("$ROUTE_READER/$index") },
-                            amal = { go(Tab.AMAL) },
-                            prayer = { nav.navigate(ROUTE_PRAYER) },
-                            salah = { nav.navigate(ROUTE_SALAH) },
-                            qibla = { nav.navigate(ROUTE_QIBLA) },
-                            lock = { nav.navigate(ROUTE_LOCK) },
-                            plan = { nav.navigate(ROUTE_PLAN) },
-                            counter = { id -> nav.navigate("$ROUTE_COUNTER/$id") },
-                            makeUp = { id -> nav.navigate("$ROUTE_MAKE_UP/$id") },
-                            settings = { nav.navigate(ROUTE_SETTINGS) },
-                            calendar = { nav.navigate(ROUTE_CALENDAR) },
-                            ramadan = { nav.navigate(ROUTE_RAMADAN) },
-                            quran = { go(Tab.QURAN) },
-                            search = { nav.navigate(ROUTE_SEARCH) },
-                            duas = { nav.navigate(ROUTE_DUAS) },
-                            fasting = { nav.navigate(ROUTE_FASTING) },
-                            reminders = { nav.navigate(ROUTE_REMINDERS) },
-                            adhan = { nav.navigate(ROUTE_ADHAN) },
-                        ),
+                        links,
                     ) }
                 }
                 composable(Tab.AMAL.route) { Box(inTab) { AmalScreen(app, onDuas = { nav.navigate(ROUTE_DUAS) }, onCounter = { id -> nav.navigate("$ROUTE_COUNTER/$id") }) } }
@@ -264,6 +268,7 @@ private fun Main(app: DeenFirstApp, themeMode: ThemeMode, open: String?, onOpene
                 val id = listOf(navArgument("id") { type = NavType.LongType })
                 composable("$ROUTE_COUNTER/{id}", arguments = id) { AmalCounter(app, it.arguments?.getLong("id") ?: 0) { nav.popBackStack() } }
                 composable("$ROUTE_MAKE_UP/{id}", arguments = id) { MakeUpCounter(app, it.arguments?.getLong("id") ?: 0) { nav.popBackStack() } }
+                composable(ROUTE_MORE) { MoreScreen(links, onBack = { nav.popBackStack() }) }
                 composable(ROUTE_PLAN) { KhatmPlanScreen(app, onBack = { nav.popBackStack() }) }
                 val open = { o: Opening -> nav.navigate("$ROUTE_READER/${o.index}?side=${o.side}&ayah=${o.ayah}") }
                 composable(ROUTE_DUAS) { DuaScreen(app, onBack = { nav.popBackStack() }, onOpen = open) }

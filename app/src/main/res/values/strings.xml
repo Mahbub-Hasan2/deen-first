@@ -95,14 +95,11 @@
     <string name="khatm_started">Started on %1$s</string>
     <string name="khatm_completed">Khatm completed on %1$s. Alhamdulillah.</string>
     <string name="khatm_completed_count">Khatms completed: %1$s</string>
-    <string name="khatm_continue">Continue Khatm</string>
     <string name="khatm_new">Start a new Khatm</string>
     <string name="khatm_restart">Start over</string>
     <string name="khatm_restart_title">Start this Khatm over?</string>
     <string name="khatm_restart_text">The current Khatm will begin again from zero. Your daily reading history stays.</string>
-    <string name="khatm_note">An ayah counts after a few seconds on screen, in any order. Tap a juz to open it.</string>
     <string name="khatm_juz_progress">Juz %1$s: %2$s of %3$s ayahs</string>
-    <string name="progress_week">Last 7 days</string>
     <string name="progress_reading">%1$s ayahs · %2$s pages · %3$s minutes</string>
     <string name="progress_amal_week">Amal, last 7 days</string>
     <string name="progress_amal_days">Days completed: %1$s</string>
@@ -137,7 +134,7 @@
     <string name="asr_standard">Standard (Shafi\'i, Maliki, Hanbali)</string>
     <string name="asr_hanafi">Hanafi (later)</string>
     <string name="reminders_title">Reminders</string>
-    <string name="reminders_text">Gentle reminders at times you choose. Goals that are already done are left out.</string>
+    <string name="reminders_text">Goals that are already done are left out.</string>
     <string name="reminders_prayers">Prayer times</string>
     <string name="reminders_blocked">Notifications are turned off for Deen First, so reminders cannot appear.</string>
     <string name="reminders_exact_text">Android may delay reminders to save battery. Allow exact alarms to receive them on time.</string>
@@ -166,7 +163,6 @@
     <string name="gate_emergency_text">All apps open for %1$s minutes. After that, your goals come first again.</string>
     <string name="gate_emergency_confirm">Unlock</string>
     <string name="gate_phone_note">Phone, SMS and emergency calls are always available.</string>
-    <string name="backup_title">Backup and privacy</string>
     <string name="backup_text">A backup is one file with everything you saved here. You choose where to keep it; the app never sends it anywhere.</string>
     <string name="backup_save">Save a backup file</string>
     <string name="backup_saved">Backup saved.</string>
@@ -196,6 +192,7 @@
     <string name="pause">Pause this goal</string>
     <string name="pause_end">End the pause</string>
     <string name="pause_text">No reason is needed, and paused days are not counted.</string>
+    <string name="pause_short">You do not have to give a reason</string>
     <string name="pause_today">Today</string>
     <string name="counter_open">Open the counter</string>
     <string name="counter_hint">Tap anywhere here to count</string>
@@ -223,12 +220,11 @@
     <string name="settings_hijri_text">If another day was announced where you live, set the first day of the month here.</string>
     <string name="plan_title">Khatm plan</string>
     <string name="plan_make">Make a plan</string>
-    <string name="plan_edit">Edit the plan</string>
     <string name="plan_remove">Remove the plan</string>
     <string name="plan_deadline">Finish in</string>
     <string name="plan_date">Finish by</string>
     <string name="plan_start">Begin from</string>
-    <string name="plan_start_continue">Continue what I have read so far</string>
+    <string name="plan_start_continue">From where I am now</string>
     <string name="plan_start_beginning">The beginning of the Quran</string>
     <string name="plan_start_position">A page I choose</string>
     <string name="plan_start_page">Page (1 to %1$s)</string>
@@ -244,12 +240,8 @@
     <string name="plan_next_day">Add it to the next day</string>
     <string name="plan_max">Most in one day</string>
     <string name="plan_no_max">No maximum</string>
-    <string name="plan_per_day">About Daily %2$s: %1$s</string>
     <string name="plan_reading_days">Reading days: %1$s</string>
     <string name="plan_suggested">Within your daily maximum, it can finish around %1$s. The date stays as you set it.</string>
-    <string name="plan_forecast">At the pace of the last week: around %1$s</string>
-    <string name="plan_until">Finish by %1$s</string>
-    <string name="plan_today">Today: %1$s of %2$s %3$s</string>
     <string name="plan_rest_today">Today is a rest day in your plan.</string>
     <string name="plan_behind">Includes %1$s %2$s from before in the plan.</string>
     <string name="plan_lighter_title">Make this plan lighter?</string>
@@ -378,7 +370,7 @@
     <string name="privacy_7">A backup file is made only when you ask, and your prayer and fasting records are added only if you say so. You can protect it with a password; without one, anyone who has the file can read it. The password is not saved anywhere, so a forgotten one cannot be recovered. An adhan recording you add stays on this phone.</string>
     <string name="privacy_8">You can delete everything in Settings at any time, or by removing the app.</string>
 
-    <string name="settings_vibrate_text">Stronger at 33, 100 and the target; once when you face the Qibla</string>
+    <string name="settings_vibrate_text">A little stronger at 33, 100 and the goal</string>
     <string name="reader_with_translation">With translation</string>
     <string name="reader_only_quran">Only the Quran</string>
     <string name="reader_large_page">Larger letters (the page scrolls)</string>
@@ -406,8 +398,6 @@
     <string name="counter_of">%1$s of %2$s</string>
     <string name="amal_yours">Your Amal</string>
     <string name="amal_empty">Add what you would like to do every day. The goals are your own.</string>
-    <string name="about_stands_for">What Deen First stands for</string>
-    <string name="about_open">Open source</string>
     <string name="about_contribute">Help build Deen First</string>
     <string name="about_contribute_text">Report a problem, translate, or improve the code.</string>
 
@@ -431,9 +421,7 @@
     <string name="amal_per_day">%1$s a day</string>
     <string name="amal_once">Once a day</string>
     <string name="total_ayahs">Ayahs read</string>
-    <string name="total_time">Reading time</string>
     <string name="total_days">Active days</string>
-    <string name="hours_minutes">%1$s h %2$s min</string>
     <string name="state_off">Off</string>
 
     <string name="greeting">Assalamu alaikum</string>
@@ -515,7 +503,7 @@
     <string name="qibla_km">%1$s km</string>
     <string name="qibla_degrees">%1$s° %2$s</string>
     <string name="qibla_place">Your place</string>
-    <string name="qibla_place_text">Chosen earlier. Change it if you are somewhere else.</string>
+    <string name="qibla_place_text">If you are somewhere else, change it.</string>
     <string name="qibla_place_now">Read just now, to within %1$s km</string>
     <string name="qibla_place_also">The place is also used for prayer times.</string>
     <string name="qibla_compass">Compass</string>
@@ -550,9 +538,8 @@
 
     <string name="salah_title">Salah tracker</string>
     <string name="salah_today">Today\'s Salah</string>
-    <string name="salah_entry">Your own record of the five prayers</string>
+    <string name="salah_entry">What you write down yourself</string>
     <string name="salah_count">%1$s of 5 recorded</string>
-    <string name="salah_left">%1$s still to mark, whenever you like</string>
     <string name="salah_all">All five are recorded</string>
     <string name="salah_done">Prayed</string>
     <string name="salah_on_time">Prayed on time</string>
@@ -563,7 +550,7 @@
     <string name="salah_company">How, if you like to note it</string>
     <string name="salah_mark">mark as prayed</string>
     <string name="salah_change">change</string>
-    <string name="salah_hint">Touch a prayer to mark it. Touch it again to add more, or to take the mark away.</string>
+    <string name="salah_hint">Touch a prayer to write it down. Touch it again to add more or to remove it.</string>
     <string name="salah_before_fajr">Until Fajr, the prayers of the evening before are shown here.</string>
     <string name="salah_history">Calendar</string>
     <string name="salah_all_prayers">All</string>
@@ -754,9 +741,9 @@
     <string name="ramadan_reminders">For Suhoor, Iftar and the evening before Ramadan</string>
     <string name="ramadan_care">Minutes of care</string>
     <string name="ramadan_care_text">Suhoor ends when Fajr begins, and Iftar is at Maghrib. If you want, you can end Suhoor a little earlier or wait a little with Iftar. This is your own choice; the app does not say it is required.</string>
-    <string name="ramadan_care_suhoor">End Suhoor earlier (minutes)</string>
+    <string name="ramadan_care_suhoor">End Suhoor earlier</string>
     <string name="ramadan_care_suhoor_now">Today: Fajr begins %1$s, Suhoor ends %2$s</string>
-    <string name="ramadan_care_iftar">Iftar later (minutes)</string>
+    <string name="ramadan_care_iftar">Iftar later</string>
     <string name="ramadan_care_iftar_now">Today: Maghrib %1$s, Iftar %2$s</string>
     <string name="ramadan_timetable">Timetable of the month</string>
     <string name="ramadan_timetable_text">Tap a day to see all its times.</string>
@@ -849,8 +836,7 @@
     <string name="hijri_announced">Announced: %1$s (read on %2$s)</string>
     <string name="hijri_reported">From %1$s, not an official announcement (read on %2$s)</string>
     <string name="hijri_follows">Calculated, moved by an announcement for another month</string>
-    <string name="updates_title">Updates</string>
-    <string name="updates_on">Read updates from the internet</string>
+    <string name="updates_on">Updates from the internet</string>
     <string name="updates_text">First days of Hijri months and corrections of prayer times, about once a day. Google sees only your country. Everything works without internet too.</string>
     <string name="updates_now">Check now</string>
     <string name="updates_checking">Checking…</string>
@@ -1061,4 +1047,47 @@
     <string name="gate_open_anyway_left">Open anyway (%1$s left today)</string>
     <string name="gate_sample">A preview: nothing opens and nothing is counted here.</string>
     <string name="gate_some_app">The app</string>
+    <string name="go_on">Continue</string>
+    <string name="salah_this_week">This week</string>
+    <string name="salah_in_time">On time</string>
+    <string name="salah_in_jamaah">In congregation</string>
+    <string name="progress_ayahs_week">Last 7 days, ayahs read</string>
+    <string name="total_hours">Hours of reading</string>
+    <string name="khatm_touch">An ayah counts after a few seconds on screen, in any order. Touch a juz to open the first ayah in it that you have not read.</string>
+    <string name="plan_now">Today</string>
+    <string name="plan_now_amount">%1$s of %2$s %3$s</string>
+    <string name="plan_pace">At last week\'s pace</string>
+    <string name="sentence_end">.</string>
+    <string name="hours_short">%1$s:%2$s</string>
+    <string name="qibla_check_text">With the map and the sun</string>
+    <string name="ramadan_days_left">days left</string>
+    <string name="ramadan_day_left">day left</string>
+    <string name="ramadan_moon">It may change with the sighting of the moon.</string>
+    <string name="ramadan_write_fast">Write down today\'s fast</string>
+    <string name="ramadan_only_you">Only you see it</string>
+    <string name="ramadan_minutes">%1$s min</string>
+    <string name="amal_enlarge">Make it larger</string>
+    <string name="amal_plus_one">+%1$s</string>
+    <string name="plan_daily">Each day, about</string>
+    <string name="plan_ends">It ends on %1$s</string>
+    <string name="more_page">What is in Deen First</string>
+    <string name="more_prayer">Prayer</string>
+    <string name="more_days">Days and fasting</string>
+    <string name="more_habits">Daily habits</string>
+    <string name="updates_daily">About once a day</string>
+    <string name="settings_data">Your data</string>
+    <string name="backup_entry">Backup and restore</string>
+    <string name="backup_entry_text">It stays on this phone only</string>
+    <string name="about_entry">Completely free and open source</string>
+    <string name="settings_hijri_moved">You have moved the dates.</string>
+    <string name="reminders_goals">Goals</string>
+    <string name="reminders_quiet_short">They come without sound</string>
+    <string name="onboarding_times">Today\'s times, compare them with your mosque</string>
+    <string name="onboarding_previous">Previous</string>
+    <string name="prayer_coordinates">Write the coordinates yourself</string>
+    <string name="about_policy">What we hold to</string>
+    <string name="about_no_tracking">No tracking. Your data stays on your phone.</string>
+    <string name="about_text_kept">The text of the Quran is unchanged, from the Tanzil Project.</string>
+    <string name="widget_count">%1$s of %2$s</string>
+    <string name="widget_next_place">Next prayer, %1$s</string>
 </resources>

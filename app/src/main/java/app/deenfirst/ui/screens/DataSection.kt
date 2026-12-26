@@ -9,8 +9,10 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.TextObfuscationMode
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedSecureTextField
@@ -40,11 +42,13 @@ import app.deenfirst.data.WrongPasswordException
 import app.deenfirst.domain.Day
 import app.deenfirst.ui.PendingCard
 import app.deenfirst.ui.SwitchRow
+import app.deenfirst.ui.components.DetailSheet
 import app.deenfirst.ui.components.FormSheet
 import app.deenfirst.ui.components.Group
 import app.deenfirst.ui.components.LineItem
 import app.deenfirst.ui.components.Note
 import app.deenfirst.ui.components.RowLine
+import app.deenfirst.ui.components.SheetTitle
 import app.deenfirst.ui.quran.localNumber
 import app.deenfirst.ui.theme.Space
 import java.io.IOException
@@ -60,7 +64,8 @@ private class SaveChoice(val records: Set<Record>, val password: String?)
 
 /** Backup, restore and delete. Work runs in the app's scope, so leaving the screen cannot cut it short. */
 @Composable
-fun DataSection(app: DeenFirstApp, onPrivacy: () -> Unit) {
+fun DataSection(app: DeenFirstApp, onPrivacy: () -> Unit, onAbout: () -> Unit) {
+    var opened by remember { mutableStateOf(false) }
     val context = LocalContext.current
     var message by remember { mutableStateOf<Int?>(null) }
     var choice by remember { mutableStateOf<SaveChoice?>(null) }
@@ -111,16 +116,24 @@ fun DataSection(app: DeenFirstApp, onPrivacy: () -> Unit) {
         }
     }
 
-    Group(stringResource(R.string.backup_title)) {
-        LineItem(stringResource(R.string.privacy_title), text = stringResource(R.string.about_privacy), icon = R.drawable.ic_shield, onClick = onPrivacy)
-        RowLine()
-        LineItem(stringResource(R.string.backup_save), icon = R.drawable.ic_save, onClick = { choosing = true })
-        // Many file apps do not recognise .json, so every file is shown; the content is checked instead.
-        LineItem(stringResource(R.string.backup_restore), icon = R.drawable.ic_restore, onClick = { pick.launch(arrayOf("*/*")) })
-        Note(stringResource(R.string.backup_text))
+    Group(stringResource(R.string.settings_data)) {
+        LineItem(stringResource(R.string.backup_entry), text = stringResource(R.string.backup_entry_text), icon = R.drawable.ic_save, onClick = { opened = true })
         message?.let { Note(stringResource(it), Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = MaterialTheme.colorScheme.primary) }
         RowLine()
         LineItem(stringResource(R.string.delete_all), icon = R.drawable.ic_delete, onClick = { confirmDelete = true })
+        RowLine()
+        LineItem(stringResource(R.string.settings_about), text = stringResource(R.string.about_entry), icon = R.drawable.ic_info, onClick = onAbout)
+    }
+    if (opened) DetailSheet({ opened = false }) {
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 20.dp)) {
+            SheetTitle(stringResource(R.string.backup_entry), stringResource(R.string.backup_text))
+            LineItem(stringResource(R.string.backup_save), icon = R.drawable.ic_save, onClick = { opened = false; choosing = true })
+            RowLine()
+            // Many file apps do not recognise .json, so every file is shown; the content is checked instead.
+            LineItem(stringResource(R.string.backup_restore), icon = R.drawable.ic_restore, onClick = { opened = false; pick.launch(arrayOf("*/*")) })
+            RowLine()
+            LineItem(stringResource(R.string.privacy_title), text = stringResource(R.string.about_privacy), icon = R.drawable.ic_shield, onClick = { opened = false; onPrivacy() })
+        }
     }
     PendingCard(app, setOf(ChangeKind.RESTORE, ChangeKind.DELETE_ALL))
 

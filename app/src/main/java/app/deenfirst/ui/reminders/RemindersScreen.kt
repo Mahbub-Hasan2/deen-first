@@ -8,11 +8,14 @@ import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -20,10 +23,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -31,16 +33,20 @@ import app.deenfirst.DeenFirstApp
 import app.deenfirst.R
 import app.deenfirst.domain.Prayer
 import app.deenfirst.domain.ReminderSettings
+import app.deenfirst.ui.ReminderRow
 import app.deenfirst.ui.SwitchRow
 import app.deenfirst.ui.TimeDialog
 import app.deenfirst.ui.ValueRow
+import app.deenfirst.ui.clockSpan
+import app.deenfirst.ui.components.Choice
 import app.deenfirst.ui.components.ChoiceSheet
+import app.deenfirst.ui.components.DetailSheet
 import app.deenfirst.ui.components.Group
 import app.deenfirst.ui.components.LineItem
 import app.deenfirst.ui.components.MainButton
-import app.deenfirst.ui.components.Note
 import app.deenfirst.ui.components.Notice
 import app.deenfirst.ui.components.RowLine
+import app.deenfirst.ui.components.SheetTitle
 import app.deenfirst.ui.components.SideButton
 import app.deenfirst.ui.localTime
 import app.deenfirst.ui.prayer.nameOf
@@ -48,6 +54,7 @@ import app.deenfirst.ui.quran.localNumber
 import app.deenfirst.ui.rememberOnResume
 import app.deenfirst.ui.screens.SubScreen
 import app.deenfirst.ui.screens.openSettings
+import app.deenfirst.ui.theme.Space
 import java.time.LocalTime
 import kotlinx.coroutines.launch
 
@@ -63,6 +70,7 @@ fun RemindersScreen(app: DeenFirstApp, onBack: () -> Unit, onPrayer: () -> Unit,
     var asked by remember { mutableStateOf(false) }
     var editBefore by remember { mutableStateOf(false) }
     var editLead by remember { mutableStateOf(false) }
+    var editQuiet by remember { mutableStateOf(false) }
     val allowed = rememberOnResume { NotificationManagerCompat.from(context).areNotificationsEnabled() }
     val exact = rememberOnResume { app.reminders.canBeExact() }
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { asked = true }
@@ -74,6 +82,7 @@ fun RemindersScreen(app: DeenFirstApp, onBack: () -> Unit, onPrayer: () -> Unit,
 
     SubScreen(stringResource(R.string.reminders_title), onBack) {
         val s = settings ?: return@SubScreen
+        Text(stringResource(R.string.reminders_text), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (s.anyOn && !allowed) {
             Notice(null, stringResource(R.string.reminders_blocked), icon = R.drawable.ic_bell, waiting = true) {
                 SideButton(stringResource(R.string.open_settings), {
@@ -83,21 +92,22 @@ fun RemindersScreen(app: DeenFirstApp, onBack: () -> Unit, onPrayer: () -> Unit,
                 }, Modifier.padding(top = 8.dp))
             }
         }
-        Group {
-            ReminderRow(stringResource(R.string.today_quran_title), s.quranOn, s.quranMinute, { editing = Editing.QURAN }) { save(s.copy(quranOn = it)) }
+        val at = @Composable { minute: Int -> localTime(LocalTime.ofSecondOfDay(minute * 60L)) }
+        Group(stringResource(R.string.reminders_goals)) {
+            ReminderRow(stringResource(R.string.today_quran_title), s.quranOn, at(s.quranMinute), { editing = Editing.QURAN }) { save(s.copy(quranOn = it)) }
             RowLine()
-            ReminderRow(stringResource(R.string.tab_amal), s.amalOn, s.amalMinute, { editing = Editing.AMAL }) { save(s.copy(amalOn = it)) }
+            ReminderRow(stringResource(R.string.tab_amal), s.amalOn, at(s.amalMinute), { editing = Editing.AMAL }) { save(s.copy(amalOn = it)) }
             RowLine()
-            ReminderRow(stringResource(R.string.khatm_title), s.khatmOn, s.khatmMinute, { editing = Editing.KHATM }) { save(s.copy(khatmOn = it)) }
-            Note(stringResource(R.string.reminders_amal_each))
+            ReminderRow(stringResource(R.string.khatm_title), s.khatmOn, at(s.khatmMinute), { editing = Editing.KHATM }) { save(s.copy(khatmOn = it)) }
+            Text(stringResource(R.string.reminders_amal_each), Modifier.padding(horizontal = Space.inside), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Group(stringResource(R.string.prayer_title)) {
             SwitchRow(stringResource(R.string.reminders_prayers), s.prayersOn) { save(s.copy(prayersOn = it)) }
             if (s.prayersOn) {
-                Prayer.entries.filter { it != Prayer.SUNRISE }.forEach { p ->
-                    RowLine()
-                    SwitchRow(stringResource(nameOf(p)), p !in s.mutedPrayers) { on ->
-                        save(s.copy(mutedPrayers = if (on) s.mutedPrayers - p else s.mutedPrayers + p))
+                FlowRow(Modifier.padding(horizontal = Space.inside).padding(top = 4.dp, bottom = 10.dp), Arrangement.spacedBy(8.dp), Arrangement.spacedBy(4.dp)) {
+                    Prayer.entries.filter { it != Prayer.SUNRISE }.forEach { p ->
+                        val on = p !in s.mutedPrayers
+                        Choice(on, stringResource(nameOf(p))) { save(s.copy(mutedPrayers = if (on) s.mutedPrayers + p else s.mutedPrayers - p)) }
                     }
                 }
                 RowLine()
@@ -116,23 +126,21 @@ fun RemindersScreen(app: DeenFirstApp, onBack: () -> Unit, onPrayer: () -> Unit,
             }
         }
         Group(stringResource(R.string.ramadan_title)) {
-            SwitchRow(stringResource(R.string.reminders_suhoor), s.suhoorOn) { save(s.copy(suhoorOn = it)) }
-            if (s.suhoorOn) ValueRow(stringResource(R.string.reminders_suhoor_lead), beforeText(s.suhoorLead)) { editLead = true }
+            ReminderRow(stringResource(R.string.reminders_suhoor), s.suhoorOn, stringResource(R.string.ramadan_minutes, localNumber(s.suhoorLead)), { editLead = true }) { save(s.copy(suhoorOn = it)) }
             RowLine()
             SwitchRow(stringResource(R.string.reminders_iftar), s.iftarOn) { save(s.copy(iftarOn = it)) }
             RowLine()
             SwitchRow(stringResource(R.string.reminders_ramadan), s.ramadanOn, stringResource(R.string.reminders_ramadan_text)) { save(s.copy(ramadanOn = it)) }
-            Note(stringResource(if (s.quietOn && s.fastingOn) R.string.reminders_fasting_quiet else R.string.reminders_fasting_text))
+            Text(stringResource(if (s.quietOn && s.fastingOn) R.string.reminders_fasting_quiet else R.string.reminders_fasting_text), Modifier.padding(horizontal = Space.inside), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (s.anyOn) Group {
-            SwitchRow(stringResource(R.string.reminders_quiet), s.quietOn, stringResource(R.string.reminders_quiet_text)) { save(s.copy(quietOn = it)) }
-            if (s.quietOn) {
-                ValueRow(stringResource(R.string.reminders_quiet_from), localTime(LocalTime.ofSecondOfDay(s.quietFrom * 60L))) { editing = Editing.QUIET_FROM }
-                ValueRow(stringResource(R.string.reminders_quiet_to), localTime(LocalTime.ofSecondOfDay(s.quietTo * 60L))) { editing = Editing.QUIET_TO }
-            }
-            RowLine()
-            Note(stringResource(R.string.reminders_sound) + ": " + stringResource(R.string.reminders_sound_text))
+            val (from, to) = clockSpan(LocalTime.ofSecondOfDay(s.quietFrom * 60L), LocalTime.ofSecondOfDay(s.quietTo * 60L), LocalConfiguration.current.locales[0], true)
+            ReminderRow(stringResource(R.string.reminders_quiet), s.quietOn, "$from - $to", { editQuiet = true }, stringResource(R.string.reminders_quiet_short)) { save(s.copy(quietOn = it)) }
+        }
+        if (s.anyOn) Group(stringResource(R.string.reminders_sound)) {
+            Text(stringResource(R.string.reminders_sound_text), Modifier.padding(horizontal = Space.inside), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             listOf(true to R.string.prayer_title, false to R.string.reminders_goals_channel).forEach { (prayers, name) ->
+                if (!prayers) RowLine()
                 LineItem(stringResource(name), icon = R.drawable.ic_bell, onClick = {
                     context.openSettings(
                         Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
@@ -148,7 +156,6 @@ fun RemindersScreen(app: DeenFirstApp, onBack: () -> Unit, onPrayer: () -> Unit,
                 }, Modifier.padding(top = 8.dp))
             }
         }
-        Text(stringResource(R.string.reminders_text), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (editBefore) {
             ChoiceSheet(
                 stringResource(R.string.reminders_before), listOf(0, 5, 10, 15, 20, 30).map { it to beforeText(it) }, s.prayersBefore, { editBefore = false },
@@ -158,6 +165,14 @@ fun RemindersScreen(app: DeenFirstApp, onBack: () -> Unit, onPrayer: () -> Unit,
             ChoiceSheet(
                 stringResource(R.string.reminders_suhoor_lead), listOf(10, 15, 20, 30, 45, 60, 90).map { it to beforeText(it) }, s.suhoorLead, { editLead = false },
             ) { save(s.copy(suhoorLead = it)) }
+        }
+        if (editQuiet) DetailSheet({ editQuiet = false }) {
+            Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 20.dp)) {
+                SheetTitle(stringResource(R.string.reminders_quiet), stringResource(R.string.reminders_quiet_text))
+                ValueRow(stringResource(R.string.reminders_quiet_from), at(s.quietFrom)) { editing = Editing.QUIET_FROM }
+                RowLine()
+                ValueRow(stringResource(R.string.reminders_quiet_to), at(s.quietTo)) { editing = Editing.QUIET_TO }
+            }
         }
         editing?.let { e ->
             val minute = when (e) {
@@ -186,11 +201,3 @@ fun RemindersScreen(app: DeenFirstApp, onBack: () -> Unit, onPrayer: () -> Unit,
 @Composable
 private fun beforeText(minutes: Int): String =
     if (minutes == 0) stringResource(R.string.state_off) else stringResource(R.string.reminders_before_value, localNumber(minutes))
-
-@Composable
-private fun ReminderRow(title: String, on: Boolean, minute: Int?, onTime: () -> Unit, onChange: (Boolean) -> Unit) {
-    LineItem(title) {
-        if (minute != null) TextButton(onClick = onTime) { Text(localTime(LocalTime.ofSecondOfDay(minute * 60L))) }
-        Switch(checked = on, onCheckedChange = onChange, Modifier.semantics { contentDescription = title })
-    }
-}

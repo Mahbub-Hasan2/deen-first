@@ -2,6 +2,7 @@
 package app.deenfirst.ui.quran
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -58,6 +59,7 @@ import app.deenfirst.content.QuranData
 import app.deenfirst.content.QuranIndex
 import app.deenfirst.domain.GoalProgress
 import app.deenfirst.domain.KhatmMath
+import app.deenfirst.ui.components.OnLight
 import app.deenfirst.ui.components.MainButton
 import app.deenfirst.ui.components.path
 import app.deenfirst.ui.theme.Palette
@@ -67,27 +69,32 @@ import app.deenfirst.ui.theme.snug
 // The door of design/reference/16-Juz.html, 56 wide and 70 high: its frame, and the opening the light falls into.
 private const val WIDE = 56f
 private const val HIGH = 70f
-private class DoorShape(frame: String, opening: String, val line: Float, val top: Float, val bottom: Float) {
+private class JuzShape(frame: String, opening: String, val line: Float, val top: Float, val bottom: Float, val wide: Float = WIDE, val high: Float = HIGH) {
     val frame = path(frame)
     val opening = path(opening)
     /** Where the light begins when [share] of the door is lit. */
     fun light(share: Float) = bottom - share.coerceIn(0f, 1f) * (bottom - top)
 }
 private val plain by lazy {
-    DoorShape(
+    JuzShape(
         "M5.9 69.0Q1.0 69.0 1.0 64.1V28.7C1.0 15.2 12.9 9.9 28.0 1.8C43.1 9.9 55.0 15.2 55.0 28.7V64.1Q55.0 69.0 50.1 69.0Z",
         "M9.0 65.8Q4.8 65.8 4.8 61.6V30.2C4.8 18.3 15.0 13.5 28.0 6.4C41.0 13.5 51.2 18.3 51.2 30.2V61.6Q51.2 65.8 47.0 65.8Z", 2f, 6.4f, 65.8f,
     )
 }
 private val chosen by lazy {
-    DoorShape(
+    JuzShape(
         "M6.5 68.2Q1.8 68.2 1.8 63.5V29.2C1.8 16.2 13.3 11.0 28.0 3.1C42.7 11.0 54.2 16.2 54.2 29.2V63.5Q54.2 68.2 49.5 68.2Z",
         "M11.9 62.7Q8.4 62.7 8.4 59.1V31.8C8.4 21.5 17.0 17.4 28.0 11.2C39.0 17.4 47.6 21.5 47.6 31.8V59.1Q47.6 62.7 44.1 62.7Z", 3.5f, 11.2f, 62.7f,
     )
 }
+private val small by lazy {
+    JuzShape(
+        "M5.3 61.0Q1.0 61.0 1.0 56.7V25.5C1.0 13.6 11.6 8.9 25.0 1.8C38.4 8.9 49.0 13.6 49.0 25.5V56.7Q49.0 61.0 44.7 61.0Z",
+        "M8.4 57.8Q4.8 57.8 4.8 54.2V27.0C4.8 16.7 13.7 12.6 25.0 6.4C36.3 12.6 45.2 16.7 45.2 27.0V54.2Q45.2 57.8 41.6 57.8Z", 2f, 6.4f, 57.8f, 50f, 62f,
+    )
+}
 private val Upper = Color(0xFFFFF6E0)
 private val Strong = Color(0xFFFFC766)
-private val OnLight = Color(0xFF10241C)
 
 /** The 30 parts as doors. The light in each is the share read in the Khatm; a touch chooses one, and the panel above opens it. */
 @Composable
@@ -139,32 +146,53 @@ private fun JuzPanel(index: QuranIndex, juz: Int, p: GoalProgress, onOpen: () ->
 private fun JuzDoor(juz: Int, p: GoalProgress, open: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val c = MaterialTheme.colorScheme
     val door = if (open) chosen else plain
-    val lit = if (p.done > 0) door.light(p.fraction) else HIGH
     val label = stringResource(R.string.quran_juz_n, localNumber(juz)) + ", " + stringResource(R.string.khatm_ayahs, localNumber(p.done), localNumber(p.target))
     Box(
         modifier.heightIn(min = 74.dp).background(if (open) c.surfaceContainerLow else Color.Transparent, RoundedCornerShape(18.dp)).clip(RoundedCornerShape(6.dp))
             .selectable(open, role = Role.RadioButton, onClick = onClick).clearAndSetSemantics { contentDescription = label; selected = open; role = Role.RadioButton; onClick(null) { onClick(); true } }
             .padding(vertical = 2.dp),
         Alignment.Center,
-    ) {
-        Box(
-            Modifier.size(WIDE.dp, HIGH.dp).drawBehind {
-                scale(density, density, Offset.Zero) {
-                    drawPath(door.opening, c.primary.copy(alpha = 0.09f))
-                    if (lit < HIGH) clipPath(door.opening) { drawRect(Brush.verticalGradient(listOf(Upper, if (open) Strong else Palette.Glow), lit, door.bottom), Offset(0f, lit), Size(WIDE, HIGH - lit)) }
-                    drawPath(door.frame, c.primary, style = Stroke(door.line))
-                }
-            },
-        ) {
-            // Dark on the light and in the ink of the page above it, so that the number can be read in both themes.
-            Number(localNumber(juz), c.onSurface, 0f, lit)
-            Number(localNumber(juz), OnLight, lit, HIGH)
+    ) { LitDoor(door, juz, p, if (open) Strong else Palette.Glow, 17f) }
+}
+
+/** The 30 parts on the page of the Khatm. A touch opens the first ayah of a part that is not read yet. */
+@Composable
+internal fun SmallJuzDoors(progress: List<GoalProgress>, onOpen: (Int) -> Unit) = Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    progress.withIndex().chunked(6).forEach { row ->
+        Row {
+            row.forEach { (i, p) ->
+                val label = stringResource(R.string.khatm_juz_progress, localNumber(i + 1), localNumber(p.done), localNumber(p.target))
+                Box(
+                    Modifier.weight(1f).heightIn(min = 66.dp).clip(RoundedCornerShape(6.dp)).clickable { onOpen(i + 1) }
+                        .clearAndSetSemantics { contentDescription = label; role = Role.Button; onClick { onOpen(i + 1); true } },
+                    Alignment.Center,
+                ) { LitDoor(small, i + 1, p, Palette.Glow, 15f) }
+            }
         }
+    }
+}
+
+@Composable
+private fun LitDoor(door: JuzShape, juz: Int, p: GoalProgress, foot: Color, letters: Float) {
+    val c = MaterialTheme.colorScheme
+    val lit = if (p.done > 0) door.light(p.fraction) else door.high
+    Box(
+        Modifier.size(door.wide.dp, door.high.dp).drawBehind {
+            scale(density, density, Offset.Zero) {
+                drawPath(door.opening, c.primary.copy(alpha = 0.09f))
+                if (lit < door.high) clipPath(door.opening) { drawRect(Brush.verticalGradient(listOf(Upper, foot), lit, door.bottom), Offset(0f, lit), Size(door.wide, door.high - lit)) }
+                drawPath(door.frame, c.primary, style = Stroke(door.line))
+            }
+        },
+    ) {
+        // Dark on the light and in the ink of the page above it, so that the number can be read in both themes.
+        Number(localNumber(juz), c.onSurface, 0f, lit, letters)
+        Number(localNumber(juz), OnLight, lit, door.high, letters)
     }
 }
 
 /** The part of the number that lies between [from] and [to] in the height of the door. */
 @Composable
-private fun Number(text: String, ink: Color, from: Float, to: Float) = Box(
+private fun Number(text: String, ink: Color, from: Float, to: Float, letters: Float) = Box(
     Modifier.fillMaxSize().drawWithContent { clipRect(top = from * density, bottom = to * density) { this@drawWithContent.drawContent() } }.padding(top = 12.dp), Alignment.Center,
-) { Text(text, style = MaterialTheme.typography.bodyLarge.copy(fontSize = 17.sp, fontWeight = FontWeight.SemiBold).snug(), color = ink, maxLines = 1, softWrap = false) }
+) { Text(text, style = MaterialTheme.typography.bodyLarge.copy(fontSize = letters.sp, fontWeight = FontWeight.SemiBold).snug(), color = ink, maxLines = 1, softWrap = false) }

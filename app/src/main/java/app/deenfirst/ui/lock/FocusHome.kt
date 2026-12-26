@@ -28,7 +28,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
+import app.deenfirst.ui.components.OnOff
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -141,7 +141,7 @@ internal fun MainSwitch(on: Boolean, onChange: (Boolean) -> Unit) = Row(
     Modifier.fillMaxWidth().toggleable(on, role = Role.Switch, onValueChange = onChange).heightIn(min = 60.dp), verticalAlignment = Alignment.CenterVertically,
 ) {
     Text(stringResource(if (on) R.string.focus_is_on else R.string.focus_is_off), Modifier.weight(1f), style = MaterialTheme.typography.section)
-    Switch(on, onCheckedChange = null)
+    OnOff(on, null)
 }
 
 @Composable

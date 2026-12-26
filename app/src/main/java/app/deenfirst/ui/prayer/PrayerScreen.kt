@@ -9,20 +9,17 @@ import android.location.LocationManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -32,22 +29,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.core.location.LocationManagerCompat
@@ -63,25 +51,22 @@ import app.deenfirst.data.PrayerChoices
 import app.deenfirst.domain.AsrRule
 import app.deenfirst.domain.CalculationMethod
 import app.deenfirst.domain.Prayer
-import app.deenfirst.domain.PrayerState
 import app.deenfirst.domain.PrayerTimes
 import app.deenfirst.domain.nextPrayer
 import app.deenfirst.ui.SwitchRow
-import app.deenfirst.ui.components.DeepPanel
+import app.deenfirst.ui.components.FormField
 import app.deenfirst.ui.components.Group
 import app.deenfirst.ui.components.LineItem
 import app.deenfirst.ui.components.Note
 import app.deenfirst.ui.components.Notice
+import app.deenfirst.ui.components.QuietButton
 import app.deenfirst.ui.components.RowLine
 import app.deenfirst.ui.components.SideButton
-import app.deenfirst.ui.localDate
-import app.deenfirst.ui.localTime
+import app.deenfirst.ui.components.outset
+import app.deenfirst.ui.localDay
 import app.deenfirst.ui.quran.localNumber
 import app.deenfirst.ui.screens.SubScreen
-import app.deenfirst.ui.theme.Palette
 import app.deenfirst.ui.theme.Space
-import app.deenfirst.ui.theme.tight
-import app.deenfirst.ui.today.PASSED_ALPHA
 import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
@@ -147,7 +132,7 @@ internal fun rememberNow(): Instant {
 internal fun OtherClockNote(c: PrayerChoices, short: Boolean = false) {
     val now = Instant.now()
     if (c.zone.rules.getOffset(now) == ZoneId.systemDefault().rules.getOffset(now)) return
-    Text(stringResource(if (short) R.string.prayer_there else R.string.prayer_other_clock), Modifier.padding(top = 4.dp), style = MaterialTheme.typography.bodySmall)
+    Text(stringResource(if (short) R.string.prayer_there else R.string.prayer_other_clock), Modifier.padding(top = 4.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
 @Composable
@@ -167,7 +152,7 @@ fun PrayerScreen(app: DeenFirstApp, onBack: () -> Unit, onSettings: () -> Unit, 
             val times = remember(today, settings) { PrayerTimes.on(today, settings) }
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (times == null) Notice(null, stringResource(R.string.prayer_unavailable), icon = R.drawable.ic_info)
-                else TimesPanel(now, times, nextPrayer(now, zone, settings), zone, c.placeName, localDate(today), c.adjustments)
+                else TimesPanel(now, times, nextPrayer(now, zone, settings), zone, c.placeName, localDay(today), c.adjustments)
                 OtherClockNote(c)
             }
             UnusualChoice(app, c, today)
@@ -175,117 +160,19 @@ fun PrayerScreen(app: DeenFirstApp, onBack: () -> Unit, onSettings: () -> Unit, 
         }
 
         Group {
-            LineItem(stringResource(R.string.salah_title), text = stringResource(R.string.salah_entry), icon = R.drawable.ic_salah, onClick = onSalah)
-            RowLine()
-            LineItem(stringResource(R.string.ramadan_title), text = stringResource(R.string.ramadan_entry), icon = R.drawable.ic_calendar, onClick = onRamadan)
             RowLine()
             LineItem(stringResource(R.string.qibla_title), text = stringResource(R.string.qibla_entry), icon = R.drawable.ic_qibla, onClick = onQibla)
+            RowLine()
+            LineItem(stringResource(R.string.salah_title), text = stringResource(R.string.salah_entry), icon = R.drawable.ic_salah, onClick = onSalah)
+            RowLine()
+            LineItem(stringResource(R.string.ramadan_title), text = stringResource(R.string.ramadan_entry), icon = R.drawable.ic_clock, onClick = onRamadan)
         }
     }
 }
 
-/**
- * The day's times. The next prayer stands in the light with the time left, the present one has a line around it, and
- * what has passed steps back. Sunrise is no prayer: a smaller line between them says that the time of Fajr ends there.
- */
+/** With [found] the place is shown as that panel, and the coordinates are opened by a touch: for the first minute. */
 @Composable
-internal fun TimesPanel(now: Instant, times: Map<Prayer, Instant>, next: Pair<Prayer, Instant>?, zone: ZoneId, place: String?, date: String, adjusted: Map<Prayer, Int> = emptyMap()) {
-    val c = MaterialTheme.colorScheme
-    val states = remember(now, times) { PrayerState.of(now, times) }
-    DeepPanel {
-        Column(Modifier.padding(vertical = 16.dp)) {
-            Column(Modifier.padding(horizontal = Space.inside).padding(bottom = 10.dp)) {
-                if (place != null) Text(place, style = MaterialTheme.typography.titleLarge)
-                Text(date, style = MaterialTheme.typography.bodyMedium)
-                // After the last prayer the next one is tomorrow's, which is not in the list below.
-                if (next != null && next.second !in times.values) {
-                    Text(
-                        stringResource(R.string.prayer_next, stringResource(nameOf(next.first))) + ", " + localTime(next.second.atZone(zone).toLocalTime()),
-                        Modifier.padding(top = 8.dp), style = MaterialTheme.typography.titleLarge, color = Palette.Glow,
-                    )
-                    Text(leftText(now, next.second), style = MaterialTheme.typography.titleMedium, color = Palette.Glow)
-                }
-            }
-            times.entries.forEachIndexed { i, (p, at) ->
-                val time = localTime(at.atZone(zone).toLocalTime())
-                val spot = Spot(first = i == 0, last = i == times.size - 1, come = at <= now, goesOn = times.values.elementAtOrNull(i + 1)?.let { it <= now } == true, next = next?.second == at, prayer = p != Prayer.SUNRISE)
-                Box(Modifier.onTheWay(spot)) {
-                    if (p == Prayer.SUNRISE) SunriseRow(time, adjusted[p] ?: 0)
-                    else TimeRow(p, time, states[p] ?: PrayerState.LATER, if (next?.second == at) leftText(now, at) else null, adjusted[p] ?: 0)
-                }
-            }
-        }
-    }
-}
-
-/** One time on the way through the day. [come]: it has begun; [goesOn]: the one after it has begun too. */
-private class Spot(val first: Boolean, val last: Boolean, val come: Boolean, val goesOn: Boolean, val next: Boolean, val prayer: Boolean)
-
-/** The day as a line from Fajr to Isha: lit as far as it has come, with a filled dot for each prayer whose time has begun. */
-@Composable
-private fun Modifier.onTheWay(s: Spot): Modifier {
-    val rest = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.35f)
-    val ring = MaterialTheme.colorScheme.onPrimaryContainer
-    return drawBehind {
-        val x = 26.dp.toPx().let { if (layoutDirection == LayoutDirection.Rtl) size.width - it else it }
-        val middle = Offset(x, size.height / 2)
-        val gap = if (s.prayer) 7.dp.toPx() else 4.dp.toPx()
-        if (!s.first) drawLine(if (s.come) Palette.Glow else rest, Offset(x, 0f), middle - Offset(0f, gap), 2.dp.toPx())
-        if (!s.last) drawLine(if (s.goesOn) Palette.Glow else rest, middle + Offset(0f, gap), Offset(x, size.height), 2.dp.toPx())
-        when {
-            // Sunrise is no prayer: only a short stroke.
-            !s.prayer -> drawLine(Palette.Glow, middle - Offset(5.dp.toPx(), 0f), middle + Offset(5.dp.toPx(), 0f), 2.dp.toPx(), StrokeCap.Round)
-            s.come -> drawCircle(Palette.Glow, 5.dp.toPx(), middle)
-            else -> drawCircle(if (s.next) Palette.Glow else ring, 5.dp.toPx(), middle, style = Stroke(2.dp.toPx()))
-        }
-    }.padding(start = 36.dp)
-}
-
-@Composable
-private fun TimeRow(prayer: Prayer, time: String, state: PrayerState, left: String?, adjusted: Int) {
-    val c = MaterialTheme.colorScheme
-    val next = state == PrayerState.NEXT
-    val style = if (next) MaterialTheme.typography.titleLarge else MaterialTheme.typography.bodyLarge
-    val passed = stringResource(R.string.prayer_passed)
-    Surface(
-        Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 2.dp).semantics(mergeDescendants = true) { if (state == PrayerState.PASSED) stateDescription = passed },
-        shape = MaterialTheme.shapes.medium, color = if (next) Palette.Glow else Color.Transparent,
-        contentColor = when (state) { PrayerState.NEXT -> Palette.Deep; PrayerState.PASSED -> c.onPrimaryContainer.copy(alpha = PASSED_ALPHA); else -> c.onPrimaryContainer },
-        border = if (state == PrayerState.NOW) BorderStroke(1.dp, c.onPrimaryContainer) else null,
-    ) {
-        Row(Modifier.heightIn(min = if (next || state == PrayerState.NOW) 56.dp else 44.dp).padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f).padding(vertical = 4.dp), tight()) {
-                Text(if (next) stringResource(R.string.prayer_next, stringResource(nameOf(prayer))) else stringResource(nameOf(prayer)), style = style)
-                val note = left ?: if (state != PrayerState.NOW) null else stringResource(if (prayer == Prayer.FAJR) R.string.prayer_now_until else R.string.prayer_now)
-                if (note != null) Text(note, style = MaterialTheme.typography.bodyMedium)
-                AdjustedText(adjusted)
-            }
-            Text(time, style = style)
-        }
-    }
-}
-
-/** A time that is not the calculated one always says so. */
-@Composable
-private fun AdjustedText(minutes: Int) {
-    if (minutes != 0) Text(stringResource(R.string.prayer_adjusted, (if (minutes > 0) "+" else "") + localNumber(minutes)), style = MaterialTheme.typography.bodySmall)
-}
-
-@Composable
-private fun SunriseRow(time: String, adjusted: Int) = Row(
-    Modifier.fillMaxWidth().padding(horizontal = Space.inside, vertical = 6.dp).semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically,
-) {
-    Icon(painterResource(R.drawable.ic_today), null, Modifier.size(20.dp), tint = Palette.Glow)
-    Column(Modifier.weight(1f).padding(horizontal = 10.dp), tight()) {
-        Text(stringResource(R.string.prayer_sunrise), style = MaterialTheme.typography.bodyMedium, color = Palette.Glow)
-        Text(stringResource(R.string.prayer_fajr_ends), style = MaterialTheme.typography.bodySmall)
-        AdjustedText(adjusted)
-    }
-    Text(time, style = MaterialTheme.typography.bodyMedium, color = Palette.Glow)
-}
-
-@Composable
-fun PlaceEditor(c: PrayerChoices, onReading: (Location) -> Unit = {}, onPlace: (Place) -> Unit) {
+fun PlaceEditor(c: PrayerChoices, onReading: (Location) -> Unit = {}, found: (@Composable () -> Unit)? = null, onPlace: (Place) -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var lat by remember(c.latitude) { mutableStateOf(c.latitude?.let(::coordinate).orEmpty()) }
@@ -294,29 +181,34 @@ fun PlaceEditor(c: PrayerChoices, onReading: (Location) -> Unit = {}, onPlace: (
     fun find() {
         message = R.string.prayer_finding
         scope.launch {
-            val found = currentPlace(context)
-            message = if (found == null) R.string.prayer_not_found else null
+            val at = currentPlace(context)
+            message = if (at == null) R.string.prayer_not_found else null
             // The phone is there now, so its own clock is the right one.
-            if (found != null) onReading(found)
-            if (found != null) onPlace(placeNear(context, found.latitude, found.longitude).copy(zone = ZoneId.systemDefault().id, here = true))
+            if (at != null) onReading(at)
+            if (at != null) onPlace(placeNear(context, at.latitude, at.longitude).copy(zone = ZoneId.systemDefault().id, here = true))
         }
     }
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) find() else message = R.string.prayer_not_found
     }
-    c.placeName?.let { LineItem(it, icon = R.drawable.ic_place) }
+    if (found == null) c.placeName?.let { LineItem(it, icon = R.drawable.ic_place) }
     CitySearch(onPlace)
-    Note(stringResource(R.string.prayer_place_text), Modifier.padding(top = 8.dp))
+    if (found != null) found() else Note(stringResource(R.string.prayer_place_text), Modifier.padding(top = 8.dp))
     SideButton(
         stringResource(R.string.prayer_use_location),
         { if (hasLocation(context)) find() else ask.launch(Manifest.permission.ACCESS_COARSE_LOCATION) },
-        Modifier.fillMaxWidth().padding(horizontal = Space.inside, vertical = 4.dp),
+        Modifier.fillMaxWidth().padding(horizontal = Space.inside, vertical = 4.dp), icon = R.drawable.ic_place,
     )
     message?.let { Note(stringResource(it), color = MaterialTheme.colorScheme.primary) }
+    if (found != null) Note(stringResource(R.string.prayer_place_text), Modifier.padding(top = 8.dp))
+    var write by rememberSaveable { mutableStateOf(found == null) }
+    if (!write) {
+        QuietButton(stringResource(R.string.prayer_coordinates), { write = true }, Modifier.outset(12.dp).padding(horizontal = Space.inside))
+        return
+    }
     Row(Modifier.padding(horizontal = Space.inside).padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        val number = KeyboardOptions(keyboardType = KeyboardType.Text)
-        OutlinedTextField(lat, { lat = it }, Modifier.weight(1f), label = { Text(stringResource(R.string.prayer_latitude)) }, singleLine = true, keyboardOptions = number)
-        OutlinedTextField(lon, { lon = it }, Modifier.weight(1f), label = { Text(stringResource(R.string.prayer_longitude)) }, singleLine = true, keyboardOptions = number)
+        FormField(lat, { lat = it }, stringResource(R.string.prayer_latitude), Modifier.weight(1f))
+        FormField(lon, { lon = it }, stringResource(R.string.prayer_longitude), Modifier.weight(1f))
     }
     val newLat = parseCoordinate(lat, 90.0)
     val newLon = parseCoordinate(lon, 180.0)
@@ -410,7 +302,7 @@ private fun CitySearch(onPlace: (Place) -> Unit) {
     val found by produceState(emptyList<City>(), text, cities) {
         value = withContext(Dispatchers.Default) { cities?.search(text, limit = 8).orEmpty() }
     }
-    OutlinedTextField(text, { text = it }, Modifier.fillMaxWidth().padding(horizontal = Space.inside, vertical = 6.dp), label = { Text(stringResource(R.string.prayer_city)) }, singleLine = true)
+    OutlinedTextField(text, { text = it }, Modifier.fillMaxWidth().padding(horizontal = Space.inside, vertical = 6.dp), label = { Text(stringResource(R.string.prayer_city)) }, singleLine = true, shape = CircleShape, colors = OutlinedTextFieldDefaults.colors(unfocusedBorderColor = MaterialTheme.colorScheme.primary), leadingIcon = { Icon(painterResource(R.drawable.ic_search), null, Modifier.padding(start = 8.dp), tint = MaterialTheme.colorScheme.primary) })
     found.forEach { city ->
         val name = city.name(locale.language)
         val country = Locale.Builder().setRegion(city.country).build().getDisplayCountry(locale)

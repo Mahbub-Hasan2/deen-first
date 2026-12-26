@@ -98,6 +98,13 @@ class LockStatusSource(private val goals: GoalRepository, private val quran: Qur
             }
         }
 
+    /** The first goal of [day] that is not done: the name of an Amal, "" for the Quran, null when nothing is left. */
+    fun nextGoal(day: String): Flow<String?> =
+        combine(quranProgress(day), goals.activeAmal, goals.amalLogs(day), goals.pausedOn(day)) { quran, amal, logs, paused ->
+            if (quran != null && !quran.complete && GoalRepository.QURAN !in paused) ""
+            else amal.firstOrNull { it.id !in paused && (logs[it.id] ?: 0) < it.dailyTarget }?.name
+        }
+
     /** What the user asks of themselves on [day]: every goal, a serious plan and open commitments. A normal plan is only shown. */
     fun asked(day: String): Flow<List<GoalProgress>> = combine(allGoals(day), activePlan(day), log.makeUps(day)) { all, plan, makeUps ->
         all + listOfNotNull(plan?.takeIf { it.plan.serious && !it.today.restDay }?.today?.progress) + makeUps.map { GoalProgress(it.done, it.target) }

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.deenfirst.ui
 
+import android.content.Context
 import android.icu.text.SimpleDateFormat
 import android.icu.util.TimeZone
 import android.text.format.DateFormat
@@ -52,8 +53,12 @@ fun clockSpan(from: LocalTime, to: LocalTime, locale: Locale, brief: Boolean = f
 /** Only hour and minute, where the name beside it already says which part of the day it is. */
 @Composable
 fun shortTime(time: LocalTime): String {
-    val locale = LocalConfiguration.current.locales[0]
-    val pattern = if (DateFormat.is24HourFormat(LocalContext.current)) "H:mm" else "h:mm"
+    return shortIn(time, LocalConfiguration.current.locales[0], LocalContext.current)
+}
+
+/** The same for the widget. */
+internal fun shortIn(time: LocalTime, locale: Locale, context: Context): String {
+    val pattern = if (DateFormat.is24HourFormat(context)) "H:mm" else "h:mm"
     return time.format(DateTimeFormatter.ofPattern(pattern, locale).withDecimalStyle(DecimalStyle.of(locale)))
 }
 

@@ -20,21 +20,25 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.deenfirst.DeenFirstApp
 import app.deenfirst.R
 import app.deenfirst.domain.GoalProgress
 import app.deenfirst.ui.components.BackButton
-import app.deenfirst.ui.components.Door
+import app.deenfirst.ui.components.CountDoor
 import app.deenfirst.ui.components.IconAction
 import app.deenfirst.ui.quran.localNumber
+import app.deenfirst.ui.theme.snug
 import kotlinx.coroutines.launch
 
 @Composable
@@ -80,12 +84,16 @@ private fun Counter(app: DeenFirstApp, name: String, count: Int, target: Int, on
             },
             contentAlignment = Alignment.Center,
         ) {
-            val high = minOf(maxHeight * 0.68f, maxWidth * 0.92f, 420.dp)
-            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(24.dp)) {
-                Door(GoalProgress(count, target).fraction, Modifier.size(high * 0.74f, high), line = 4.dp) {
-                    Column(Modifier.padding(top = high * 0.16f), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(localNumber(count), Modifier.semantics { liveRegion = LiveRegionMode.Polite }, style = MaterialTheme.typography.displayLarge)
-                        Text("/ " + localNumber(target), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            // It grows with the letters, as far as the screen has room.
+            val more = LocalDensity.current.fontScale.coerceIn(1f, 1.2f)
+            val high = minOf(maxHeight * 0.74f, (maxWidth - 48.dp) * 1.35f, 392.dp * more)
+            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(28.dp)) {
+                CountDoor(GoalProgress(count, target).fraction, Modifier.size(high * 0.74f, high), 5.dp) { ink, quiet ->
+                    Column(Modifier.padding(top = high * 0.15f), horizontalAlignment = Alignment.CenterHorizontally) {
+                        // The number is as large as the door allows, whatever size the letters have.
+                        val number = with(LocalDensity.current) { (high * if (count < 1000) 0.235f else 0.17f).toSp() }
+                        Text(localNumber(count), Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = ink, softWrap = false, style = MaterialTheme.typography.displayLarge.copy(fontSize = number, fontWeight = FontWeight.SemiBold).snug(number * 1.05f))
+                        Text("/ " + localNumber(target), style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp, fontWeight = FontWeight.Normal), color = quiet)
                     }
                 }
                 Text(

@@ -5,6 +5,7 @@ import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,20 +15,19 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SelectableDates
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimeInput
@@ -41,11 +41,19 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -56,12 +64,16 @@ import app.deenfirst.data.ChangeKind
 import app.deenfirst.data.PendingChange
 import app.deenfirst.domain.Hijri
 import app.deenfirst.ui.components.Choice
+import app.deenfirst.ui.components.FormField
 import app.deenfirst.ui.components.IconAction
 import app.deenfirst.ui.components.LineItem
+import app.deenfirst.ui.components.Note
 import app.deenfirst.ui.components.Notice
+import app.deenfirst.ui.components.OnOff
 import app.deenfirst.ui.quran.localNumber
 import app.deenfirst.ui.theme.Space
 import app.deenfirst.ui.theme.rowName
+import app.deenfirst.ui.theme.snug
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
@@ -141,8 +153,18 @@ fun moment(millis: Long): String {
 @Composable
 fun SwitchRow(label: String, checked: Boolean, text: String? = null, onChange: (Boolean) -> Unit) {
     LineItem(label, Modifier.toggleable(checked, role = Role.Switch, onValueChange = onChange), text) {
-        Switch(checked = checked, onCheckedChange = null, Modifier.padding(start = 12.dp))
+        OnOff(checked, null, Modifier.padding(start = 12.dp))
     }
+}
+
+/** A name, what it is set to while it is on, and its switch. The value and the switch are touched on their own. */
+@Composable
+internal fun ReminderRow(title: String, on: Boolean, value: String, onValue: () -> Unit, text: String? = null, onChange: (Boolean) -> Unit) = LineItem(title, text = text) {
+    if (on) Text(
+        value, Modifier.widthIn(max = 160.dp).clip(MaterialTheme.shapes.small).clickable(role = Role.Button, onClick = onValue).heightIn(min = 48.dp).wrapContentHeight().padding(start = 8.dp, end = 14.dp),
+        style = MaterialTheme.typography.labelLarge.snug(), color = MaterialTheme.colorScheme.primary, textAlign = TextAlign.End,
+    )
+    OnOff(on, onChange, Modifier.semantics { contentDescription = title })
 }
 
 /** A row with a value that opens an editor. */
@@ -151,7 +173,7 @@ fun ValueRow(label: String, value: String, onClick: () -> Unit) = LineItem(label
 
 /** The round mark before one of several answers. */
 @Composable
-private fun ChoiceMark(selected: Boolean) {
+internal fun ChoiceMark(selected: Boolean) {
     val c = MaterialTheme.colorScheme
     Box(Modifier.size(24.dp).border(2.dp, if (selected) c.primary else c.outline, CircleShape), Alignment.Center) {
         if (selected) Box(Modifier.size(12.dp).background(c.primary, CircleShape))
@@ -198,11 +220,7 @@ fun NumberDialog(title: String, text: String?, value: Int?, range: IntRange, non
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (text != null) Text(text)
-                OutlinedTextField(
-                    input, { input = digits(it).take(4) }, singleLine = true,
-                    label = { Text(localNumber(range.first) + " – " + localNumber(range.last)) },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                )
+                FormField(input, { input = digits(it).take(4) }, localNumber(range.first) + " – " + localNumber(range.last), number = true)
             }
         },
         confirmButton = { TextButton(enabled = number != null, onClick = { onSave(number) }) { Text(stringResource(R.string.save)) } },
@@ -222,9 +240,26 @@ fun digits(text: String): String = text.mapNotNull { ch -> Character.digit(ch, 1
 @Composable
 fun DaysPicker(selected: Set<DayOfWeek>, onChange: (Set<DayOfWeek>) -> Unit) {
     val locale = LocalConfiguration.current.locales[0]
-    FlowRow(Modifier.padding(horizontal = Space.inside), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    val c = MaterialTheme.colorScheme
+    FlowRow(Modifier.fillMaxWidth().padding(horizontal = Space.inside), Arrangement.SpaceBetween, Arrangement.spacedBy(8.dp)) {
         (0L..6L).map { DayOfWeek.SATURDAY.plus(it) }.forEach { d ->
-            Choice(d in selected, d.getDisplayName(TextStyle.SHORT_STANDALONE, locale)) { onChange(if (d in selected) selected - d else selected + d) }
+            val on = d in selected
+            val name = d.getDisplayName(TextStyle.FULL_STANDALONE, locale)
+            Box(
+                // The circle has 44 dp and the area to touch 48.
+                Modifier.heightIn(min = 48.dp).toggleable(on, role = Role.Checkbox, interactionSource = null, indication = null) { onChange(if (on) selected - d else selected + d) }.clearAndSetSemantics {
+                    contentDescription = name
+                    role = Role.Checkbox
+                    toggleableState = ToggleableState(on)
+                    onClick { onChange(if (on) selected - d else selected + d); true }
+                },
+                Alignment.Center,
+            ) {
+                Box(
+                    Modifier.sizeIn(minWidth = 44.dp, minHeight = 44.dp).clip(CircleShape).then(if (on) Modifier.background(c.primary) else Modifier.border(1.dp, c.outline, CircleShape)).padding(horizontal = 6.dp),
+                    Alignment.Center,
+                ) { Text(d.getDisplayName(TextStyle.NARROW_STANDALONE, locale), style = MaterialTheme.typography.bodyMedium.snug(), fontWeight = if (on) FontWeight.Bold else null, color = if (on) c.onPrimary else c.onSurface) }
+            }
         }
     }
 }
@@ -261,13 +296,16 @@ fun PauseRow(paused: Boolean, onPause: (LocalDate?) -> Unit) {
         LineItem(stringResource(R.string.pause_end), onClick = { onPause(null) })
         return
     }
-    LineItem(stringResource(R.string.pause), text = stringResource(R.string.pause_text), onClick = { choosing = !choosing })
+    LineItem(stringResource(R.string.pause), text = stringResource(R.string.pause_short), onClick = { choosing = !choosing })
     AnimatedVisibility(choosing) {
-        FlowRow(Modifier.padding(horizontal = Space.inside), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf(1, 3, 7).forEach { n ->
-                Choice(false, if (n == 1) stringResource(R.string.pause_today) else stringResource(R.string.days_n, localNumber(n))) { onPause(LocalDate.now().plusDays(n - 1L)) }
+        Column {
+            Note(stringResource(R.string.pause_text))
+            FlowRow(Modifier.padding(horizontal = Space.inside), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(1, 3, 7).forEach { n ->
+                    Choice(false, if (n == 1) stringResource(R.string.pause_today) else stringResource(R.string.days_n, localNumber(n))) { onPause(LocalDate.now().plusDays(n - 1L)) }
+                }
+                Choice(false, stringResource(R.string.choose_date)) { pickDate = true }
             }
-            Choice(false, stringResource(R.string.choose_date)) { pickDate = true }
         }
     }
     if (pickDate) DateDialog(LocalDate.now(), LocalDate.now(), onDismiss = { pickDate = false }) { onPause(it) }

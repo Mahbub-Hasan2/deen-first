@@ -3,11 +3,13 @@ package app.deenfirst.ui.components
 
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,7 +19,6 @@ import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -32,6 +33,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -45,9 +47,15 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -64,6 +72,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -72,13 +81,20 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.OffsetMapping
+import androidx.compose.ui.text.input.TransformedText
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.offset
+import androidx.compose.ui.unit.sp
 import app.deenfirst.R
 import app.deenfirst.ui.ChoiceRow
+import app.deenfirst.ui.quran.numberIn
 import app.deenfirst.ui.theme.Space
 import app.deenfirst.ui.theme.deepGround
 import app.deenfirst.ui.theme.rowName
@@ -91,16 +107,46 @@ import app.deenfirst.ui.theme.snug
  * so that their words begin exactly below the heading while a touch lights up the whole row.
  */
 @Composable
-fun Group(title: String? = null, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+fun Group(title: String? = null, modifier: Modifier = Modifier, action: Pair<String, () -> Unit>? = null, content: @Composable ColumnScope.() -> Unit) {
     Column(modifier.fillMaxWidth()) {
-        if (title != null) {
-            Text(
-                title, Modifier.heightIn(min = 40.dp).wrapContentHeight().semantics { heading() },
-                style = MaterialTheme.typography.section, color = MaterialTheme.colorScheme.onSurface,
-            )
-        }
+        if (title != null) GroupTitle(title, action)
         Column(Modifier.outset(Space.inside).fillMaxWidth(), content = content)
     }
+}
+
+/** The name of a part of a page, and beside it the one word that changes or opens all of it. With large letters the word stands below. */
+@Composable
+internal fun GroupTitle(title: String, action: Pair<String, () -> Unit>? = null) {
+    val heading = @Composable { modifier: Modifier ->
+        Text(title, modifier.heightIn(min = 40.dp).wrapContentHeight().semantics { heading() }, style = MaterialTheme.typography.section, color = MaterialTheme.colorScheme.onSurface)
+    }
+    if (action == null) heading(Modifier)
+    else FlowRow(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, itemVerticalAlignment = Alignment.CenterVertically) {
+        heading(Modifier)
+        TextButton(action.second, Modifier.outset(4.dp).heightIn(min = 48.dp), contentPadding = PaddingValues(horizontal = 4.dp)) { Text(action.first, style = MaterialTheme.typography.titleSmall) }
+    }
+}
+
+/** A field to write in, its name above the text. With [number], digits are shown as the language writes them. */
+@Composable
+fun FormField(value: String, onChange: (String) -> Unit, label: String, modifier: Modifier = Modifier, number: Boolean = false) {
+    val c = MaterialTheme.colorScheme
+    val interaction = remember { MutableInteractionSource() }
+    val focused by interaction.collectIsFocusedAsState()
+    val locale = LocalConfiguration.current.locales[0]
+    val shown = remember(number, locale) {
+        if (!number) VisualTransformation.None
+        else VisualTransformation { t -> TransformedText(AnnotatedString(t.text.map { if (it in '0'..'9') numberIn(locale, it - '0') else it.toString() }.joinToString("")), OffsetMapping.Identity) }
+    }
+    TextField(
+        value, onChange, modifier.fillMaxWidth().border(if (focused) 2.dp else 1.dp, if (focused) c.primary else c.outline, MaterialTheme.shapes.extraSmall),
+        label = { Text(label) }, singleLine = true, interactionSource = interaction, shape = MaterialTheme.shapes.extraSmall, visualTransformation = shown,
+        keyboardOptions = if (number) KeyboardOptions(keyboardType = KeyboardType.Number) else KeyboardOptions.Default,
+        colors = TextFieldDefaults.colors(
+            focusedContainerColor = Color.Transparent, unfocusedContainerColor = Color.Transparent,
+            focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent,
+        ),
+    )
 }
 
 /** Wider than its place by [by] at the start and at the end. */
@@ -155,6 +201,7 @@ fun LineItem(
     value: String? = null,
     strong: Boolean = false,
     onClick: (() -> Unit)? = null,
+    leading: (@Composable RowScope.() -> Unit)? = null,
     trailing: (@Composable RowScope.() -> Unit)? = null,
 ) {
     Row(
@@ -162,6 +209,7 @@ fun LineItem(
             .fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = Space.inside, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        if (leading != null) leading()
         if (icon != null) IconMark(icon, Modifier.padding(end = 14.dp))
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.rowName.snug())
@@ -177,7 +225,7 @@ fun LineItem(
             )
         }
         if (trailing != null) trailing()
-        else if (onClick != null && value == null) {
+        else if (onClick != null) {
             Icon(painterResource(R.drawable.ic_forward), null, Modifier.padding(start = 8.dp).size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
@@ -228,12 +276,44 @@ private val ButtonPadding = PaddingValues(horizontal = 24.dp, vertical = 12.dp)
 fun MainButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) =
     Button(onClick, modifier.heightIn(min = 52.dp), enabled, contentPadding = ButtonPadding) { Text(text, textAlign = TextAlign.Center) }
 
+/** The switch of every row. What is off is only an outline, so that what is on can be found at a glance. */
+@Composable
+fun OnOff(on: Boolean, onChange: ((Boolean) -> Unit)?, modifier: Modifier = Modifier) = Switch(
+    on, onChange, modifier, colors = SwitchDefaults.colors(uncheckedTrackColor = Color.Transparent, uncheckedBorderColor = MaterialTheme.colorScheme.outline, uncheckedThumbColor = MaterialTheme.colorScheme.outline),
+)
+
+/** Something that holds, after a tick. */
+@Composable
+fun TickLine(text: String) = Row(Modifier.padding(vertical = 7.dp), Arrangement.spacedBy(12.dp)) {
+    Icon(painterResource(R.drawable.ic_check), null, Modifier.size(22.dp), tint = MaterialTheme.colorScheme.primary)
+    Text(text, style = MaterialTheme.typography.bodyLarge.copy(fontSize = 16.sp).snug(22.sp))
+}
+
+/** Something that can be added with one touch. */
+@Composable
+fun AddChip(name: String, onClick: () -> Unit) = Row(
+    Modifier.clip(CircleShape).border(1.dp, MaterialTheme.colorScheme.outline, CircleShape).clickable(role = Role.Button, onClick = onClick)
+        .heightIn(min = 44.dp).padding(horizontal = 16.dp, vertical = 6.dp),
+    Arrangement.spacedBy(6.dp), Alignment.CenterVertically,
+) {
+    Icon(painterResource(R.drawable.ic_add), null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
+    Text(name, style = MaterialTheme.typography.bodyMedium)
+}
+
+/** An action in words alone. */
+@Composable
+fun QuietButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) =
+    TextButton(onClick, modifier.heightIn(min = 52.dp)) { Text(text, textAlign = TextAlign.Center) }
+
 /** An action beside or instead of the main one. */
 @Composable
-fun SideButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) = FilledTonalButton(
+fun SideButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, @DrawableRes icon: Int? = null) = FilledTonalButton(
     onClick, modifier.heightIn(min = 52.dp), enabled, contentPadding = ButtonPadding,
     colors = MaterialTheme.colorScheme.let { ButtonDefaults.filledTonalButtonColors(it.surfaceContainerLow, it.primary) },
-) { Text(text, textAlign = TextAlign.Center) }
+) {
+    if (icon != null) Icon(painterResource(icon), null, Modifier.padding(end = 8.dp).size(22.dp))
+    Text(text, textAlign = TextAlign.Center)
+}
 
 @Composable
 fun IconAction(@DrawableRes icon: Int, label: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, tint: Color = LocalContentColor.current) =
@@ -288,43 +368,37 @@ fun FormSheet(
         Column {
             Text(title, Modifier.padding(horizontal = Space.inside).padding(bottom = 8.dp).semantics { heading() }, style = MaterialTheme.typography.titleLarge)
             Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), content = content)
-            Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                if (onDelete != null) TextButton(onDelete) { Text(stringResource(R.string.delete)) }
-                Spacer(Modifier.weight(1f))
-                TextButton(onDismiss) { Text(stringResource(R.string.cancel)) }
-                Button(onSave, Modifier.padding(start = 8.dp).heightIn(min = 48.dp), enabled = canSave) { Text(stringResource(R.string.save)) }
+            Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 20.dp, top = 20.dp, bottom = 24.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (onDelete != null) QuietButton(stringResource(R.string.delete), onDelete) else QuietButton(stringResource(R.string.cancel), onDismiss)
+                MainButton(stringResource(R.string.save), onSave, Modifier.weight(1f).padding(start = 8.dp), enabled = canSave)
             }
         }
     }
 }
 
-/** How much of a goal is done; a tick when it is. The words beside it always say the same. */
+/** How far one thing is today: a ring around its icon, closed and with a tick when it is done. */
 @Composable
-fun Ring(fraction: Float, done: Boolean, modifier: Modifier = Modifier) {
+fun Ring(fraction: Float, done: Boolean, @DrawableRes icon: Int, modifier: Modifier = Modifier) {
     // The round ends of the line would close the ring just before the goal; a small gap says that something is left.
-    val shown by animateFloatAsState(if (done) 1f else fraction.coerceIn(0f, 0.95f), tween(350), label = "ring")
+    val shown by animateFloatAsState(if (done) 1f else fraction.coerceIn(0f, 0.93f), tween(350), label = "ring")
     val c = MaterialTheme.colorScheme
-    // A small spring at the moment a goal is reached, and only then.
-    val full by animateFloatAsState(if (done) 1f else 0f, spring(dampingRatio = 0.5f, stiffness = 380f), label = "done")
     Box(
-        modifier.size(40.dp).drawBehind {
+        modifier.size(44.dp).drawBehind {
             val line = 4.dp.toPx()
-            if (done) drawCircle(c.primary, size.minDimension / 2 * full.coerceAtLeast(0.4f))
-            else {
-                val area = Size(size.width - line, size.height - line)
-                val start = Offset(line / 2, line / 2)
-                drawArc(c.surfaceContainerHighest, 0f, 360f, false, start, area, style = Stroke(line))
-                if (shown > 0f) drawArc(c.primary, -90f, 360f * shown, false, start, area, style = Stroke(line, cap = StrokeCap.Round))
-            }
+            val area = Size(size.width - line, size.height - line)
+            val start = Offset(line / 2, line / 2)
+            if (done) drawCircle(c.surfaceContainerLow, area.width / 2)
+            drawArc(c.surfaceContainerHighest, 0f, 360f, false, start, area, style = Stroke(line))
+            if (shown > 0f) drawArc(c.primary, -90f, 360f * shown, false, start, area, style = Stroke(line, cap = StrokeCap.Round))
         },
         contentAlignment = Alignment.Center,
-    ) { if (done) Icon(painterResource(R.drawable.ic_check), null, Modifier.size(22.dp), tint = c.onPrimary) }
+    ) { Icon(painterResource(if (done) R.drawable.ic_check else icon), null, Modifier.size(22.dp), tint = c.primary) }
 }
 
 /** A small lock beside a name says that this goal opens the chosen apps. */
 @Composable
 fun NameWithLock(name: String, lock: Boolean) = Row(verticalAlignment = Alignment.CenterVertically) {
-    Text(name, Modifier.weight(1f, fill = false), style = MaterialTheme.typography.titleMedium)
+    Text(name, Modifier.weight(1f, fill = false), style = MaterialTheme.typography.rowName.snug())
     if (lock) {
         Icon(
             painterResource(R.drawable.ic_lock), stringResource(R.string.amal_lock_badge), Modifier.padding(start = 6.dp).size(16.dp),
@@ -338,36 +412,47 @@ fun NameWithLock(name: String, lock: Boolean) = Row(verticalAlignment = Alignmen
  * With large letters, or names too long for the screen, the row can be moved sideways.
  */
 @Composable
-fun Tabs(names: List<Int>, selected: Int, modifier: Modifier = Modifier, ground: Color = MaterialTheme.colorScheme.surfaceContainerLow, onSelect: (Int) -> Unit) {
-    val c = MaterialTheme.colorScheme
-    val large = LocalDensity.current.fontScale > (if (names.size > 3) 1.15f else 1.5f)
-    val tab: @Composable (Int, Modifier) -> Unit = { i, modifier ->
-        val open = selected == i
-        val view = remember { BringIntoViewRequester() }
-        if (large) LaunchedEffect(open) { if (open) view.bringIntoView() }
-        Box(
-            modifier.bringIntoViewRequester(view).fillMaxHeight().clip(CircleShape).background(if (open) c.primary else Color.Transparent)
-                .selectable(open, role = Role.Tab, onClick = { onSelect(i) }).padding(horizontal = if (large) 18.dp else 4.dp),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                stringResource(names[i]), style = MaterialTheme.typography.bodyMedium, fontWeight = if (open) FontWeight.Bold else FontWeight.Medium,
-                color = if (open) c.onPrimary else c.onSurfaceVariant, maxLines = 1, softWrap = false,
-            )
-        }
-    }
+fun Tabs(names: List<Int>, selected: Int, modifier: Modifier = Modifier, ground: Color = MaterialTheme.colorScheme.surfaceContainerLow, onSelect: (Int) -> Unit) =
     Box(modifier.fillMaxWidth().padding(horizontal = Space.edge, vertical = 4.dp), contentAlignment = Alignment.Center) {
-        Row(
-            Modifier.widthIn(max = Space.maxWidth).fillMaxWidth().clip(CircleShape).background(ground).selectableGroup()
-                .then(if (large) Modifier.horizontalScroll(rememberScrollState()) else Modifier).padding(4.dp).heightIn(min = 44.dp).height(IntrinsicSize.Min),
-        ) { names.indices.forEach { tab(it, if (large) Modifier else Modifier.weight(1f)) } }
+        Pill(names.map { stringResource(it) }, selected, Role.Tab, ground, onSelect)
+    }
+
+/** Two to four answers of which one holds, on the ground of the tabs, inside a group. */
+@Composable
+fun <T> Pills(choices: List<Pair<T, String>>, selected: T?, modifier: Modifier = Modifier, onSelect: (T) -> Unit) = Box(modifier.fillMaxWidth().padding(horizontal = Space.inside)) {
+    Pill(choices.map { it.second }, choices.indexOfFirst { it.first == selected }, Role.RadioButton, MaterialTheme.colorScheme.surfaceContainerLow) { onSelect(choices[it].first) }
+}
+
+@Composable
+private fun Pill(names: List<String>, selected: Int, kind: Role, ground: Color, onSelect: (Int) -> Unit) {
+    val c = MaterialTheme.colorScheme
+    val large = LocalDensity.current.fontScale > (if (names.size > 3) 1.15f else if (names.size > 2 || kind == Role.RadioButton) 1.3f else 1.5f)
+    Row(
+        Modifier.widthIn(max = Space.maxWidth).fillMaxWidth().clip(CircleShape).background(ground).selectableGroup()
+            .then(if (large) Modifier.horizontalScroll(rememberScrollState()) else Modifier).padding(4.dp).heightIn(min = 44.dp).height(IntrinsicSize.Min),
+    ) {
+        names.forEachIndexed { i, name ->
+            val open = selected == i
+            val view = remember { BringIntoViewRequester() }
+            if (large) LaunchedEffect(open) { if (open) view.bringIntoView() }
+            Box(
+                (if (large) Modifier else Modifier.weight(1f)).bringIntoViewRequester(view).fillMaxHeight().clip(CircleShape).background(if (open) c.primary else Color.Transparent)
+                    .selectable(open, role = kind, onClick = { onSelect(i) }).padding(horizontal = if (large) 18.dp else 4.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    name, style = MaterialTheme.typography.bodyMedium, fontWeight = if (open) FontWeight.Bold else FontWeight.Medium,
+                    color = if (open) c.onPrimary else c.onSurfaceVariant, maxLines = 1, softWrap = false,
+                )
+            }
+        }
     }
 }
 
 /** A few short choices beside each other. */
 @Composable
 fun <T> Chips(choices: List<Pair<T, String>>, selected: T, modifier: Modifier = Modifier, onSelect: (T) -> Unit) {
-    FlowRow(modifier.selectableGroup().padding(horizontal = Space.inside), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    FlowRow(modifier.selectableGroup().padding(horizontal = Space.inside), Arrangement.spacedBy(8.dp), Arrangement.spacedBy(4.dp)) {
         choices.forEach { (value, name) -> Choice(selected == value, name) { onSelect(value) } }
     }
 }
@@ -377,8 +462,26 @@ fun <T> Chips(choices: List<Pair<T, String>>, selected: T, modifier: Modifier = 
 fun Choice(selected: Boolean, name: String, onClick: () -> Unit) {
     val c = MaterialTheme.colorScheme
     FilterChip(
-        selected, onClick, { Text(name, Modifier.padding(vertical = 8.dp), style = MaterialTheme.typography.bodyMedium) },
+        selected, onClick, { Text(name, Modifier.padding(vertical = 10.dp), style = MaterialTheme.typography.bodyMedium) },
         shape = CircleShape, colors = FilterChipDefaults.filterChipColors(labelColor = c.onSurface, selectedContainerColor = c.primary, selectedLabelColor = c.onPrimary),
         border = FilterChipDefaults.filterChipBorder(true, selected, borderColor = c.outline),
+    )
+}
+
+/** A line to pull along: how far is told by its light, the round knob is what the finger holds. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun LightSlider(state: SliderState, onChange: (Float) -> Unit, modifier: Modifier = Modifier, onDone: () -> Unit = {}) {
+    val touch = remember { MutableInteractionSource() }
+    Slider(
+        // The line itself reaches from edge to edge; the slider would keep room for half the knob.
+        state, onChange, modifier.outset(12.dp), onValueChangeFinished = onDone, interactionSource = touch,
+        thumb = { Box(Modifier.size(24.dp).background(MaterialTheme.colorScheme.primary, CircleShape)) },
+        // Without the bar's own movement, which would come after the finger.
+        track = { s ->
+            Box(Modifier.fillMaxWidth().height(6.dp).background(MaterialTheme.colorScheme.surfaceContainerHighest, CircleShape)) {
+                Box(Modifier.fillMaxHeight().fillMaxWidth((s.value - s.trackRange.start) / (s.trackRange.endInclusive - s.trackRange.start)).background(MaterialTheme.colorScheme.primary, CircleShape))
+            }
+        },
     )
 }

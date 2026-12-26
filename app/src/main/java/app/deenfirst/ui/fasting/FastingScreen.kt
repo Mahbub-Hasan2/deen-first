@@ -1,13 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.deenfirst.ui.fasting
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -17,7 +14,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -30,15 +26,17 @@ import app.deenfirst.domain.FastSummary
 import app.deenfirst.domain.Fasting
 import app.deenfirst.ui.NumberDialog
 import app.deenfirst.ui.ValueRow
-import app.deenfirst.ui.calendar.DayLook
-import app.deenfirst.ui.calendar.DayView
-import app.deenfirst.ui.calendar.HijriGrid
-import app.deenfirst.ui.calendar.dayLook
+import app.deenfirst.ui.calendar.HijriHead
+import app.deenfirst.ui.calendar.hijriLabel
 import app.deenfirst.ui.components.ChoiceSheet
-import app.deenfirst.ui.components.Chips
+import app.deenfirst.ui.components.DayLook
+import app.deenfirst.ui.components.DayView
 import app.deenfirst.ui.components.Group
 import app.deenfirst.ui.components.LineItem
+import app.deenfirst.ui.components.MonthGrid
+import app.deenfirst.ui.components.MonthLegend
 import app.deenfirst.ui.components.Note
+import app.deenfirst.ui.components.Pills
 import app.deenfirst.ui.components.RowLine
 import app.deenfirst.ui.hijriMonthName
 import app.deenfirst.ui.localDay
@@ -70,30 +68,29 @@ fun FastingScreen(app: DeenFirstApp, onBack: () -> Unit, onCalendar: () -> Unit)
         val year = remember(month.year, calendar) { calendar.yearDays(month.year) }
 
         Group {
-            HijriGrid(month, days, today, { away += it }, { (away + it) <= 0 && calendar.days(month.plus(it)) != null }) { d ->
-                val mark = marks[d]
-                DayView(lookOf(mark), stringResource(nameOf(mark)), onOpen = if (Fasting.canMark(d, today)) ({ editing = d }) else null)
+            HijriHead(month, days, { away += it }) { (away + it) <= 0 && calendar.days(month.plus(it)) != null }
+            Spacer(Modifier.height(4.dp))
+            MonthGrid(days.first(), days.size) { d ->
+                val number = (d.toEpochDay() - days.first().toEpochDay()).toInt() + 1
+                val can = Fasting.canMark(d, today)
+                DayView(
+                    localNumber(number), hijriLabel(d, number, month, d == today, stringResource(nameOf(marks[d]))), lookOf(marks[d]),
+                    ring = d == today, strong = d == today, quiet = !can, onOpen = if (can) ({ editing = d }) else null,
+                )
             }
-            FlowRow(Modifier.padding(horizontal = 20.dp, vertical = 8.dp), Arrangement.spacedBy(16.dp), Arrangement.spacedBy(4.dp)) {
-                listOf(DayLook.FULL to R.string.fast_ramadan, DayLook.PALE to R.string.fast_other_kinds, DayLook.EDGE to R.string.fast_later).forEach { (look, name) ->
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.size(14.dp).dayLook(look))
-                        Text(stringResource(name), Modifier.padding(start = 6.dp), style = MaterialTheme.typography.bodySmall)
-                    }
-                }
-            }
+            MonthLegend(DayLook.FULL to R.string.fast_ramadan, DayLook.PALE to R.string.fast_other_kinds, DayLook.EDGE to R.string.fast_later)
             if (away != 0) TextButton({ away = 0 }, Modifier.padding(horizontal = 12.dp)) { Text(stringResource(R.string.calendar_to_today)) }
             Note(stringResource(R.string.fasting_hint))
         }
 
         Group(stringResource(R.string.salah_summary)) {
             var whole by rememberSaveable { mutableStateOf(false) }
-            Chips(
+            Pills(
                 listOf(false to hijriMonthName(month.month) + " " + localNumber(month.year), true to stringResource(R.string.fasting_year, localNumber(month.year))), whole,
             ) { whole = it }
             val s = remember(marks, days, year, whole) { FastSummary.of(marks, if (whole && year != null) year else days.first()..days.last()) }
             LineItem(stringResource(R.string.fasting_recorded), value = localNumber(s.fasted))
-            FastMark.entries.forEach { m -> s.counts[m]?.let { LineItem(stringResource(nameOf(m)), value = localNumber(it)) } }
+            FastMark.entries.forEach { m -> s.counts[m]?.let { RowLine(); LineItem(stringResource(nameOf(m)), value = localNumber(it)) } }
         }
 
         Group(stringResource(R.string.fasting_make_up)) {
@@ -105,7 +102,8 @@ fun FastingScreen(app: DeenFirstApp, onBack: () -> Unit, onCalendar: () -> Unit)
 
         val ramadans = remember(marks, calendar) { Fasting.ramadans(marks, calendar) }
         if (ramadans.isNotEmpty()) Group(stringResource(R.string.fasting_ramadans)) {
-            ramadans.forEach { r ->
+            ramadans.forEachIndexed { i, r ->
+                if (i > 0) RowLine()
                 LineItem(
                     hijriMonthName(9) + " " + localNumber(r.year), value = localNumber(r.fasted),
                     text = if (r.later > 0) stringResource(R.string.fasting_ramadan_later, localNumber(r.later)) else null,
@@ -114,6 +112,7 @@ fun FastingScreen(app: DeenFirstApp, onBack: () -> Unit, onCalendar: () -> Unit)
         }
 
         Group {
+            RowLine()
             LineItem(stringResource(R.string.calendar_title), text = stringResource(R.string.settings_hijri_text), icon = R.drawable.ic_calendar, onClick = onCalendar)
             RowLine()
             Note(stringResource(R.string.fasting_private))

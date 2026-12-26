@@ -9,10 +9,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
@@ -24,10 +26,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -37,7 +43,9 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.deenfirst.DeenFirstApp
@@ -57,6 +65,7 @@ import app.deenfirst.ui.prayer.rememberNow
 import app.deenfirst.ui.quran.localNumber
 import app.deenfirst.ui.screens.SubScreen
 import app.deenfirst.ui.theme.Space
+import app.deenfirst.ui.theme.snug
 import app.deenfirst.ui.today.rememberTap
 import kotlin.math.abs
 import kotlin.math.ceil
@@ -117,13 +126,16 @@ internal fun QiblaView(place: QiblaPlace, compass: CompassState, onPlace: () -> 
     val now = rememberNow()
     val sun = remember(now, place) { Sun.at(now, place.latitude, place.longitude).takeIf { it.helps } }
     val direction = direction(place.bearing)
+    val map = place.distance >= MAP_FROM_KM
+    // Without a compass the map and the sun are the only help, so they stand open.
+    var check by rememberSaveable(compass.trust == CompassTrust.NONE) { mutableStateOf(compass.trust == CompassTrust.NONE) }
 
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Guidance(place, compass)
         // On a wide, low screen the whole circle stays visible.
-        val largest = (LocalConfiguration.current.screenHeightDp * 0.62f).coerceIn(220f, 420f)
+        val largest = (LocalConfiguration.current.screenHeightDp * 0.62f).coerceIn(220f, 400f)
         val dial = stringResource(R.string.qibla_dial, direction)
-        Box(Modifier.widthIn(max = largest.dp).fillMaxWidth().aspectRatio(1f).clearAndSetSemantics { contentDescription = dial; role = Role.Image }, contentAlignment = Alignment.Center) {
+        Box(Modifier.widthIn(max = largest.dp).fillMaxWidth().aspectRatio(DIAL_WIDE / DIAL_HIGH).clearAndSetSemantics { contentDescription = dial; role = Role.Image }, contentAlignment = Alignment.Center) {
             QiblaDial(compass, place.bearing, sun?.azimuth, Modifier.fillMaxSize())
             if (compass.trust == CompassTrust.LOW) FigureOfEight(Modifier.padding(largest.dp * 0.27f))
         }
@@ -140,12 +152,6 @@ internal fun QiblaView(place: QiblaPlace, compass: CompassState, onPlace: () -> 
         LineItem(stringResource(R.string.qibla_distance), value = stringResource(R.string.qibla_km, distance(place.distance)))
         RowLine()
         LineItem(
-            stringResource(R.string.qibla_place), value = place.name ?: stringResource(R.string.edit),
-            text = if (place.readNow) stringResource(R.string.qibla_place_now, localNumber(ceil(place.withinKm).toInt())) else stringResource(R.string.qibla_place_text),
-            onClick = onPlace,
-        )
-        RowLine()
-        LineItem(
             stringResource(R.string.qibla_compass), value = stringResource(nameOf(compass.trust)),
             text = when {
                 compass.trust == CompassTrust.NONE || compass.trust == CompassTrust.WAITING -> null
@@ -153,10 +159,24 @@ internal fun QiblaView(place: QiblaPlace, compass: CompassState, onPlace: () -> 
                 else -> stringResource(R.string.qibla_compass_text)
             },
         )
+        RowLine()
+        LineItem(
+            stringResource(R.string.qibla_place), value = place.name ?: stringResource(R.string.edit),
+            text = if (place.readNow) stringResource(R.string.qibla_place_now, localNumber(ceil(place.withinKm).toInt())) else stringResource(R.string.qibla_place_text),
+            onClick = onPlace,
+        )
+        if (map || sun != null) {
+            RowLine()
+            val down = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -90f else 90f
+            val state = stringResource(if (check) R.string.dua_open else R.string.dua_closed)
+            LineItem(
+                stringResource(R.string.qibla_check), Modifier.semantics { stateDescription = state }, text = stringResource(R.string.qibla_check_text), icon = R.drawable.ic_place, onClick = { check = !check },
+                trailing = { Icon(painterResource(R.drawable.ic_forward), null, Modifier.padding(start = 8.dp).size(20.dp).rotate(if (check) -down else down), tint = MaterialTheme.colorScheme.onSurfaceVariant) },
+            )
+        }
     }
 
-    val map = place.distance >= MAP_FROM_KM
-    if (map || sun != null) Group(stringResource(R.string.qibla_check)) {
+    if (check && (map || sun != null)) Group {
         if (map) {
             val spoken = stringResource(R.string.qibla_map_spoken, direction)
             Box(Modifier.fillMaxWidth().padding(horizontal = Space.inside, vertical = 12.dp), contentAlignment = Alignment.Center) {
@@ -198,13 +218,13 @@ private fun Guidance(place: QiblaPlace, compass: CompassState) {
     val text = if (problem != null) problem.second?.let { stringResource(it) } else stringResource(R.string.qibla_turn_text)
     val spoken = problem?.let { title } ?: turning(step)
     Column(
-        Modifier.fillMaxWidth().heightIn(min = 72.dp).clearAndSetSemantics {
+        Modifier.fillMaxWidth().heightIn(min = 62.dp).clearAndSetSemantics {
             liveRegion = LiveRegionMode.Polite
             contentDescription = listOfNotNull(spoken, text.takeIf { problem != null }).joinToString(". ")
         },
         verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.Bottom), horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(title, style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center, color = if (compass.facing) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface)
+        Text(title, style = MaterialTheme.typography.headlineLarge.snug(), textAlign = TextAlign.Center, color = if (compass.facing) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface)
         if (text != null) Text(text, Modifier.padding(horizontal = 12.dp), style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

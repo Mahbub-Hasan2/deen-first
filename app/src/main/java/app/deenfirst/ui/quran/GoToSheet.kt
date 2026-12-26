@@ -12,13 +12,14 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -35,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import app.deenfirst.R
 import app.deenfirst.content.QuranData
 import app.deenfirst.ui.components.DetailSheet
+import app.deenfirst.ui.components.LightSlider
 import app.deenfirst.ui.components.MainButton
 import app.deenfirst.ui.components.Tabs
 import app.deenfirst.ui.digits
@@ -74,10 +76,9 @@ private fun PageChoice(data: QuranData, open: Int, onGo: (Int) -> Unit) {
         // The first page is on the right, as in the book.
         val label = stringResource(R.string.reader_tab_page)
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-            Slider(
-                page.toFloat(), { page = it.roundToInt(); typed = "" }, Modifier.semantics { contentDescription = label },
-                valueRange = 1f..index.pageCount.toFloat(),
-            )
+            val state = remember { SliderState(page.toFloat(), trackRange = 1f..index.pageCount.toFloat()) }
+            if (state.value.roundToInt() != page) state.value = page.toFloat()
+            LightSlider(state, { state.value = it; page = it.roundToInt(); typed = "" }, Modifier.semantics { contentDescription = label })
         }
         Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
             OutlinedTextField(

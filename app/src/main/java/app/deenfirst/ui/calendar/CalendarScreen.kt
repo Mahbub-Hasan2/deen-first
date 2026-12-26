@@ -1,7 +1,16 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.deenfirst.ui.calendar
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -16,7 +25,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.deenfirst.DeenFirstApp
 import app.deenfirst.R
@@ -29,16 +40,23 @@ import app.deenfirst.domain.HolidayCalendar
 import app.deenfirst.ui.AdjustRow
 import app.deenfirst.ui.ChoiceRow
 import app.deenfirst.ui.components.ChoiceSheet
+import app.deenfirst.ui.components.DayLook
+import app.deenfirst.ui.components.DayView
+import app.deenfirst.ui.components.DetailSheet
 import app.deenfirst.ui.components.Group
 import app.deenfirst.ui.components.LineItem
+import app.deenfirst.ui.components.MonthGrid
 import app.deenfirst.ui.components.Note
 import app.deenfirst.ui.components.RowLine
+import app.deenfirst.ui.components.SheetTitle
 import app.deenfirst.ui.hijriMonthName
 import app.deenfirst.ui.hijriText
 import app.deenfirst.ui.localDate
 import app.deenfirst.ui.localDay
 import app.deenfirst.ui.quran.localNumber
 import app.deenfirst.ui.screens.SubScreen
+import app.deenfirst.ui.theme.Space
+import app.deenfirst.ui.theme.snug
 import app.deenfirst.ui.today.rememberToday
 import java.time.LocalDate
 import kotlinx.coroutines.launch
@@ -61,25 +79,50 @@ fun CalendarScreen(app: DeenFirstApp, onBack: () -> Unit, onFasting: () -> Unit)
         val month = now.plus(away)
         val days = remember(month, calendar) { calendar.days(month) } ?: return@SubScreen
         Group {
-            HijriGrid(month, days, today, { away += it }, { calendar.days(month.plus(it)) != null }) { d ->
-                DayView(chosen = d == chosen) { chosenDay = d.toEpochDay() }
+            HijriHead(month, days, { away += it }) { calendar.days(month.plus(it)) != null }
+            Spacer(Modifier.height(8.dp))
+            MonthGrid(days.first(), days.size) { d ->
+                val number = (d.toEpochDay() - days.first().toEpochDay()).toInt() + 1
+                val open = d == chosen
+                DayView(
+                    localNumber(number), hijriLabel(d, number, month, d == today), if (open) DayLook.FULL else DayLook.PLAIN, localNumber(d.dayOfMonth),
+                    ring = d == today && !open, strong = open || d == today, chosen = open,
+                ) { chosenDay = d.toEpochDay() }
             }
-            if (away != 0 || chosen != today) TextButton({ away = 0; chosenDay = -1 }, Modifier.padding(horizontal = 12.dp)) { Text(stringResource(R.string.calendar_to_today)) }
-            RowLine()
-            calendar.of(chosen)?.let { LineItem(hijriText(it), text = localDay(chosen) + ", " + localNumber(chosen.year), icon = R.drawable.ic_calendar) }
+            calendar.of(chosen)?.let {
+                Column(
+                    Modifier.padding(horizontal = Space.inside).padding(top = 16.dp).fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainerLow, RoundedCornerShape(22.dp))
+                        .semantics(mergeDescendants = true) {}.padding(horizontal = 18.dp, vertical = 14.dp),
+                ) {
+                    Text(hijriText(it), style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp).snug())
+                    Text(localDay(chosen) + ", " + localNumber(chosen.year), style = MaterialTheme.typography.bodyMedium.snug(), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            if (away != 0 || chosen != today) TextButton({ away = 0; chosenDay = -1 }, Modifier.padding(horizontal = 8.dp).heightIn(min = 48.dp)) { Text(stringResource(R.string.calendar_to_today), style = MaterialTheme.typography.titleSmall) }
         }
         var editStart by remember { mutableStateOf(false) }
+        var how by rememberSaveable { mutableStateOf(false) }
         val name = hijriMonthName(month.month) + " " + localNumber(month.year)
         Group(stringResource(R.string.calendar_first_day)) {
             LineItem(name, text = sourceText(calendar, month), value = localDate(days.first()), onClick = { editStart = true })
             Note(stringResource(R.string.calendar_first_day_text))
-        }
-        Group(stringResource(R.string.calendar_calculated)) {
-            Note(stringResource(R.string.calendar_calculated_text), color = MaterialTheme.colorScheme.onSurface)
-            HijriMethod.entries.forEach { m -> ChoiceRow(stringResource(nameOf(m)), m == calendar.method) { change { app.settings.setHijriMethod(m) } } }
+            Spacer(Modifier.height(8.dp))
             RowLine()
-            AdjustRow(stringResource(R.string.settings_hijri), calendar.offsetDays, SettingsRepository.HIJRI_OFFSETS) { change { app.settings.setHijriOffset(it) } }
-            Note(stringResource(if (calendar.offsetDays == 0) R.string.calendar_not_shifted else R.string.calendar_shifted))
+            LineItem(stringResource(R.string.calendar_calculated), text = stringResource(nameOf(calendar.method)), icon = R.drawable.ic_info, onClick = { how = true })
+            RowLine()
+            LineItem(stringResource(R.string.fasting_title), text = stringResource(R.string.fasting_entry), icon = R.drawable.ic_today, onClick = onFasting)
+        }
+        if (how) DetailSheet({ how = false }) {
+            Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
+                SheetTitle(stringResource(R.string.calendar_calculated), stringResource(R.string.calendar_calculated_text))
+                HijriMethod.entries.forEachIndexed { i, m ->
+                    if (i > 0) RowLine()
+                    ChoiceRow(stringResource(nameOf(m)), m == calendar.method) { change { app.settings.setHijriMethod(m) } }
+                }
+                RowLine()
+                AdjustRow(stringResource(R.string.settings_hijri), calendar.offsetDays, SettingsRepository.HIJRI_OFFSETS) { change { app.settings.setHijriOffset(it) } }
+                Note(stringResource(if (calendar.offsetDays == 0) R.string.calendar_not_shifted else R.string.calendar_shifted))
+            }
         }
         if (editStart) {
             ChoiceSheet(
@@ -87,7 +130,6 @@ fun CalendarScreen(app: DeenFirstApp, onBack: () -> Unit, onFasting: () -> Unit)
                 if (calendar.source(month) == HijriSource.SET_BY_USER) days.first() else null, { editStart = false },
             ) { change { app.settings.setHijriStart(month, it) } }
         }
-        Group { LineItem(stringResource(R.string.fasting_title), text = stringResource(R.string.fasting_entry), icon = R.drawable.ic_today, onClick = onFasting) }
     }
 }
 
