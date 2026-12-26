@@ -55,11 +55,13 @@ Nothing may stand between the reader and the text.
 
 ## The Quran tab
 
-- **The open book** stands above everything (`OpenBook.kt`): the two printed pages at the place of the main reading, whole, with exactly the words and lines of the reader. The odd page is on the right in every language. The lines with the reader's ayah have a light ground. It is one picture, drawn beside the main thread and kept; a screen reader hears one sentence and not 200 words. A visit from the shelf, such as Al-Mulk in the evening, never moves it.
-- **Today and the Khatm** stand below it: today's amount, and one bar for each of the 30 parts. Someone who has not begun sees where to begin, and no empty bars.
-- **Common surahs** are tiles with the name and nothing else, all of one size: three beside each other on a phone, more on a tablet, one with very large letters. The order is the user's; "Edit" changes it with arrows, because dragging does not work for everyone.
+- **The green top** (`QuranGreen.kt`, design/quran-v3) fills the width up to the top of the phone and is the same at every hour; the sky belongs to Today. Head and tabs lie over all four pages. While a page is scrolled the head goes away and the tabs stay on a solid green below the phone's clock; the page ends at the lower edge of that green. Everything there is only moved: the green, the arch and the Mushaf are built once.
+- **The open book** stands in the arch of Today (`Arch.kt`, `QuranHero.kt`, `OpenBook.kt`): the two printed pages at the place of the main reading, whole, with exactly the words and lines of the reader. The odd page is on the right in every language. The lines with the reader's ayah have a light ground. It is one picture, drawn beside the main thread and kept; a screen reader hears one sentence and not 200 words. A visit from the shelf, such as Al-Mulk in the evening, never moves it. The name above it is at most 84 dp wide, so that it never touches the line of the arch.
+- **Today and the Khatm** stand in one card on the sheet: today's amount, and one bar for each of the 30 parts. On the first day it shows nothing read, and the button says "Start reading".
+- **Recently opened** shows three suras at most, each once with its latest place. The history keeps every place.
+- **Common surahs** are tiles with the name and nothing else, all of one size: three beside each other on a phone, more on a tablet, fewer with large letters. An empty place in the last line is the way to add one. The order is the user's; "Edit" changes it with arrows, because dragging does not work for everyone.
 - **My daily recitation** is a collection, not a goal: no count, no tick, nothing that can be missed. Its ring shows where a sura is open, not that it was read.
-- **Surahs** are the list of 114. The one being read is framed and says at which ayah.
+- **Surahs** are the list of 114. The one being read has its number on a filled field and says "You are here" with the ayah. The way to the search is in the head of all four pages.
 - **Juz** are 30 doors. The light in a door is the share read in the Khatm. A touch chooses one, and the panel above opens it.
 - **Favorites** are whole suras and single ayahs. Ayahs that follow each other are shown as one passage. An ayah is named by its place and never by a part of its text; a touch shows it whole. Suggested ayahs are small, marked as such and can be hidden.
 - **What you opened** is not what you read. It counts a sura after ten seconds, once per visit, for 90 days, and says so. Reading is counted under Progress only.

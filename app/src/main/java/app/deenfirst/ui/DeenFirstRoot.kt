@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -19,6 +20,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
@@ -49,7 +51,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
@@ -101,6 +105,7 @@ import app.deenfirst.ui.screens.AboutScreen
 import app.deenfirst.ui.screens.LicencesScreen
 import app.deenfirst.ui.screens.PrivacyScreen
 import app.deenfirst.ui.screens.SettingsScreen
+import app.deenfirst.ui.theme.Green
 import app.deenfirst.ui.theme.snug
 import app.deenfirst.ui.today.AmalCounter
 import app.deenfirst.ui.today.MakeUpCounter
@@ -189,7 +194,7 @@ private fun Main(app: DeenFirstApp, themeMode: ThemeMode, open: String?, onOpene
     val wide = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() } >= 600.dp
 
     Row {
-        if (onTab && wide) TabRail(::isOpen, ::go)
+        if (onTab && wide) TabRail(ownTop, ::isOpen, ::go)
         Scaffold(
             // The rail already keeps clear of a camera or a system bar at its edge.
             if (onTab && wide) Modifier.weight(1f).consumeWindowInsets(NavigationRailDefaults.windowInsets.only(WindowInsetsSides.Start)) else Modifier.weight(1f),
@@ -349,9 +354,15 @@ private fun Main(app: DeenFirstApp, themeMode: ThemeMode, open: String?, onOpene
 }
 
 @Composable
-private fun TabRail(isOpen: (Tab) -> Boolean, go: (Tab) -> Unit) {
+private fun TabRail(darkTop: Boolean, isOpen: (Tab) -> Boolean, go: (Tab) -> Unit) {
     val c = MaterialTheme.colorScheme
-    NavigationRail(containerColor = c.background) {
+    val clock = WindowInsets.statusBars
+    // Beside a page with a dark top the phone's clock is white. It must not stand on the light rail.
+    val top = if (darkTop) Modifier.drawWithContent {
+        drawContent()
+        drawRect(Green.TOP, size = Size(size.width, clock.getTop(this).toFloat()))
+    } else Modifier
+    NavigationRail(top, containerColor = c.background) {
         Column(
             Modifier.fillMaxHeight().verticalScroll(rememberScrollState()), Arrangement.spacedBy(4.dp, Alignment.CenterVertically), Alignment.CenterHorizontally,
         ) {

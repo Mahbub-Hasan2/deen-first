@@ -16,11 +16,13 @@ import app.deenfirst.domain.DayPart
 import app.deenfirst.ui.components.DayLight
 import app.deenfirst.ui.components.NightLight
 import app.deenfirst.ui.components.SHEET_CORNER
+import app.deenfirst.ui.quran.GreenArt
 import app.deenfirst.ui.theme.DarkColors
 import app.deenfirst.ui.theme.DarkReaderColors
 import app.deenfirst.ui.theme.DeepDark
 import app.deenfirst.ui.theme.DeepLight
 import app.deenfirst.ui.theme.GateColors
+import app.deenfirst.ui.theme.Green
 import app.deenfirst.ui.theme.LightColors
 import app.deenfirst.ui.theme.NightColors
 import app.deenfirst.ui.theme.Palette
@@ -132,6 +134,37 @@ class ColorContrastTest {
         assertEquals("nothing changes at rest", 0f, clockGround(0f), 0f)
         // The greeting begins 8 dp below the phone's clock.
         assertEquals("solid before the first word arrives", 1f, clockGround(8f), 0f)
+    }
+
+    /** The green top of the Quran tab as it is really drawn, with the arch and the light behind the book, below every text on it. */
+    @Test
+    fun everyTextOnTheGreenIsReadable() {
+        val low = mutableListOf<String>()
+        fun need(name: String, ink: Color, ground: Color) { ratio(ink.compositeOver(ground), ground).let { if (it < 4.5f) low += "$name: $it" } }
+        // As drawn, with a high status bar, and with letters twice as large. Tabs end, words begin, the book begins.
+        for ((tabs, words, book) in listOf(Triple(144, 176, 274), Triple(168, 200, 298), Triple(260, 292, 480))) {
+            val size = Size(360f, book + 338f)
+            val drawn = ImageBitmap(size.width.toInt(), size.height.toInt())
+            val art = GreenArt(size, 1f, tabs + 14f, book.toFloat(), Color.White)
+            CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, Canvas(drawn), size) { art.draw(this) }
+            val pixels = drawn.toPixelMap()
+            for (x in 0 until 360 step 4) {
+                for (y in 0 until tabs step 2) {
+                    need("title, icons and clock $tabs $x $y", Color.White, pixels[x, y])
+                    if (y >= 90) need("tab $tabs $x $y", Green.ON_TABS, Green.TABS.compositeOver(pixels[x, y]))
+                }
+                // The name is at most 84 dp wide, the two lines below it end above the book, and all stand inside the line of light.
+                if (x in 138..222) for (y in words + 10 until words + 52 step 2) need("name $tabs $x $y", Palette.Glow, pixels[x, y])
+                if (x in 84..276) for (y in words + 50 until book - 8 step 2) for ((name, ink) in listOf("place" to Color.White, "page" to Palette.OnDeep)) need("$name $tabs $x $y", ink, pixels[x, y])
+            }
+        }
+        for (ground in listOf(Green.TOP, Green.MIDDLE, Green.STAYS)) {
+            need("clock on $ground", Color.White, ground)
+            need("tab on $ground", Green.ON_TABS, Green.TABS.compositeOver(ground))
+        }
+        need("open tab", Green.ON_CHOSEN, Color.White)
+        need("button", Palette.Emerald, Color.White)
+        assertTrue(low.take(20).joinToString("\n"), low.isEmpty())
     }
 
     /** The card of goals and the two tiles below it, which have tones of their own. */

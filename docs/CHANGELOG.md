@@ -4,6 +4,7 @@ Changes since the audit of December 2026. Earlier history is in the pull request
 
 ## Unreleased
 
+- The Quran tab has its final design (`design/quran-v3/`): one green top for all four pages with search and settings, the open Mushaf in the arch of Today, and a white sheet with today's amount and the Khatm in one card. "Recently opened" names each surah once with its latest place; the history itself is unchanged. The last line of the common surahs has a place to add one. In the list the surah being read says "You are here". The search has one icon everywhere. The Quran text, the pages, the light on the ayah and the counting of what was read are unchanged.
 - Today, after a try on a real phone: no letter is cut beside the button of a goal (and wherever else a touch field was as narrow as its words); between midnight and Fajr one line says that the marks are yesterday's, and TalkBack says it with every prayer; while scrolling, the colour of the sky lies behind the phone's clock.
 - Quran search: choose a surah, give the number of an ayah, see the ayah and go to it. Typing "Al-Baqara 255" or "2:255" works as before.
 - Adhan: the app now brings one (Aaqib Azeez, CC0, Wikimedia Commons). It is off until it is turned on. It lacks the added words of Fajr, so at Fajr only the notification comes unless another recording is chosen.

@@ -208,7 +208,7 @@ private fun PlaceTitle(data: QuranData, position: Int, onClick: () -> Unit) {
         Column(Modifier.padding(vertical = 4.dp)) {
             Text(suraName(s), style = MaterialTheme.typography.section.snug())
             Text(
-                stringResource(R.string.quran_page_n, localNumber(data.index.pageOf(position))) + ", " +
+                stringResource(R.string.quran_page_n, localNumber(data.index.pageOf(position))) + comma() +
                     stringResource(R.string.quran_juz_n, localNumber(data.index.juzOf(position))),
                 style = MaterialTheme.typography.bodySmall.snug(), color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
