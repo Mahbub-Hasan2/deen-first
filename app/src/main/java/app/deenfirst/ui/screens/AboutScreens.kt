@@ -10,7 +10,6 @@ import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -26,7 +25,7 @@ import androidx.compose.ui.unit.sp
 import app.deenfirst.AppInfo
 import app.deenfirst.BuildConfigInfo
 import app.deenfirst.R
-import app.deenfirst.ui.components.FocusDoor
+import app.deenfirst.ui.components.AppMark
 import app.deenfirst.ui.components.Group
 import app.deenfirst.ui.components.LineItem
 import app.deenfirst.ui.components.Note
@@ -53,7 +52,7 @@ fun AboutScreen(onBack: () -> Unit, onPrivacy: () -> Unit, onLicences: () -> Uni
     val context = LocalContext.current
     SubScreen(stringResource(R.string.settings_about), onBack) {
         Column(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            FocusDoor(0.53f, Modifier.size(110.dp, 144.dp), 3.5.dp, onDeep = false)
+            AppMark(88.dp)
             Text(stringResource(R.string.app_name), Modifier.padding(top = 14.dp).semantics { heading() }, style = MaterialTheme.typography.headlineMedium.copy(fontSize = 26.sp).snug())
             Text(stringResource(R.string.tagline), style = MaterialTheme.typography.bodyLarge.copy(fontSize = 16.sp).snug(), color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
             Text(
@@ -69,7 +68,7 @@ fun AboutScreen(onBack: () -> Unit, onPrivacy: () -> Unit, onLicences: () -> Uni
         Group {
             RowLine()
             LineItem(
-                stringResource(R.string.about_mistake), text = stringResource(R.string.about_mistake_text), icon = R.drawable.ic_flag,
+                stringResource(R.string.about_mistake), text = stringResource(R.string.about_mistake_text), icon = R.drawable.ic_mail,
                 onClick = { context.open(mail(AppInfo.MISTAKE_SUBJECT), R.string.about_no_email_app) },
             )
             RowLine()
