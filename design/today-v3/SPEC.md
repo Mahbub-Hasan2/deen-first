@@ -1,54 +1,89 @@
-# Today, third version: the same page, tidier
+# Today, third version (final)
 
-Asked for by the founder on 26 December 2026. He looked at the page as it is on his phone (360 x 800 dp) and likes it. **It is not redesigned**: white page, door, rings, one bar with one button. It only becomes calmer and better ordered, and Ramadan comes in. An earlier draft in this folder with white panels on a tinted page and a list of goals was turned down; do not use it.
+Chosen by the founder on 26 December 2026. It replaces every earlier draft in this folder and sections 4 and 5 of `design/SPEC.md` for the page Today. All rules in `CLAUDE.md` stay.
 
-Pictures: `night-2-goals.png`, `night-5-goals.png`, with their HTML. Where this page and `design/SPEC.md` differ, this page is newer. All rules in `CLAUDE.md` stay. No colour of the theme changes.
+Pictures are 360 x 800 dp. The HTML beside each picture is the exact source: take sizes, colours and paths from there. `icons/` holds the new icons as SVG.
 
-## 1. Order and space
+| Picture | Shows |
+| --- | --- |
+| 01, 02 | night, two goals; scrolled to the end |
+| 03 to 06 | dawn, day, afternoon, dusk |
+| 07, 08 | dark theme |
+| 09 | one goal |
+| 10 | six goals, app lock on |
 
-- From top to bottom: greeting, door, place, goals, app lock, Ramadan, shortcuts. During Ramadan its two times stay directly below the door, as now.
-- Headings, icon grounds and words of the rows begin on one line, 20 dp from the edge. Only the bar is 16 dp from it.
-- About 20 dp less empty space between the greeting and the door and around the line with the place, so that the whole bar with its button is seen without scrolling at 360 x 800 dp (three-button navigation). The door keeps its size. Touch targets stay at least 48 dp.
+## 1. The sky
 
-## 2. The door
+- It fills the top of the page from edge to edge, also behind the status bar (light status bar icons in both themes). 438 dp high at 360 dp; the white sheet with corners of 26 dp lies 26 dp over it. In the dark theme the sheet is `#0D1B16`.
+- It scrolls with the page. When the sheet reaches the status bar, the bar gets the ground of the sheet and icons that can be read on it.
+- Head: greeting (18 sp, 600) and both dates (14 sp), at the end Qibla and settings, 48 dp each. The Hijri year may be left out here; TalkBack says it.
+- The arch is a thin line of light with two fainter ones around it. Inside: sun or moon, "Next prayer", its name (46 sp, 600), its time, the time left in `#FFE7B3`.
+- When the next prayer is on the next day the small line says "Next prayer, tomorrow" / "পরের নামাজ, আগামীকাল".
+- Sun by day and in the afternoon, moon at night, dawn and dusk. The moon follows the shown Hijri day d as `design/SPEC.md` section 4 says (lit share `(1 - cos(2 * PI * d / 29.53)) / 2`, waxing before day 15). The pictures show day 17. It is a drawing, not a sighting: no words about it and no content description.
+- Colours per `DayPart` (gradient stops 0, .42, .84, 1):
 
-- When the next prayer is on the next day, the small line says "Next prayer, tomorrow" / "পরের নামাজ, আগামীকাল", for TalkBack too. Tomorrow's Fajr in the door and today's Fajr beside it differ by a minute and look like a mistake.
-- Nothing else changes. The light and the path follow `share` as now, also where the pictures show them a little brighter.
+| Part | Sky | Inside the arch, top and bottom | Hills | Glow |
+| --- | --- | --- | --- | --- |
+| DAWN | `#0B1B38` `#1A3A58` `#3F4F72` `#D98F78` | `#38597B` `#E9A78A` | `#22364A` `#122433` | `#FFB08F` .22 |
+| DAY | `#063A52` `#0A4C63` `#125A6B` `#6FB0A8` | `#125F74` `#8CC8BE` | `#1B5A50` `#0C3A35` | `#D8F2E4` .08 |
+| AFTERNOON | `#06382F` `#0B4E3F` `#245B43` `#8E7A3F` | `#1F6A50` `#D9A74E` | `#14493A` `#083228` | `#FFD98A` .20 |
+| DUSK | `#1D1538` `#46244F` `#6E3450` `#D98552` | `#6A3558` `#F0A062` | `#3A2340` `#221629` | `#FFA665` .24 |
+| NIGHT | `#030F1B` `#07222F` `#0D3C3E` `#1F6A5A` | `#1C5A5E` `#3E9A83` | `#0D3B35` `#072A26` | `#9FE3C8` .28 |
+| no place set | `#063A2D` `#0A5240` `#14644D` `#5FA98B` | `#1A6B53` `#8CCBB0` | `#114A3B` `#083228` | `#BFE5CF` .16 |
 
-## 3. Goals of today
+- `ColorContrastTest` measures every text on the sky where it stands, for every part, with glow: at least 4.5. Adapt the place of measuring to this page, never the limit.
+- Without a place: the existing words and the way to set a place stand in the arch, and the row of prayers is left out.
+- The old door with the way around it, the hills with the path of light and the light below the door leave this page. Remove what nothing else uses. Prayer times, Ramadan day, widget and app icon keep theirs.
 
-- "0 of 2 done" is quiet: 14 sp, `onSurfaceVariant`.
-- Rings always stand in one line. Up to 4 fill the width as now. With 5 or more the line scrolls sideways and the next ring is seen partly, so that one knows there is more. The pointer of the bar follows its ring and is hidden while that ring is out of sight. The chosen ring is scrolled into sight. With letters larger than 1.3, keep the present rows.
-- With fewer than 4 goals the last place is "Add": a thin dashed ring with a plus, clearly quieter than a goal. It opens the same page as now.
-- The three dots leave the bar. A touch on the words in the bar opens the sheet with everything else (`GoalMore`); a long press on a ring does it too, as now. TalkBack names this action. Nothing that can be done today may get lost.
-- A counter with a target over 10: the button says "Count" / "গুনি" and opens the counter page, because nobody presses +1 a thousand times here. Up to 10 it stays "+1". "+1" is then also in the sheet of the large counters.
-- Counting, lock rules, `firstChoice` and the order of the user stay as they are.
+## 2. The five prayers
 
-## 4. Ramadan
+- One row on the dark hills: name, mark, time. In Arabic Fajr stands on the right. A field is a fifth of the width and at least 48 dp high.
+- Marks: marked as prayed: filled `#FFE7B3` with a tick. Prayed late: the same tick, not filled. The prayer whose time it is: thick ring with a dot, name in `#FFE7B3`; when it is already marked, the filled tick and the coloured name. Passed and not marked: thin ring in `#FFE7B3`. Still to come: thin grey ring. The difference between the last two only shows what can be touched: no word, no colour of warning. TalkBack says what it says now.
+- A touch marks as now, a long press opens the sheet as now. With `salahOnToday` off: dots without ticks, and a touch opens the prayer times.
+- The golden line runs evenly with time between two prayers. It is time, not merit.
+- Below: "Doha, calculated times", which opens the prayer times. While Fajr's time is running it begins with the sunrise: "Sunrise 6:17, Doha, calculated times", because then Fajr ends.
+- During Ramadan the panel with its two times stands first on the sheet, as it stands below the door now.
 
-- `RamadanToday` is shown from 60 days before the expected first day (now 10), every year, by the user's own calendar with his corrections. On 26 December 2026 it is therefore already there: 44 days.
-- It is still shown on the 1st and 2nd of Shawwal and is gone on the 3rd. So `TOLD` becomes 2, and its test changes with this decision. Tests: 61 and 60 days before, last day, 1st, 2nd and 3rd of Shawwal, and the same in a second year.
-- A plain row in the same form as the app lock: ground of 40 dp with a crescent, "44 days until Ramadan" / "রমজান আসতে ৪৪ দিন", below it "Expected February 8" / "সম্ভাব্য ৮ ফেব্রুয়ারি". The word "expected" always stays; that it depends on the moon stands on the page it opens. One day before, the existing words stay. During Ramadan nothing changes.
+## 3. Goals of today: one card
 
-## 5. App lock
+- Heading (20 sp, 600), beside it quietly "0 of 2", at the end "+ Add", which opens the same page as adding an Amal now.
+- One card, `surfaceContainerLow`, corner 24, padding 6. Above the goals, below the one action of the chosen goal. No pointer any more.
+- 1 goal: one line with ring, name, count and button. 2 goals: two equal fields, ring beside the words. 3 or 4: equal columns, ring above the words. 5 and more: fields of 68 dp in one line that scrolls sideways, the next one partly seen; the chosen one is scrolled into sight.
+- The chosen goal has a white field (dark: `#23402F`), corner 18. A touch on another goal chooses it; the field moves in 200 ms, or at once when animations are off. A reached goal is a filled circle with a tick.
+- The three dots are gone. A touch on the words beside the button opens the sheet with everything else (`GoalMore`); a long press on a goal does it too. TalkBack names this action. Nothing that can be done today may get lost.
+- A counter with a target over 10: the button says "Count" / "গুনি" and opens the counter page; "+1" is then in its sheet. Up to 10 it stays "+1".
+- The lock mark stays on the goals the lock asks for, as now. Paused and resting goals stay quiet, as now. All done: the existing calm sentence.
+- Counting, `firstChoice`, the user's order and the lock rules do not change.
 
-The founder did not recognise the app lock in the row "Set up Deen Focus". On Today it is therefore called what it is: **App lock** / **অ্যাপ লক**. Its own page keeps the name "Deen Focus (app lock)", so that both names are understood.
+## 4. App lock and Ramadan: two equal tiles
 
-- It is the first row below the goals, because it belongs to them, and Ramadan follows. Both rows have the same height; the hairline between them begins at the words. The name of the app lock has weight 600.
-- The row is always there, in every state. The cross and `focusHintClosed` go; whoever closed the row before sees it again. It never moves, flashes or asks a second time.
+- Both 118 dp high or more, corner 22, 12 dp apart. If only one is shown, it takes the whole width. With letters larger than 1.3 they stand one below the other.
+- **App lock.** The founder did not recognise it under the name "Deen Focus", so here it is called App lock / অ্যাপ লক. Its page keeps "Deen Focus (app lock)". The tile is always there; the cross and `focusHintClosed` go.
 
-| `FocusState` | Name | Below it | At the end |
-| --- | --- | --- | --- |
-| `OFF` | App lock / অ্যাপ লক | Goals first, then your apps / আগে লক্ষ্য, তারপর অ্যাপ | quiet button "Set up" / "চালু করুন" |
-| `NO_APPS`, `NO_ACCESS`, `NO_GOALS` | App lock is not working yet / অ্যাপ লক এখনো কাজ করছে না | what is missing, in a few words | quiet button "Finish" / "শেষ করুন" |
-| `OPEN` | App lock is on / অ্যাপ লক চালু আছে | 6 apps wait, next: Khatm / ৬টি অ্যাপ অপেক্ষায়, এরপর: খতম | arrow, white lock on `primary` |
-| `DONE` | App lock is on / অ্যাপ লক চালু আছে | Your first goals are done / আগের লক্ষ্যগুলো পূরণ হয়েছে | arrow, white lock on `primary` |
+| `FocusState` | At the end, above | Below the name |
+| --- | --- | --- |
+| `OFF` | Set up / চালু করুন | Goals first, then apps / আগে লক্ষ্য, পরে অ্যাপ |
+| `NO_APPS`, `NO_ACCESS`, `NO_GOALS` | Finish / শেষ করুন | Not working yet / এখনো কাজ করছে না |
+| `OPEN` | On / চালু আছে, lock white on `primary` | 6 apps wait / ৬টি অ্যাপ অপেক্ষায় |
+| `DONE` | On / চালু আছে, lock white on `primary` | Goals done / লক্ষ্য পূরণ হয়েছে |
 
-- It never says "on" while nothing could be held back, and in `DONE` it does not say that all apps are open, because times and limits still apply.
-- Lock marks on the rings stay as they are now, only while the lock asks for that goal.
-- How the lock works does not change. Update `docs/APP_LOCK_UX_AND_BEHAVIOR.md` and the tests of these words.
+- It never says "on" while nothing could be held back, and never that all apps are open, because times and limits may still apply.
+- **Ramadan.** Shown from 60 days before the expected first day (now 10), every year, by the user's own calendar with his corrections; on 26 December 2026 that is 44 days. Still shown on the 1st and 2nd of Shawwal, gone on the 3rd: `TOLD` becomes 2 and its test changes with this decision. Tests: 61 and 60 days before, last day, 1st, 2nd and 3rd of Shawwal, and a second year.
+- The word "Expected" / "সম্ভাব্য" always stays with the date. One day before and after the end, the existing words are used. During Ramadan the tile is not shown, because the panel is above.
 
-## 6. Shortcuts
+## 5. Shortcuts, navigation, icons
 
-- Shortcuts have one word each, on one line: "Duas, Tasbih, Calendar, More" / "দোয়া, তাসবিহ, ক্যালেন্ডার, আরও". TalkBack keeps the full names. If a word does not fit, it breaks; it is never cut.
-- The duas get their own icon, two open hands, as drawn in the HTML. The book belongs to the Quran only.
+- Four shortcuts with one word each: Duas, Tasbih, Calendar, More / দোয়া, তাসবিহ, ক্যালেন্ডার, আরও. TalkBack keeps the full names.
+- Navigation on all four tabs: 68 dp, a hairline above, icons of 26 dp. Closed: line, `onSurfaceVariant`. Open: filled, `primary`, name 600. Filled forms: `today_filled.svg`; the book filled with a line in the page colour; the circle filled with a tick in the page colour; the three bars filled.
+- All icons have a 24 grid, a line of 1.7 and round ends. Draw them as vector drawables from `icons/` and use them wherever the same thing is meant in the app. The book is for the Quran only.
+
+## 6. Other cases
+
+- Letters larger than 1.3: the sky grows with its text, the marks stand as a list below the arch if five columns do not fit, the button of the card stands below its words.
+- Landscape and tablets: the sky is full width, its content and the sheet at most `Space.maxWidth`, centred. In landscape the sky is as high as its text needs.
+- Motion once, when Today is first seen: the line of light is drawn in 900 ms, the golden line in 900 ms, rings fill in 800 ms. Nothing loops. Respect the phone's animator scale. A new minute may not rebuild gradients.
+- Light and dark keep the same skies.
+
+## Checked when drawing
+
+Contrast on the sky measured in the pictures for all five parts, lowest value 4.5 or more. Not drawn: Arabic, large letters, landscape, no place, paused goals.
