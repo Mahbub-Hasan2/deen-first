@@ -98,7 +98,7 @@ object LockController {
         manager.notify(
             OFF_ID,
             NotificationCompat.Builder(app, OFF_CHANNEL)
-                .setSmallIcon(R.drawable.ic_today)
+                .setSmallIcon(R.drawable.ic_notification)
                 .setContentTitle(c.getString(R.string.lock_off_title))
                 .setContentText(c.getString(R.string.lock_off_text))
                 .setContentIntent(tap)

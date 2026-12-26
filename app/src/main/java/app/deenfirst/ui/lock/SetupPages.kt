@@ -90,6 +90,7 @@ import app.deenfirst.domain.QuranGoal
 import app.deenfirst.domain.mayHoldLater
 import app.deenfirst.lock.LockAccess
 import app.deenfirst.lock.LockController
+import app.deenfirst.ui.components.AppMark
 import app.deenfirst.ui.components.FocusDoor
 import app.deenfirst.ui.components.IconAction
 import app.deenfirst.ui.components.IconMark
@@ -103,7 +104,6 @@ import app.deenfirst.ui.rememberOnResume
 import app.deenfirst.ui.screens.openSettings
 import app.deenfirst.ui.theme.Palette
 import app.deenfirst.ui.theme.Space
-import app.deenfirst.ui.theme.deepGround
 import app.deenfirst.ui.theme.rowName
 import app.deenfirst.ui.theme.section
 import app.deenfirst.ui.theme.snug
@@ -395,7 +395,7 @@ private fun Ask(n: Int, @StringRes title: Int, @StringRes text: Int, onOpen: () 
             Text(stringResource(R.string.focus_allow_look), Modifier.padding(horizontal = 16.dp, vertical = 10.dp), style = MaterialTheme.typography.bodySmall.snug(), color = c.onSurfaceVariant)
             HorizontalDivider(color = c.outlineVariant)
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp).clearAndSetSemantics { }, Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
-                Box(Modifier.size(40.dp).background(deepGround(), MaterialTheme.shapes.small), Alignment.Center) { FocusDoor(0.5f, Modifier.size(22.dp, 28.dp), line = 1.5.dp) }
+                AppMark(40.dp)
                 Text(stringResource(R.string.app_name), Modifier.weight(1f), style = MaterialTheme.typography.rowName.snug(), fontWeight = FontWeight.SemiBold)
                 Box(Modifier.border(3.dp, Palette.Gold, CircleShape).padding(8.dp)) {
                     Box(Modifier.size(52.dp, 32.dp).background(c.primary, CircleShape).padding(5.dp), Alignment.CenterEnd) { Box(Modifier.size(22.dp).background(c.onPrimary, CircleShape)) }
