@@ -200,10 +200,10 @@ private fun Reader(data: QuranData, prefs: ReaderPrefs, library: QuranLibrary, g
 private fun PlaceTitle(data: QuranData, position: Int, onClick: () -> Unit) {
     val s = data.index.suraOf(position)
     Row(
-        Modifier.clip(MaterialTheme.shapes.medium).clickable(onClickLabel = stringResource(R.string.reader_go_to), role = Role.Button, onClick = onClick).heightIn(min = 48.dp).padding(end = 8.dp),
+        Modifier.clip(RoundedCornerShape(4.dp)).clickable(onClickLabel = stringResource(R.string.reader_go_to), role = Role.Button, onClick = onClick).heightIn(min = 48.dp).padding(end = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        // Room for the signs above and below the letters, which the bar would cut off.
+        // Room for the signs above and below the letters, which the bar would cut off; so would rounder corners.
         Column(Modifier.padding(vertical = 4.dp)) {
             Text(suraName(s), style = MaterialTheme.typography.section.snug())
             Text(

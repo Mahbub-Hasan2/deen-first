@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -160,7 +161,7 @@ internal fun Amounts(reading: Pair<QuranGoal, GoalProgress>?, read: Int, juz: Li
         }
     }
     val line = c.outlineVariant
-    val row = Modifier.padding(horizontal = Space.edge).padding(top = 12.dp).fillMaxWidth().clip(MaterialTheme.shapes.medium).clickable(role = Role.Button, onClick = onClick)
+    val row = Modifier.padding(horizontal = Space.edge).padding(top = 12.dp).fillMaxWidth().clip(RoundedCornerShape(4.dp)).clickable(role = Role.Button, onClick = onClick)
     if (below) Column(row.padding(bottom = 8.dp)) { today(Modifier); khatm(Modifier) }
     else Row(row.height(IntrinsicSize.Min), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
         today(Modifier.widthIn(min = 132.dp))
