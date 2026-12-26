@@ -5,7 +5,8 @@ package app.deenfirst.content
 /** [exact] is false when only the bare consonants matched, as with a spelling that differs from the Mushaf. */
 data class FoundAyah(val index: Int, val translation: Translation? = null, val exact: Boolean = true)
 
-data class SearchResult(val suras: List<SuraInfo> = emptyList(), val ayahs: List<FoundAyah> = emptyList())
+/** [place]: the question named these very ayahs, as in "Al-Kahf 10"; otherwise their words were found. */
+data class SearchResult(val suras: List<SuraInfo> = emptyList(), val ayahs: List<FoundAyah> = emptyList(), val place: Boolean = false)
 
 enum class SearchIn { ALL, SURAS, ARABIC, BENGALI, ENGLISH }
 
@@ -28,7 +29,7 @@ class QuranSearch(private val data: QuranData) {
         val within = scope.sura?.let { data.index.suras[it - 1] }?.let { it.start until it.start + it.ayas } ?: data.arabic.indices
         val withNames = scope.sura == null && (scope.place == SearchIn.ALL || scope.place == SearchIn.SURAS)
         // A number inside one sura is one of its ayahs.
-        if (scope.sura != null) numbers(q)?.singleOrNull()?.let { n -> return SearchResult(ayahs = listOfNotNull(within.elementAtOrNull(n - 1)?.let { FoundAyah(it) })) }
+        if (scope.sura != null) numbers(q)?.singleOrNull()?.let { n -> return SearchResult(ayahs = listOfNotNull(within.elementAtOrNull(n - 1)?.let { FoundAyah(it) }), place = true) }
         (reference(q) ?: namedPlace(q))?.let { r -> return r.copy(ayahs = r.ayahs.filter { it.index in within }, suras = r.suras.filter { scope.sura == null || it.index == scope.sura }) }
         val ayahs = when {
             scope.place == SearchIn.SURAS -> emptyList()
@@ -92,7 +93,7 @@ class QuranSearch(private val data: QuranData) {
         val sura = data.index.suras.getOrNull((numbers.firstOrNull() ?: return SearchResult()) - 1) ?: return SearchResult()
         return when {
             numbers.size == 1 -> SearchResult(listOf(sura))
-            numbers.size == 2 && numbers[1] in 1..sura.ayas -> SearchResult(ayahs = listOf(FoundAyah(data.index.globalIndex(sura.index, numbers[1]))))
+            numbers.size == 2 && numbers[1] in 1..sura.ayas -> SearchResult(ayahs = listOf(FoundAyah(data.index.globalIndex(sura.index, numbers[1]))), place = true)
             else -> SearchResult()
         }
     }
@@ -102,7 +103,7 @@ class QuranSearch(private val data: QuranData) {
         val name = q.trimEnd { it.isDigit() }
         val aya = numbers(q.substring(name.length))?.singleOrNull() ?: return null
         val suras = byName(name.trimEnd(' ', ':', ',', '.')).filter { aya in 1..it.ayas }
-        return if (suras.isEmpty()) null else SearchResult(ayahs = suras.map { FoundAyah(data.index.globalIndex(it.index, aya)) })
+        return if (suras.isEmpty()) null else SearchResult(ayahs = suras.map { FoundAyah(data.index.globalIndex(it.index, aya)) }, place = true)
     }
 
     companion object {

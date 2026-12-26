@@ -29,7 +29,7 @@ Gold means light: the door, the sun, the next prayer. It is never a button. The 
 | body | 17, 15, 14 | Text |
 | label | 16, 14, 14 | Buttons, tabs |
 
-Bengali and Latin: Anek Bangla. Arabic interface: the phone's font. Quran and sura names in Arabic: the Mushaf font only, 22 sp on Today, 38 sp on the Quran tab.
+Bengali and Latin: Anek Bangla. Arabic interface: the phone's font. Quran and sura names in Arabic: the Mushaf font only, 22 sp on Today, 44 sp above the open book, 30 sp on a tile, 24 sp in a list.
 
 Anek keeps room for Bengali signs above and below every text. `snug()` leaves it out, so that a name and the line under it stand as close as in the drawings; other languages keep the height of their font.
 

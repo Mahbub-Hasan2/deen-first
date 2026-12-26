@@ -22,6 +22,7 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerDefaults
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -35,6 +36,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
@@ -54,7 +56,10 @@ import app.deenfirst.content.splitBasmala
 import app.deenfirst.data.GoalRepository
 import app.deenfirst.data.PageTurn
 import app.deenfirst.data.ReaderSettings
+import app.deenfirst.domain.GoalProgress
+import app.deenfirst.domain.QuranGoal
 import app.deenfirst.ui.components.IconAction
+import app.deenfirst.ui.today.unitText
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -95,6 +100,7 @@ private fun TurnedPages(
     onPage: (Int) -> Unit, onlyPage: Boolean, onTap: () -> Unit, onGoTo: () -> Unit,
 ) {
     val index = data.index
+    val reading = rememberReading(goals, index)
     val scope = rememberCoroutineScope()
     val pager = rememberPagerState(initialPage = index.pageOf(start) - 1) { index.pageCount }
     LaunchedEffect(pager) { snapshotFlow { pager.settledPage }.collect { onPage(it + 1) } }
@@ -125,7 +131,7 @@ private fun TurnedPages(
                     }
                 }
             }
-            if (!onlyPage) PageBar(index, pager.currentPage + 1, onTurn = { turnTo(pager.currentPage + it) }, onGoTo)
+            if (!onlyPage) PageBar(index, pager.currentPage + 1, reading, onTurn = { turnTo(pager.currentPage + it) }, onGoTo)
         }
     }
 }
@@ -192,17 +198,18 @@ private fun Page(data: QuranData, settings: ReaderSettings, page: Int, width: Dp
 @Composable
 private fun Quiet(text: String) = Text(text, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
-/** Previous page on the right, next page on the left, and between them where the page belongs. */
+/** Previous page on the right, next page on the left, and between them how far today's reading is. */
 @Composable
-private fun PageBar(index: QuranIndex, page: Int, onTurn: (Int) -> Unit, onGoTo: () -> Unit) {
-    Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
+private fun PageBar(index: QuranIndex, page: Int, reading: Pair<QuranGoal, GoalProgress>?, onTurn: (Int) -> Unit, onGoTo: () -> Unit) {
+    Row(Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, bottom = 16.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
         IconAction(R.drawable.ic_forward, stringResource(R.string.reader_previous_page), { onTurn(-1) }, Modifier.rotate(180f), enabled = page > 1, tint = MaterialTheme.colorScheme.primary)
         CompositionLocalProvider(LocalLayoutDirection provides if (isRtlUi()) LayoutDirection.Rtl else LayoutDirection.Ltr) {
-            Text(
-                pageSummary(index, page),
-                Modifier.weight(1f).heightIn(min = 48.dp).clickable(onClickLabel = stringResource(R.string.reader_go_to), role = Role.Button, onClick = onGoTo).padding(vertical = 12.dp),
-                style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center,
-            )
+            Box(Modifier.weight(1f).heightIn(min = 48.dp).clip(CircleShape).clickable(onClickLabel = stringResource(R.string.reader_go_to), role = Role.Button, onClick = onGoTo), Alignment.Center) {
+                Text(
+                    reading?.let { (goal, p) -> stringResource(R.string.reader_today, localNumber(p.done.coerceAtMost(p.target)), localNumber(p.target), unitText(goal.unit)) } ?: stringResource(R.string.quran_page_n, localNumber(page)),
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center,
+                )
+            }
         }
         IconAction(R.drawable.ic_forward, stringResource(R.string.reader_next_page), { onTurn(1) }, enabled = page < index.pageCount, tint = MaterialTheme.colorScheme.primary)
     }
@@ -226,11 +233,11 @@ private fun LargePage(data: QuranData, settings: ReaderSettings, page: Int) {
 
 /** Quranic text in the size and line distance the user chose, always from right to left, and always all of it. */
 @Composable
-internal fun QuranLines(ayahs: List<Pair<String, Int>>, settings: ReaderSettings, align: TextAlign = TextAlign.Start) {
+internal fun QuranLines(ayahs: List<Pair<String, Int>>, settings: ReaderSettings, align: TextAlign = TextAlign.Start, scale: Float = 1f) {
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
         Text(
-            quranText(ayahs), Modifier.fillMaxWidth(), fontFamily = QuranFont, fontSize = settings.arabicSizeSp.sp,
-            lineHeight = (settings.arabicSizeSp * settings.lineSpacing.factor).sp, textAlign = align,
+            quranText(ayahs), Modifier.fillMaxWidth(), fontFamily = QuranFont, fontSize = (settings.arabicSizeSp * scale).sp,
+            lineHeight = (settings.arabicSizeSp * scale * settings.lineSpacing.factor).sp, textAlign = align,
         )
     }
 }

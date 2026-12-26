@@ -77,6 +77,25 @@ object OpenHistory {
     }
 }
 
+/** A place in the history: a sura and, where it is known, an ayah in it (global index). [asked]: this very ayah was opened. */
+data class Visit(val sura: Int, val ayah: Int?, val asked: Boolean = false)
+
+/**
+ * Suras and ayahs in one list, newest first. An ayah that was asked for stands for the visit to its sura at that time.
+ * Any other sura carries the [place] where it was left, if there is one.
+ */
+fun OpenHistory.recent(all: List<Opened>, place: (Int) -> Int?): List<Pair<Visit, Long>> {
+    val asked = ayahs(all).recent.map { (ayah, at) -> Visit(all.first { it.ayah == ayah }.sura, ayah, asked = true) to at }
+    val suras = suras(all).recent.filterNot { (sura, at) -> asked.any { (v, then) -> v.sura == sura && at - then < OpenHistory.SAME_VISIT_MILLIS } }
+        .map { (sura, at) -> Visit(sura, place(sura)) to at }
+    return (asked + suras).sortedByDescending { it.second }.distinctBy { (v, _) -> v.sura to v.ayah }
+}
+
+/** Suras and ayahs that were opened more than once, most often first. */
+fun OpenHistory.often(all: List<Opened>): List<Pair<Visit, Int>> =
+    (suras(all).often.map { (sura, n) -> Visit(sura, null) to n } + ayahs(all).often.map { (ayah, n) -> Visit(all.first { it.ayah == ayah }.sura, ayah, asked = true) to n })
+        .sortedByDescending { it.second }
+
 /** Counts how long each sura is open in one visit to the reader. Tells once per sura when it is long enough. */
 class OpenClock {
     private val seconds = HashMap<Int, Int>()

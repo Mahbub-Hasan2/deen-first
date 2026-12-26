@@ -191,7 +191,8 @@ private fun Main(app: DeenFirstApp, themeMode: ThemeMode, open: String?, onOpene
                             Text(stringResource(Tab.entries.find { it.route == current?.route }?.label ?: R.string.app_name), Modifier.padding(start = 4.dp), style = MaterialTheme.typography.headlineMedium)
                         },
                         actions = {
-                            IconAction(R.drawable.ic_settings, stringResource(R.string.settings), { nav.navigate(ROUTE_SETTINGS) })
+                            if (current?.route == Tab.QURAN.route) IconAction(R.drawable.ic_search, stringResource(R.string.library_search_title), { nav.navigate(ROUTE_SEARCH) }, tint = MaterialTheme.colorScheme.onSurface)
+                            IconAction(R.drawable.ic_settings, stringResource(R.string.settings), { nav.navigate(ROUTE_SETTINGS) }, tint = MaterialTheme.colorScheme.onSurface)
                         },
                     )
                 }
@@ -263,12 +264,10 @@ private fun Main(app: DeenFirstApp, themeMode: ThemeMode, open: String?, onOpene
                 composable(ROUTE_PLAN) { KhatmPlanScreen(app, onBack = { nav.popBackStack() }) }
                 val open = { o: Opening -> nav.navigate("$ROUTE_READER/${o.index}?side=${o.side}&ayah=${o.ayah}") }
                 composable(ROUTE_DUAS) { DuaScreen(app, onBack = { nav.popBackStack() }, onOpen = open) }
-                composable("$ROUTE_SEARCH?filter={filter}", listOf(navArgument("filter") { type = NavType.BoolType; defaultValue = false })) { entry ->
-                    QuranSearchScreen(app.quran, app.readerPrefs, choose = entry.arguments?.getBoolean("filter") == true, onBack = { nav.popBackStack() }, onOpen = open)
-                }
+                composable(ROUTE_SEARCH) { QuranSearchScreen(app.quran, app.readerPrefs, onBack = { nav.popBackStack() }, onOpen = open) }
                 composable(ROUTE_HISTORY) { QuranHistoryScreen(app.quran, app.library, { nav.popBackStack() }, open) }
                 composable(Tab.QURAN.route) {
-                    Box(inTab) { QuranHomeScreen(app, { filter -> nav.navigate("$ROUTE_SEARCH?filter=$filter") }, { nav.navigate(ROUTE_HISTORY) }, open) }
+                    Box(inTab) { QuranHomeScreen(app, { nav.navigate(ROUTE_SEARCH) }, { nav.navigate(ROUTE_HISTORY) }, { go(Tab.PROGRESS) }, open) }
                 }
                 composable(
                     "$ROUTE_READER/{index}?side={side}&ayah={ayah}",

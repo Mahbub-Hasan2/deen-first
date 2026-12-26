@@ -49,22 +49,24 @@ Nothing may stand between the reader and the text.
 
 - The page has a warm paper colour, dark ink and Emerald for the ayah signs and sura panels. No cards, no shadows, no lines around the page.
 - "Only the Quran" shows the lines of the printed page; "With translation" shows ayah by ayah. The place is kept when changing between them.
-- The name at the top opens "go to": page, sura and ayah, juz, favorites.
+- The name at the top opens "go to": page, sura and ayah, juz, favorites. So does the line at the foot, which says how far today's reading is.
+- With translation, a touch on an ayah opens everything that can be done with it; the bookmark at the top lists the ayahs of the open page. No signs stand beside the text, only a bookmark at an ayah that is kept.
+- On the printed page the choice between the two views stands first in the reading settings, because the page needs the height.
 - Pages are turned by the finger, from right to left as in the printed book, or with the two buttons. Sliding is usual; folding, fading and one long page can be chosen.
 
 ## The Quran tab
 
-The tab is the reader's own shelf. The full directory stays one touch away.
-
-- **Continue reading** stands above everything and always holds the place of the main reading. A visit from the shelf, such as Al-Mulk in the evening, never moves it; that place gets a quiet line of its own.
-- Its bar shows the place in the surah, "Ayah 100 of 176". That is where the reader stands, not a claim that all before it was read. A Khatm keeps its own line with its own numbers.
-- **Common surahs** are cards with the name and nothing else, all of one size: two beside each other on a phone, four on a tablet, one with very large letters. The order is the user's; the pencil changes it with arrows, because dragging does not work for everyone. "See all" opens the list of 114.
-- **My daily recitation** is a collection, not a goal: no count, no tick, nothing that can be missed.
-- **Favorites** are whole suras and single ayahs. Ayahs that follow each other are shown as one passage. Each ayah shows its first words, by which it is known sooner than by a page number. Suggested ayahs are small, marked as such and can be hidden; on the first page they are gone once there is a favorite.
+- **The open book** stands above everything (`OpenBook.kt`): the two printed pages at the place of the main reading, whole, with exactly the words and lines of the reader. The odd page is on the right in every language. The lines with the reader's ayah have a light ground. It is one picture, drawn beside the main thread and kept; a screen reader hears one sentence and not 200 words. A visit from the shelf, such as Al-Mulk in the evening, never moves it.
+- **Today and the Khatm** stand below it: today's amount, and one bar for each of the 30 parts. Someone who has not begun sees where to begin, and no empty bars.
+- **Common surahs** are tiles with the name and nothing else, all of one size: three beside each other on a phone, more on a tablet, one with very large letters. The order is the user's; "Edit" changes it with arrows, because dragging does not work for everyone.
+- **My daily recitation** is a collection, not a goal: no count, no tick, nothing that can be missed. Its ring shows where a sura is open, not that it was read.
+- **Surahs** are the list of 114. The one being read is framed and says at which ayah.
+- **Juz** are 30 doors. The light in a door is the share read in the Khatm. A touch chooses one, and the panel above opens it.
+- **Favorites** are whole suras and single ayahs. Ayahs that follow each other are shown as one passage. An ayah is named by its place and never by a part of its text; a touch shows it whole. Suggested ayahs are small, marked as such and can be hidden.
 - **What you opened** is not what you read. It counts a sura after ten seconds, once per visit, for 90 days, and says so. Reading is counted under Progress only.
 - A sura left in the middle asks where to go on. A short one opens at once.
 - **Search** compares letters without vowel signs. What it shows is always the original text. When only the consonants match, it says so.
-- Before anything is typed, it shows three questions it can answer. The sign in the field limits it to names, Arabic, one translation or one surah; a limit that is on stands below the field and goes with one touch. The found words are marked as whole words, never as a part of joined letters.
+- Before anything is typed, it shows three questions it can answer. Below the field it can be limited to names, Arabic, one translation or one surah; a second touch takes the limit off. A question for a place, "Al-Kahf 10", shows that ayah whole before anything else. The found words are marked as whole words, never as a part of joined letters.
 - It has no search by topic. That needs a list of topics from a source that names its scholars and allows its use; words in the translations are not the same thing, so the field does not promise it.
 - The four pages also change with a swipe.
 - A copied ayah carries its reference, the source of the text and the name of the translator.

@@ -71,6 +71,8 @@ class QuranLibrary(private val context: Context, private val db: UserDatabase) {
         it[favoritesKey] = SuraList.encode(if (sura in now) now - sura else now + sura)
     }
 
+    suspend fun setFavorites(suras: List<Int>) = context.readerStore.edit { it[favoritesKey] = SuraList.encode(suras) }
+
     suspend fun setDaily(list: List<Passage>) = context.readerStore.edit { it[dailyKey] = Passage.encode(list.distinct()) }
 
     suspend fun addDaily(passage: Passage) = context.readerStore.edit {

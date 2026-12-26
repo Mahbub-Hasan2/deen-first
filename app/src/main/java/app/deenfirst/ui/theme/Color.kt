@@ -22,6 +22,8 @@ internal object Palette {
     /** The light in the door. */
     val Glow = Color(0xFFFFE7B3)
     val Gold = Color(0xFFFFB843)
+    /** The quieter words on a deep panel. */
+    val OnDeep = Color(0xFFDDEBE4)
 }
 
 /** What one hour of the day looks like in the door of light (design/SPEC.md, section 4). */

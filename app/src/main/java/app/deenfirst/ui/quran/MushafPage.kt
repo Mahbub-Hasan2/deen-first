@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.deenfirst.ui.quran
 
+import android.graphics.Canvas
+import android.graphics.Typeface
 import android.text.TextPaint
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -34,6 +36,8 @@ import app.deenfirst.content.QuranData
 import app.deenfirst.content.drawn
 
 private const val REFERENCE = 100f
+/** Where the letters stand in the height of a line: the marks above them need more room than those below. */
+internal const val BASELINE = 0.62f
 /** Smallest space between words, and room for one line, as parts of the letter size. */
 private const val MIN_SPACE = 0.14f
 private const val CENTRED_SPACE = 0.24f
@@ -42,7 +46,7 @@ private const val MAX_LINE_ROOM = 3f
 /** Room for a line where the page may be as high as it likes. */
 private const val FREE_LINE_ROOM = 2.35f
 private val MAX_SIZE = 40.dp
-private const val LINES = 15
+internal const val LINES = 15
 private const val SHORT_ROWS = 10
 private const val MIN_FIT = 0.8f
 
@@ -62,11 +66,7 @@ internal fun MushafPage(data: QuranData, page: Int, width: Dp, height: Dp?) {
     val rows = if (short) SHORT_ROWS else LINES
     val fit = height?.let { with(density) { it.toPx() } / rows / LINE_ROOM }
     val size = remember(lines, widthPx, fit) {
-        val paint = TextPaint().apply { this.typeface = typeface; textSize = REFERENCE }
-        val widest = lines.filterIsInstance<MushafLine.Words>().maxOf { l ->
-            l.parts.sumOf { paint.advance(glyphs(it)).toDouble() }.toFloat() + (l.parts.size - 1) * (if (l.centred) CENTRED_SPACE else MIN_SPACE) * REFERENCE
-        }
-        val full = (widthPx / widest * REFERENCE).coerceAtMost(with(density) { MAX_SIZE.toPx() })
+        val full = letterSize(lines, typeface, widthPx, with(density) { MAX_SIZE.toPx() })
         // A little smaller, if the whole page can then be seen at once.
         if (fit != null && fit < full && fit >= full * MIN_FIT) fit else full
     }
@@ -122,29 +122,45 @@ internal fun Modifier.suraFrame(color: Color): Modifier = drawWithCache {
     }
 }
 
-/** What is given to the font for one part of a line. */
-private fun glyphs(part: String) = drawn(part)
+/** The largest letters, up to [most], with which the widest of [lines] still fits into [width]. */
+internal fun letterSize(lines: List<MushafLine>, typeface: Typeface?, width: Float, most: Float): Float {
+    val paint = TextPaint().apply { this.typeface = typeface; textSize = REFERENCE }
+    val widest = lines.filterIsInstance<MushafLine.Words>().maxOf { l ->
+        l.parts.sumOf { paint.advance(drawn(it)).toDouble() }.toFloat() + (l.parts.size - 1) * (if (l.centred) CENTRED_SPACE else MIN_SPACE) * REFERENCE
+    }
+    return (width / widest * REFERENCE).coerceAtMost(most)
+}
 
-@Composable
-private fun WordsLine(line: MushafLine.Words, modifier: Modifier, paint: TextPaint, ink: Color, markInk: Color) {
-    val glyphs = remember(line) { line.parts.map(::glyphs) }
-    val advances = remember(glyphs, paint) { glyphs.map(paint::advance) }
-    Canvas(Modifier.fillMaxWidth().then(modifier).semantics { contentDescription = line.parts.joinToString(" ") }) {
+/** All parts of a printed line, each with its place in [width]: from the right to the left, with even spaces. */
+internal class SetLine(private val line: MushafLine.Words, private val paint: TextPaint, width: Float) {
+    private val glyphs = line.parts.map(::drawn)
+    private val advances = glyphs.map(paint::advance)
+
+    /** The left edge of every part. */
+    val starts: List<Float>
+
+    init {
         val words = advances.sum()
-        val gaps = (line.parts.size - 1).coerceAtLeast(1)
-        val space = if (line.centred) paint.textSize * CENTRED_SPACE else (size.width - words) / gaps
-        // The marks above the letters need more room than those below.
-        val baseline = size.height * 0.62f
-        var x = if (line.centred) (size.width + words + space * (line.parts.size - 1)) / 2 else size.width
-        drawIntoCanvas { canvas ->
-            glyphs.forEachIndexed { i, part ->
-                x -= advances[i]
-                paint.color = (if (part.startsWith(AYAH_END)) markInk else ink).toArgb()
-                canvas.nativeCanvas.drawTextRun(part, 0, part.length, 0, part.length, x, baseline, true, paint)
-                x -= space
-            }
-        }
+        val gaps = line.parts.size - 1
+        val space = if (line.centred) paint.textSize * CENTRED_SPACE else (width - words) / gaps.coerceAtLeast(1)
+        var x = if (line.centred) (width + words + space * gaps) / 2 else width
+        starts = advances.map { a -> x -= a; x.also { x -= space } }
+    }
+
+    fun draw(canvas: Canvas, left: Float, baseline: Float, ink: Int, markInk: Int) = glyphs.forEachIndexed { i, part ->
+        paint.color = if (part.startsWith(AYAH_END)) markInk else ink
+        canvas.drawTextRun(part, 0, part.length, 0, part.length, left + starts[i], baseline, true, paint)
     }
 }
 
-private fun TextPaint.advance(s: String): Float = getRunAdvance(s, 0, s.length, 0, s.length, true, s.length)
+@Composable
+private fun WordsLine(line: MushafLine.Words, modifier: Modifier, paint: TextPaint, ink: Color, markInk: Color) {
+    Spacer(
+        Modifier.fillMaxWidth().then(modifier).semantics { contentDescription = line.parts.joinToString(" ") }.drawWithCache {
+            val set = SetLine(line, paint, size.width)
+            onDrawBehind { drawIntoCanvas { set.draw(it.nativeCanvas, 0f, size.height * BASELINE, ink.toArgb(), markInk.toArgb()) } }
+        },
+    )
+}
+
+internal fun TextPaint.advance(s: String): Float = getRunAdvance(s, 0, s.length, 0, s.length, true, s.length)

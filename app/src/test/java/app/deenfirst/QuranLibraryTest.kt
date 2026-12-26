@@ -10,15 +10,20 @@ import app.deenfirst.content.SearchIn
 import app.deenfirst.content.SearchScope
 import app.deenfirst.content.TanzilParsers
 import app.deenfirst.content.Translation
+import app.deenfirst.data.Shelf
 import app.deenfirst.domain.OpenClock
 import app.deenfirst.domain.OpenHistory
 import app.deenfirst.domain.Opened
 import app.deenfirst.domain.Passage
 import app.deenfirst.domain.SuraList
+import app.deenfirst.domain.Visit
 import app.deenfirst.domain.moved
+import app.deenfirst.domain.often
+import app.deenfirst.domain.recent
 import app.deenfirst.ui.quran.copyText
 import app.deenfirst.ui.quran.favoritePassages
 import app.deenfirst.ui.quran.rangeOf
+import app.deenfirst.ui.quran.recentVisits
 import app.deenfirst.ui.quran.suggestedPassages
 import java.io.File
 import org.junit.Assert.assertEquals
@@ -98,6 +103,33 @@ class QuranLibraryTest {
         assertEquals(listOf(36, 67, 18), suras.recent.map { it.first })
         assertEquals("once is not often", listOf(36 to 3, 18 to 2), suras.often)
         assertEquals(listOf(261 to 40L), OpenHistory.ayahs(all).recent)
+    }
+
+    @Test fun theHistoryIsOneListOfPlaces() {
+        val hour = 2 * OpenHistory.SAME_VISIT_MILLIS
+        val all = listOf(Opened(hour, 18), Opened(2 * hour, 2, 261), Opened(2 * hour + 5, 2), Opened(3 * hour, 36), Opened(9 * hour, 36), Opened(9 * hour, 18))
+        val left = mapOf(18 to index.globalIndex(18, 60))
+        val recent = OpenHistory.recent(all) { left[it] }
+        assertEquals("the sura of an ayah that was asked for is the same visit", listOf(36, 18, 2), recent.map { it.first.sura }.sortedByDescending { s -> listOf(2, 18, 36).indexOf(s) })
+        assertEquals(Visit(2, 261, asked = true), recent.first { it.first.sura == 2 }.first)
+        assertEquals("where it was left", Visit(18, left.getValue(18)), recent.first { it.first.sura == 18 }.first)
+        assertEquals(Visit(36, null), recent.first { it.first.sura == 36 }.first)
+        assertEquals(recent.map { it.second }.sortedDescending(), recent.map { it.second })
+        assertEquals(setOf(Visit(36, null) to 2, Visit(18, null) to 2), OpenHistory.often(all).toSet())
+        assertTrue(OpenHistory.recent(emptyList()) { null }.isEmpty())
+    }
+
+    @Test fun theShelfShowsThreePlacesAtMost() {
+        val all = listOf(Opened(10, 18), Opened(20, 67), Opened(30, 36), Opened(40, 55))
+        val shelf = Shelf(sidePlace = index.globalIndex(4, 5))
+        assertEquals(listOf(4, 55, 36), recentVisits(index, shelf, all).map { it.sura })
+        assertEquals("the same place is there once", listOf(55, 36, 67), recentVisits(index, Shelf(sidePlace = index.globalIndex(55, 1)), all).map { it.sura })
+        assertEquals("without a history only the place itself", listOf(4), recentVisits(index, shelf.copy(keepHistory = false), all).map { it.sura })
+    }
+
+    @Test fun aPlaceIsToldFromWordsThatWereFound() {
+        listOf("2:255", "১৮:১০", "kahf 10").forEach { assertTrue(it, search.find(it).run { place && ayahs.isNotEmpty() }) }
+        listOf("mercy", "ইয়াসিন", "36", "115").forEach { assertFalse(it, search.find(it).place) }
     }
 
     @Test fun searchFindsSurasByEveryNameAndNumber() {

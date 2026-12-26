@@ -66,11 +66,10 @@ private const val WIDTH = 390f
 private const val HEIGHT = 332f
 private const val MIDDLE = WIDTH / 2
 
-private fun path(data: String): Path = PathParser().parsePathString(data).toPath()
+internal fun path(data: String): Path = PathParser().parsePathString(data).toPath()
 
 private const val OUTLINE = "M96 328C87 328 80 321 80 312V150.8C80 98.4 130.6 77.4 195 46C259.4 77.4 310 98.4 310 150.8V312C310 321 303 328 294 328Z"
 private const val WAY = "M80 242V150.8C80 98.4 130.6 77.4 195 46C259.4 77.4 310 98.4 310 150.8V242"
-private const val STAR = "M46 23L39.26 29.73V39.26H29.73L23 46L16.27 39.26H6.74V29.73L0 23L6.74 16.27V6.74H16.27L23 0L29.73 6.74H39.26V16.27Z"
 private const val HILL_BACK = "M78 296C112 280 150 288 196 297S276 281 312 290V332H78Z"
 private const val HILL_FRONT = "M78 312C124 296 168 304 214 309S284 298 312 303V332H78Z"
 private const val PATH_OF_LIGHT = "M207 306.5C214 312 184 315 178 321C176 324 172 328 168 332H232C226 328 212 325 210 321C209 316 220 312 211 306.7Z"

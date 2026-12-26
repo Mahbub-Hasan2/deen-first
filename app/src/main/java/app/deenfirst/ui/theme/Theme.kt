@@ -68,14 +68,17 @@ private fun Themed(colors: ColorScheme, content: @Composable () -> Unit) {
     }
 }
 
+@Composable
+internal fun readerColors(theme: ReaderTheme): ColorScheme = when (theme) {
+    ReaderTheme.APP -> if (isLight(MaterialTheme.colorScheme)) PaperColors else DarkReaderColors
+    ReaderTheme.SEPIA -> SepiaColors
+    ReaderTheme.NIGHT -> NightColors
+}
+
 /** The reader's own colours; everything outside the reader keeps the app theme. */
 @Composable
 fun ReaderColors(theme: ReaderTheme, content: @Composable () -> Unit) {
-    val colors = when (theme) {
-        ReaderTheme.APP -> if (isLight(MaterialTheme.colorScheme)) PaperColors else DarkReaderColors
-        ReaderTheme.SEPIA -> SepiaColors
-        ReaderTheme.NIGHT -> NightColors
-    }
+    val colors = readerColors(theme)
     isLight(colors).let { AskBarIcons(it, it) }
     MaterialTheme(colorScheme = colors, content = content)
 }

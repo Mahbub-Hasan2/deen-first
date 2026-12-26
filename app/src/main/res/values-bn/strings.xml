@@ -26,12 +26,11 @@
     <string name="about_no_email_app">কোনো ইমেইল অ্যাপ পাওয়া যায়নি</string>
     <string name="about_no_browser">কোনো ব্রাউজার পাওয়া যায়নি</string>
 
-    <string name="quran_continue">পড়া চালিয়ে যান</string>
     <string name="quran_start">পড়া শুরু করুন</string>
     <string name="quran_tab_suras">সূরা</string>
     <string name="quran_tab_juz">পারা</string>
     <string name="quran_tab_bookmarks">প্রিয়</string>
-    <string name="quran_no_bookmarks">এখনো প্রিয় আয়াত নেই। আয়াতের পাশের বুকমার্কে চাপ দিন।</string>
+    <string name="quran_no_bookmarks">এখনো প্রিয় আয়াত নেই। পড়ার সময় উপরের বুকমার্কে চাপ দিন।</string>
     <string name="quran_sura_ayahs">%1$s আয়াত</string>
     <string name="quran_meccan">মাক্কী</string>
     <string name="quran_medinan">মাদানী</string>
@@ -41,8 +40,6 @@
     <string name="quran_error">কুরআনের ফাইল যাচাই করা যায়নি। অনুগ্রহ করে অ্যাপটি আবার ইনস্টল করুন।</string>
     <string name="reader_settings">পড়ার সেটিংস</string>
     <string name="reader_arabic_size">আরবি লেখার আকার</string>
-    <string name="reader_show_bn">বাংলা অনুবাদ (মুহিউদ্দীন খান)</string>
-    <string name="reader_show_en">ইংরেজি অনুবাদ (Saheeh International)</string>
     <string name="reader_bookmark_add">প্রিয়তে রাখুন</string>
     <string name="reader_bookmark_remove">প্রিয় থেকে সরান</string>
     <string name="about_sources_text">কুরআনের টেক্সট ও মেটাডেটা: Tanzil Project (tanzil.net); মেটাডেটা CC BY লাইসেন্সে। অনুবাদ Tanzil থেকে, অবাণিজ্যিক উদ্দেশ্যে ব্যবহৃত: Saheeh International (ইংরেজি), মুহিউদ্দীন খান (বাংলা)। আরবি ফন্ট: Old Madina (DigitalKhatt), SIL Open Font License 1.1।</string>
@@ -349,7 +346,7 @@
     <string name="progress_reasons">কেন অ্যাপ খুলেছেন, গত ৩০ দিন</string>
     <string name="reader_page_note">পৃষ্ঠা ও লাইন ছাপা মদিনা মুসহাফের মতোই (৬০৪ পৃষ্ঠা)। ১৫ সেকেন্ড খোলা থাকলে এবং শেষটুকু দেখা গেলে পৃষ্ঠা গোনা হয়। শুধু পাতা দেখতে পাতায় ট্যাপ করুন।</string>
     <string name="reader_theme">পড়ার রং</string>
-    <string name="reader_theme_app">কাগজ, রাতে গাঢ়</string>
+    <string name="reader_theme_app">কাগজ</string>
     <string name="reader_theme_sepia">সেপিয়া</string>
     <string name="reader_theme_night">রাত</string>
     <string name="prayer_city">আপনার শহর খুঁজুন</string>
@@ -614,19 +611,17 @@
     <string name="library_remove">সরান</string>
     <string name="library_shortcuts_empty">যেসব সূরা প্রায়ই খোলেন, এখানে রাখুন।</string>
     <string name="library_daily">আমার প্রতিদিনের তিলাওয়াত</string>
-    <string name="library_daily_empty">যা প্রতিদিন পড়েন, তা হাতের কাছে থাকবে। কোনো লক্ষ্য বাঁধা নেই।</string>
-    <string name="library_favorites">প্রিয়</string>
+    <string name="library_daily_empty">যা প্রতিদিন পড়েন, তা হাতের কাছে থাকবে</string>
     <string name="library_favorite_suras">সূরা</string>
     <string name="library_favorite_ayahs">আয়াত</string>
     <string name="library_suggested">প্রস্তাবিত</string>
     <string name="library_hide_suggestions">প্রস্তাব লুকান</string>
     <string name="library_kursi">আয়াতুল কুরসি</string>
     <string name="library_favorite_add">প্রিয়তে রাখুন</string>
-    <string name="library_favorite_remove">প্রিয় থেকে সরান</string>
     <string name="library_open">কুরআনে খুলুন</string>
-    <string name="library_daily_add">প্রতিদিনের তিলাওয়াতে রাখুন</string>
+    <string name="library_daily_add">প্রতিদিনের তিলাওয়াতে</string>
     <string name="library_daily_in">প্রতিদিনের তিলাওয়াতে আছে</string>
-    <string name="library_copy">উৎসসহ কপি করুন</string>
+    <string name="library_copy">উৎসসহ কপি</string>
     <string name="library_copied">কপি হয়েছে</string>
     <string name="library_source">কুরআন %1$s। পাঠ: Tanzil Project, tanzil.net</string>
     <string name="library_translation_by">অনুবাদ: %1$s</string>
@@ -638,14 +633,13 @@
     <string name="library_whole">পুরো সূরা, %1$s আয়াত</string>
     <string name="library_from_start">শুরু থেকে</string>
     <string name="library_go_on">আয়াত %1$s থেকে চালিয়ে যান</string>
-    <string name="library_last_opened">সবশেষে খোলা: %1$s</string>
     <string name="library_recent">সম্প্রতি খোলা</string>
     <string name="library_often">সবচেয়ে বেশি খোলা</string>
     <string name="library_history">ইতিহাস</string>
     <string name="library_history_title">যা খুলেছেন</string>
     <string name="library_history_note">গত ৯০ দিনে যা অন্তত %1$s সেকেন্ড খোলা ছিল, শুধু তা-ই এখানে দেখায়। কী পড়া হয়েছে, এটি তা বলে না; সেটি আছে অগ্রগতিতে।</string>
     <string name="library_history_keep">এই ইতিহাস রাখুন</string>
-    <string name="library_history_private">এটি শুধু এই ফোনেই থাকে।</string>
+    <string name="library_history_private">শুধু এই ফোনেই থাকে, %1$s দিন</string>
     <string name="library_history_clear">ইতিহাস মুছুন</string>
     <string name="library_history_clear_text">খোলা সূরা ও আয়াতের তালিকা মুছে যাবে। আপনার পড়া, প্রিয় ও খতম থাকবে।</string>
     <string name="library_history_empty">এখনো কিছু নেই।</string>
@@ -900,7 +894,6 @@
     <string name="focus_how_2">আগের লক্ষ্যগুলো পূরণ হলে মধ্যরাত পর্যন্ত অ্যাপগুলো স্বাভাবিকভাবে খুলবে।</string>
     <string name="focus_how_3">কল, এসএমএস, সেটিংস ও জরুরি কল কখনো আটকানো হয় না।</string>
     <string name="focus_how_4">এখান থেকেই বন্ধ করা যায়। মধ্যম ও কঠোর মোডে নিয়ম হালকা করলে তা আপনার বেছে নেওয়া সময় পরে কার্যকর হয়।</string>
-    <string name="today_quran_first">ফাতিহা বা যেকোনো সূরা দিয়ে শুরু করুন। যেখানে থামবেন, জায়গাটা এখানে থাকবে।</string>
     <string name="today_adhkar">সকাল-সন্ধ্যার আযকার</string>
     <string name="today_adhkar_text">কুরআনের অংশগুলো পড়ুন</string>
     <string name="today_adhkar_morning">সকাল</string>
@@ -926,17 +919,12 @@
     <string name="library_see_all">সব দেখুন</string>
     <string name="library_daily_begin">সূরা বা আয়াত যোগ করুন</string>
     <string name="library_favorites_none">এখনো কোনো প্রিয় নেই</string>
-    <string name="library_favorites_how">সূরা বা আয়াতের পাশের বুকমার্কে চাপ দিন।</string>
-    <string name="quran_ayah_of">আয়াত %1$s, মোট %2$s</string>
-    <string name="library_filter">কোথায় খুঁজবেন</string>
-    <string name="library_in_all">সব জায়গায়</string>
-    <string name="library_in_names">সূরার নাম</string>
-    <string name="library_in_arabic">আরবি পাঠ</string>
+    <string name="library_favorites_how">সূরা এখানেই যোগ করুন। আয়াত রাখতে পড়ার সময় উপরের বুকমার্কে চাপ দিন।</string>
+    <string name="library_in_names">নাম</string>
+    <string name="library_in_arabic">আরবি</string>
     <string name="library_in_bengali">বাংলা অনুবাদ</string>
     <string name="library_in_english">ইংরেজি অনুবাদ</string>
     <string name="library_filter_sura">একটি সূরায়</string>
-    <string name="library_filter_all_suras">সব সূরা</string>
-    <string name="library_filter_done">হয়েছে</string>
     <string name="library_search_everywhere">সব জায়গায় খুঁজুন</string>
     <string name="library_search_try">যেভাবে খুঁজতে পারেন</string>
     <string name="library_try_name">কাহফ</string>
@@ -958,4 +946,23 @@
     <string name="today_undo">ফিরিয়ে নিন</string>
     <string name="today_more_for">%1$s: আরও</string>
     <string name="salah_whole">পুরো নামাজের হিসাব</string>
+
+    <!-- The Quran tab of the new design -->
+    <string name="quran_read_here">এখান থেকে পড়ি</string>
+    <string name="quran_start_text">যেখানে থামবেন, পরের বার কুরআন ঠিক সেই পাতায় খোলা থাকবে।</string>
+    <string name="quran_start_fatiha">ফাতিহা দিয়ে শুরু করি</string>
+    <string name="quran_other_sura">অন্য সূরা বাছি</string>
+    <string name="quran_amount_today">%1$s আজ</string>
+    <string name="quran_book">কুরআন খুলুন, পৃষ্ঠা %1$s ও %2$s, আপনার জায়গা আয়াত %3$s</string>
+    <string name="quran_book_start">কুরআন খুলুন, পৃষ্ঠা %1$s ও %2$s</string>
+    <string name="quran_you_are_at">আপনি আয়াত %1$s-তে, মোট %2$s</string>
+    <string name="quran_ayah_from">আয়াত %1$s থেকে</string>
+    <string name="quran_open_juz">পারা খুলুন</string>
+    <string name="quran_doors_note">দরজার আলো মানে খতমে কতটুকু পড়া হয়েছে।</string>
+    <string name="library_search_title">কুরআনে খোঁজ</string>
+    <string name="library_exact_place">ঠিক এই জায়গা</string>
+    <string name="reader_today">আজ: %2$s-এর মধ্যে %1$s %3$s</string>
+    <string name="translator_bn">মুহিউদ্দীন খান</string>
+    <string name="library_favorite_in">প্রিয়তে আছে</string>
+    <string name="day_yesterday">গতকাল</string>
 </resources>

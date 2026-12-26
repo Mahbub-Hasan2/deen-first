@@ -105,7 +105,7 @@ fun Group(title: String? = null, modifier: Modifier = Modifier, content: @Compos
 }
 
 /** Wider than its place by [by] at the start and at the end. */
-private fun Modifier.outset(by: Dp) = layout { measurable, constraints ->
+internal fun Modifier.outset(by: Dp) = layout { measurable, constraints ->
     val more = by.roundToPx()
     val placed = measurable.measure(constraints.offset(horizontal = 2 * more))
     layout((placed.width - 2 * more).coerceAtLeast(0), placed.height) { placed.place(-more, 0) }
@@ -357,7 +357,7 @@ fun NameWithLock(name: String, lock: Boolean) = Row(verticalAlignment = Alignmen
  * With large letters, or names too long for the screen, the row can be moved sideways.
  */
 @Composable
-fun Tabs(names: List<Int>, selected: Int, onSelect: (Int) -> Unit) {
+fun Tabs(names: List<Int>, selected: Int, modifier: Modifier = Modifier, ground: Color = MaterialTheme.colorScheme.surfaceContainerLow, onSelect: (Int) -> Unit) {
     val c = MaterialTheme.colorScheme
     val large = LocalDensity.current.fontScale > (if (names.size > 3) 1.15f else 1.5f)
     val tab: @Composable (Int, Modifier) -> Unit = { i, modifier ->
@@ -375,9 +375,9 @@ fun Tabs(names: List<Int>, selected: Int, onSelect: (Int) -> Unit) {
             )
         }
     }
-    Box(Modifier.fillMaxWidth().padding(horizontal = Space.edge, vertical = 4.dp), contentAlignment = Alignment.Center) {
+    Box(modifier.fillMaxWidth().padding(horizontal = Space.edge, vertical = 4.dp), contentAlignment = Alignment.Center) {
         Row(
-            Modifier.widthIn(max = Space.maxWidth).fillMaxWidth().clip(CircleShape).background(c.surfaceContainerLow).selectableGroup()
+            Modifier.widthIn(max = Space.maxWidth).fillMaxWidth().clip(CircleShape).background(ground).selectableGroup()
                 .then(if (large) Modifier.horizontalScroll(rememberScrollState()) else Modifier).padding(4.dp).heightIn(min = 44.dp).height(IntrinsicSize.Min),
         ) { names.indices.forEach { tab(it, if (large) Modifier else Modifier.weight(1f)) } }
     }

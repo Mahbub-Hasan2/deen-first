@@ -4,19 +4,16 @@ package app.deenfirst.ui.quran
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -37,6 +34,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import app.deenfirst.R
 import app.deenfirst.content.QuranData
+import app.deenfirst.ui.components.DetailSheet
 import app.deenfirst.ui.components.MainButton
 import app.deenfirst.ui.components.Tabs
 import app.deenfirst.ui.digits
@@ -44,12 +42,11 @@ import app.deenfirst.ui.theme.Space
 import kotlin.math.roundToInt
 
 /** Any place of the Quran in a few taps: by page, sura, juz or bookmark. */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun GoToSheet(data: QuranData, bookmarks: Set<Int>, position: Int, onDismiss: () -> Unit, onGo: (Int) -> Unit) {
     var tab by rememberSaveable { mutableIntStateOf(0) }
     val go = { i: Int -> onDismiss(); onGo(i) }
-    ModalBottomSheet(onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = MaterialTheme.colorScheme.surfaceContainerHigh) {
+    DetailSheet(onDismiss) {
         Tabs(listOf(R.string.reader_tab_page, R.string.quran_tab_suras, R.string.quran_tab_juz, R.string.quran_tab_bookmarks), tab) { tab = it }
         Column(if (tab == 0) Modifier else Modifier.fillMaxHeight(0.8f)) {
             when (tab) {
