@@ -195,7 +195,7 @@ internal fun LibraryAyahSheet(data: QuranData, settings: ReaderSettings, shelf: 
 @Composable
 internal fun AyahRows(index: QuranIndex, passages: List<Passage>, onShow: (Passage) -> Unit) {
     passages.forEachIndexed { i, p ->
-        ListRow(localNumber(index.suraOf(p.first).index), ayahName(index, p), ayahPlace(index, p), "", line = i < passages.lastIndex, trailing = {
+        SheetRow(localNumber(index.suraOf(p.first).index), ayahName(index, p), ayahPlace(index, p), "", line = i < passages.lastIndex, trailing = {
             Box(Modifier.size(48.dp), Alignment.Center) { Icon(painterResource(R.drawable.ic_more), null, Modifier.size(22.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant) }
         }) { onShow(p) }
     }
@@ -245,7 +245,10 @@ internal fun FavoritesTab(data: QuranData, settings: ReaderSettings, shelf: Shel
             }
         } } else item { Column(OnSheet) {
             SectionTitle(stringResource(R.string.library_favorite_suras), stringResource(if (shelf.favoriteSuras.isEmpty()) R.string.library_add else R.string.library_edit)) { if (shelf.favoriteSuras.isEmpty()) add = true else arrange = true }
-            SuraTiles(shelf.favoriteSuras.map { index.suras[it - 1] }, openSura) { add = true }
+            shelf.favoriteSuras.forEachIndexed { i, n ->
+                val s = index.suras[n - 1]
+                SheetRow(localNumber(n), suraName(s), suraDetails(s), arabicName(s), line = i < shelf.favoriteSuras.lastIndex) { openSura(s) }
+            }
         } }
         if (favorites.isNotEmpty()) item { Column(OnSheet) {
             SectionTitle(stringResource(R.string.library_favorite_ayahs), modifier = Modifier.padding(top = 22.dp))

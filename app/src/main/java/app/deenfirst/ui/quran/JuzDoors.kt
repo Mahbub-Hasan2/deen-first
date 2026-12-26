@@ -64,6 +64,7 @@ import app.deenfirst.ui.components.pageLight
 import app.deenfirst.ui.components.path
 import app.deenfirst.ui.theme.Space
 import app.deenfirst.ui.theme.snug
+import app.deenfirst.ui.today.cardTones
 
 // The door of design/reference/16-Juz.html, 56 wide and 70 high: its frame, and the opening the light falls into.
 private const val WIDE = 56f
@@ -129,13 +130,13 @@ private fun JuzPanel(index: QuranIndex, juz: Int, p: GoalProgress, onOpen: () ->
     val type = MaterialTheme.typography
     val first = index.juzStart(juz)
     FlowRow(
-        Modifier.fillMaxWidth().background(c.surfaceContainerLow, RoundedCornerShape(24.dp)).padding(start = 18.dp, top = 14.dp, end = 14.dp, bottom = 14.dp),
+        Modifier.fillMaxWidth().background(cardTones().card, RoundedCornerShape(24.dp)).padding(start = 18.dp, top = 14.dp, end = 14.dp, bottom = 14.dp),
         Arrangement.spacedBy(12.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f).widthIn(min = 150.dp)) {
             Text(stringResource(R.string.quran_juz_n, localNumber(juz)), Modifier.semantics { heading() }, style = type.titleLarge.copy(fontSize = 20.sp).snug())
             Text(
-                suraName(index.suraOf(first)) + ", " + stringResource(R.string.quran_ayah_from, localNumber(index.ayaOf(first))) + ", " + stringResource(R.string.quran_page_n, localNumber(index.pageOf(first))),
+                suraName(index.suraOf(first)) + comma() + stringResource(R.string.quran_ayah_from, localNumber(index.ayaOf(first))) + comma() + stringResource(R.string.quran_page_n, localNumber(index.pageOf(first))),
                 style = type.bodySmall.snug(), color = c.onSurfaceVariant,
             )
             Text(stringResource(R.string.khatm_ayahs, localNumber(p.done), localNumber(p.target)), style = type.bodySmall.snug(), fontWeight = FontWeight.SemiBold, color = c.primary)
@@ -148,9 +149,9 @@ private fun JuzPanel(index: QuranIndex, juz: Int, p: GoalProgress, onOpen: () ->
 private fun JuzDoor(juz: Int, p: GoalProgress, open: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val c = MaterialTheme.colorScheme
     val door = if (open) chosen else plain
-    val label = stringResource(R.string.quran_juz_n, localNumber(juz)) + ", " + stringResource(R.string.khatm_ayahs, localNumber(p.done), localNumber(p.target))
+    val label = stringResource(R.string.quran_juz_n, localNumber(juz)) + comma() + stringResource(R.string.khatm_ayahs, localNumber(p.done), localNumber(p.target))
     Box(
-        modifier.heightIn(min = 74.dp).background(if (open) c.surfaceContainerLow else Color.Transparent, RoundedCornerShape(18.dp)).clip(RoundedCornerShape(6.dp))
+        modifier.heightIn(min = 74.dp).background(if (open) cardTones().card else Color.Transparent, RoundedCornerShape(18.dp)).clip(RoundedCornerShape(6.dp))
             .selectable(open, role = Role.RadioButton, onClick = onClick).clearAndSetSemantics { contentDescription = label; selected = open; role = Role.RadioButton; onClick(null) { onClick(); true } }
             .padding(vertical = 2.dp),
         Alignment.Center,

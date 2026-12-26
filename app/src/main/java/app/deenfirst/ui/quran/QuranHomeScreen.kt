@@ -2,7 +2,6 @@
 package app.deenfirst.ui.quran
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -20,6 +19,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -31,7 +32,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -43,7 +44,6 @@ import app.deenfirst.DeenFirstApp
 import app.deenfirst.R
 import app.deenfirst.content.QuranData
 import app.deenfirst.content.QuranIndex
-import app.deenfirst.content.SuraInfo
 import app.deenfirst.domain.KhatmMath
 import app.deenfirst.domain.Passage
 import app.deenfirst.ui.components.EmptyState
@@ -54,6 +54,7 @@ import app.deenfirst.ui.components.veryLarge
 import app.deenfirst.ui.theme.Space
 import app.deenfirst.ui.theme.rowName
 import app.deenfirst.ui.theme.snug
+import app.deenfirst.ui.today.cardTones
 import kotlin.math.abs
 import kotlinx.coroutines.launch
 
@@ -129,27 +130,13 @@ private fun SuraTab(index: QuranIndex, last: Int, top: GreenTop, list: LazyListS
     if (ask && now != null) WhereSheet(index, now, last, { ask = false }, onOpen)
     GreenPage(top, list, moved) {
         items(index.suras, key = { it.index }) { s ->
-            Column(OnSheet) { if (s == now) SuraNow(s, index.ayaOf(last)) { if (last == s.start) onOpen(last) else ask = true }
-            else ListRow(localNumber(s.index), suraName(s), suraDetails(s), arabicName(s), line = s.index != index.suras.size && s.index + 1 != now?.index) { onOpen(s.start) } }
+            Column(OnSheet) {
+                val here = s == now
+                SheetRow(
+                    localNumber(s.index), suraName(s), if (here) stringResource(R.string.quran_you_are_at, localNumber(index.ayaOf(last))) else suraDetails(s), arabicName(s), here, line = s.index != index.suras.size,
+                ) { if (!here) onOpen(s.start) else if (last == s.start) onOpen(last) else ask = true }
+            }
         }
-    }
-}
-
-@Composable
-private fun SuraNow(s: SuraInfo, aya: Int, onClick: () -> Unit) {
-    val c = MaterialTheme.colorScheme
-    val shape = MaterialTheme.shapes.medium
-    Row(
-        Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp).clip(shape).background(c.surfaceContainerLow).border(2.dp, c.primary, shape)
-            .clickable(role = Role.Button, onClick = onClick).heightIn(min = 68.dp).padding(horizontal = 12.dp, vertical = 8.dp),
-        Arrangement.spacedBy(14.dp), Alignment.CenterVertically,
-    ) {
-        StarNumber(localNumber(s.index))
-        Column(Modifier.weight(1f)) {
-            Text(suraName(s), style = MaterialTheme.typography.bodyLarge.copy(fontSize = 17.sp, fontWeight = FontWeight.SemiBold).snug())
-            Text(stringResource(R.string.quran_you_are_at, localNumber(aya), localNumber(s.ayas)), style = MaterialTheme.typography.bodySmall.snug())
-        }
-        if (!isArabicUi()) ArabicName(s.name, 27.sp, Modifier.widthIn(max = 130.dp))
     }
 }
 
@@ -165,7 +152,7 @@ internal fun JuzList(data: QuranData, onOpen: (Int) -> Unit) = LazyColumn {
         ListRow(
             number = localNumber(j),
             title = stringResource(R.string.quran_juz_n, localNumber(j)),
-            subtitle = place(data.index, start) + ", " + stringResource(R.string.quran_page_n, localNumber(data.index.pageOf(start))),
+            subtitle = place(data.index, start) + comma() + stringResource(R.string.quran_page_n, localNumber(data.index.pageOf(start))),
             arabic = arabicName(data.index.suraOf(start)),
             onClick = { onOpen(start) },
         )
@@ -193,6 +180,29 @@ internal fun BookmarkList(data: QuranData, bookmarks: Set<Int>, onOpen: (Int) ->
 internal fun place(index: QuranIndex, i: Int): String {
     val s = index.suraOf(i)
     return suraName(s) + " " + localNumber(index.ayaOf(i))
+}
+
+/** One row on the sheet of the Quran tab. The number of the sura that is being read stands [here], on a filled field; the words say it too. */
+@Composable
+internal fun SheetRow(number: String, title: String, subtitle: String, arabic: String, here: Boolean = false, line: Boolean = true, trailing: (@Composable () -> Unit)? = null, onClick: () -> Unit) {
+    val c = MaterialTheme.colorScheme
+    Row(
+        Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).heightIn(min = 68.dp).padding(horizontal = Space.edge, vertical = 8.dp),
+        Arrangement.spacedBy(14.dp), Alignment.CenterVertically,
+    ) {
+        Box(
+            // It grows a little with large letters, so that three digits stay inside.
+            Modifier.size(40.dp * LocalDensity.current.fontScale.coerceIn(1f, 1.6f)).background(if (here) c.primary else cardTones().card, RoundedCornerShape(14.dp)), Alignment.Center,
+        ) { Text(number, style = MaterialTheme.typography.bodyMedium.copy(fontSize = 15.sp, fontWeight = FontWeight.SemiBold).snug(), color = if (here) c.onPrimary else c.primary, maxLines = 1, softWrap = false) }
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.rowName.copy(fontSize = 17.sp, fontWeight = FontWeight.SemiBold).snug())
+            Text(subtitle, style = MaterialTheme.typography.bodySmall.copy(fontSize = 14.sp).snug(), color = c.onSurfaceVariant)
+            if (arabic.isNotEmpty() && veryLarge()) ArabicName(arabic, 25.sp)
+        }
+        if (arabic.isNotEmpty() && !veryLarge()) ArabicName(arabic, 25.sp, Modifier.widthIn(max = 120.dp))
+        trailing?.invoke()
+    }
+    if (line) HorizontalDivider(Modifier.padding(horizontal = 14.dp), color = c.outlineVariant)
 }
 
 /** One row of the Quran pages: a number in a star, a name, a quieter line, and the Arabic name at the end. */
