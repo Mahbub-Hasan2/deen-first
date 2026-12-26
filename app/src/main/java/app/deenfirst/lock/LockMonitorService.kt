@@ -43,7 +43,7 @@ class LockMonitorService : Service() {
             this, 200, MainActivity.intent(this, MainActivity.OPEN_LOCK), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         val notification = NotificationCompat.Builder(this, CHANNEL)
-            .setSmallIcon(R.drawable.ic_today)
+            .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(c.getString(R.string.lock_title))
             .setContentText(c.getString(R.string.lock_running))
             .setContentIntent(tap)

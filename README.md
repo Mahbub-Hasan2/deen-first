@@ -1,3 +1,5 @@
+<img src="docs/brand/icon.svg" width="96" height="96" alt="">
+
 # Deen First
 
 **Your Deen before your screen — আপনার স্ক্রিনের আগে আপনার দ্বীন**

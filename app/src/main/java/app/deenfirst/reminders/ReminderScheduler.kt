@@ -230,7 +230,7 @@ class ReminderScheduler(private val app: DeenFirstApp) {
             app, 100 + kind.ordinal, MainActivity.intent(app, open), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         val n = NotificationCompat.Builder(app, channel)
-            .setSmallIcon(if (kind == ReminderKind.QURAN || kind == ReminderKind.KHATM) R.drawable.ic_quran else R.drawable.ic_today)
+            .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(name)
             .setContentText(detail ?: text?.let(c::getString))
             .setContentIntent(tap)

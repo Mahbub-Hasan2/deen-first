@@ -126,6 +126,7 @@ No rule changes. `FocusState` decides what is shown; the texts must stay true fo
 - 11: facing the Qibla, the ring fills and the words change; never say it is exact; the accuracy line stays.
 - 12: the widget is `RemoteViews`: draw the ground into a bitmap for its size, keep the texts as `TextView`s. Update as now, at the next prayer, at midnight and when a goal changes; no new alarms. Three sizes only if it stays one provider with size-dependent layouts (API 31) and today's layout below that.
 - 24 to 33, 48 to 56: as drawn, with the shared components.
+- **App icon** (decided after these drawings): where the app shows itself, use `AppMark`, not a door. That is the head of "About" (56), the first page of the welcome (52) and the row that shows what to look for in the phone's settings (38). Files: `docs/brand/`.
 
 ## 9. Not drawn, but it stays
 

@@ -3,6 +3,6 @@
 <resources>
     <color name="forest">#0B3B2E</color>
     <color name="window">#FFFFFF</color>
-    <!-- The first moment: a dark wall with a door of light, in both themes. -->
-    <color name="splash_ground">#06332A</color>
+    <!-- The first moment: the mark on the dark end of the icon's green, in both themes. -->
+    <color name="splash_ground">#063D2E</color>
 </resources>

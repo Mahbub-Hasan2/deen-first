@@ -72,7 +72,7 @@ class AdhanService : Service() {
         val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         val stop = PendingIntent.getService(this, 300, Intent(this, AdhanService::class.java).setAction(ACTION_STOP), flags)
         return NotificationCompat.Builder(this, (application as DeenFirstApp).reminders.channel(forPrayers = true))
-            .setSmallIcon(R.drawable.ic_today)
+            .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(c.getString(R.string.reminder_prayer_title, c.getString(nameOf(p))))
             .setContentText(c.getString(R.string.adhan_playing))
             .setContentIntent(PendingIntent.getActivity(this, 301, MainActivity.intent(this, MainActivity.OPEN_PRAYER), flags))

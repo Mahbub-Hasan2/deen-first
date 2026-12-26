@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The mark in one colour, for the status bar. Artwork: CC BY-NC-SA 4.0 (C54). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:pathData="M2.65,2H7.43V22H2.65Z" android:fillColor="#FFFFFF" />
+    <path android:pathData="M9.39,2H11.35A10,10 0,0 1,11.35 22H9.39V17.22H11.35A5.22,5.22 0,0 0,11.35 6.78H9.39Z" android:fillColor="#FFFFFF" />
+</vector>
