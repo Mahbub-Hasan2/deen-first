@@ -52,6 +52,8 @@ class QuranLibraryStorageTest {
         library.toggleFavorite(36); library.toggleFavorite(18); library.toggleFavorite(55); library.toggleFavorite(18)
         assertEquals(listOf(67, 1), shelf().shortcuts)
         assertEquals(listOf(36, 55), shelf().favoriteSuras)
+        library.setFavorites(listOf(55, 36, 1))
+        assertEquals(listOf(55, 36, 1), shelf().favoriteSuras)
     }
 
     @Test fun ayahsFromTheShelfAndTheReaderAreTheSameBookmarks(): Unit = runBlocking {

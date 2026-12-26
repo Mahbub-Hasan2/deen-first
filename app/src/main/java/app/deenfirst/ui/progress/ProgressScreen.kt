@@ -281,7 +281,7 @@ private fun KhatmRing(fraction: Float, text: String) {
 
 /** The first pages count too: below ten percent it is said to a tenth, so that nobody who has begun sees a zero. */
 @Composable
-private fun khatmPercent(read: Int): String {
+internal fun khatmPercent(read: Int): String {
     val percent = KhatmMath.percent(read)
     if (read == 0 || percent >= 10) return localNumber(percent)
     val tenths = (read * 1_000 / KhatmMath.TOTAL_AYAHS).coerceAtLeast(1)

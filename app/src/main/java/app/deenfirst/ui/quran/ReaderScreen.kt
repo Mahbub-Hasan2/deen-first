@@ -2,6 +2,7 @@
 package app.deenfirst.ui.quran
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -20,19 +21,15 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -50,8 +47,6 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -84,10 +79,13 @@ import app.deenfirst.domain.OpenClock
 import app.deenfirst.domain.OpenHistory
 import app.deenfirst.domain.Passage
 import app.deenfirst.ui.components.BackButton
+import app.deenfirst.ui.components.DetailSheet
 import app.deenfirst.ui.components.IconAction
+import app.deenfirst.ui.components.Tabs
 import app.deenfirst.ui.theme.ReaderColors
 import app.deenfirst.ui.theme.Space
-import app.deenfirst.ui.theme.tight
+import app.deenfirst.ui.theme.section
+import app.deenfirst.ui.theme.snug
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.debounce
@@ -168,15 +166,13 @@ private fun Reader(data: QuranData, prefs: ReaderPrefs, library: QuranLibrary, g
                     title = { PlaceTitle(data, position) { showGoTo = true } },
                     navigationIcon = { BackButton(onBack) },
                     actions = {
-                        if (settings.pageView) {
-                            // On a printed page the ayah is chosen from a list first.
-                            val any = data.index.pageRange(data.index.pageOf(position)).any { it in settings.bookmarks }
-                            IconAction(
-                                if (any) R.drawable.ic_bookmark else R.drawable.ic_bookmark_border, stringResource(R.string.library_page_ayahs), { showPageAyahs = true },
-                                tint = if (any) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                        IconAction(R.drawable.ic_text_size, stringResource(R.string.reader_settings), { showSettings = true })
+                        // Every ayah of the open page, with its bookmark and all that can be done with it.
+                        val any = data.index.pageRange(data.index.pageOf(position)).any { it in settings.bookmarks }
+                        IconAction(
+                            if (any) R.drawable.ic_bookmark else R.drawable.ic_bookmark_border, stringResource(R.string.library_page_ayahs), { showPageAyahs = true },
+                            tint = if (any) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                        )
+                        IconAction(R.drawable.ic_text_size, stringResource(R.string.reader_settings), { showSettings = true }, tint = MaterialTheme.colorScheme.onSurface)
                     },
                     scrollBehavior = bar,
                     colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface, scrolledContainerColor = MaterialTheme.colorScheme.surface),
@@ -184,10 +180,11 @@ private fun Reader(data: QuranData, prefs: ReaderPrefs, library: QuranLibrary, g
             },
         ) { padding ->
             Column(Modifier.padding(padding).fillMaxSize()) {
-                if (!onlyPage) ViewSwitch(settings.pageView, Modifier.align(Alignment.CenterHorizontally)) { scope.launch { prefs.setPageView(it) } }
+                // The printed page needs the height; there the choice stands in the settings.
+                if (!settings.pageView) ViewSwitch(false) { scope.launch { prefs.setPageView(it) } }
                 key(jumps) {
                     if (settings.pageView) PageReader(data, settings, goals, position, { position = it }, onlyPage, { full = !full }) { showGoTo = true }
-                    else AyahReader(data, settings, goals, position, onPosition = { position = it }, onToggleBookmark = toggleBookmark, onMore = { chosen = it })
+                    else AyahReader(data, settings, goals, position, onPosition = { position = it }, onMore = { chosen = it })
                 }
             }
         }
@@ -203,39 +200,25 @@ private fun Reader(data: QuranData, prefs: ReaderPrefs, library: QuranLibrary, g
 private fun PlaceTitle(data: QuranData, position: Int, onClick: () -> Unit) {
     val s = data.index.suraOf(position)
     Row(
-        Modifier.clip(MaterialTheme.shapes.medium).clickable(onClickLabel = stringResource(R.string.reader_go_to), role = Role.Button, onClick = onClick).heightIn(min = 48.dp).padding(end = 8.dp),
+        Modifier.clip(RoundedCornerShape(4.dp)).clickable(onClickLabel = stringResource(R.string.reader_go_to), role = Role.Button, onClick = onClick).heightIn(min = 48.dp).padding(end = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column(Modifier.weight(1f, fill = false), tight()) {
-            Text(suraName(s), style = MaterialTheme.typography.titleMedium, maxLines = 1)
+        // Room for the signs above and below the letters, which the bar would cut off; so would rounder corners.
+        Column(Modifier.padding(vertical = 4.dp)) {
+            Text(suraName(s), style = MaterialTheme.typography.section.snug())
             Text(
                 stringResource(R.string.quran_page_n, localNumber(data.index.pageOf(position))) + ", " +
                     stringResource(R.string.quran_juz_n, localNumber(data.index.juzOf(position))),
-                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1,
+                style = MaterialTheme.typography.bodySmall.snug(), color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        val down = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -90f else 90f
-        Icon(painterResource(R.drawable.ic_forward), null, Modifier.padding(start = 6.dp).size(20.dp).rotate(down), tint = MaterialTheme.colorScheme.primary)
     }
 }
 
 /** With translation, or only the Quran. */
 @Composable
-private fun ViewSwitch(pageView: Boolean, modifier: Modifier, onSelect: (Boolean) -> Unit) {
-    val c = MaterialTheme.colorScheme
-    Row(modifier.widthIn(max = 420.dp).fillMaxWidth().padding(horizontal = Space.edge).selectableGroup(), verticalAlignment = Alignment.CenterVertically) {
-        listOf(false to R.string.reader_with_translation, true to R.string.reader_only_quran).forEach { (page, name) ->
-            val on = pageView == page
-            Column(
-                Modifier.weight(1f).heightIn(min = 48.dp).selectable(on, role = Role.Tab) { onSelect(page) },
-                Arrangement.Center, Alignment.CenterHorizontally,
-            ) {
-                Text(stringResource(name), style = MaterialTheme.typography.labelLarge, color = if (on) c.primary else c.onSurfaceVariant, textAlign = TextAlign.Center)
-                Box(Modifier.padding(top = 4.dp).size(28.dp, 3.dp).background(if (on) c.primary else Color.Transparent, CircleShape))
-            }
-        }
-    }
-}
+internal fun ViewSwitch(pageView: Boolean, onSelect: (Boolean) -> Unit) =
+    Tabs(listOf(R.string.reader_with_translation, R.string.reader_only_quran), if (pageView) 1 else 0, ground = MaterialTheme.colorScheme.secondaryContainer) { onSelect(it == 1) }
 
 /**
  * Writes down which suras stayed open for a while, and the ayah that was asked for. Only while the reader is in front,
@@ -262,12 +245,12 @@ private fun OpenRecorder(sura: () -> Int, ayah: Int?, index: QuranIndex, library
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun PageAyahs(data: QuranData, settings: ReaderSettings, page: Int, onDismiss: () -> Unit, onToggle: (Int) -> Unit, onChoose: (Int) -> Unit) {
-    ModalBottomSheet(onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = MaterialTheme.colorScheme.surfaceContainerHigh) {
+    DetailSheet(onDismiss) {
         SheetTitle(stringResource(R.string.library_page_ayahs))
         LazyColumn {
             items(data.index.pageRange(page).toList(), key = { it }) { i ->
                 ListRow(
-                    localNumber(data.index.ayaOf(i)), ayahName(data.index, Passage(i, i)), stringResource(R.string.quran_page_n, localNumber(page)), arabicName(data.index.suraOf(i)),
+                    localNumber(data.index.ayaOf(i)), ayahName(data.index, Passage(i, i)), ayahPlace(data.index, Passage(i, i)), arabicName(data.index.suraOf(i)),
                     trailing = { Bookmark(i in settings.bookmarks) { onToggle(i) } },
                 ) { onDismiss(); onChoose(i) }
             }
@@ -288,7 +271,7 @@ internal fun Bookmark(on: Boolean, onClick: () -> Unit) {
 
 /** Ayah by ayah, with translations. */
 @Composable
-private fun AyahReader(data: QuranData, settings: ReaderSettings, goals: GoalRepository, start: Int, onPosition: (Int) -> Unit, onToggleBookmark: (Int) -> Unit, onMore: (Int) -> Unit) {
+private fun AyahReader(data: QuranData, settings: ReaderSettings, goals: GoalRepository, start: Int, onPosition: (Int) -> Unit, onMore: (Int) -> Unit) {
     val model = remember(data) { ReaderRows(data) }
     val listState = rememberSaveable(saver = LazyListState.Saver) {
         val row = model.rowOfAyah[start]
@@ -320,7 +303,6 @@ private fun AyahReader(data: QuranData, settings: ReaderSettings, goals: GoalRep
                     index = r.index,
                     settings = settings,
                     bookmarked = r.index in settings.bookmarks,
-                    onToggleBookmark = { onToggleBookmark(r.index) },
                     onMore = { onMore(r.index) },
                 )
             }
@@ -330,34 +312,22 @@ private fun AyahReader(data: QuranData, settings: ReaderSettings, goals: GoalRep
     }
 }
 
-/** The heading of a sura as in print, its name in the reader's language, and the basmala on a line of its own. */
+/** The name of a sura as the Mushaf writes it, with its kind and length, and the basmala on a line of its own. */
 @Composable
 internal fun SuraHeader(data: QuranData, sura: Int, settings: ReaderSettings) {
     val s = data.index.suras[sura - 1]
-    val color = MaterialTheme.colorScheme.primary
-    Column(
-        Modifier.widthIn(max = Space.maxWidth).fillMaxWidth().padding(horizontal = Space.edge).padding(top = 20.dp, bottom = 8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Box(Modifier.fillMaxWidth().height(64.dp).suraFrame(color), Alignment.Center) {
-            Text(suraTitle(s.name), Modifier.semantics { heading() }, fontFamily = QuranFont, fontSize = 27.sp, color = color, maxLines = 1)
+    val c = MaterialTheme.colorScheme
+    val name = suraName(s)
+    Column(Modifier.widthIn(max = Space.maxWidth).fillMaxWidth().padding(horizontal = Space.edge).padding(top = 12.dp, bottom = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(Modifier.fillMaxWidth().background(c.secondaryContainer, RoundedCornerShape(22.dp)).padding(start = 12.dp, end = 12.dp, top = 10.dp, bottom = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            ArabicName(s.name, 38.sp, Modifier.semantics { heading(); contentDescription = name }, c.primary)
+            Text(suraDetails(s), style = MaterialTheme.typography.bodySmall.snug(), color = c.onSecondaryContainer, textAlign = TextAlign.Center)
         }
-        if (!isArabicUi()) {
-            Text(
-                "${localNumber(s.index)}. ${suraName(s)}" + (suraMeaning(s)?.let { ", $it" } ?: ""), Modifier.padding(top = 10.dp),
-                style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center,
-            )
-        }
-        Text(
-            stringResource(R.string.quran_sura_ayahs, localNumber(s.ayas)) + ", " + stringResource(if (s.type == "Meccan") R.string.quran_meccan else R.string.quran_medinan),
-            Modifier.padding(top = if (isArabicUi()) 10.dp else 0.dp),
-            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
         val basmala = remember(data, sura) { splitBasmala(sura, 1, data.arabic[s.start]).first }
         if (basmala != null) {
             Text(
-                drawn(basmala), Modifier.padding(top = 12.dp), fontFamily = QuranFont, fontSize = (settings.arabicSizeSp * 1.08f).sp,
-                lineHeight = (settings.arabicSizeSp * 2.3f).sp, textAlign = TextAlign.Center,
+                drawn(basmala), Modifier.padding(top = 4.dp), fontFamily = QuranFont, fontSize = (settings.arabicSizeSp * 0.9f).sp,
+                lineHeight = (settings.arabicSizeSp * 2f).sp, textAlign = TextAlign.Center,
             )
         }
     }
@@ -382,39 +352,44 @@ private fun AyahItem(
     index: Int,
     settings: ReaderSettings,
     bookmarked: Boolean,
-    onToggleBookmark: () -> Unit,
     onMore: () -> Unit,
 ) {
     val q = data.index
     val sura = q.suraOf(index)
     val aya = q.ayaOf(index)
-    Column(Modifier.widthIn(max = Space.maxWidth).fillMaxWidth().padding(horizontal = 20.dp)) {
+    Column(
+        Modifier.widthIn(max = Space.maxWidth).fillMaxWidth()
+            .clickable(null, LocalIndication.current, onClickLabel = stringResource(R.string.library_more), role = Role.Button, onClick = onMore).padding(horizontal = Space.edge),
+    ) {
         // Where a sura begins a page, the line stands above its name.
         if (aya > 1 && q.isPageStart(index)) PageLine(q, index)
-        Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            val at = "${localNumber(sura.index)}:${localNumber(aya)}"
-            Text(at, Modifier.weight(1f).semantics { contentDescription = at }, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            IconAction(R.drawable.ic_more, stringResource(R.string.library_more), onMore, Modifier.offset(x = 12.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-            // The sign itself, not the room around it, ends where the text ends.
-            Box(Modifier.offset(x = 12.dp)) { Bookmark(bookmarked, onToggleBookmark) }
-        }
         val text = remember(data, index) { listOf(splitBasmala(sura.index, aya, data.arabic[index]).second to aya) }
-        QuranLines(text, settings)
+        Box(Modifier.padding(top = 14.dp)) { QuranLines(text, settings) }
         // Bengali and English are left-to-right even when the app itself is in Arabic.
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-            Column(Modifier.padding(top = 10.dp, bottom = 16.dp), Arrangement.spacedBy(10.dp)) {
+            Row(Modifier.padding(top = 4.dp, bottom = 16.dp)) {
                 val size = settings.translationSizeSp
                 val style = MaterialTheme.typography.bodyLarge.copy(fontSize = size.sp, lineHeight = (size * 1.6f).sp)
-                if (settings.showBengali) Text(data.translations.getValue(Translation.BN_BENGALI)[index], Modifier.fillMaxWidth(), style = style)
-                if (settings.showEnglish) {
-                    Text(
-                        data.translations.getValue(Translation.EN_SAHIH)[index], Modifier.fillMaxWidth(), style = style,
-                        color = if (settings.showBengali) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
-                    )
+                Column(Modifier.weight(1f), Arrangement.spacedBy(10.dp)) {
+                    if (settings.showBengali) Text(data.translations.getValue(Translation.BN_BENGALI)[index], Modifier.fillMaxWidth(), style = style)
+                    if (settings.showEnglish) {
+                        Text(
+                            data.translations.getValue(Translation.EN_SAHIH)[index], Modifier.fillMaxWidth(), style = style,
+                            color = if (settings.showBengali) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+                        )
+                    }
                 }
+                if (bookmarked) Icon(painterResource(R.drawable.ic_bookmark), stringResource(R.string.library_favorite_in), Modifier.padding(start = 12.dp, top = 2.dp).size(22.dp), tint = MaterialTheme.colorScheme.primary)
             }
         }
-        if (aya < sura.ayas && !q.isPageStart(index + 1)) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        if (aya < sura.ayas) { if (!q.isPageStart(index + 1)) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant) }
+        else {
+            val by = listOfNotNull(Translation.BN_BENGALI.takeIf { settings.showBengali }, Translation.EN_SAHIH.takeIf { settings.showEnglish }).map { translatorName(it) }
+            if (by.isNotEmpty()) Text(
+                stringResource(R.string.library_translation_by, by.joinToString(", ")), Modifier.padding(bottom = 16.dp),
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }
 

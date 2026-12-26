@@ -29,12 +29,11 @@
     <string name="about_no_email_app">No email app found</string>
     <string name="about_no_browser">No browser found</string>
 
-    <string name="quran_continue">Continue reading</string>
     <string name="quran_start">Start reading</string>
     <string name="quran_tab_suras">Surahs</string>
     <string name="quran_tab_juz">Juz</string>
     <string name="quran_tab_bookmarks">Favorites</string>
-    <string name="quran_no_bookmarks">No favorite ayahs yet. Touch the bookmark beside an ayah.</string>
+    <string name="quran_no_bookmarks">No favorite ayahs yet. While reading, touch the bookmark at the top.</string>
     <string name="quran_sura_ayahs">%1$s ayahs</string>
     <string name="quran_meccan">Meccan</string>
     <string name="quran_medinan">Medinan</string>
@@ -44,8 +43,6 @@
     <string name="quran_error">The Quran files could not be verified. Please reinstall the app.</string>
     <string name="reader_settings">Reading settings</string>
     <string name="reader_arabic_size">Arabic text size</string>
-    <string name="reader_show_bn">Bengali translation (Muhiuddin Khan)</string>
-    <string name="reader_show_en">English translation (Saheeh International)</string>
     <string name="reader_bookmark_add">Add to favorites</string>
     <string name="reader_bookmark_remove">Remove from favorites</string>
     <string name="about_sources_text">Quran text and metadata: Tanzil Project (tanzil.net); metadata under CC BY. Translations from Tanzil, used for non-commercial purposes: Saheeh International (English), Muhiuddin Khan (Bengali). Arabic font: Old Madina (DigitalKhatt), SIL Open Font License 1.1.</string>
@@ -352,7 +349,7 @@
     <string name="progress_reasons">Why you opened apps, last 30 days</string>
     <string name="reader_page_note">Pages and lines are as in the printed Madinah Mushaf (604 pages). A page counts after 15 seconds, once its end is in view. Tap the page to see nothing else.</string>
     <string name="reader_theme">Reading colours</string>
-    <string name="reader_theme_app">Paper, dark at night</string>
+    <string name="reader_theme_app">Paper</string>
     <string name="reader_theme_sepia">Sepia</string>
     <string name="reader_theme_night">Night</string>
     <string name="prayer_city">Search for your city</string>
@@ -617,17 +614,15 @@
     <string name="library_remove">Remove</string>
     <string name="library_shortcuts_empty">Put the surahs you open often here.</string>
     <string name="library_daily">My daily recitation</string>
-    <string name="library_daily_empty">What you recite every day, close at hand. It sets no target.</string>
-    <string name="library_favorites">Favorites</string>
+    <string name="library_daily_empty">What you recite every day, close at hand</string>
     <string name="library_favorite_suras">Surahs</string>
     <string name="library_favorite_ayahs">Ayahs</string>
     <string name="library_suggested">Suggested</string>
     <string name="library_hide_suggestions">Hide suggestions</string>
     <string name="library_kursi">Ayat al-Kursi</string>
     <string name="library_favorite_add">Add to favorites</string>
-    <string name="library_favorite_remove">Remove from favorites</string>
     <string name="library_open">Open in the Quran</string>
-    <string name="library_daily_add">Add to my daily recitation</string>
+    <string name="library_daily_add">Daily recitation</string>
     <string name="library_daily_in">In my daily recitation</string>
     <string name="library_copy">Copy with source</string>
     <string name="library_copied">Copied</string>
@@ -641,14 +636,13 @@
     <string name="library_whole">Whole surah, %1$s ayahs</string>
     <string name="library_from_start">From the beginning</string>
     <string name="library_go_on">Go on from ayah %1$s</string>
-    <string name="library_last_opened">Last opened: %1$s</string>
     <string name="library_recent">Recently opened</string>
     <string name="library_often">Opened most often</string>
     <string name="library_history">History</string>
     <string name="library_history_title">What you opened</string>
     <string name="library_history_note">This only shows what stayed open for at least %1$s seconds in the last 90 days. It does not say what was read; that is under Progress.</string>
     <string name="library_history_keep">Keep this history</string>
-    <string name="library_history_private">It stays on this phone.</string>
+    <string name="library_history_private">Stays on this phone only, %1$s days</string>
     <string name="library_history_clear">Clear the history</string>
     <string name="library_history_clear_text">The list of opened surahs and ayahs will be deleted. Your reading, favorites and Khatm stay.</string>
     <string name="library_history_empty">Nothing here yet.</string>
@@ -903,7 +897,6 @@
     <string name="focus_how_2">When the first goals are done, those apps open as usual until midnight.</string>
     <string name="focus_how_3">Calls, SMS, Settings and emergency calls are never held back.</string>
     <string name="focus_how_4">You can turn it off here. In Balanced and Strict mode a softer rule applies after the wait you chose.</string>
-    <string name="today_quran_first">Begin with Al-Fatiha or any surah. The place where you stop is kept here.</string>
     <string name="today_adhkar">Morning and evening adhkar</string>
     <string name="today_adhkar_text">Read the passages from the Quran</string>
     <string name="today_adhkar_morning">Morning</string>
@@ -929,17 +922,12 @@
     <string name="library_see_all">See all</string>
     <string name="library_daily_begin">Add a surah or ayahs</string>
     <string name="library_favorites_none">No favorites yet</string>
-    <string name="library_favorites_how">Touch the bookmark beside a surah or an ayah.</string>
-    <string name="quran_ayah_of">Ayah %1$s of %2$s</string>
-    <string name="library_filter">Where to search</string>
-    <string name="library_in_all">Everywhere</string>
-    <string name="library_in_names">Surah names</string>
-    <string name="library_in_arabic">Arabic text</string>
+    <string name="library_favorites_how">Add surahs here. To keep an ayah, touch the bookmark at the top while reading.</string>
+    <string name="library_in_names">Name</string>
+    <string name="library_in_arabic">Arabic</string>
     <string name="library_in_bengali">Bengali translation</string>
     <string name="library_in_english">English translation</string>
     <string name="library_filter_sura">In one surah</string>
-    <string name="library_filter_all_suras">All surahs</string>
-    <string name="library_filter_done">Done</string>
     <string name="library_search_everywhere">Search everywhere</string>
     <string name="library_search_try">You can try</string>
     <string name="library_try_name">Al-Kahf</string>
@@ -961,4 +949,23 @@
     <string name="today_undo">Undo</string>
     <string name="today_more_for">More for %1$s</string>
     <string name="salah_whole">Full Salah tracker</string>
+
+    <!-- The Quran tab of the new design -->
+    <string name="quran_read_here">Read from here</string>
+    <string name="quran_start_text">Where you stop, the Quran will be open at that very page next time.</string>
+    <string name="quran_start_fatiha">Begin with Al-Fatiha</string>
+    <string name="quran_other_sura">Choose another surah</string>
+    <string name="quran_amount_today">%1$s today</string>
+    <string name="quran_book">Open Quran, pages %1$s and %2$s, your place is ayah %3$s</string>
+    <string name="quran_book_start">Open Quran, pages %1$s and %2$s</string>
+    <string name="quran_you_are_at">You are at ayah %1$s of %2$s</string>
+    <string name="quran_ayah_from">from ayah %1$s</string>
+    <string name="quran_open_juz">Open juz</string>
+    <string name="quran_doors_note">The light in a door is how much of it is read in the Khatm.</string>
+    <string name="library_search_title">Search the Quran</string>
+    <string name="library_exact_place">This very place</string>
+    <string name="reader_today">Today: %1$s of %2$s %3$s</string>
+    <string name="translator_bn">Muhiuddin Khan</string>
+    <string name="library_favorite_in">In favorites</string>
+    <string name="day_yesterday">Yesterday</string>
 </resources>

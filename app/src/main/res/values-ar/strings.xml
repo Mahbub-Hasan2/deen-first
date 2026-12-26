@@ -27,12 +27,11 @@
     <string name="about_no_email_app">لم يُعثر على تطبيق بريد</string>
     <string name="about_no_browser">لم يُعثر على متصفح</string>
 
-    <string name="quran_continue">تابع القراءة</string>
     <string name="quran_start">ابدأ القراءة</string>
     <string name="quran_tab_suras">السور</string>
     <string name="quran_tab_juz">الأجزاء</string>
     <string name="quran_tab_bookmarks">المفضلة</string>
-    <string name="quran_no_bookmarks">لا آيات مفضلة بعد. المس الإشارة بجانب الآية.</string>
+    <string name="quran_no_bookmarks">لا آيات مفضلة بعد. المس الإشارة في الأعلى أثناء القراءة.</string>
     <string name="quran_sura_ayahs">%1$s آية</string>
     <string name="quran_meccan">مكية</string>
     <string name="quran_medinan">مدنية</string>
@@ -42,8 +41,6 @@
     <string name="quran_error">تعذّر التحقق من ملفات القرآن. يُرجى إعادة تثبيت التطبيق.</string>
     <string name="reader_settings">إعدادات القراءة</string>
     <string name="reader_arabic_size">حجم الخط العربي</string>
-    <string name="reader_show_bn">الترجمة البنغالية (محي الدين خان)</string>
-    <string name="reader_show_en">الترجمة الإنجليزية (صحيح إنترناشونال)</string>
     <string name="reader_bookmark_add">إضافة إلى المفضلة</string>
     <string name="reader_bookmark_remove">إزالة من المفضلة</string>
     <string name="about_sources_text">نص القرآن والبيانات الوصفية: مشروع تنزيل (tanzil.net)؛ البيانات الوصفية بترخيص CC BY. الترجمات من تنزيل، مستخدمة لأغراض غير تجارية: صحيح إنترناشونال (الإنجليزية)، محي الدين خان (البنغالية). الخط العربي: Old Madina (DigitalKhatt)، رخصة SIL للخطوط المفتوحة 1.1.</string>
@@ -350,7 +347,7 @@
     <string name="progress_reasons">لماذا فتحت التطبيقات، آخر ٣٠ يومًا</string>
     <string name="reader_page_note">الصفحات والأسطر كما في مصحف المدينة المطبوع (604 صفحات). تُحسب الصفحة بعد 15 ثانية إذا ظهر آخرها. اضغط على الصفحة لتظهر وحدها.</string>
     <string name="reader_theme">ألوان القراءة</string>
-    <string name="reader_theme_app">ورقي، وداكن ليلًا</string>
+    <string name="reader_theme_app">ورقي</string>
     <string name="reader_theme_sepia">بنّي فاتح</string>
     <string name="reader_theme_night">ليلي</string>
     <string name="prayer_city">ابحث عن مدينتك</string>
@@ -615,17 +612,15 @@
     <string name="library_remove">إزالة</string>
     <string name="library_shortcuts_empty">ضع هنا السور التي تفتحها كثيرًا.</string>
     <string name="library_daily">تلاوتي اليومية</string>
-    <string name="library_daily_empty">ما تتلوه كل يوم في متناول يدك، بلا هدف محدد.</string>
-    <string name="library_favorites">المفضلة</string>
+    <string name="library_daily_empty">ما تتلوه كل يوم في متناول يدك</string>
     <string name="library_favorite_suras">السور</string>
     <string name="library_favorite_ayahs">الآيات</string>
     <string name="library_suggested">مقترحة</string>
     <string name="library_hide_suggestions">إخفاء المقترحات</string>
     <string name="library_kursi">آية الكرسي</string>
     <string name="library_favorite_add">إضافة إلى المفضلة</string>
-    <string name="library_favorite_remove">إزالة من المفضلة</string>
     <string name="library_open">فتح في المصحف</string>
-    <string name="library_daily_add">إضافة إلى تلاوتي اليومية</string>
+    <string name="library_daily_add">التلاوة اليومية</string>
     <string name="library_daily_in">ضمن تلاوتي اليومية</string>
     <string name="library_copy">نسخ مع المصدر</string>
     <string name="library_copied">تم النسخ</string>
@@ -639,14 +634,13 @@
     <string name="library_whole">السورة كاملة، %1$s آية</string>
     <string name="library_from_start">من البداية</string>
     <string name="library_go_on">المتابعة من الآية %1$s</string>
-    <string name="library_last_opened">آخر ما فُتح: %1$s</string>
     <string name="library_recent">فُتحت مؤخرًا</string>
     <string name="library_often">الأكثر فتحًا</string>
     <string name="library_history">السجل</string>
     <string name="library_history_title">ما فتحته</string>
     <string name="library_history_note">يعرض هذا ما بقي مفتوحًا %1$s ثوانٍ على الأقل خلال آخر ٩٠ يومًا فقط. ولا يعني أنه قُرئ؛ فذلك في صفحة التقدم.</string>
     <string name="library_history_keep">الاحتفاظ بهذا السجل</string>
-    <string name="library_history_private">يبقى على هذا الهاتف.</string>
+    <string name="library_history_private">يبقى على هذا الهاتف فقط، %1$s يومًا</string>
     <string name="library_history_clear">مسح السجل</string>
     <string name="library_history_clear_text">ستُحذف قائمة السور والآيات المفتوحة. وتبقى قراءتك ومفضلتك وختمتك.</string>
     <string name="library_history_empty">لا شيء هنا بعد.</string>
@@ -901,7 +895,6 @@
     <string name="focus_how_2">بعد إتمام الأهداف الأولى تُفتح التطبيقات كالمعتاد حتى منتصف الليل.</string>
     <string name="focus_how_3">لا تُحجب المكالمات والرسائل والإعدادات ومكالمات الطوارئ أبدًا.</string>
     <string name="focus_how_4">يمكنك إيقافه من هنا. في الوضعين المتوازن والصارم يسري التخفيف بعد مدة الانتظار التي اخترتها.</string>
-    <string name="today_quran_first">ابدأ بالفاتحة أو بأي سورة، وسيُحفظ هنا موضع توقفك.</string>
     <string name="today_adhkar">أذكار الصباح والمساء</string>
     <string name="today_adhkar_text">اقرأ المقاطع من القرآن</string>
     <string name="today_adhkar_morning">الصباح</string>
@@ -927,17 +920,12 @@
     <string name="library_see_all">عرض الكل</string>
     <string name="library_daily_begin">أضف سورة أو آيات</string>
     <string name="library_favorites_none">لا مفضلة بعد</string>
-    <string name="library_favorites_how">المس الإشارة بجانب سورة أو آية.</string>
-    <string name="quran_ayah_of">الآية %1$s من %2$s</string>
-    <string name="library_filter">أين تبحث</string>
-    <string name="library_in_all">في كل مكان</string>
-    <string name="library_in_names">أسماء السور</string>
-    <string name="library_in_arabic">النص العربي</string>
+    <string name="library_favorites_how">أضف السور هنا. ولحفظ آية المس الإشارة في الأعلى أثناء القراءة.</string>
+    <string name="library_in_names">الاسم</string>
+    <string name="library_in_arabic">العربية</string>
     <string name="library_in_bengali">الترجمة البنغالية</string>
     <string name="library_in_english">الترجمة الإنجليزية</string>
     <string name="library_filter_sura">في سورة واحدة</string>
-    <string name="library_filter_all_suras">كل السور</string>
-    <string name="library_filter_done">تم</string>
     <string name="library_search_everywhere">ابحث في كل مكان</string>
     <string name="library_search_try">جرّب مثلًا</string>
     <string name="library_try_name">الكهف</string>
@@ -959,4 +947,23 @@
     <string name="today_undo">تراجع</string>
     <string name="today_more_for">المزيد: %1$s</string>
     <string name="salah_whole">سجل الصلاة كاملًا</string>
+
+    <!-- The Quran tab of the new design -->
+    <string name="quran_read_here">اقرأ من هنا</string>
+    <string name="quran_start_text">حيث تتوقف، ستجد المصحف مفتوحًا على الصفحة نفسها في المرة القادمة.</string>
+    <string name="quran_start_fatiha">ابدأ بالفاتحة</string>
+    <string name="quran_other_sura">اختر سورة أخرى</string>
+    <string name="quran_amount_today">%1$s اليوم</string>
+    <string name="quran_book">افتح المصحف، الصفحتان %1$s و%2$s، موضعك الآية %3$s</string>
+    <string name="quran_book_start">افتح المصحف، الصفحتان %1$s و%2$s</string>
+    <string name="quran_you_are_at">أنت عند الآية %1$s من %2$s</string>
+    <string name="quran_ayah_from">من الآية %1$s</string>
+    <string name="quran_open_juz">افتح الجزء</string>
+    <string name="quran_doors_note">الضوء في الباب هو مقدار ما قُرئ منه في الختمة.</string>
+    <string name="library_search_title">البحث في القرآن</string>
+    <string name="library_exact_place">هذا الموضع</string>
+    <string name="reader_today">اليوم: %1$s من %2$s %3$s</string>
+    <string name="translator_bn">محي الدين خان</string>
+    <string name="library_favorite_in">في المفضلة</string>
+    <string name="day_yesterday">أمس</string>
 </resources>

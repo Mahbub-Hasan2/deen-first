@@ -6,8 +6,21 @@ package app.deenfirst.content
 sealed interface MushafLine {
     data class SuraName(val sura: Int) : MushafLine
 
-    /** [parts] in reading order: words with their pause marks, and ayah-end markers. */
-    data class Words(val parts: List<String>, val centred: Boolean) : MushafLine
+    /** [parts] in reading order: words with their pause marks, and ayah-end markers. [basmala]: the line above the first ayah of a sura. */
+    data class Words(val parts: List<String>, val centred: Boolean, val basmala: Boolean = false) : MushafLine
+}
+
+/** The lines on which the [n]th ayah of their page stands, counted from 0. */
+fun List<MushafLine>.linesOfAyah(n: Int): Set<Int> {
+    var ayah = 0
+    return indices.filterTo(LinkedHashSet()) { i ->
+        val line = this[i]
+        if (line !is MushafLine.Words || line.basmala) return@filterTo false
+        val ends = line.parts.count { it.startsWith(AYAH_END) }
+        // A line that closes with a marker holds nothing of the ayah after it.
+        val last = ayah + if (line.parts.last().startsWith(AYAH_END)) ends - 1 else ends
+        (n in ayah..last).also { ayah += ends }
+    }
 }
 
 /** Rows of [ASSET]: how many words stand on each line of each of the 604 pages. */
@@ -35,7 +48,7 @@ class MushafLines(private val rows: List<List<String>>) {
             when (item) {
                 // The heading can stand at the foot of the page before its sura.
                 "S" -> MushafLine.SuraName(if (used < count) index.suraOf(ayahAt(index, ayahs, ends, used)).index else index.suraOf(ayahs.last + 1).index)
-                "B" -> MushafLine.Words(basmala[used] ?: words(splitBasmala(index.suraOf(ayahs.last + 1).index, 1, arabic[ayahs.last + 1]).first!!), centred = true)
+                "B" -> MushafLine.Words(basmala[used] ?: words(splitBasmala(index.suraOf(ayahs.last + 1).index, 1, arabic[ayahs.last + 1]).first!!), centred = true, basmala = true)
                 else -> {
                     val n = item.removeSuffix("c").toInt()
                     val parts = ArrayList<String>(n + 2)

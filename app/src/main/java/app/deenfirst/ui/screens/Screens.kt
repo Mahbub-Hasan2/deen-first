@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
@@ -47,7 +48,6 @@ import app.deenfirst.data.UpdateState
 import app.deenfirst.domain.GoalUnit
 import app.deenfirst.domain.HijriCalendar
 import app.deenfirst.i18n.SupportedLanguages
-import app.deenfirst.ui.AdjustRow
 import app.deenfirst.ui.components.BackButton
 import app.deenfirst.ui.components.ChoiceSheet
 import app.deenfirst.ui.components.Group
@@ -74,9 +74,9 @@ fun SectionTitle(text: String) = Text(
 /** Every page behind the four tabs: a way back, a title, and groups below each other. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SubScreen(title: String, onBack: () -> Unit, scroll: ScrollState = rememberScrollState(), content: @Composable ColumnScope.() -> Unit) {
+fun SubScreen(title: String, onBack: () -> Unit, scroll: ScrollState = rememberScrollState(), actions: @Composable RowScope.() -> Unit = {}, content: @Composable ColumnScope.() -> Unit) {
     Scaffold(
-        topBar = { TopAppBar(title = { Text(title, style = MaterialTheme.typography.titleLarge) }, navigationIcon = { BackButton(onBack) }) },
+        topBar = { TopAppBar(title = { Text(title, style = MaterialTheme.typography.titleLarge) }, navigationIcon = { BackButton(onBack) }, actions = actions) },
     ) { padding ->
         Box(Modifier.padding(padding).consumeWindowInsets(padding).imePadding().fillMaxWidth().verticalScroll(scroll), contentAlignment = Alignment.TopCenter) {
             Column(
