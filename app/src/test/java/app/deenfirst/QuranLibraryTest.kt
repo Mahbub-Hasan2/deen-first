@@ -20,6 +20,7 @@ import app.deenfirst.domain.Visit
 import app.deenfirst.domain.moved
 import app.deenfirst.domain.often
 import app.deenfirst.domain.recent
+import app.deenfirst.ui.quran.ayahAt
 import app.deenfirst.ui.quran.copyText
 import app.deenfirst.ui.quran.favoritePassages
 import app.deenfirst.ui.quran.rangeOf
@@ -50,6 +51,18 @@ class QuranLibraryTest {
     private fun at(sura: Int, aya: Int) = index.globalIndex(sura, aya)
     private fun suras(q: String) = search.find(q).suras.map { it.index }
     private fun places(q: String) = search.find(q).ayahs.map { index.suraOf(it.index).index to index.ayaOf(it.index) }
+
+    /** The finder in the search: a chosen sura and a number lead to that ayah, and to nothing when the sura has no such ayah. */
+    @Test fun aSuraAndANumberLeadToTheAyah() {
+        fun at(sura: Int, typed: String) = index.suras[sura - 1].ayahAt(typed)
+        assertEquals(at(2, 255), at(2, "255"))
+        index.suras.forEach { s ->
+            assertEquals(s.start, s.ayahAt("1"))
+            assertEquals(at(s.index, s.ayas), s.ayahAt(s.ayas.toString()))
+            listOf("", "0", "000", (s.ayas + 1).toString(), "999").forEach { assertNull("${s.index}:$it", s.ayahAt(it)) }
+        }
+        assertEquals("a zero in front does not matter", at(18, 10), at(18, "010"))
+    }
 
     @Test fun suggestionsAreTheSurasAndAyahsTheyClaimToBe() {
         assertEquals(

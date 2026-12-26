@@ -33,6 +33,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -85,6 +86,7 @@ import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.OffsetMapping
 import androidx.compose.ui.text.input.TransformedText
@@ -129,9 +131,9 @@ internal fun GroupTitle(title: String, action: Pair<String, () -> Unit>? = null)
     }
 }
 
-/** A field to write in, its name above the text. With [number], digits are shown as the language writes them. */
+/** A field to write in, its name above the text. With [number], digits are shown as the language writes them. [onGo] is the key at the end of the keyboard. */
 @Composable
-fun FormField(value: String, onChange: (String) -> Unit, label: String, modifier: Modifier = Modifier, number: Boolean = false) {
+fun FormField(value: String, onChange: (String) -> Unit, label: String, modifier: Modifier = Modifier, number: Boolean = false, onGo: (() -> Unit)? = null) {
     val c = MaterialTheme.colorScheme
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
@@ -144,7 +146,8 @@ fun FormField(value: String, onChange: (String) -> Unit, label: String, modifier
         value, onChange, modifier.fillMaxWidth().border(if (focused) 2.dp else 1.dp, if (focused) c.primary else c.outline, MaterialTheme.shapes.extraSmall),
         // As high as drawn, 60 dp; with large letters it grows.
         textStyle = LocalTextStyle.current.snug(26.sp), label = { Text(label, style = LocalTextStyle.current.snug()) }, singleLine = true, interactionSource = interaction, shape = MaterialTheme.shapes.extraSmall, visualTransformation = shown,
-        keyboardOptions = if (number) KeyboardOptions(keyboardType = KeyboardType.Number) else KeyboardOptions.Default,
+        keyboardOptions = KeyboardOptions(keyboardType = if (number) KeyboardType.Number else KeyboardType.Unspecified, imeAction = if (onGo != null) ImeAction.Go else ImeAction.Unspecified),
+        keyboardActions = KeyboardActions(onGo = { onGo?.invoke() }),
         colors = TextFieldDefaults.colors(
             focusedContainerColor = Color.Transparent, unfocusedContainerColor = Color.Transparent,
             focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent,

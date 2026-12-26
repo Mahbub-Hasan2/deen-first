@@ -2,6 +2,7 @@
 package app.deenfirst.ui.quran
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -52,15 +53,19 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -78,18 +83,22 @@ import app.deenfirst.content.QuranSearch
 import app.deenfirst.content.SearchIn
 import app.deenfirst.content.SearchResult
 import app.deenfirst.content.SearchScope
+import app.deenfirst.content.SuraInfo
 import app.deenfirst.content.splitBasmala
 import app.deenfirst.data.ReaderPrefs
 import app.deenfirst.data.ReaderSettings
 import app.deenfirst.domain.Passage
 import app.deenfirst.ui.components.BackButton
 import app.deenfirst.ui.components.EmptyState
+import app.deenfirst.ui.components.FormField
 import app.deenfirst.ui.components.Group
 import app.deenfirst.ui.components.IconAction
 import app.deenfirst.ui.components.LineItem
+import app.deenfirst.ui.components.MainButton
 import app.deenfirst.ui.components.Note
 import app.deenfirst.ui.components.RowLine
 import app.deenfirst.ui.components.SideButton
+import app.deenfirst.ui.digits
 import app.deenfirst.ui.theme.Space
 import app.deenfirst.ui.theme.snug
 import kotlinx.coroutines.Dispatchers
@@ -152,7 +161,11 @@ private fun Search(data: QuranData, settings: ReaderSettings, start: String, onB
                 if (text.isNotBlank() && (a?.query != text || a.scope != scope)) LinearProgressIndicator(Modifier.fillMaxWidth())
             }
             when {
-                text.isBlank() -> Examples { text = it }
+                text.isBlank() -> Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
+                    AyahFinder(data, settings, sura?.let { data.index.suras[it - 1] }, { keyboard.clearFocus(); picker = true }, onOpen)
+                    // An example is looked for everywhere, also when a sura was chosen before.
+                    Examples { everywhere(); text = it }
+                }
                 a == null -> Unit
                 a.result.suras.isEmpty() && a.result.ayahs.isEmpty() -> EmptyState(stringResource(R.string.library_search_none), icon = R.drawable.ic_search) {
                     if (!a.scope.isEverything) SideButton(stringResource(R.string.library_search_everywhere), ::everywhere)
@@ -189,9 +202,59 @@ private fun Limit(on: Boolean, name: String, onClick: () -> Unit) {
     )
 }
 
+/**
+ * A sura from the list and the number of an ayah, for whoever does not want to type a name. The ayah is shown at once.
+ * The sura is the same one that limits the search for words above.
+ */
+@Composable
+private fun AyahFinder(data: QuranData, settings: ReaderSettings, sura: SuraInfo?, onSura: () -> Unit, onOpen: (Opening) -> Unit) {
+    val c = MaterialTheme.colorScheme
+    var typed by rememberSaveable(sura?.index) { mutableStateOf("") }
+    val number = remember { FocusRequester() }
+    var before by rememberSaveable { mutableStateOf(sura?.index) }
+    LaunchedEffect(sura) { if (sura != null && sura.index != before) number.requestFocus(); before = sura?.index }
+    val found = sura?.ayahAt(typed)
+    val open = { if (found != null) onOpen(Opening(found, side = true, ayah = true)) else if (sura != null && typed.isEmpty()) onOpen(Opening(sura.start, side = true)) }
+    Column(
+        Modifier.padding(horizontal = Space.edge).padding(top = 8.dp, bottom = 12.dp).fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(c.surfaceContainerLow).padding(16.dp),
+        Arrangement.spacedBy(12.dp),
+    ) {
+        Text(stringResource(R.string.find_ayah), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleSmall)
+        val choice = @Composable { m: Modifier ->
+            Row(
+                m.heightIn(min = 60.dp).clip(MaterialTheme.shapes.extraSmall).border(1.dp, c.outline, MaterialTheme.shapes.extraSmall)
+                    .clickable(role = Role.Button, onClick = onSura).padding(horizontal = 16.dp, vertical = 8.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    if (sura != null) Text(stringResource(R.string.find_sura), style = MaterialTheme.typography.bodySmall.snug(), color = c.onSurfaceVariant)
+                    Text(sura?.let { suraName(it) } ?: stringResource(R.string.library_choose_sura), style = MaterialTheme.typography.bodyLarge.snug())
+                }
+                Icon(painterResource(R.drawable.ic_forward), null, Modifier.size(20.dp).rotate(if (LocalLayoutDirection.current == LayoutDirection.Rtl) -90f else 90f), tint = c.onSurfaceVariant)
+            }
+        }
+        val field = @Composable { m: Modifier ->
+            FormField(typed, { typed = digits(it).take(3) }, stringResource(R.string.find_number), m.focusRequester(number), number = true, onGo = open)
+        }
+        if (LocalDensity.current.fontScale > 1.3f) { choice(Modifier.fillMaxWidth()); field(Modifier) }
+        else Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) { choice(Modifier.weight(1.4f)); field(Modifier.weight(1f)) }
+        if (sura != null) Text(
+            stringResource(R.string.find_range, localNumber(1), localNumber(sura.ayas)), Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            style = MaterialTheme.typography.bodySmall.snug(20.sp), color = if (typed.isNotEmpty() && found == null) c.error else c.onSurfaceVariant,
+        )
+        MainButton(
+            if (found != null) stringResource(R.string.find_go, localNumber(data.index.ayaOf(found))) else stringResource(R.string.find_go_sura),
+            { open() }, Modifier.fillMaxWidth(), enabled = found != null || (sura != null && typed.isEmpty()),
+        )
+    }
+    if (found != null) PlaceCard(data, settings, found) { open() }
+}
+
+/** The ayah of this sura with the number that was typed; null when it has none. */
+internal fun SuraInfo.ayahAt(typed: String): Int? = typed.toIntOrNull()?.takeIf { it in 1..ayas }?.let { start + it - 1 }
+
 /** Before anything is typed: three questions the search can answer, ready to be touched. */
 @Composable
-private fun Examples(onTry: (String) -> Unit) = Column(Modifier.verticalScroll(rememberScrollState()).padding(top = 8.dp)) {
+private fun Examples(onTry: (String) -> Unit) = Column(Modifier.padding(top = 8.dp)) {
     Text(stringResource(R.string.library_search_try), Modifier.padding(horizontal = Space.inside, vertical = 8.dp).semantics { heading() }, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     Group(modifier = Modifier.padding(horizontal = Space.edge)) {
         listOf(

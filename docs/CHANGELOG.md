@@ -4,6 +4,7 @@ Changes since the audit of December 2026. Earlier history is in the pull request
 
 ## Unreleased
 
+- Quran search: choose a surah, give the number of an ayah, see the ayah and go to it. Typing "Al-Baqara 255" or "2:255" works as before.
 - Adhan: the app now brings one (Aaqib Azeez, CC0, Wikimedia Commons). It is off until it is turned on. It lacks the added words of Fajr, so at Fajr only the notification comes unless another recording is chosen.
 - Today has its final design (`design/today-v3/`): a sky over the whole width with the colours of the hour, the next prayer in an arch and the five prayers below it; the goals in one card with one action; app lock and Ramadan as two equal tiles; four shortcuts with one word each; new icons and a clearer bar below. The app lock is always found on Today under this name. Ramadan is counted from sixty days before it (was ten), and its end is told for two days (was three). A counter with a target above ten opens its page from Today; "+1" is in its sheet. A touch on the words of a goal opens what stood behind the three dots. Prayer times, goals, the rules of the lock and all data are unchanged.
 - Duas and adhkar: 37 hadiths with supplications and adhkar were added, whole and unchanged from HadeethEnc.com, in sections: morning and evening, night, prayer, every day, in need, at any time. Of the supplications in the Quran the 15 most recited ones stayed. A scholar's review is still open, and the page says so.

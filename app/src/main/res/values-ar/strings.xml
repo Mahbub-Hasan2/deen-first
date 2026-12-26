@@ -927,6 +927,12 @@
     <string name="library_try_place_what">آية، ويمكن كتابتها ٢:٢٥٥</string>
     <string name="library_try_word">الصبر</string>
     <string name="library_try_word_what">كلمات من النص العربي والترجمات</string>
+    <string name="find_ayah">ابحث عن آية برقمها</string>
+    <string name="find_sura">السورة</string>
+    <string name="find_number">رقم الآية</string>
+    <string name="find_range">آيات هذه السورة من %1$s إلى %2$s.</string>
+    <string name="find_go">اذهب إلى الآية %1$s</string>
+    <string name="find_go_sura">اذهب إلى السورة</string>
 
     <!-- Today with the living door -->
     <string name="today_place_calculated">%1$s، أوقات محسوبة</string>

@@ -926,6 +926,12 @@
     <string name="library_try_place_what">একটি আয়াত, ২:২৫৫ লিখলেও হয়</string>
     <string name="library_try_word">ধৈর্য</string>
     <string name="library_try_word_what">আরবি পাঠ ও অনুবাদের শব্দ</string>
+    <string name="find_ayah">নম্বর দিয়ে আয়াত খুঁজুন</string>
+    <string name="find_sura">সূরা</string>
+    <string name="find_number">আয়াত নম্বর</string>
+    <string name="find_range">এই সূরায় আয়াত %1$s থেকে %2$s পর্যন্ত।</string>
+    <string name="find_go">আয়াত %1$s-এ যান</string>
+    <string name="find_go_sura">সূরায় যান</string>
 
     <!-- Today with the living door -->
     <string name="today_place_calculated">%1$s, হিসাব করা সময়</string>

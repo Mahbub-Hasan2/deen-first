@@ -929,6 +929,12 @@
     <string name="library_try_place_what">An ayah, also written as 2:255</string>
     <string name="library_try_word">patience</string>
     <string name="library_try_word_what">Words in the Arabic text and the translations</string>
+    <string name="find_ayah">Find an ayah by its number</string>
+    <string name="find_sura">Surah</string>
+    <string name="find_number">Ayah number</string>
+    <string name="find_range">This surah has ayahs %1$s to %2$s.</string>
+    <string name="find_go">Go to ayah %1$s</string>
+    <string name="find_go_sura">Go to the surah</string>
 
     <!-- Today with the living door -->
     <string name="today_place_calculated">%1$s, calculated times</string>
