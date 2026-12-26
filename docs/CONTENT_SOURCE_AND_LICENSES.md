@@ -13,6 +13,7 @@ The binding list with all credits is [CONTENT_LICENSES.md](../CONTENT_LICENSES.m
 | Hadiths, grades, Bengali and English translations | HadeethEnc.com | Republishing allowed unchanged, with source and version | "Terms and Policies" on [hadeethenc.com](https://hadeethenc.com/en/home), read on 26 December 2026 |
 | Places of duas in the Quran | Own list of places, no text | GPL-3.0-or-later | In the file itself |
 | Fonts, icons, map, cities, code libraries | See CONTENT_LICENSES.md | | |
+| Adhan | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3), Aaqib Azeez | CC0 1.0 | On that page, uploaded as own work by the user Atcovi, who writes on the talk page to be the reciter. The file is unchanged |
 
 ## Looked at and not used
 

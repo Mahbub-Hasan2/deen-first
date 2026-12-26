@@ -674,9 +674,8 @@
     <string name="fasting_private">এই হিসাব শুধু আপনিই দেখেন। এটি এই ফোনেই থাকে, অ্যাপ লকের সঙ্গে এর সম্পর্ক নেই, আর আপনি বললে তবেই ব্যাকআপে যায়। কোনো দিন ফাঁকা থাকা মানে শুধু কিছু লেখা হয়নি।</string>
 
     <string name="adhan_title">আজান</string>
-    <string name="adhan_entry">নামাজের সময় নিজের রেকর্ডিং বাজান</string>
-    <string name="adhan_is_on">নামাজের সময় আপনার রেকর্ডিং বাজবে</string>
-    <string name="adhan_empty">অ্যাপে এখনো কোনো আজান নেই। মালিকের স্পষ্ট অনুমতি থাকলে তবেই আমরা রেকর্ডিং যোগ করি। ততদিন আপনার ফোন থেকে একটি যোগ করতে পারেন।</string>
+    <string name="adhan_entry">নামাজের সময় আজান বাজান</string>
+    <string name="adhan_is_on">নামাজের সময় আজান বাজবে</string>
     <string name="adhan_add">রেকর্ডিং যোগ করুন</string>
     <string name="adhan_added">রেকর্ডিং যোগ হয়েছে।</string>
     <string name="adhan_not_added">এই ফাইল যোগ করা যায়নি। ১৫ মিনিট পর্যন্ত লম্বা একটি অডিও ফাইল বাছুন।</string>
@@ -690,7 +689,11 @@
     <string name="adhan_same">একই</string>
     <string name="adhan_volume">আওয়াজ</string>
     <string name="adhan_volume_text">ফোনের অ্যালার্মের আওয়াজের তুলনায়</string>
-    <string name="adhan_recordings">আপনার রেকর্ডিং</string>
+    <string name="adhan_recordings">আজানের রেকর্ডিং</string>
+    <string name="adhan_own">অ্যাপের আজান</string>
+    <string name="adhan_own_text">দিয়েছেন Aaqib Azeez। CC0, Wikimedia Commons</string>
+    <string name="adhan_fajr_quiet">শুধু নোটিফিকেশন</string>
+    <string name="adhan_fajr_note">অ্যাপের আজানে ফজরের বাড়তি বাক্য “আস-সালাতু খাইরুম মিনান-নাউম” নেই। তাই ফজরে এটি নিজে থেকে বাজবে না। চাইলে ফজরের জন্য আলাদা রেকর্ডিং বাছুন।</string>
     <string name="adhan_play">বাজান</string>
     <string name="adhan_pause">থামান</string>
     <string name="adhan_stop">বন্ধ করুন</string>

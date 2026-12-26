@@ -675,9 +675,8 @@
     <string name="fasting_private">لا يرى هذا السجل سواك. يبقى على هذا الهاتف، ولا علاقة له بقفل التطبيقات، ولا يدخل النسخة الاحتياطية إلا إذا أردت. واليوم الخالي يعني فقط أنه لم يُكتب فيه شيء.</string>
 
     <string name="adhan_title">الأذان</string>
-    <string name="adhan_entry">شغّل تسجيلك الخاص عند أوقات الصلاة</string>
-    <string name="adhan_is_on">يُشغَّل تسجيلك عند أوقات الصلاة</string>
-    <string name="adhan_empty">لا يوجد أذان في التطبيق بعد. لا نضيف تسجيلًا إلا بإذن واضح من صاحبه. وحتى ذلك الحين يمكنك إضافة تسجيل من هاتفك.</string>
+    <string name="adhan_entry">تشغيل الأذان عند أوقات الصلاة</string>
+    <string name="adhan_is_on">يُشغَّل الأذان عند أوقات الصلاة</string>
     <string name="adhan_add">إضافة تسجيل</string>
     <string name="adhan_added">أُضيف التسجيل.</string>
     <string name="adhan_not_added">تعذرت إضافة هذا الملف. اختر ملفًا صوتيًا لا يزيد على ١٥ دقيقة.</string>
@@ -691,7 +690,11 @@
     <string name="adhan_same">نفسه</string>
     <string name="adhan_volume">مستوى الصوت</string>
     <string name="adhan_volume_text">نسبةً إلى صوت المنبّه في الهاتف</string>
-    <string name="adhan_recordings">تسجيلاتك</string>
+    <string name="adhan_recordings">تسجيلات الأذان</string>
+    <string name="adhan_own">أذان التطبيق</string>
+    <string name="adhan_own_text">بصوت Aaqib Azeez. CC0، Wikimedia Commons</string>
+    <string name="adhan_fajr_quiet">الإشعار فقط</string>
+    <string name="adhan_fajr_note">ليس في أذان التطبيق عبارة الفجر «الصلاة خير من النوم»، فلا يُشغَّل عند الفجر من تلقاء نفسه. ويمكنك اختيار تسجيل آخر للفجر.</string>
     <string name="adhan_play">تشغيل</string>
     <string name="adhan_pause">إيقاف مؤقت</string>
     <string name="adhan_stop">إيقاف</string>
