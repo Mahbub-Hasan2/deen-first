@@ -59,10 +59,10 @@ import app.deenfirst.content.QuranData
 import app.deenfirst.content.QuranIndex
 import app.deenfirst.domain.GoalProgress
 import app.deenfirst.domain.KhatmMath
-import app.deenfirst.ui.components.OnLight
+import app.deenfirst.ui.components.DayLight
 import app.deenfirst.ui.components.MainButton
+import app.deenfirst.ui.components.pageLight
 import app.deenfirst.ui.components.path
-import app.deenfirst.ui.theme.Palette
 import app.deenfirst.ui.theme.Space
 import app.deenfirst.ui.theme.snug
 
@@ -93,7 +93,6 @@ private val small by lazy {
         "M8.4 57.8Q4.8 57.8 4.8 54.2V27.0C4.8 16.7 13.7 12.6 25.0 6.4C36.3 12.6 45.2 16.7 45.2 27.0V54.2Q45.2 57.8 41.6 57.8Z", 2f, 6.4f, 57.8f, 50f, 62f,
     )
 }
-private val Upper = Color(0xFFFFF6E0)
 private val Strong = Color(0xFFFFC766)
 
 /** The 30 parts as doors. The light in each is the share read in the Khatm; a touch chooses one, and the panel above opens it. */
@@ -152,7 +151,7 @@ private fun JuzDoor(juz: Int, p: GoalProgress, open: Boolean, modifier: Modifier
             .selectable(open, role = Role.RadioButton, onClick = onClick).clearAndSetSemantics { contentDescription = label; selected = open; role = Role.RadioButton; onClick(null) { onClick(); true } }
             .padding(vertical = 2.dp),
         Alignment.Center,
-    ) { LitDoor(door, juz, p, if (open) Strong else Palette.Glow, 17f) }
+    ) { LitDoor(door, juz, p, open, 17f) }
 }
 
 /** The 30 parts on the page of the Khatm. A touch opens the first ayah of a part that is not read yet. */
@@ -166,28 +165,30 @@ internal fun SmallJuzDoors(progress: List<GoalProgress>, onOpen: (Int) -> Unit) 
                     Modifier.weight(1f).heightIn(min = 66.dp).clip(RoundedCornerShape(6.dp)).clickable { onOpen(i + 1) }
                         .clearAndSetSemantics { contentDescription = label; role = Role.Button; onClick { onOpen(i + 1); true } },
                     Alignment.Center,
-                ) { LitDoor(small, i + 1, p, Palette.Glow, 15f) }
+                ) { LitDoor(small, i + 1, p, false, 15f) }
             }
         }
     }
 }
 
 @Composable
-private fun LitDoor(door: JuzShape, juz: Int, p: GoalProgress, foot: Color, letters: Float) {
+private fun LitDoor(door: JuzShape, juz: Int, p: GoalProgress, strong: Boolean, letters: Float) {
     val c = MaterialTheme.colorScheme
+    val light = pageLight()
+    val foot = if (strong && light === DayLight) Strong else light.foot
     val lit = if (p.done > 0) door.light(p.fraction) else door.high
     Box(
         Modifier.size(door.wide.dp, door.high.dp).drawBehind {
             scale(density, density, Offset.Zero) {
                 drawPath(door.opening, c.primary.copy(alpha = 0.09f))
-                if (lit < door.high) clipPath(door.opening) { drawRect(Brush.verticalGradient(listOf(Upper, foot), lit, door.bottom), Offset(0f, lit), Size(door.wide, door.high - lit)) }
+                if (lit < door.high) clipPath(door.opening) { drawRect(Brush.verticalGradient(listOf(light.top, foot), lit, door.bottom), Offset(0f, lit), Size(door.wide, door.high - lit)) }
                 drawPath(door.frame, c.primary, style = Stroke(door.line))
             }
         },
     ) {
-        // Dark on the light and in the ink of the page above it, so that the number can be read in both themes.
+        // In the ink of the light on it and in the ink of the page above it, so that the number can be read in both themes.
         Number(localNumber(juz), c.onSurface, 0f, lit, letters)
-        Number(localNumber(juz), OnLight, lit, door.high, letters)
+        Number(localNumber(juz), light.ink, lit, door.high, letters)
     }
 }
 

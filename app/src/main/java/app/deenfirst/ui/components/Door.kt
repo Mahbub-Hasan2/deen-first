@@ -29,6 +29,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.deenfirst.ui.theme.Palette
+import app.deenfirst.ui.theme.isLight
 
 private const val SPRING = 0.40f
 
@@ -114,7 +115,7 @@ private fun roundDoor(size: Size, side: Float, top: Float, foot: Float): Path {
  * the deep green and the room behind it is dark; otherwise it stands on the page.
  */
 @Composable
-fun FocusDoor(level: Float, modifier: Modifier = Modifier, line: Dp = 5.dp, onDeep: Boolean = true, room: Color? = null, foot: Color = Palette.Gold, content: @Composable BoxScope.() -> Unit = {}) {
+fun FocusDoor(level: Float, modifier: Modifier = Modifier, line: Dp = 5.dp, onDeep: Boolean = true, room: Color? = null, foot: Color = Palette.Gold, light: Color = Palette.LightTop, content: @Composable BoxScope.() -> Unit = {}) {
     val frame = if (onDeep) Palette.Mint else MaterialTheme.colorScheme.primary
     Box(
         modifier.drawWithCache {
@@ -125,7 +126,7 @@ fun FocusDoor(level: Float, modifier: Modifier = Modifier, line: Dp = 5.dp, onDe
                 drawPath(inner, room ?: if (onDeep) Palette.Room else frame.copy(alpha = 0.09f))
                 if (level > 0f) clipPath(inner) {
                     val top = lightTop(size.height, level.coerceAtMost(1f))
-                    drawRect(Brush.verticalGradient(listOf(Palette.LightTop, foot), top, size.height), Offset(0f, top), Size(size.width, size.height - top))
+                    drawRect(Brush.verticalGradient(listOf(light, foot), top, size.height), Offset(0f, top), Size(size.width, size.height - top))
                 }
                 drawPath(outer, frame, style = Stroke(s, join = StrokeJoin.Round))
             }
@@ -134,25 +135,33 @@ fun FocusDoor(level: Float, modifier: Modifier = Modifier, line: Dp = 5.dp, onDe
     )
 }
 
-/** Ink that can be read on the light in a door, in both themes. */
-internal val OnLight = Color(0xFF10241C)
-private val QuietOnLight = Color(0xFF51695E)
+/** The light in a door that stands on the page, from its upper edge to the foot, and the inks that can be read on it. */
+internal class PageLight(val top: Color, val foot: Color, val ink: Color, val quiet: Color)
+
+internal val DayLight = PageLight(Color(0xFFFFF6E0), Palette.Glow, Color(0xFF10241C), Color(0xFF51695E))
+
+/** In the dark theme the light is a quiet green, so that a page full of doors does not dazzle. */
+internal val NightLight = PageLight(Color(0xFF3A7A63), Color(0xFF2B6450), Color.White, Color.White)
+
+@Composable
+internal fun pageLight(): PageLight = if (isLight(MaterialTheme.colorScheme)) DayLight else NightLight
 
 /**
  * A count in a door on the page: the light rises with it. What stands in the door is drawn in the ink of the page above the
- * light and in a dark one on it, so that it can be read at every height. [content] gets its strong and its quiet ink.
+ * light and in one of its own on it, so that it can be read at every height. [content] gets its strong and its quiet ink.
  */
 @Composable
 fun CountDoor(progress: Float, modifier: Modifier = Modifier, line: Dp = 3.dp, content: @Composable BoxScope.(Color, Color) -> Unit) {
     val level by animateFloatAsState(progress.coerceIn(0f, 1f), tween(450), label = "count")
     val c = MaterialTheme.colorScheme
-    FocusDoor(level, modifier, line, onDeep = false, foot = Palette.Glow) {
+    val light = pageLight()
+    FocusDoor(level, modifier, line, onDeep = false, foot = light.foot, light = light.top) {
         fun part(lit: Boolean) = Modifier.fillMaxSize().drawWithContent {
             val at = lightTop(size.height, level)
             clipRect(top = if (lit) at else 0f, bottom = if (lit) size.height else at) { this@drawWithContent.drawContent() }
         }
         Box(part(false), Alignment.Center) { content(c.onSurface, c.onSurfaceVariant) }
-        if (level > 0f) Box(part(true).clearAndSetSemantics {}, Alignment.Center) { content(OnLight, QuietOnLight) }
+        if (level > 0f) Box(part(true).clearAndSetSemantics {}, Alignment.Center) { content(light.ink, light.quiet) }
     }
 }
 

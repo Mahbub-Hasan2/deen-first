@@ -56,6 +56,7 @@ import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.deenfirst.DeenFirstApp
 import app.deenfirst.R
@@ -190,8 +191,8 @@ fun ChoiceRow(label: String, selected: Boolean, text: String? = null, onClick: (
     ) {
         ChoiceMark(selected)
         Column(Modifier.padding(start = 14.dp)) {
-            Text(label, style = MaterialTheme.typography.rowName)
-            if (text != null) Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(label, style = MaterialTheme.typography.rowName.snug())
+            if (text != null) Text(text, style = MaterialTheme.typography.bodySmall.snug(20.sp), color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

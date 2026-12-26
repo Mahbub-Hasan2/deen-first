@@ -4,6 +4,7 @@ package app.deenfirst.ui.dua
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -52,6 +53,7 @@ import app.deenfirst.ui.components.QuietButton
 import app.deenfirst.ui.components.RowLine
 import app.deenfirst.ui.components.StarNumber
 import app.deenfirst.ui.components.outset
+import app.deenfirst.ui.components.veryLarge
 import app.deenfirst.ui.quran.Opening
 import app.deenfirst.ui.quran.QuranFont
 import app.deenfirst.ui.quran.QuranLines
@@ -79,7 +81,7 @@ fun DuaScreen(app: DeenFirstApp, onBack: () -> Unit, onOpen: (Opening) -> Unit) 
                     Icon(painterResource(R.drawable.ic_info), null, Modifier.size(22.dp), tint = MaterialTheme.colorScheme.primary)
                     Column {
                         Text(stringResource(R.string.dua_pending_title), style = MaterialTheme.typography.labelLarge.snug())
-                        Text(stringResource(R.string.dua_pending_text), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(stringResource(R.string.dua_pending_text), style = MaterialTheme.typography.bodyMedium.snug(21.sp), color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
                 DuaSection.entries.forEach { section ->
@@ -108,10 +110,13 @@ private fun DuaRow(d: DuaPassage, data: QuranData, settings: ReaderSettings, ope
     // The arrow is mirrored in Arabic, so it has to turn the other way there.
     val up = if (LocalLayoutDirection.current == LayoutDirection.Rtl) 90f else -90f
     if (!open) {
+        val name = @Composable { Text(arabicName(sura), fontFamily = QuranFont, fontSize = 23.sp, color = MaterialTheme.colorScheme.primary, maxLines = 1) }
+        val large = veryLarge()
         LineItem(
             title, Modifier.semantics { stateDescription = state }, text = whole + ayahPlace(data.index, p), onClick = onToggle,
             leading = { StarNumber(localNumber(sura.index), Modifier.padding(end = 14.dp)) },
-            trailing = { Text(arabicName(sura), Modifier.padding(start = 12.dp), fontFamily = QuranFont, fontSize = 23.sp, color = MaterialTheme.colorScheme.primary, maxLines = 1) },
+            trailing = { if (!large) Box(Modifier.padding(start = 12.dp)) { name() } },
+            under = if (large) name else null,
         )
         return
     }

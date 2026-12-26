@@ -53,6 +53,7 @@ import app.deenfirst.data.ReaderSettings
 import app.deenfirst.data.ReaderTheme
 import app.deenfirst.ui.SwitchRow
 import app.deenfirst.ui.components.Chips
+import app.deenfirst.ui.components.Grip
 import app.deenfirst.ui.components.Note
 import app.deenfirst.ui.components.RowLine
 import app.deenfirst.ui.components.Tabs
@@ -71,7 +72,7 @@ import kotlinx.coroutines.launch
 internal fun ReaderSettingsSheet(settings: ReaderSettings, prefs: ReaderPrefs, scope: CoroutineScope, onDismiss: () -> Unit) {
     ModalBottomSheet(
         onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = MaterialTheme.colorScheme.surfaceContainerHigh, scrimColor = Color.Black.copy(alpha = 0.12f),
-        dragHandle = { Box(Modifier.padding(top = 12.dp, bottom = 16.dp).size(36.dp, 4.dp).background(MaterialTheme.colorScheme.outline, CircleShape)) },
+        dragHandle = { Grip() },
     ) {
         Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding()) { ReaderSettingsPanel(settings, prefs, scope) }
     }

@@ -25,6 +25,14 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Build and run guardrail tests
         run: ./gradlew assemble${{ matrix.flavor }}Debug test${{ matrix.flavor }}DebugUnitTest lint${{ matrix.flavor }}Debug --no-configuration-cache
+      - name: Keep the debug APK of a pull request for a week, to try it on a phone
+        if: github.event_name == 'pull_request' && matrix.flavor == 'Fdroid'
+        uses: actions/upload-artifact@v4
+        with:
+          name: deen-first-debug-apk
+          path: app/build/outputs/apk/fdroid/debug/*.apk
+          if-no-files-found: error
+          retention-days: 7
       - name: Build the release and check its permissions
         run: |
           ./gradlew assemble${{ matrix.flavor }}Release --no-configuration-cache

@@ -356,7 +356,7 @@ private fun NextAyah(app: DeenFirstApp) {
 private fun ReasonPicker(selected: OpenReason?, onSelect: (OpenReason) -> Unit, modifier: Modifier = Modifier) {
     Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(stringResource(R.string.gate_why), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
+        FlowRow(Modifier.padding(top = 4.dp), Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), Arrangement.spacedBy(4.dp)) {
             OpenReason.entries.forEach { r ->
                 Choice(selected == r, reasonText(r)) { onSelect(r) }
             }

@@ -65,9 +65,9 @@ import app.deenfirst.domain.PrayerTimes
 import app.deenfirst.domain.QuranGoal
 import app.deenfirst.i18n.SupportedLanguages
 import app.deenfirst.ui.amal.suggestions
+import app.deenfirst.ui.components.AppMark
 import app.deenfirst.ui.components.Bar
 import app.deenfirst.ui.components.DeepPanel
-import app.deenfirst.ui.components.FocusDoor
 import app.deenfirst.ui.components.MainButton
 import app.deenfirst.ui.components.Note
 import app.deenfirst.ui.components.Pills
@@ -181,7 +181,7 @@ private fun Welcome() {
     val names = SupportedLanguages.all.sortedBy { listOf("bn", "en", "ar").indexOf(it.tag) }.map { it.tag to it.nativeName }
     Pills(names, shown, Modifier.outset(Space.inside)) { SupportedLanguages.apply(it) }
     Box(Modifier.fillMaxWidth().padding(top = 28.dp, bottom = 22.dp), Alignment.Center) {
-        FocusDoor(0.53f, Modifier.size(150.dp, 196.dp), 4.dp, onDeep = false)
+        AppMark(112.dp)
     }
     Text(stringResource(R.string.tagline), Modifier.padding(bottom = 12.dp).semantics { heading() }, style = MaterialTheme.typography.headlineLarge.snug(39.sp))
     listOf(R.string.onboarding_promise_order, R.string.onboarding_promise_free, R.string.onboarding_promise_private, R.string.onboarding_promise_kind).forEach { TickLine(stringResource(it)) }
