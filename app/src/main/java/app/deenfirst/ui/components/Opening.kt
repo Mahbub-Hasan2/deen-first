@@ -18,9 +18,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.graphics.Matrix
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathFillType
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
@@ -32,14 +32,14 @@ import kotlinx.coroutines.delay
 private const val HOLD_MILLIS = 220L
 private const val OPEN_MILLIS = 620
 
-/** The door of drawable/ic_splash, in dp from the middle of the screen. */
-private const val HALF_WIDTH = 46f
-private const val TOP = -67.85f
-private const val SPRING = -3.45f
-private const val BOTTOM = 67.85f
+/** The first, lit stroke of drawable/ic_splash, in dp: its middle from the middle of the screen, and half its size. */
+private const val STROKE_X = -34.78f
+private const val HALF_WIDTH = 11.96f
+private const val HALF_HEIGHT = 50f
+private const val ICON = 288f
 
 /**
- * The first second: the door of the app icon opens, and Today appears through it. It continues exactly where the
+ * The first second: the lit first stroke of the app icon opens, and Today appears through it. It continues exactly where the
  * phone's own splash screen ends, waits for nothing but [ready], and never comes when a notification or the lock opened the app.
  * With the phone's animations turned off it is gone at once.
  */
@@ -55,43 +55,29 @@ fun Opening(ready: Boolean, onDone: () -> Unit) {
     }
     BarsOver(dark = false)
     val ground = colorResource(R.color.splash_ground)
-    val door = remember { Path() }
-    val wall = remember { Path().apply { fillType = PathFillType.EvenOdd } }
-    val grown = remember { Path() }
-    // The door is far larger than the screen in the end, also on a tablet.
+    val wall = remember { Path() }
+    // The stroke is larger than the screen in the end, also on a tablet.
     BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        val most = maxOf(maxWidth.value / HALF_WIDTH, maxHeight.value / BOTTOM) * 1.6f
+        val most = maxOf((maxWidth.value / 2 - STROKE_X) / HALF_WIDTH, maxHeight.value / 2 / HALF_HEIGHT) * 1.1f
         Canvas(Modifier.fillMaxSize()) {
-            if (door.isEmpty) door.arch(density)
             val scale = 1f + (most - 1f) * open.value
-            grown.rewind()
-            grown.addPath(door)
-            grown.transform(Matrix().apply { translate(center.x, center.y); scale(scale, scale) })
+            val middle = Offset(center.x + STROKE_X * density, center.y)
+            val half = Offset(HALF_WIDTH * density * scale, HALF_HEIGHT * density * scale)
             wall.rewind()
             wall.fillType = PathFillType.EvenOdd
             wall.addRect(Rect(Offset.Zero, size))
-            wall.addPath(grown)
+            wall.addRect(Rect(middle - half, middle + half))
             drawPath(wall, ground)
         }
         Image(
             painterResource(R.drawable.ic_splash), null,
-            Modifier.requiredSize(288.dp).graphicsLayer {
+            Modifier.requiredSize(ICON.dp).graphicsLayer {
                 val scale = 1f + (most - 1f) * open.value
                 scaleX = scale
                 scaleY = scale
+                transformOrigin = TransformOrigin(0.5f + STROKE_X / ICON, 0.5f)
                 alpha = (1f - open.value * 5f).coerceAtLeast(0f)
             },
         )
     }
-}
-
-private fun Path.arch(density: Float) {
-    fun d(dp: Float) = dp * density
-    val rise = SPRING - TOP
-    moveTo(d(-HALF_WIDTH), d(BOTTOM))
-    lineTo(d(-HALF_WIDTH), d(SPRING))
-    cubicTo(d(-HALF_WIDTH), d(SPRING - rise * 0.55f), d(-HALF_WIDTH * 0.6f), d(TOP + rise * 0.32f), 0f, d(TOP))
-    cubicTo(d(HALF_WIDTH * 0.6f), d(TOP + rise * 0.32f), d(HALF_WIDTH), d(SPRING - rise * 0.55f), d(HALF_WIDTH), d(SPRING))
-    lineTo(d(HALF_WIDTH), d(BOTTOM))
-    close()
 }
