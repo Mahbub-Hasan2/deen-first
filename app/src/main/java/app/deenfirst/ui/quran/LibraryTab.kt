@@ -86,7 +86,7 @@ private enum class Sheet { SHORTCUTS, ADD_SHORTCUT, DAILY, ADD_DAILY }
 @Composable
 internal fun LibraryTab(
     data: QuranData, shelf: Shelf, opened: List<Opened>, library: QuranLibrary, onOpen: (Opening) -> Unit, onHistory: () -> Unit,
-    top: GreenTop, list: LazyListState, moved: () -> Float, first: @Composable () -> Unit,
+    top: GreenTop, list: LazyListState, moved: () -> Float, hero: @Composable () -> Unit, amounts: @Composable () -> Unit,
 ) {
     val index = data.index
     val scope = rememberCoroutineScope()
@@ -95,8 +95,8 @@ internal fun LibraryTab(
     var rangeIn by rememberSaveable { mutableStateOf<Int?>(null) }
     val recent = remember(opened, shelf) { recentVisits(index, shelf, opened) }
 
-    GreenPage(top, list, moved) {
-        item(key = "top") { Column(OnSheet.padding(top = 8.dp)) { first() } }
+    GreenPage(top, list, moved, hero) {
+        item(key = "amounts") { Box(OnSheet) { amounts() } }
         if (recent.isNotEmpty() || !shelf.keepHistory) item(key = "recent") { Column(OnSheet) {
             SectionTitle(stringResource(R.string.library_recent), stringResource(if (shelf.keepHistory) R.string.library_see_all else R.string.library_history), Modifier.padding(top = 10.dp), onHistory)
             if (recent.isEmpty()) Note(stringResource(R.string.library_history_empty))

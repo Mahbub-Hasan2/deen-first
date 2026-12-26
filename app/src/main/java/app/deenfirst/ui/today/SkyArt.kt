@@ -7,18 +7,14 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.PathMeasure
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import app.deenfirst.domain.DayPart
+import app.deenfirst.ui.components.LitArch
 import app.deenfirst.ui.components.SHEET_CORNER
-import app.deenfirst.ui.components.path
 import app.deenfirst.ui.components.sheetPath
-import app.deenfirst.ui.theme.Palette
 import app.deenfirst.ui.theme.skyOf
 import kotlin.math.PI
 import kotlin.math.abs
@@ -84,17 +80,9 @@ internal class SkyArt(size: Size, private val unit: Float, part: DayPart?, priva
     private val inside = Brush.verticalGradient(
         0f to look.archTop.copy(alpha = .55f), (212f + foot - LIGHT_BELOW) / (212f + foot) to look.archTop.copy(alpha = .25f), 1f to look.archFoot.copy(alpha = .9f), startY = 100f, endY = 312f + foot,
     )
-    private val line = Brush.verticalGradient(listOf(Palette.Glow.copy(alpha = .95f), Palette.Glow.copy(alpha = .12f)), 90f, 300f + foot)
     private val ground = Brush.verticalGradient(listOf(look.hillTop, look.hillFoot), horizon - 22f, bottom - 12f)
 
-    private val feet = 330f + foot
-    private val farArch = path("M32 ${feet}V231.1C32 166 111.9 134.9 180 92C248.1 134.9 328 166 328 231.1V$feet")
-    private val nearArch = path("M47 ${feet}V220C47 161.5 118.8 133.6 180 95C241.2 133.6 313 161.5 313 220V$feet")
-    private val arch = path("M62 ${feet}V208.9C62 157 125.7 132.2 180 98C234.3 132.2 298 157 298 208.9V$feet")
-    private val room = path("M62 ${feet}V208.9C62 157 125.7 132.2 180 98C234.3 132.2 298 157 298 208.9V${feet}Z")
-    // The line grows from both feet to the point of the arch.
-    private val way = PathMeasure().apply { setPath(arch, false) }
-    private val drawn = Path()
+    private val arch = LitArch(MIDDLE, 118f, 98f, 330f + foot, inside, LitArch.edge(90f, 300f + foot, .12f), .07f to .12f)
 
     private fun x(at: Float) = at * stretched
     private fun hill(vararg y: Float, x: List<Float>) = Path().apply {
@@ -121,15 +109,7 @@ internal class SkyArt(size: Size, private val unit: Float, part: DayPart?, priva
             drawRect(glow, size = Size(wide, bottom))
             if (look.stars) STARS.forEach { (star, alpha) -> drawCircle(Color.White, star.third, Offset(x(star.first), star.second + plan.down), alpha) }
             translate(left, plan.down) {
-                drawPath(farArch, Color.White, .07f, Stroke(1f))
-                drawPath(nearArch, Color.White, .12f, Stroke(1f))
-                drawPath(room, inside)
-                if (lit >= 1f) drawPath(arch, line, style = Stroke(1.5f)) else if (lit > 0f) {
-                    drawn.reset()
-                    way.getSegment(0f, way.length * lit / 2, drawn, true)
-                    way.getSegment(way.length * (1 - lit / 2), way.length, drawn, true)
-                    drawPath(drawn, line, style = Stroke(1.5f, cap = StrokeCap.Round))
-                }
+                arch.draw(this, lit)
                 translate(MIDDLE, SUN_AT) { light() }
             }
             drawPath(back, look.hillTop, .72f)

@@ -88,6 +88,10 @@ internal object Green {
     val FOOT = Color(0xFF0D5C45)
     /** Where the middle stands. */
     const val MIDDLE_AT = .46f
+    /** The light in the arch, from its point down, and the golden light behind the book. */
+    val ARCH_TOP = Color(0xFF1F6A50).copy(alpha = .5f)
+    val ARCH_FOOT = Color(0xFF2C8262).copy(alpha = .25f)
+    val LAMP = Color(0xFFFFD98A).copy(alpha = .55f)
     /** The lower edge of the green that stays while a page is scrolled. */
     val STAYS = Color(0xFF0A3A2D)
     /** The tabs: their ground, the word of an open one, and the others. */

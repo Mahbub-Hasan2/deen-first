@@ -16,28 +16,35 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -46,6 +53,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -58,10 +66,13 @@ import app.deenfirst.data.GoalRepository
 import app.deenfirst.domain.DailyGoalMath
 import app.deenfirst.domain.GoalProgress
 import app.deenfirst.domain.QuranGoal
-import app.deenfirst.ui.components.DeepPanel
+import app.deenfirst.ui.components.LitArch
+import app.deenfirst.ui.components.SHEET_CORNER
 import app.deenfirst.ui.components.outset
-import app.deenfirst.ui.components.starPattern
+import app.deenfirst.ui.components.sheetPath
 import app.deenfirst.ui.progress.khatmPercent
+import app.deenfirst.ui.quran.place
+import app.deenfirst.ui.theme.Green
 import app.deenfirst.ui.theme.Palette
 import app.deenfirst.ui.theme.Space
 import app.deenfirst.ui.theme.rowName
@@ -80,59 +91,125 @@ internal fun rememberReading(goals: GoalRepository, index: QuranIndex): Pair<Qur
     return reading
 }
 
-/** The Mushaf open at [last], or at its first page for someone who has not read here yet. */
+// Places of design/quran-v3/01-my.html, in dp. All of them are counted from the tabs, which stand lower with large letters.
+private const val ARCH_BELOW_TABS = 14f
+private const val WORDS_BELOW_TABS = 32f
+private const val BOOK_BELOW_TABS = 130f
+private const val BOOK_BELOW_WORDS = 6f
+private const val BUTTON_BELOW_BOOK = 7f
+private const val SHEET_BELOW_BUTTON = 11f
+/** The open book at .95 of the size it was drawn in. */
+private const val BOOK = 294.5f
+
+/** Where the arch and the book stand, in dp. */
+private data class HeroPlan(val point: Float, val book: Float)
+
+/**
+ * The reader's place in an arch of light, and below it the Mushaf open at [last], or at its first page for someone who has not
+ * read here yet. The sheet of the page lies over its end. It is as high as its words need, so nothing overlaps with large letters.
+ * While the text is still being loaded there is only the arch, at its usual height.
+ */
 @Composable
-internal fun BookPanel(data: QuranData, last: Int, onRead: () -> Unit, onSuras: () -> Unit) {
-    val index = data.index
-    val type = MaterialTheme.typography
-    DeepPanel(Modifier.padding(horizontal = Space.edge)) {
-        Column(
-            Modifier.starPattern(Palette.Mint.copy(alpha = 0.22f)).lamp().padding(horizontal = Space.inside).padding(top = if (last < 0) 22.dp else 18.dp, bottom = if (last < 0) 10.dp else 20.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            if (last >= 0) {
-                val sura = index.suraOf(last)
-                Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp).padding(bottom = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text(suraName(sura), Modifier.semantics { heading() }, style = type.headlineLarge.snug())
-                        Text(
-                            stringResource(R.string.quran_ayah_n, localNumber(index.ayaOf(last))) + ", " + stringResource(R.string.quran_page_n, localNumber(index.pageOf(last))) +
-                                ", " + stringResource(R.string.quran_juz_n, localNumber(index.juzOf(last))),
-                            style = type.bodyMedium.snug(), color = Palette.OnDeep,
-                        )
-                    }
-                    if (!isArabicUi()) ArabicName(sura.name, 44.sp, Modifier.padding(start = 12.dp).widthIn(max = 150.dp), Palette.Glow)
+internal fun BookHero(data: QuranData?, last: Int, top: GreenTop, onRead: () -> Unit) {
+    val plan = remember { mutableStateOf<HeroPlan?>(null) }
+    Layout(
+        contents = listOf(
+            { HeroGround(plan) },
+            { if (data != null) PlaceWords(data.index, last.coerceAtLeast(0)) },
+            {
+                if (data != null) {
+                    val right = rightPage(if (last < 0) 1 else data.index.pageOf(last))
+                    OpenBook(
+                        data, last.takeIf { it >= 0 },
+                        if (last < 0) stringResource(R.string.quran_book_start, localNumber(right), localNumber(right + 1))
+                        else stringResource(R.string.quran_book, localNumber(right), localNumber(right + 1), localNumber(data.index.ayaOf(last))),
+                        onClick = onRead,
+                    )
                 }
-            }
-            val right = rightPage(if (last < 0) 1 else index.pageOf(last))
-            OpenBook(
-                data, last.takeIf { it >= 0 },
-                if (last < 0) stringResource(R.string.quran_book_start, localNumber(right), localNumber(right + 1))
-                else stringResource(R.string.quran_book, localNumber(right), localNumber(right + 1), localNumber(index.ayaOf(last))),
-                onClick = onRead,
-            )
-            if (last < 0) {
-                Text(stringResource(R.string.quran_start), Modifier.padding(top = 12.dp).semantics { heading() }, style = type.headlineLarge.copy(fontSize = 27.sp).snug(), textAlign = TextAlign.Center)
-                Text(stringResource(R.string.quran_start_text), Modifier.padding(top = 4.dp, bottom = 16.dp), style = type.bodyMedium, color = Palette.OnDeep, textAlign = TextAlign.Center)
-            } else Spacer(Modifier.height(13.dp))
-            Button(
-                onRead, Modifier.fillMaxWidth().heightIn(min = 52.dp), colors = ButtonDefaults.buttonColors(Color.White, Palette.Emerald), contentPadding = PaddingValues(horizontal = 22.dp, vertical = 8.dp),
-            ) { Text(stringResource(if (last < 0) R.string.quran_start_fatiha else R.string.quran_read_here), textAlign = TextAlign.Center) }
-            if (last < 0) TextButton(onSuras, Modifier.fillMaxWidth().heightIn(min = 52.dp), colors = ButtonDefaults.textButtonColors(contentColor = Color.White)) {
-                Text(stringResource(R.string.quran_other_sura), textAlign = TextAlign.Center)
-            }
+            },
+            {
+                if (data != null) Button(
+                    onRead, Modifier.heightIn(min = 50.dp), colors = ButtonDefaults.buttonColors(Color.White, Palette.Emerald), contentPadding = PaddingValues(horizontal = 22.dp, vertical = 8.dp),
+                ) {
+                    Text(
+                        stringResource(if (last < 0) R.string.quran_start else R.string.quran_read_here),
+                        style = MaterialTheme.typography.labelLarge.copy(fontSize = 17.sp, fontWeight = FontWeight.SemiBold).snug(), textAlign = TextAlign.Center,
+                    )
+                }
+            },
+        ),
+        Modifier.fillMaxWidth(),
+    ) { (ground, words, book, button), c ->
+        val wide = c.maxWidth
+        val width = minOf(wide - 32.dp.roundToPx(), BOOK.dp.roundToPx())
+        fun below(px: Int, dp: Float) = px + dp.dp.roundToPx()
+        val w = words.firstOrNull()?.measure(Constraints(maxWidth = width))
+        val b = book.firstOrNull()?.measure(Constraints.fixedWidth(width))
+        val n = button.firstOrNull()?.measure(Constraints.fixedWidth(width))
+        val wordsAt = below(top.end, WORDS_BELOW_TABS)
+        val bookAt = maxOf(below(top.end, BOOK_BELOW_TABS), below(wordsAt + (w?.height ?: 0), BOOK_BELOW_WORDS))
+        val buttonAt = below(bookAt + (b?.height ?: 244.dp.roundToPx()), BUTTON_BELOW_BOOK)
+        val sheet = below(buttonAt + (n?.height ?: 50.dp.roundToPx()), SHEET_BELOW_BUTTON)
+        val new = HeroPlan(top.end.toDp().value + ARCH_BELOW_TABS, bookAt.toDp().value)
+        if (plan.value != new) plan.value = new
+        val g = ground.first().measure(Constraints.fixed(wide, below(sheet, SHEET_CORNER)))
+        layout(wide, below(sheet, 16f)) {
+            g.place(0, 0)
+            w?.let { it.place((wide - it.width) / 2, wordsAt) }
+            b?.place((wide - b.width) / 2, bookAt)
+            n?.place((wide - n.width) / 2, buttonAt)
         }
     }
 }
 
-/** A warm light behind the upper half of the book. */
-private fun Modifier.lamp() = drawBehind {
-    val middle = Offset(size.width / 2, 190.dp.toPx())
-    val high = 150.dp.toPx()
-    scale(4f / 3f, 1f, middle) { drawCircle(Brush.radialGradient(listOf(Lamp.copy(alpha = 0.55f), Lamp.copy(alpha = 0f)), middle, high), high, middle) }
+/** The drawing, in a layer of its own: scrolling never draws it again. */
+@Composable
+private fun HeroGround(plan: State<HeroPlan?>) {
+    val page = MaterialTheme.colorScheme.background
+    Spacer(
+        Modifier.graphicsLayer().drawWithCache {
+            val art = plan.value?.let { GreenArt(size, density, it.point, it.book, page) }
+            onDrawBehind { art?.draw(this) }
+        },
+    )
 }
 
-private val Lamp = Color(0xFFFFD98A)
+/** The green with the arch and the golden light behind the book, which begins at [book]; everything in dp. */
+internal class GreenArt(size: Size, private val unit: Float, point: Float, private val book: Float, private val page: Color) {
+    private val wide = size.width / unit
+    private val high = size.height / unit
+    private val ground = Brush.verticalGradient(0f to Green.TOP, Green.MIDDLE_AT to Green.MIDDLE, 1f to Green.FOOT, endY = high)
+    private val inside = Brush.verticalGradient(listOf(Green.ARCH_TOP, Green.ARCH_FOOT), point - 8, point + 312)
+    private val arch = LitArch(wide / 2, 138f, point, high, inside, LitArch.edge(point - 8, point + 312, .08f), .06f to .1f)
+    private val lamp = Offset(wide / 2, book + 104).let { Brush.radialGradient(listOf(Green.LAMP, Green.LAMP.copy(alpha = 0f)), it, 190f) }
+    private val sheet = sheetPath(Size(wide, high), SHEET_CORNER)
+
+    fun draw(scope: DrawScope) = with(scope) {
+        scale(unit, unit, Offset.Zero) {
+            drawRect(ground, size = Size(wide, high))
+            arch.draw(this)
+            drawRect(lamp, Offset(0f, book - 94), Size(wide, high - book + 94))
+            drawPath(sheet, page)
+        }
+    }
+}
+
+/** The name in the hand of the Mushaf, and the place in the reader's own words. In Arabic one name is enough. */
+@Composable
+private fun PlaceWords(index: QuranIndex, at: Int) = Column(horizontalAlignment = Alignment.CenterHorizontally) {
+    val sura = index.suraOf(at)
+    val type = MaterialTheme.typography
+    val ayah = stringResource(R.string.quran_ayah_n, localNumber(index.ayaOf(at)))
+    ArabicName(sura.name, 38.sp, Modifier.widthIn(max = 230.dp), Palette.Glow)
+    Text(
+        if (isArabicUi()) ayah else stringResource(R.string.today_sura_ayah, suraName(sura), localNumber(index.ayaOf(at))), Modifier.semantics { heading() },
+        style = type.titleMedium.copy(fontSize = 19.sp, fontWeight = FontWeight.SemiBold).snug(24.7.sp), color = Color.White, textAlign = TextAlign.Center,
+    )
+    Text(
+        stringResource(R.string.quran_page_n, localNumber(index.pageOf(at))) + ", " + stringResource(R.string.quran_juz_n, localNumber(index.juzOf(at))),
+        style = type.bodyMedium.copy(fontSize = 14.sp).snug(), color = Palette.OnDeep, textAlign = TextAlign.Center,
+    )
+}
 
 /** Today's amount, and the Khatm with one bar for each of the 30 parts. [juz] is empty while the Khatm has not begun. */
 @Composable

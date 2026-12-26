@@ -90,8 +90,11 @@ fun QuranHomeScreen(app: DeenFirstApp, onSearch: () -> Unit, onSettings: () -> U
                 val own = shelf
                 val data = (state as? LoadState.Ready)?.data
                 // Wait for the user's own shelf, rather than showing the suggestions for a moment.
-                if (data == null || s == null || own == null) GreenPage(top, list, moved) {
-                    item { Box(Modifier.widthIn(max = Space.maxWidth).heightIn(min = 240.dp), Alignment.Center) { if (data == null) WithQuran(state) {} } }
+                if (data == null || s == null || own == null) {
+                    val hero = page == 0 && state != LoadState.Failed
+                    GreenPage(top, list, moved, { if (hero) BookHero(null, -1, top) {} else GreenGround(top) }) {
+                        item { Box(OnSheet.heightIn(min = 80.dp), Alignment.Center) { if (data == null) WithQuran(state) {} } }
+                    }
                 } else {
                     val index = data.index
                     val read = khatm?.ayahs.orEmpty()
@@ -101,10 +104,8 @@ fun QuranHomeScreen(app: DeenFirstApp, onSearch: () -> Unit, onSettings: () -> U
                         0 -> {
                             val reading = rememberReading(app.goals, index)
                             val juz = remember(read) { KhatmMath.juzProgress(index, read) }
-                            LibraryTab(data, own, opened, app.library, onOpen, onHistory, top, list, moved) {
-                                BookPanel(data, last, { plain(last.coerceAtLeast(0)) }) { go(1) }
-                                // Someone who has not begun sees where to begin, and no empty bars.
-                                if (last >= 0 || read.isNotEmpty()) Amounts(reading, read.size, juz, onProgress)
+                            LibraryTab(data, own, opened, app.library, onOpen, onHistory, top, list, moved, { BookHero(data, last, top) { plain(last.coerceAtLeast(0)) } }) {
+                                Amounts(reading, read.size, juz, onProgress)
                             }
                         }
                         1 -> SuraTab(index, last, top, list, moved, plain)
