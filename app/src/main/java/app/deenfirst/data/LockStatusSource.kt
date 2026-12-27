@@ -3,6 +3,7 @@ package app.deenfirst.data
 
 import app.deenfirst.content.QuranIndex
 import app.deenfirst.content.QuranRepository
+import app.deenfirst.data.db.AmalEntity
 import app.deenfirst.domain.DailyGoalMath
 import app.deenfirst.domain.Day
 import app.deenfirst.domain.GoalProgress
@@ -32,6 +33,9 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 
 data class ActivePlan(val plan: KhatmPlan, val today: PlanToday)
+
+/** A goal that is not done: [name] of an Amal, null for the Quran. [shared] when a part of it is due. */
+data class NextGoal(val name: String?, val shared: SharedAmal? = null)
 
 /** Today's goals as the lock, its screen, the calendar and the reminders see them. */
 class LockStatusSource(
@@ -140,12 +144,18 @@ class LockStatusSource(
             }
         }
 
-    /** The first goal of [day] that is not done: the name of an Amal, "" for the Quran, null when nothing is left. */
-    fun nextGoal(day: String): Flow<String?> =
-        combine(quranProgress(day), goals.activeAmal, goals.amalLogs(day), goals.pausedOn(day)) { quran, amal, logs, paused ->
-            if (quran != null && !quran.complete && GoalRepository.QURAN !in paused) ""
-            else amal.firstOrNull { it.id !in paused && (logs[it.id] ?: 0) < it.dailyTarget }?.name
+    /** The first goal of [day] that is not done; null when nothing is left. A shared Amal is one only while something of it is due. */
+    fun nextGoal(day: String): Flow<NextGoal?> =
+        combine(quranProgress(day), combine(goals.activeAmal, partTimes(day), ::Pair), goals.amalLogs(day), goals.pausedOn(day)) { quran, (amal, times), logs, paused ->
+            if (quran != null && !quran.complete && GoalRepository.QURAN !in paused) NextGoal(null)
+            else amal.filter { it.id !in paused }.firstNotNullOfOrNull { a -> nextOf(a, logs[a.id] ?: 0, times) }
         }
+
+    private fun nextOf(a: AmalEntity, done: Int, times: PartTimes?): NextGoal? {
+        if (done >= a.dailyTarget) return null
+        val shared = times?.takeIf { a.inParts }?.let { SharedAmal(a.dailyTarget, done, it) } ?: return NextGoal(a.name)
+        return if (shared.isOpen(clock())) NextGoal(a.name, shared) else null
+    }
 
     /** What the user asks of themselves on [day]: every goal, a serious plan and open commitments. A normal plan is only shown. */
     fun asked(day: String): Flow<List<GoalProgress>> = combine(allGoals(day), activePlan(day), log.makeUps(day)) { all, plan, makeUps ->

@@ -67,27 +67,27 @@ internal const val RAMADAN_AHEAD = 60
 /** Whether the tile speaks of Ramadan: in the sixty days before it, and as long as its end is told. While it lasts, its times stand above. */
 internal fun RamadanState.hasTile() = this is RamadanState.Ended || this is RamadanState.Coming && days <= RAMADAN_AHEAD
 
-/** The lock, and beside it Ramadan when it is near. A tile that is alone has the whole width; with large letters they stand below each other. */
+/** The lock, which says [done] when all that is due is done and parts of a shared Amal are to come, and beside it Ramadan when it is near. A tile that is alone has the whole width; with large letters they stand below each other. */
 @Composable
-internal fun TodayTiles(focus: FocusState?, apps: Int, ramadan: RamadanState?, choices: PrayerChoices, onLock: () -> Unit, onRamadan: () -> Unit, modifier: Modifier) {
+internal fun TodayTiles(focus: FocusState?, apps: Int, done: String?, ramadan: RamadanState?, choices: PrayerChoices, onLock: () -> Unit, onRamadan: () -> Unit, modifier: Modifier) {
     val near = ramadan?.takeIf { it.hasTile() }
     if (near != null && LocalDensity.current.fontScale > 1.3f) Column(modifier, Arrangement.spacedBy(12.dp)) {
-        LockTile(focus, apps, Modifier.fillMaxWidth(), onLock)
+        LockTile(focus, apps, done, Modifier.fillMaxWidth(), onLock)
         RamadanTile(near, choices, Modifier.fillMaxWidth(), onRamadan)
     } else Row(modifier.height(IntrinsicSize.Min), Arrangement.spacedBy(12.dp)) {
-        LockTile(focus, apps, Modifier.weight(1f).fillMaxHeight(), onLock)
+        LockTile(focus, apps, done, Modifier.weight(1f).fillMaxHeight(), onLock)
         if (near != null) RamadanTile(near, choices, Modifier.weight(1f).fillMaxHeight(), onRamadan)
     }
 }
 
 @Composable
-private fun LockTile(focus: FocusState?, apps: Int, modifier: Modifier, onOpen: () -> Unit) {
+private fun LockTile(focus: FocusState?, apps: Int, done: String?, modifier: Modifier, onOpen: () -> Unit) {
     val c = MaterialTheme.colorScheme
     val card = cardTones().card
     // Null only for the moment in which today's goals are read.
     val words = focus?.let { LockWords.of(it, apps) }
     Tile(
-        stringResource(R.string.today_lock), words?.let { stringResource(it.state) }, words?.let { stringResource(it.text, localNumber(apps)) }.orEmpty(),
+        stringResource(R.string.today_lock), words?.let { stringResource(it.state) }, done?.takeIf { focus == FocusState.DONE } ?: words?.let { stringResource(it.text, localNumber(apps)) }.orEmpty(),
         c.onSurface, c.primary, c.onSurfaceVariant, modifier.clip(TileShape).background(card), onOpen,
     ) {
         if (words?.holds == true) Box(Modifier.offset((-4).dp).requiredSize(36.dp).background(c.primary, RoundedCornerShape(12.dp)), Alignment.Center) {

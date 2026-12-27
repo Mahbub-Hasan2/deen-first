@@ -890,7 +890,7 @@
     <string name="focus_goals_amal">أضف هدفًا آخر في الأعمال</string>
     <string name="focus_how">كيف يعمل</string>
     <string name="focus_how_1">تفتح تطبيقًا مختارًا، فإن بقي هدف أول يعرضه Deen First قبل التطبيق.</string>
-    <string name="focus_how_2">بعد إتمام الأهداف الأولى تُفتح التطبيقات كالمعتاد حتى منتصف الليل.</string>
+    <string name="focus_how_2">بعد إتمام الأهداف الأولى تُفتح التطبيقات كالمعتاد حتى منتصف الليل، أو حتى الجزء التالي إن كان العمل موزّعًا على الصلوات الخمس.</string>
     <string name="focus_how_3">لا تُحجب المكالمات والرسائل والإعدادات ومكالمات الطوارئ أبدًا.</string>
     <string name="focus_how_4">يمكنك إيقافه من هنا. في الوضعين المتوازن والصارم يسري التخفيف بعد مدة الانتظار التي اخترتها.</string>
     <string name="today_adhkar_done">تم</string>
@@ -1167,7 +1167,7 @@
     <string name="amal_aside">%1$s أخرى محسوبة في عدد اليوم</string>
     <string name="hand_read">باليد</string>
     <string name="hand_title">السبحة في اليد</string>
-    <string name="hand_left">بقي %1$s</string>
+    <string name="hand_left">بقي\u00A0%1$s</string>
     <string name="hand_start">أبدأ القراءة الآن</string>
     <string name="hand_start_text">تكتب العدد عند الانتهاء</string>
     <string name="hand_before">قرأت من قبل</string>
@@ -1195,4 +1195,13 @@
     <string name="hand_undo">تراجع</string>
     <string name="hand_notice">القراءة جارية. المس عند الانتهاء.</string>
     <string name="hand_add">أضف</string>
+    <string name="part_together">عدد الأجزاء معًا: %1$s</string>
+    <string name="part_next">الجزء التالي: %1$s،\u00A0%2$s</string>
+    <string name="part_for_lock">بقي %1$s لقفل التطبيقات</string>
+    <string name="gate_until">عند إتمامه يُفتح حتى %1$s،\u00A0%2$s</string>
+    <string name="gate_done_part">تم الآن</string>
+    <string name="gate_done_part_text">يبدأ الجزء التالي: %1$s،\u00A0%2$s. وحتى ذلك الحين لا ينتظر أي تطبيق هدفًا.</string>
+    <string name="focus_open_part">تم الآن. يبدأ الجزء التالي: %1$s،\u00A0%2$s.</string>
+    <string name="focus_ready_part">مفتوحة حتى الجزء التالي</string>
+    <string name="today_lock_until">مفتوحة حتى %1$s</string>
 </resources>

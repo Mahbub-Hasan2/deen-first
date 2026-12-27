@@ -75,9 +75,12 @@ import app.deenfirst.domain.LockGoal
 import app.deenfirst.domain.PlanUnit
 import app.deenfirst.domain.QuranGoal
 import app.deenfirst.domain.RamadanState
+import app.deenfirst.domain.SharedAmal
+import app.deenfirst.domain.mayHoldLater
 import app.deenfirst.lock.LockController
 import app.deenfirst.ui.PendingCard
 import app.deenfirst.ui.amal.labelText
+import app.deenfirst.ui.amal.rememberBegun
 import app.deenfirst.ui.components.LineItem
 import app.deenfirst.ui.components.MainButton
 import app.deenfirst.ui.components.Note
@@ -85,9 +88,13 @@ import app.deenfirst.ui.components.Notice
 import app.deenfirst.ui.components.RowLine
 import app.deenfirst.ui.components.outset
 import app.deenfirst.ui.localDate
+import app.deenfirst.ui.lock.NextPart
+import app.deenfirst.ui.lock.nextPart
+import app.deenfirst.ui.lock.partsDue
 import app.deenfirst.ui.prayer.UnusualChoice
 import app.deenfirst.ui.prayer.rememberByNow
 import app.deenfirst.ui.quran.LoadState
+import app.deenfirst.ui.quran.comma
 import app.deenfirst.ui.quran.localNumber
 import app.deenfirst.ui.quran.rememberQuran
 import app.deenfirst.ui.quran.suraName
@@ -100,6 +107,7 @@ import app.deenfirst.ui.theme.ClockOnSky
 import app.deenfirst.ui.theme.Space
 import app.deenfirst.ui.theme.rowName
 import app.deenfirst.ui.theme.snug
+import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlinx.coroutines.delay
@@ -150,7 +158,9 @@ fun TodayScreen(app: DeenFirstApp, links: TodayLinks) {
     val status by remember(day) { app.lockStatus.on(day) }.collectAsStateWithLifecycle(null)
     val amalDone by remember(day) { app.lockStatus.allAmalDone(day) }.collectAsStateWithLifecycle(false)
     val amal by goals.activeAmal.collectAsStateWithLifecycle(emptyList())
-    val logs by remember(day) { goals.amalLogs(day) }.collectAsStateWithLifecycle(null)
+    val logs by remember(day) { goals.amalDay(day) }.collectAsStateWithLifecycle(null)
+    val partTimes by remember(day) { app.lockStatus.partTimes(day) }.collectAsStateWithLifecycle(null)
+    val begun by rememberBegun(partTimes)
     val paused by remember(day) { goals.pausedOn(day) }.collectAsStateWithLifecycle(emptySet())
     val makeUps by remember(day) { app.lockLog.makeUps(day) }.collectAsStateWithLifecycle(emptyList())
     val confirmed by goals.confirmedDays.collectAsStateWithLifecycle(emptySet())
@@ -191,6 +201,10 @@ fun TodayScreen(app: DeenFirstApp, links: TodayLinks) {
     val date = LocalDate.parse(day)
     val focus = lock?.let { FocusState.of(it, access.works, status) }
 
+    // While parts of a shared Amal are to come, the tile never says that the goals are done.
+    val nextLock = nextPart(app, status)
+    val untilPart = nextLock?.let { if (lock?.mayHoldLater == true) stringResource(R.string.gate_done_part) else stringResource(R.string.today_lock_until, it.prayer) }
+
     // The user's own order: the Quran, the Khatm plan, make-ups, and the Amal as they are arranged there.
     val all = buildList {
         val quranFirst = lockActive && status?.items?.any { it.goal == LockGoal.QURAN } == true
@@ -221,7 +235,13 @@ fun TodayScreen(app: DeenFirstApp, links: TodayLinks) {
         amal.forEach { a ->
             key("a", a.id) {
                 val note = if (a.label == AmalLabel.PERSONAL) null else labelText(a.label)
-                add(countGoal(app, "a${a.id}", a.name, note, a.lockTarget && lockActive, a.id in paused, a.kind, logs?.get(a.id) ?: 0, a.dailyTarget, { links.counter(a.id) }, links.amal) {
+                val log = logs?.get(a.id)
+                val first = a.lockTarget && lockActive
+                val forLock = if (first) log?.forLock ?: 0 else log?.count ?: 0
+                val shared = partTimes?.takeIf { a.inParts }?.let { SharedAmal(a.dailyTarget, forLock, it) }
+                val parts = shared?.let { partsGoal(app, it, begun) }
+                val lockLeft = if (shared == null && first && log != null && log.aside > 0 && forLock < a.dailyTarget) stringResource(R.string.part_for_lock, localNumber(a.dailyTarget - forLock)) else null
+                add(countGoal(app, "a${a.id}", a.name, note, first, a.id in paused, a.kind, log?.count ?: 0, a.dailyTarget, { links.counter(a.id) }, links.amal, parts, lockLeft) {
                     scope.launch { goals.addToAmal(a, it, day) }
                 })
             }
@@ -265,7 +285,7 @@ fun TodayScreen(app: DeenFirstApp, links: TodayLinks) {
                 if (hijri != null) item(key = "tiles") {
                     val choices = prayer ?: return@item
                     val rules = lock ?: return@item
-                    TodayTiles(focus, rules.packages.size, ramadan, choices, links.lock, links.ramadan, Modifier.widthIn(max = Space.maxWidth).fillMaxWidth().padding(horizontal = 16.dp).padding(top = 20.dp))
+                    TodayTiles(focus, rules.packages.size, untilPart, ramadan, choices, links.lock, links.ramadan, Modifier.widthIn(max = Space.maxWidth).fillMaxWidth().padding(horizontal = 16.dp).padding(top = 20.dp))
                 }
                 item(key = "more") {
                     val more = listOf(
@@ -436,6 +456,16 @@ private fun planGoal(p: ActivePlan, lock: Boolean, read: () -> Unit, open: () ->
     }
 }
 
+/** What a shared Amal is about now: [due] of it, or when the next part begins. */
+private class PartsGoal(val due: GoalProgress?, val name: String?, val next: NextPart?)
+
+/** [begun] is how many parts have begun; when that changes, something else is due. */
+@Composable
+private fun partsGoal(app: DeenFirstApp, shared: SharedAmal, begun: Int): PartsGoal {
+    val now = remember(shared, begun) { Instant.now() }
+    return PartsGoal(shared.progress(now).takeIf { shared.isOpen(now) }, partsDue(shared, now), nextPart(app, shared.next(now)))
+}
+
 /** Up to this target a counter goes on with "+1" on Today itself. */
 private const val LONG_COUNT = 10
 
@@ -443,9 +473,10 @@ private const val LONG_COUNT = 10
 @Composable
 private fun countGoal(
     app: DeenFirstApp, key: String, name: String, note: String?, lock: Boolean, paused: Boolean, kind: AmalKind, count: Int, target: Int,
-    onCounter: () -> Unit, onEdit: (() -> Unit)?, onChange: (Int) -> Unit,
+    onCounter: () -> Unit, onEdit: (() -> Unit)?, parts: PartsGoal? = null, lockLeft: String? = null, onChange: (Int) -> Unit,
 ): TodayGoal {
-    val done = count >= target
+    val due = parts?.due
+    val done = count >= target && due == null
     val feel = rememberCountHaptics(app, target)
     val counter = kind == AmalKind.COUNTER
     val rest = stringResource(R.string.paused)
@@ -457,9 +488,18 @@ private fun countGoal(
     val action = if (long) GoalAction(stringResource(R.string.today_count_on), stringResource(R.string.counter_open), again = done, run = onCounter)
     else if (counter) GoalAction("+" + localNumber(1), stringResource(R.string.amal_add_one), again = done, run = one)
     else GoalAction(stringResource(if (done) R.string.today_undo else R.string.today_adhkar_done), again = done) { onChange(if (done) -1 else 1); if (!done) feel(target) }
+    val shown = due ?: GoalProgress(count, target)
+    val text = when {
+        paused || parts == null -> listOfNotNull(said, lockLeft, note)
+        due != null -> listOf(parts.name.orEmpty() + " " + shortProgress(due))
+        parts.next != null && !done -> listOf(stringResource(R.string.part_next, parts.next.prayer, parts.next.time))
+        else -> listOfNotNull(said, note)
+    }.joinToString(comma())
+    val told = if (paused || due == null) said else parts.name + comma() + stringResource(R.string.counter_of, localNumber(due.done), localNumber(due.target))
     return TodayGoal(
-        key, if (counter) R.drawable.ic_beads else R.drawable.ic_amal, name, if (paused || !counter) said else shortProgress(GoalProgress(count, target)), said,
-        GoalProgress(count, target).fraction, done && !paused, paused, lock, name, null, listOfNotNull(said, note).joinToString(", "), action,
+        key, if (counter) R.drawable.ic_beads else R.drawable.ic_amal, name, if (paused || !counter) said else shortProgress(shown), told,
+        // Of a shared Amal the lock asks only for what is due.
+        shown.fraction, done && !paused, paused, lock && (parts == null || due != null), name, null, text, action,
     ) { close ->
         if (long && !paused) { LineItem(stringResource(R.string.amal_add_one), icon = R.drawable.ic_add, onClick = one); RowLine() }
         if (counter) LineItem(stringResource(R.string.counter_open), icon = R.drawable.ic_beads, onClick = { close(); onCounter() })

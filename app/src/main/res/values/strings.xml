@@ -892,7 +892,7 @@
     <string name="focus_goals_amal">Add another in Amal</string>
     <string name="focus_how">How it works</string>
     <string name="focus_how_1">You open a chosen app. If a first goal is still open, Deen First shows it before the app.</string>
-    <string name="focus_how_2">When the first goals are done, those apps open as usual until midnight.</string>
+    <string name="focus_how_2">When the first goals are done, those apps open as usual until midnight, or, with an Amal shared over the five prayers, until its next part.</string>
     <string name="focus_how_3">Calls, SMS, Settings and emergency calls are never held back.</string>
     <string name="focus_how_4">You can turn it off here. In Balanced and Strict mode a softer rule applies after the wait you chose.</string>
     <string name="today_adhkar_done">Done</string>
@@ -1169,7 +1169,7 @@
     <string name="amal_aside">%1$s more are in today\'s count</string>
     <string name="hand_read">In hand</string>
     <string name="hand_title">Beads in hand</string>
-    <string name="hand_left">%1$s left</string>
+    <string name="hand_left">%1$s\u00A0left</string>
     <string name="hand_start">I am starting now</string>
     <string name="hand_start_text">You enter the number at the end</string>
     <string name="hand_before">I have already read</string>
@@ -1197,4 +1197,13 @@
     <string name="hand_undo">Undo</string>
     <string name="hand_notice">Reading. Touch when done.</string>
     <string name="hand_add">Add</string>
+    <string name="part_together">%1$s parts together</string>
+    <string name="part_next">Next part at %1$s,\u00A0%2$s</string>
+    <string name="part_for_lock">%1$s left for the app lock</string>
+    <string name="gate_until">Then open until %1$s,\u00A0%2$s</string>
+    <string name="gate_done_part">Done for now</string>
+    <string name="gate_done_part_text">The next part begins at %1$s,\u00A0%2$s. Until then no app waits for a goal.</string>
+    <string name="focus_open_part">Done for now. The next part begins at %1$s,\u00A0%2$s.</string>
+    <string name="focus_ready_part">Open until the next part</string>
+    <string name="today_lock_until">Open until %1$s</string>
 </resources>

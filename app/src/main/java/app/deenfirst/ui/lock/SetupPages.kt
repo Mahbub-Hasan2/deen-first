@@ -408,7 +408,7 @@ private fun Ask(n: Int, @StringRes title: Int, @StringRes text: Int, onOpen: () 
 
 /** What the user has set up, and nothing that is not so. */
 @Composable
-internal fun ReadyPage(s: LockSettings, c: GoalChoices, chosen: List<AppRow>, onTry: (AppRow) -> Unit, onClose: () -> Unit) = FootPage(
+internal fun ReadyPage(s: LockSettings, c: GoalChoices, parts: Boolean, chosen: List<AppRow>, onTry: (AppRow) -> Unit, onClose: () -> Unit) = FootPage(
     null, null, null,
     foot = {
         chosen.firstOrNull()?.let { a -> WideButton(stringResource(R.string.focus_try, a.label), { onTry(a) }) }
@@ -428,7 +428,7 @@ internal fun ReadyPage(s: LockSettings, c: GoalChoices, chosen: List<AppRow>, on
         }
     }
     if (chosen.isNotEmpty()) ReadyLine(R.string.focus_ready_then, chosen.map { it.label }.let { if (it.size == 2) joined(it) else few(it) }) { AppStack(chosen, 34.dp, Color.Transparent) }
-    if (names.isNotEmpty()) ReadyLine(R.string.focus_ready_done, stringResource(R.string.focus_ready_open)) { Icon(painterResource(R.drawable.ic_clock), null, Modifier.size(26.dp), tint = MaterialTheme.colorScheme.primary) }
+    if (names.isNotEmpty()) ReadyLine(R.string.focus_ready_done, stringResource(if (parts) R.string.focus_ready_part else R.string.focus_ready_open)) { Icon(painterResource(R.drawable.ic_clock), null, Modifier.size(26.dp), tint = MaterialTheme.colorScheme.primary) }
     if (s.mayHoldLater) Text(stringResource(R.string.focus_open_rules), Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 

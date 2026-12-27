@@ -66,6 +66,11 @@ data class SharedAmal(val target: Int, val done: Int, val times: PartTimes) {
         return GoalProgress(done - from, due - from)
     }
 
+    /** The same Amal with the part of [now] still to be done, to show how the lock looks. Before the first part it is that one. */
+    fun opened(now: Instant): SharedAmal = times.begun(now).let { begun ->
+        if (begun > 0) copy(done = AmalParts.end(target, begun - 1)) else copy(done = 0, times = PartTimes(listOf(now) + times.begins.drop(1)))
+    }
+
     /** The part with which something becomes due again once all that is due now is done; null when nothing more comes today. */
     fun next(now: Instant): Pair<Prayer, Instant>? = partOf(maxOf(done, due(now)))?.let { first ->
         (first until AmalParts.COUNT).firstOrNull { times.begins[it] > now }?.let { AmalParts.PRAYERS[it] to times.begins[it] }

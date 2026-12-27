@@ -98,6 +98,7 @@ import app.deenfirst.ui.theme.rowName
 import app.deenfirst.ui.theme.section
 import app.deenfirst.ui.theme.snug
 import app.deenfirst.ui.today.rememberToday
+import java.time.Instant
 import kotlin.time.TimeSource
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
@@ -133,7 +134,8 @@ fun GateScreen(
     var emergency by remember { mutableStateOf(false) }
     val done = hold == Hold.GOALS && status?.complete == true
     val s = settings
-    if (done) return DoneScreen(appName, icon, later = s?.mayHoldLater == true, onContinue, onHome)
+    val part = nextPart(app, status)
+    if (done) return DoneScreen(appName, icon, part, later = s?.mayHoldLater == true, onContinue, onHome)
 
     val goals = rememberFirstGoals(app, status.takeIf { hold == Hold.GOALS }).orEmpty()
     val next = goals.firstOrNull { !it.done }
@@ -158,14 +160,14 @@ fun GateScreen(
             // The light stays at the foot of the door, so that the words above it can always be read.
             val large = LocalDensity.current.fontScale > 1.3f
             FocusDoor((next?.item?.progress?.fraction ?: 0f) * 0.4f, if (large) Modifier.fillMaxWidth().heightIn(min = 288.dp) else Modifier.size(226.dp, 288.dp)) {
-                if (next != null) Column(Modifier.padding(horizontal = 26.dp).padding(top = if (large) 90.dp else 20.dp, bottom = if (large) 90.dp else 0.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                if (next != null) Column(Modifier.padding(horizontal = 16.dp).padding(top = if (large) 90.dp else 20.dp, bottom = if (large) 90.dp else 0.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     Icon(painterResource(next.icon), null, Modifier.size(38.dp), tint = Palette.Glow)
-                    Text(next.name, Modifier.padding(top = 8.dp), style = MaterialTheme.typography.headlineSmall.copy(fontSize = 26.sp).snug(), color = Color.White, textAlign = TextAlign.Center)
+                    Text(next.name, Modifier.padding(horizontal = 10.dp).padding(top = 8.dp), style = MaterialTheme.typography.headlineSmall.copy(fontSize = 26.sp).snug(), color = Color.White, textAlign = TextAlign.Center)
                     if (next.item.goal == LockGoal.MAKE_UP) Text(stringResource(R.string.make_up_label), style = MaterialTheme.typography.bodyMedium.snug(), color = Palette.OnDeep, textAlign = TextAlign.Center)
-                    Text(next.left, Modifier.padding(top = 4.dp), style = MaterialTheme.typography.section.snug(), color = Palette.Glow, textAlign = TextAlign.Center)
+                    Text(next.left, Modifier.padding(top = 4.dp), style = MaterialTheme.typography.section.copy(lineBreak = LineBreak.Heading).snug(), color = Palette.Glow, textAlign = TextAlign.Center)
                 } else Icon(painterResource(if (hold == Hold.GOALS) R.drawable.ic_lock else if (hold == Hold.PRAYER) R.drawable.ic_salah else R.drawable.ic_clock), null, Modifier.size(38.dp), tint = Palette.Mint)
             }
-            if (next != null) OtherGoals(goals, next, s?.mayHoldLater == true)
+            if (next != null) OtherGoals(goals, next, part, s?.mayHoldLater == true)
             Spacer(Modifier.height(20.dp))
             when {
                 next != null -> when (next.place.kind) {
@@ -189,9 +191,9 @@ fun GateScreen(
 }
 
 /** The same goals as today, all still open; without one, the Quran goal of the user. */
-internal fun sampleOf(today: LockStatus, goal: QuranGoal): LockStatus = when {
+internal fun sampleOf(today: LockStatus, goal: QuranGoal, now: Instant = Instant.now()): LockStatus = when {
     today.items.isEmpty() -> LockStatus(listOf(LockItem(LockGoal.QURAN, null, GoalProgress(0, if (goal.unit == GoalUnit.JUZ) goal.amount * DailyGoalMath.PAGES_PER_JUZ else goal.amount))))
-    today.complete -> LockStatus(today.items.map { it.copy(progress = it.progress.copy(done = 0)) })
+    today.complete -> LockStatus(today.items.map { it.shared?.let { s -> it.copy(shared = s.opened(now)).at(now) } ?: it.copy(progress = it.progress.copy(done = 0)) })
     else -> today
 }
 
@@ -208,13 +210,14 @@ private fun GatePage(content: @Composable ColumnScope.(height: Dp) -> Unit) = Su
 
 /** What is already done, and what follows after the goal in the door. */
 @Composable
-private fun OtherGoals(goals: List<FirstGoal>, next: FirstGoal, later: Boolean) {
+private fun OtherGoals(goals: List<FirstGoal>, next: FirstGoal, part: NextPart?, later: Boolean) {
     val done = goals.filter { it.done }.map { it.name }
     val open = goals.filter { !it.done && it !== next }
     if (open.isEmpty()) Row(Modifier.padding(top = 18.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
-        if (done.isNotEmpty()) Icon(painterResource(R.drawable.ic_check), null, Modifier.size(22.dp), tint = Palette.Mint)
+        if (done.isNotEmpty() || part != null && !later) Icon(painterResource(R.drawable.ic_check), null, Modifier.size(22.dp), tint = Palette.Mint)
         Text(
-            if (done.isEmpty()) stringResource(R.string.gate_only_this) else stringResource(R.string.gate_then_open, joined(done)),
+            // "Open" is only promised when nothing else holds the app.
+            if (part != null && !later) stringResource(R.string.gate_until, part.prayer, part.time) else if (done.isEmpty()) stringResource(R.string.gate_only_this) else stringResource(R.string.gate_then_open, joined(done)),
             Modifier.weight(1f, fill = false), style = MaterialTheme.typography.rowName.snug(), fontWeight = FontWeight.Normal, color = Palette.OnDeep, textAlign = TextAlign.Center,
         )
     } else Column(Modifier.padding(top = 10.dp).fillMaxWidth()) {
@@ -232,13 +235,13 @@ private fun OtherGoals(goals: List<FirstGoal>, next: FirstGoal, later: Boolean) 
 
 /** The goals were done meanwhile: nothing asks for anything any more. */
 @Composable
-private fun DoneScreen(appName: String, icon: ImageBitmap?, later: Boolean, onContinue: () -> Unit, onHome: () -> Unit) = GatePage {
+private fun DoneScreen(appName: String, icon: ImageBitmap?, part: NextPart?, later: Boolean, onContinue: () -> Unit, onHome: () -> Unit) = GatePage {
     Spacer(Modifier.height(28.dp))
     FocusDoor(1f, Modifier.size(226.dp, 288.dp)) { AppIcon(icon, 76.dp, Modifier.padding(top = 24.dp)) }
-    Text(stringResource(R.string.gate_done), Modifier.padding(top = 32.dp, bottom = 6.dp).semantics { heading() }, style = MaterialTheme.typography.headlineMedium.copy(fontSize = 28.sp).snug(), textAlign = TextAlign.Center)
+    Text(stringResource(if (part != null) R.string.gate_done_part else R.string.gate_done), Modifier.padding(top = 32.dp, bottom = 6.dp).semantics { heading() }, style = MaterialTheme.typography.headlineMedium.copy(fontSize = 28.sp).snug(), textAlign = TextAlign.Center)
     Text(stringResource(R.string.gate_praise), style = MaterialTheme.typography.section.copy(fontSize = 20.sp), color = Palette.Glow)
     Text(
-        stringResource(R.string.gate_done_text) + if (later) " " + stringResource(R.string.focus_open_rules) else "",
+        (if (part != null) stringResource(R.string.gate_done_part_text, part.prayer, part.time) else stringResource(R.string.gate_done_text)) + if (later) " " + stringResource(R.string.focus_open_rules) else "",
         Modifier.padding(vertical = 16.dp), style = MaterialTheme.typography.rowName.copy(lineBreak = LineBreak.Heading), fontWeight = FontWeight.Normal, color = Palette.OnDeep, textAlign = TextAlign.Center,
     )
     Spacer(Modifier.weight(1f))

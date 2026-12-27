@@ -22,6 +22,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.IntState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.State
@@ -84,6 +85,20 @@ internal fun rememberDayRules(app: DeenFirstApp, day: String): State<DayRules?> 
     combine(app.lockStatus.partTimes(day), app.lockPrefs.settings.map { it.isOn }.distinctUntilChanged(), ::DayRules)
 }.collectAsStateWithLifecycle(null)
 
+/** How many parts have begun, also when the next one begins while it is looked at. */
+@Composable
+internal fun rememberBegun(times: PartTimes?): IntState {
+    val begun = remember(times) { mutableIntStateOf(times?.begun(Instant.now()) ?: 0) }
+    LaunchedEffect(times) {
+        while (times != null) {
+            val now = Instant.now()
+            begun.intValue = times.begun(now)
+            delay(times.begins.filter { it > now }.minOfOrNull { Duration.between(now, it).toMillis() + 1 }?.coerceAtMost(20_000) ?: 20_000)
+        }
+    }
+    return begun
+}
+
 /** The count of [a] on [day], beginning at [start]; it writes in the background, also after the page is left. */
 @Composable
 internal fun rememberCounted(app: DeenFirstApp, a: AmalEntity, day: String, rules: DayRules, start: () -> AmalLogEntity?): Counted {
@@ -96,14 +111,7 @@ internal fun rememberCounted(app: DeenFirstApp, a: AmalEntity, day: String, rule
     }
     SideEffect { tally.forLock = forLock; tally.inParts = times != null }
     LaunchedEffect(tally) { tally.follow(app.goals.amalDay(day)) }
-    val begun = remember(times) { mutableIntStateOf(times?.begun(Instant.now()) ?: 0) }
-    LaunchedEffect(times) {
-        while (times != null) {
-            val now = Instant.now()
-            begun.intValue = times.begun(now)
-            delay(times.begins.filter { it > now }.minOfOrNull { Duration.between(now, it).toMillis() + 1 }?.coerceAtMost(20_000) ?: 20_000)
-        }
-    }
+    val begun = rememberBegun(times)
     val feel = rememberCountHaptics(app, a.dailyTarget)
     return remember(tally, a.name, feel, begun) { Counted(a.name, tally, feel, begun) }
 }

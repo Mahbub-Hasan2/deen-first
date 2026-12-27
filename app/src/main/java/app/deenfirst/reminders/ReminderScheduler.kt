@@ -31,10 +31,14 @@ import app.deenfirst.domain.Prayer
 import app.deenfirst.domain.PrayerTimes
 import app.deenfirst.domain.ReminderKind
 import app.deenfirst.domain.Reminders
+import app.deenfirst.domain.SharedAmal
 import app.deenfirst.domain.prayersAround
 import app.deenfirst.domain.runningPrayer
+import app.deenfirst.ui.amal.partName
 import app.deenfirst.ui.clock
 import app.deenfirst.ui.prayer.nameOf
+import app.deenfirst.ui.quran.commaIn
+import app.deenfirst.ui.quran.numberIn
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
@@ -133,9 +137,14 @@ class ReminderScheduler(private val app: DeenFirstApp) {
             }
         }
         val counts = app.goals.amalLogs(day).first()
+        val times = app.lockStatus.partTimes(day).first()
         app.goals.activeAmal.first()
             .filter { it.id in amal && it.id !in paused && (counts[it.id] ?: 0) < it.dailyTarget }
-            .forEach { notify(ReminderKind.AMAL, R.string.reminder_amal_text, MainActivity.OPEN_TODAY, it) }
+            .forEach { a ->
+                // Of a shared Amal the part that is due is named; without one it is reminded of as any other.
+                val part = times?.takeIf { a.inParts }?.let { SharedAmal(a.dailyTarget, counts[a.id] ?: 0, it) }?.let(::partDue)
+                notify(ReminderKind.AMAL, R.string.reminder_amal_text, MainActivity.OPEN_TODAY, a, detail = part)
+            }
     }
 
     /** Sunrise, Suhoor, Iftar and the evening before Ramadan. False when there is nothing to tell, e.g. when the end of Suhoor has passed. */
@@ -208,6 +217,16 @@ class ReminderScheduler(private val app: DeenFirstApp) {
             NotificationChannel(id, c.getString(if (forPrayers) R.string.prayer_title else R.string.reminders_goals_channel), NotificationManager.IMPORTANCE_DEFAULT),
         )
         return id
+    }
+
+    private fun partDue(shared: SharedAmal): String? {
+        val now = Instant.now()
+        if (!shared.isOpen(now)) return null
+        val c = ContextCompat.getContextForLanguage(app)
+        val locale = c.resources.configuration.locales[0]
+        val left = shared.progress(now).let { it.target - it.done }
+        val part = shared.open(now).let { if (it == 1) c.getString(partName(shared.part!!)) else c.getString(R.string.part_together, numberIn(locale, it)) }
+        return part + commaIn(locale) + c.getString(R.string.hand_left, numberIn(locale, left))
     }
 
     private suspend fun notify(kind: ReminderKind, text: Int?, open: String, amal: AmalEntity? = null, title: String? = null, detail: String? = null, silent: Boolean = false) {

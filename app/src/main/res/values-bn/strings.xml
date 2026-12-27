@@ -889,7 +889,7 @@
     <string name="focus_goals_amal">আমলে আরেকটি যোগ করুন</string>
     <string name="focus_how">কীভাবে কাজ করে</string>
     <string name="focus_how_1">আপনি বাছাই করা কোনো অ্যাপ খুললেন। আগের কোনো লক্ষ্য বাকি থাকলে Deen First সেটি অ্যাপের আগে দেখাবে।</string>
-    <string name="focus_how_2">আগের লক্ষ্যগুলো পূরণ হলে মধ্যরাত পর্যন্ত অ্যাপগুলো স্বাভাবিকভাবে খুলবে।</string>
+    <string name="focus_how_2">আগের লক্ষ্যগুলো পূরণ হলে মধ্যরাত পর্যন্ত অ্যাপগুলো স্বাভাবিকভাবে খুলবে। কোনো আমল পাঁচ ওয়াক্তে ভাগ করা থাকলে খুলবে তার পরের ভাগ পর্যন্ত।</string>
     <string name="focus_how_3">কল, এসএমএস, সেটিংস ও জরুরি কল কখনো আটকানো হয় না।</string>
     <string name="focus_how_4">এখান থেকেই বন্ধ করা যায়। মধ্যম ও কঠোর মোডে নিয়ম হালকা করলে তা আপনার বেছে নেওয়া সময় পরে কার্যকর হয়।</string>
     <string name="today_adhkar_done">হয়েছে</string>
@@ -1166,7 +1166,7 @@
     <string name="amal_aside">আরও %1$s আজকের হিসাবে আছে</string>
     <string name="hand_read">হাতে পড়ি</string>
     <string name="hand_title">হাতের তাসবিহ</string>
-    <string name="hand_left">আর %1$s</string>
+    <string name="hand_left">আর\u00A0%1$s</string>
     <string name="hand_start">এখন পড়া শুরু করছি</string>
     <string name="hand_start_text">শেষ হলে সংখ্যা লিখবেন</string>
     <string name="hand_before">আগেই পড়েছি</string>
@@ -1194,4 +1194,13 @@
     <string name="hand_undo">ফিরিয়ে নিন</string>
     <string name="hand_notice">পড়া চলছে। শেষ হলে স্পর্শ করুন।</string>
     <string name="hand_add">যোগ করুন</string>
+    <string name="part_together">%1$sটি ভাগ একসঙ্গে</string>
+    <string name="part_next">পরের ভাগ: %1$s,\u00A0%2$s</string>
+    <string name="part_for_lock">অ্যাপ লকের জন্য আর %1$s</string>
+    <string name="gate_until">এটা হলে %1$s,\u00A0%2$s পর্যন্ত খোলা</string>
+    <string name="gate_done_part">আপাতত হয়েছে</string>
+    <string name="gate_done_part_text">পরের ভাগ শুরু: %1$s,\u00A0%2$s। ততক্ষণ কোনো অ্যাপ লক্ষ্যের জন্য অপেক্ষা করবে না।</string>
+    <string name="focus_open_part">আপাতত হয়েছে। পরের ভাগ শুরু: %1$s,\u00A0%2$s।</string>
+    <string name="focus_ready_part">পরের ভাগ পর্যন্ত খোলা</string>
+    <string name="today_lock_until">%1$s পর্যন্ত খোলা</string>
 </resources>

@@ -78,7 +78,7 @@ fun LockScreen(app: DeenFirstApp, onBack: () -> Unit, onPrayer: () -> Unit, onAm
         Sub.GOALS -> if (setup) goals(1, ::leaveSetup) { step(Sub.APPS) } else goals(null, { open(null) }) { open(null) }
         Sub.APPS -> if (setup) AppsPage(apps, s, 2, change, { step(Sub.GOALS) }) { step(Sub.ACCESS) } else AppsPage(apps, s, null, change, { open(null) }) { open(null) }
         Sub.ACCESS -> if (setup) AllowPage(access, 3, { step(Sub.APPS) }, finish) else AllowPage(access, null, { open(null) }) { open(null) }
-        Sub.READY -> ReadyPage(s, choices, chosen, onTry = { a ->
+        Sub.READY -> ReadyPage(s, choices, status?.items?.any { it.shared != null } == true, chosen, onTry = { a ->
             open(null)
             context.packageManager.getLaunchIntentForPackage(a.packageName)?.let { runCatching { context.startActivity(it) } }
         }, onClose = { open(null) })
@@ -95,7 +95,7 @@ fun LockScreen(app: DeenFirstApp, onBack: () -> Unit, onPrayer: () -> Unit, onAm
                 MainSwitch(s.enabled) { change(Change.lock(it)) }
             }
             FocusPage.HOME -> HomePage(
-                s, FocusState.of(s, access.works, status), status, first, namesOf(choices), chosen, change, onBack,
+                s, FocusState.of(s, access.works, status), status, first, nextPart(app, status), namesOf(choices), chosen, change, onBack,
                 HomeLinks({ open(Sub.GOALS) }, { open(Sub.APPS) }, { open(Sub.RULES) }, { open(Sub.ACCESS) }, { place ->
                     when (place.kind) {
                         PlaceKind.READ -> onRead()

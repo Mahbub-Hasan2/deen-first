@@ -101,7 +101,7 @@ internal class HomeLinks(
 
 @Composable
 internal fun HomePage(
-    s: LockSettings, state: FocusState?, status: LockStatus?, first: List<FirstGoal>, names: List<String>, chosen: List<AppRow>,
+    s: LockSettings, state: FocusState?, status: LockStatus?, first: List<FirstGoal>, part: NextPart?, names: List<String>, chosen: List<AppRow>,
     change: (Change) -> Unit, onBack: () -> Unit, links: HomeLinks, pending: @Composable () -> Unit,
 ) {
     var how by rememberSaveable { mutableStateOf(false) }
@@ -109,7 +109,7 @@ internal fun HomePage(
     SubScreen(stringResource(R.string.focus_name), onBack, actions = { IconAction(R.drawable.ic_info, stringResource(R.string.focus_how), { how = true }) }) {
         Column {
             MainSwitch(s.enabled) { change(Change.lock(it)) }
-            if (state != null) FocusHero(s, state, status, first, chosen, links)
+            if (state != null) FocusHero(s, state, status, first, part, chosen, links)
             Box(Modifier.padding(top = 12.dp)) { pending() }
             Heading(R.string.focus_rules, 8.dp)
             Column(Modifier.outset(Space.inside)) {
@@ -153,12 +153,12 @@ private fun Heading(@StringRes text: Int, above: Dp) =
 
 /** What is true at this moment, the goals on one line up to the door, and the next step. */
 @Composable
-private fun FocusHero(s: LockSettings, state: FocusState, status: LockStatus?, first: List<FirstGoal>, chosen: List<AppRow>, links: HomeLinks) = DeepPanel {
+private fun FocusHero(s: LockSettings, state: FocusState, status: LockStatus?, first: List<FirstGoal>, part: NextPart?, chosen: List<AppRow>, links: HomeLinks) = DeepPanel {
     val open = first.filter { !it.done }
     val next = open.firstOrNull()
     Column(Modifier.starPattern(Palette.Mint.copy(alpha = 0.22f)).padding(20.dp)) {
-        Text(focusHeadline(state, s, open), Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall.snug(), color = Color.White)
-        focusLines(state, s, first).forEach { Text(it, Modifier.padding(top = 4.dp), style = MaterialTheme.typography.bodyMedium.snug(20.25.sp), color = Palette.OnDeep) }
+        Text(focusHeadline(state, s, open, part != null), Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall.snug(), color = Color.White)
+        focusLines(state, s, first, part).forEach { Text(it, Modifier.padding(top = 4.dp), style = MaterialTheme.typography.bodyMedium.snug(20.25.sp), color = Palette.OnDeep) }
         if (status != null && status.items.isNotEmpty() && (state == FocusState.OPEN || state == FocusState.DONE)) {
             GoalWay(status, first, state == FocusState.DONE, s.mayHoldLater, chosen, Modifier.padding(top = 22.dp))
         }
@@ -178,21 +178,21 @@ private fun FocusHero(s: LockSettings, state: FocusState, status: LockStatus?, f
 
 /** The headline, which never says more than is so. */
 @Composable
-internal fun focusHeadline(state: FocusState, s: LockSettings, open: List<FirstGoal>): String = when (state) {
+internal fun focusHeadline(state: FocusState, s: LockSettings, open: List<FirstGoal>, more: Boolean = false): String = when (state) {
     FocusState.OFF -> stringResource(R.string.focus_off_state)
     FocusState.NO_APPS, FocusState.NO_ACCESS -> stringResource(R.string.focus_no_access_title)
     FocusState.NO_GOALS -> stringResource(R.string.focus_on)
-    FocusState.DONE -> stringResource(if (s.mayHoldLater) R.string.focus_done else R.string.focus_apps_open)
+    FocusState.DONE -> stringResource(if (s.mayHoldLater) { if (more) R.string.gate_done_part else R.string.focus_done } else R.string.focus_apps_open)
     FocusState.OPEN -> if (open.size == 1) stringResource(R.string.focus_then_open, open.first().name) else stringResource(R.string.focus_more_goals, localNumber(open.size))
 }
 
 @Composable
-private fun focusLines(state: FocusState, s: LockSettings, first: List<FirstGoal>): List<String> = when (state) {
+private fun focusLines(state: FocusState, s: LockSettings, first: List<FirstGoal>, part: NextPart?): List<String> = when (state) {
     FocusState.OFF -> listOf(stringResource(R.string.focus_off_state_text))
     FocusState.NO_APPS -> listOf(stringResource(R.string.focus_no_apps))
     FocusState.NO_ACCESS -> listOf(stringResource(R.string.focus_no_access))
     FocusState.NO_GOALS -> listOfNotNull(stringResource(R.string.focus_no_goals), stringResource(R.string.focus_open_rules).takeIf { s.mayHoldLater })
-    FocusState.DONE -> listOfNotNull(stringResource(R.string.focus_open), stringResource(R.string.focus_open_rules).takeIf { s.mayHoldLater })
+    FocusState.DONE -> listOfNotNull(if (part != null) stringResource(if (s.mayHoldLater) R.string.part_next else R.string.focus_open_part, part.prayer, part.time) else stringResource(R.string.focus_open), stringResource(R.string.focus_open_rules).takeIf { s.mayHoldLater })
     FocusState.OPEN -> listOfNotNull(
         stringResource(R.string.focus_count, localNumber(first.count { it.done }), localNumber(first.size)), stringResource(R.string.focus_open_rules).takeIf { s.mayHoldLater },
     )

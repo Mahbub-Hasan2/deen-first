@@ -238,7 +238,9 @@ private fun Count(g: TodayGoal, room: Dp, align: TextAlign) {
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
     val text = remember(g.count, g.brief, style, room, density) {
-        if (g.count != g.brief && measurer.measure(g.count, style, softWrap = false).size.width > with(density) { room.toPx() }) g.brief else g.count
+        fun fits(text: String) = measurer.measure(text, style, softWrap = false).size.width <= with(density) { room.toPx() }
+        // Where even the numbers are too wide for one line, they part after the stroke and never within a number.
+        if (fits(g.count)) g.count else if (fits(g.brief)) g.brief else g.brief.replace("/", "/\u200B")
     }
     Text(text, style = style, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = align)
 }

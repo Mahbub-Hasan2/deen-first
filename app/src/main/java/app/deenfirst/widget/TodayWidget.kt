@@ -17,14 +17,17 @@ import androidx.core.os.BundleCompat
 import app.deenfirst.DeenFirstApp
 import app.deenfirst.MainActivity
 import app.deenfirst.R
+import app.deenfirst.data.NextGoal
 import app.deenfirst.domain.Day
 import app.deenfirst.domain.DayPart
 import app.deenfirst.domain.Prayer
 import app.deenfirst.domain.PrayerTimes
 import app.deenfirst.domain.nextPrayer
+import app.deenfirst.ui.amal.partName
 import app.deenfirst.ui.clock
 import app.deenfirst.ui.components.WidgetArt
 import app.deenfirst.ui.prayer.nameOf
+import app.deenfirst.ui.quran.commaIn
 import app.deenfirst.ui.quran.numberIn
 import app.deenfirst.ui.shortIn
 import java.time.Instant
@@ -91,7 +94,7 @@ class TodayWidgetUpdater(private val app: DeenFirstApp) {
     }
 
     /** What the widget says, in whichever size. */
-    private class Shown(val next: Pair<Prayer, LocalTime>?, val place: String?, val part: DayPart?, val done: Int, val all: Int, val after: String?)
+    private class Shown(val next: Pair<Prayer, LocalTime>?, val place: String?, val part: DayPart?, val done: Int, val all: Int, val after: NextGoal?)
 
     /** From Android 12 on the home screen names every size the widget can have, and picks between them itself. Before that there is one arrangement. */
     private fun views(shown: Shown, options: Bundle): RemoteViews {
@@ -125,7 +128,7 @@ class TodayWidgetUpdater(private val app: DeenFirstApp) {
                 R.layout.widget_goals -> {
                     setTextViewText(R.id.widget_label, c.getString(R.string.today_goals))
                     setTextViewText(R.id.widget_name, count)
-                    val after = shown.after?.ifEmpty { c.getString(R.string.today_quran_title) }
+                    val after = shown.after?.let { g -> (g.name ?: c.getString(R.string.today_quran_title)) + g.shared?.part?.let { commaIn(locale) + c.getString(partName(it)) }.orEmpty() }
                     setTextViewText(R.id.widget_place, after?.let { c.getString(R.string.focus_next, it) }.orEmpty())
                     setViewVisibility(R.id.widget_place, if (after == null || room.height < ROOM_FOR_PLACE) View.GONE else View.VISIBLE)
                 }
