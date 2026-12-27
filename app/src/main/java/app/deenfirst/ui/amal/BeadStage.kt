@@ -116,6 +116,8 @@ private const val BESIDE_HEAD = 8f
 private const val LARGE_FEET = 226.5f
 private const val BELOW_BUTTON = 100f
 private const val HANDLE_ABOVE_END = 18f
+/** Held in landscape the five parts lie at the end, and it stands between the feet of the arch, this much above them. */
+private const val HANDLE_BESIDE = 6f
 /** What the handle needs below the last line. */
 private const val HANDLE_ROOM = 30f
 /** The arch has its full size a little before the sheet is gone. */
@@ -335,7 +337,7 @@ internal fun BeadStage(
                 seen(h, middle, at.hint, coming)
             }
             seen(parts[11].firstOrNull()?.measure(Constraints()), middle, sheet + (HANDLE_BELOW_SHEET + handle()) * dp)
-            seen(parts[12].firstOrNull()?.measure(Constraints()), middle, bottom - HANDLE_ABOVE_END * dp, coming)
+            seen(parts[12].firstOrNull()?.measure(Constraints()), middle, if (beside && five5 != null) at.feet - HANDLE_BESIDE * dp else bottom - HANDLE_ABOVE_END * dp, coming)
         }
     }
 }

@@ -423,7 +423,6 @@
     <string name="today_sunrise_first">Sunrise %1$s, %2$s</string>
     <string name="today_yesterday_first">Yesterday\'s prayers, %1$s</string>
     <string name="today_done_of">%1$s of %2$s done</string>
-    <string name="today_read_more">Read more</string>
     <string name="today_goal_done">%1$s: done for today</string>
 
     <string name="prayer_passed">passed</string>
@@ -1101,7 +1100,6 @@
     <string name="today_count">%1$s of %2$s</string>
     <string name="today_add">Add</string>
     <string name="today_read">Read</string>
-    <string name="today_count_on">Count</string>
     <string name="today_left">%1$s %2$s left today</string>
     <string name="today_sura_ayah">%1$s, ayah %2$s</string>
     <string name="today_ayah_page">Ayah %1$s, page %2$s</string>

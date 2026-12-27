@@ -421,7 +421,6 @@
     <string name="today_sunrise_first">الشروق %1$s، %2$s</string>
     <string name="today_yesterday_first">صلوات الأمس، %1$s</string>
     <string name="today_done_of">تم %1$s من %2$s</string>
-    <string name="today_read_more">تابع القراءة</string>
     <string name="today_goal_done">تم اليوم: %1$s</string>
 
     <string name="prayer_passed">مضت</string>
@@ -1099,7 +1098,6 @@
     <string name="today_count">%1$s من %2$s</string>
     <string name="today_add">إضافة</string>
     <string name="today_read">اقرأ</string>
-    <string name="today_count_on">عُدّ</string>
     <string name="today_left">الباقي اليوم: %1$s %2$s</string>
     <string name="today_sura_ayah">%1$s، الآية %2$s</string>
     <string name="today_ayah_page">الآية %1$s، الصفحة %2$s</string>

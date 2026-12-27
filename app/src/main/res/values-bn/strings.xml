@@ -420,7 +420,6 @@
     <string name="today_sunrise_first">সূর্যোদয় %1$s, %2$s</string>
     <string name="today_yesterday_first">গতকালের নামাজ, %1$s</string>
     <string name="today_done_of">%2$sটির মধ্যে %1$sটি হয়েছে</string>
-    <string name="today_read_more">আরও পড়ি</string>
     <string name="today_goal_done">%1$s হয়ে গেছে</string>
 
     <string name="prayer_passed">পার হয়েছে</string>
@@ -1098,7 +1097,6 @@
     <string name="today_count">%2$sটির %1$sটি</string>
     <string name="today_add">যোগ</string>
     <string name="today_read">পড়ি</string>
-    <string name="today_count_on">গুনি</string>
     <string name="today_left">আজ আর %1$s %2$s</string>
     <string name="today_sura_ayah">%1$s, আয়াত %2$s</string>
     <string name="today_ayah_page">আয়াত %1$s, পৃষ্ঠা %2$s</string>
