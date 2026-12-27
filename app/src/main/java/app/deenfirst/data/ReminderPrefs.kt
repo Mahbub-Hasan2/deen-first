@@ -41,6 +41,7 @@ class ReminderPrefs(private val context: Context) {
     private val adhanFile = stringPreferencesKey("adhan_file")
     private val adhanFajr = stringPreferencesKey("adhan_fajr")
     private val adhanVolume = intPreferencesKey("adhan_volume")
+    private val adhanFajrSilent = booleanPreferencesKey("adhan_fajr_silent")
 
     val settings: Flow<ReminderSettings> = context.reminderStore.data.map(::read)
 
@@ -68,6 +69,7 @@ class ReminderPrefs(private val context: Context) {
             adhanFile = p[adhanFile],
             adhanFajr = p[adhanFajr],
             adhanVolume = (p[adhanVolume] ?: d.adhanVolume).coerceIn(5, 100),
+            adhanFajrSilent = p[adhanFajrSilent] ?: d.adhanFajrSilent,
         )
     }
 
@@ -96,6 +98,7 @@ class ReminderPrefs(private val context: Context) {
         if (s.adhanFile == null) it.remove(adhanFile) else it[adhanFile] = s.adhanFile
         if (s.adhanFajr == null) it.remove(adhanFajr) else it[adhanFajr] = s.adhanFajr
         it[adhanVolume] = s.adhanVolume
+        it[adhanFajrSilent] = s.adhanFajrSilent
         it[prayersMuted] = s.mutedPrayers.map { p -> p.name }.toSet()
     }
 }

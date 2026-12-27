@@ -9,14 +9,18 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -24,6 +28,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -32,19 +37,18 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.deenfirst.DeenFirstApp
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
-import androidx.compose.material3.IconButtonDefaults
 import app.deenfirst.R
 import app.deenfirst.adhan.AdhanRecording
 import app.deenfirst.ui.components.ButtonPair
 import app.deenfirst.ui.components.DetailSheet
 import app.deenfirst.ui.components.MainButton
 import app.deenfirst.ui.components.SideButton
+import app.deenfirst.ui.screens.SmallSwitch
 import app.deenfirst.ui.theme.pageTones
 import app.deenfirst.ui.theme.rowName
 import app.deenfirst.ui.theme.sheetButton
 import app.deenfirst.ui.theme.snug
+import kotlinx.coroutines.launch
 
 /** After the adhan was turned on in the settings: what will be heard, and the way to its page (design/settings-share/03-adhan-on.html). */
 @Composable
@@ -66,6 +70,10 @@ internal fun AdhanSheet(app: DeenFirstApp, onMore: () -> Unit, onDismiss: () -> 
             SheetLine(R.drawable.ic_moon, stringResource(R.string.adhan_fajr_own), fajr?.let { if (it.fajr) stringResource(R.string.adhan_fajr_by) else recordingName(it) } ?: stringResource(R.string.adhan_fajr_quiet)) {
                 fajr?.let { r -> Hear(trial.plays(r.id), stringResource(R.string.adhan_fajr_own)) { press(r) } }
             }
+            if (fajr != null) SheetLine(
+                R.drawable.ic_line_phone, stringResource(R.string.adhan_fajr_silent), stringResource(R.string.adhan_fajr_silent_text),
+                modifier = Modifier.toggleable(s.adhanFajrSilent, role = Role.Switch) { on -> app.scope.launch { app.reminderPrefs.change { it.copy(adhanFajrSilent = on) } } },
+            ) { SmallSwitch(s.adhanFajrSilent) }
         }
         if (failed) Text(stringResource(R.string.adhan_not_played), Modifier.padding(top = 6.dp).semantics { liveRegion = LiveRegionMode.Polite }, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
         AdhanExact(app, Modifier.padding(top = 8.dp))

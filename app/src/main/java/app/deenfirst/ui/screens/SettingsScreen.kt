@@ -318,7 +318,7 @@ private fun SwitchRow(@DrawableRes icon: Int, name: String, on: Boolean, first: 
 
 /** The switch as drawn, 46 x 28 dp. The line around it is what is touched and read aloud. */
 @Composable
-private fun SmallSwitch(on: Boolean) {
+internal fun SmallSwitch(on: Boolean) {
     val c = MaterialTheme.colorScheme
     val way by animateFloatAsState(if (on) 1f else 0f, label = "switch")
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl

@@ -2,9 +2,17 @@
 package app.deenfirst.domain
 
 import java.time.Duration
+import java.time.LocalTime
 
-/** Whether the adhan may be heard now. It never sounds against what the phone or the user has set. */
+/** What the phone's Do Not Disturb leaves to an alarm. */
+enum class DoNotDisturb { OFF, LETS_ALARMS_THROUGH, SILENCES_ALARMS }
+
+/**
+ * Whether the adhan may be heard now. It never sounds against what the phone or the user has set. Only for Fajr the user can
+ * say that it sounds like an alarm ([evenSilent]): also on silent and in the app's quiet hours, but not where an alarm may not either.
+ */
 data class AdhanMoment(
+    val prayer: Prayer,
     val on: Boolean,
     val hasRecording: Boolean,
     /** Without exact alarms it could sound at the wrong time, and Android would not let it start. */
@@ -13,10 +21,13 @@ data class AdhanMoment(
     val quietHours: Boolean,
     /** The phone rings aloud: neither silent nor on vibrate. */
     val ringsAloud: Boolean,
-    val doNotDisturb: Boolean,
+    val doNotDisturb: DoNotDisturb,
     val inCall: Boolean,
+    val evenSilent: Boolean = false,
 ) {
-    val mayPlay: Boolean get() = on && hasRecording && exact && late <= LATEST && !quietHours && ringsAloud && !doNotDisturb && !inCall
+    val mayPlay: Boolean get() = on && hasRecording && exact && late <= LATEST && !inCall &&
+        if (prayer == Prayer.FAJR && evenSilent) doNotDisturb != DoNotDisturb.SILENCES_ALARMS
+        else !quietHours && ringsAloud && doNotDisturb == DoNotDisturb.OFF
 
     companion object {
         /** A call to prayer long after its time would mislead; then only the notification comes. */
@@ -26,6 +37,9 @@ data class AdhanMoment(
         fun gain(percent: Int): Float = (percent.coerceIn(0, 100) / 100f).let { it * it }
     }
 }
+
+/** Whether the user's quiet hours keep the adhan of Fajr, which begins at [fajr], from being heard. */
+fun ReminderSettings.quietCoversFajr(fajr: LocalTime): Boolean = !adhanFajrSilent && isQuiet(fajr)
 
 /** What the adhan cannot do without, in the order in which it is asked for. Exact alarms are not among them: without those the notification still comes. */
 enum class AdhanNeed {

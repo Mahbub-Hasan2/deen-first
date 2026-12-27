@@ -27,6 +27,7 @@ import app.deenfirst.domain.Day
 import app.deenfirst.domain.Hijri
 import app.deenfirst.domain.HijriCalendar
 import app.deenfirst.domain.NextReminder
+import app.deenfirst.domain.DoNotDisturb
 import app.deenfirst.domain.Prayer
 import app.deenfirst.domain.PrayerTimes
 import app.deenfirst.domain.ReminderKind
@@ -178,12 +179,29 @@ class ReminderScheduler(private val app: DeenFirstApp) {
         val file = app.adhan.file(prayer, s)
         val audio = app.getSystemService(AudioManager::class.java)
         val moment = AdhanMoment(
-            on = s.adhanOn, hasRecording = file != null, exact = canBeExact(), late = late, quietHours = s.isQuiet(LocalTime.now()),
+            prayer = prayer, on = s.adhanOn, hasRecording = file != null, exact = canBeExact(), late = late, quietHours = s.isQuiet(LocalTime.now()),
             ringsAloud = audio.ringerMode == AudioManager.RINGER_MODE_NORMAL,
-            doNotDisturb = app.getSystemService(NotificationManager::class.java).currentInterruptionFilter > NotificationManager.INTERRUPTION_FILTER_ALL,
-            inCall = audio.mode != AudioManager.MODE_NORMAL,
+            doNotDisturb = doNotDisturb(), inCall = audio.mode != AudioManager.MODE_NORMAL, evenSilent = s.adhanFajrSilent,
         )
         return file != null && moment.mayPlay && AdhanService.start(app, prayer, file.name, s.adhanVolume)
+    }
+
+    /** Read only; the app never changes it and asks for no access to it. What cannot be read counts as silencing alarms. */
+    private fun doNotDisturb(): DoNotDisturb {
+        val manager = app.getSystemService(NotificationManager::class.java)
+        return when (manager.currentInterruptionFilter) {
+            NotificationManager.INTERRUPTION_FILTER_ALL, NotificationManager.INTERRUPTION_FILTER_UNKNOWN -> DoNotDisturb.OFF
+            NotificationManager.INTERRUPTION_FILTER_ALARMS -> DoNotDisturb.LETS_ALARMS_THROUGH
+            NotificationManager.INTERRUPTION_FILTER_PRIORITY -> {
+                val alarms = when {
+                    Build.VERSION.SDK_INT < 28 -> true // alarms could not be shut out yet
+                    Build.VERSION.SDK_INT < 30 -> runCatching { manager.notificationPolicy.priorityCategories and NotificationManager.Policy.PRIORITY_CATEGORY_ALARMS != 0 }.getOrDefault(false)
+                    else -> manager.consolidatedNotificationPolicy.priorityCategories and NotificationManager.Policy.PRIORITY_CATEGORY_ALARMS != 0
+                }
+                if (alarms) DoNotDisturb.LETS_ALARMS_THROUGH else DoNotDisturb.SILENCES_ALARMS
+            }
+            else -> DoNotDisturb.SILENCES_ALARMS
+        }
     }
 
     /** The ordinary notification of a prayer time. */

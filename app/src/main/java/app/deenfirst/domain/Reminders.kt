@@ -46,6 +46,8 @@ data class ReminderSettings(
     val adhanFile: String? = null,
     val adhanFajr: String? = null,
     val adhanVolume: Int = 80,
+    /** The adhan of Fajr also sounds when the phone is silent, like an alarm. */
+    val adhanFajrSilent: Boolean = false,
 ) {
     fun isQuiet(time: LocalTime): Boolean {
         val minute = time.hour * 60 + time.minute

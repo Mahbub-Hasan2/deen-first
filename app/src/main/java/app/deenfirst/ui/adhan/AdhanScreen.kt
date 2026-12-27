@@ -35,6 +35,7 @@ import app.deenfirst.R
 import app.deenfirst.adhan.AdhanLibrary
 import app.deenfirst.adhan.AdhanRecording
 import app.deenfirst.domain.ReminderSettings
+import app.deenfirst.domain.quietCoversFajr
 import app.deenfirst.ui.SwitchRow
 import app.deenfirst.ui.ValueRow
 import app.deenfirst.ui.components.ChoiceSheet
@@ -45,6 +46,7 @@ import app.deenfirst.ui.components.LineItem
 import app.deenfirst.ui.components.Note
 import app.deenfirst.ui.components.RowLine
 import app.deenfirst.ui.components.SideButton
+import app.deenfirst.ui.localTime
 import app.deenfirst.ui.quran.localNumber
 import app.deenfirst.ui.screens.CardScreen
 import app.deenfirst.ui.theme.Space
@@ -110,7 +112,13 @@ fun AdhanScreen(app: DeenFirstApp, onBack: () -> Unit) {
             ValueRow(stringResource(R.string.adhan_which), chosen?.let { recordingName(it) } ?: stringResource(R.string.adhan_none)) { choosing = Choosing.ALL }
             RowLine()
             ValueRow(stringResource(R.string.adhan_fajr), if (sameAtFajr) same else fajr?.let { recordingName(it) } ?: onlyNotified) { choosing = Choosing.FAJR }
+            if (fajr != null) {
+                RowLine()
+                SwitchRow(stringResource(R.string.adhan_fajr_silent), s.adhanFajrSilent, stringResource(R.string.adhan_fajr_silent_text) + "\n" + stringResource(R.string.adhan_fajr_volume)) { on -> save { it.copy(adhanFajrSilent = on) } }
+                nextFajr(app)?.takeIf { switch.on && s.quietCoversFajr(it) }?.let { Note(stringResource(R.string.adhan_fajr_in_quiet, localTime(it)), Modifier.padding(bottom = 10.dp)) }
+            }
             RowLine()
+            if (alarmsAreMute()) Note(stringResource(R.string.adhan_no_volume), Modifier.padding(top = 10.dp), MaterialTheme.colorScheme.primary)
             Volume(s.adhanVolume, trial::setVolume) { v -> save { it.copy(adhanVolume = v) } }
         }
         if (switch.on) AdhanExact(app)

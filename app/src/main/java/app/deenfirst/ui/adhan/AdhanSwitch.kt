@@ -17,6 +17,14 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import android.database.ContentObserver
+import android.os.Handler
+import android.os.Looper
+import java.time.Instant
+import java.time.LocalTime
+import java.time.ZoneId
+import app.deenfirst.domain.Prayer
+import app.deenfirst.domain.prayersAround
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Stable
@@ -200,4 +208,31 @@ internal fun rememberAdhanTrial(app: DeenFirstApp): AdhanTrial {
         onDispose { before?.let { window.volumeControlStream = it } }
     }
     return trial
+}
+
+/** Whether the phone's volume for alarms is at nothing. The app does not raise it. */
+@Composable
+internal fun alarmsAreMute(): Boolean {
+    val context = LocalContext.current
+    fun mute() = context.getSystemService(AudioManager::class.java).getStreamVolume(AudioManager.STREAM_ALARM) == 0
+    var mute by remember { mutableStateOf(mute()) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { mute = mute() }
+    // The volume keys change it while the page is open.
+    DisposableEffect(Unit) {
+        val observer = object : ContentObserver(Handler(Looper.getMainLooper())) { override fun onChange(self: Boolean) { mute = mute() } }
+        context.contentResolver.registerContentObserver(Settings.System.CONTENT_URI, true, observer)
+        onDispose { context.contentResolver.unregisterContentObserver(observer) }
+    }
+    return mute
+}
+
+/** The next time of Fajr on the phone's own clock, by which the quiet hours go. */
+@Composable
+internal fun nextFajr(app: DeenFirstApp): LocalTime? {
+    val choices by app.prayerPrefs.choices.collectAsStateWithLifecycle(null)
+    val now = rememberOnResume { Instant.now() }
+    return remember(choices, now) {
+        choices?.let { c -> c.toSettings()?.let { s -> prayersAround(now, c.zone, s).firstOrNull { it.first == Prayer.FAJR && it.second > now } } }
+            ?.second?.atZone(ZoneId.systemDefault())?.toLocalTime()
+    }
 }
