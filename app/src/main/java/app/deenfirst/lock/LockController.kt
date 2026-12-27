@@ -203,24 +203,29 @@ class UsageToday(private val context: Context) {
         val now = System.currentTimeMillis()
         cached?.let { (name, at, value) -> if (name == app && now - at in 0..10_000) return value }
         val midnight = LocalDate.now().atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
-        val events = context.getSystemService(UsageStatsManager::class.java).queryEvents(midnight, now)
-        val steps = mutableListOf<UsageStep>()
-        val e = UsageEvents.Event()
-        while (events != null && events.getNextEvent(e)) {
-            @Suppress("DEPRECATION") // same values as ACTIVITY_RESUMED and ACTIVITY_PAUSED, which need Android 10
-            val kind = when (e.eventType) {
-                UsageEvents.Event.MOVE_TO_FOREGROUND -> UsageStep.Kind.OPENED
-                UsageEvents.Event.MOVE_TO_BACKGROUND -> UsageStep.Kind.CLOSED
-                SCREEN_OFF -> UsageStep.Kind.PHONE_SLEEPS
-                else -> null
-            }
-            if (kind != null) steps += UsageStep(e.timeStamp, e.packageName.orEmpty(), e.className.orEmpty(), kind)
-        }
-        return UsageTime.seconds(app, steps, now).also { cached = Triple(app, now, it) }
+        return UsageTime.seconds(app, steps(context, midnight, now), now).also { cached = Triple(app, now, it) }
     }
 
-    private companion object {
+    companion object {
         /** UsageEvents.Event.SCREEN_NON_INTERACTIVE, sent from Android 9 on. */
-        const val SCREEN_OFF = 16
+        private const val SCREEN_OFF = 16
+
+        /** What Android knows about the use of all apps in this time. */
+        fun steps(context: Context, from: Long, until: Long): List<UsageStep> {
+            val events = context.getSystemService(UsageStatsManager::class.java).queryEvents(from, until)
+            val steps = mutableListOf<UsageStep>()
+            val e = UsageEvents.Event()
+            while (events != null && events.getNextEvent(e)) {
+                @Suppress("DEPRECATION") // same values as ACTIVITY_RESUMED and ACTIVITY_PAUSED, which need Android 10
+                val kind = when (e.eventType) {
+                    UsageEvents.Event.MOVE_TO_FOREGROUND -> UsageStep.Kind.OPENED
+                    UsageEvents.Event.MOVE_TO_BACKGROUND -> UsageStep.Kind.CLOSED
+                    SCREEN_OFF -> UsageStep.Kind.PHONE_SLEEPS
+                    else -> null
+                }
+                if (kind != null) steps += UsageStep(e.timeStamp, e.packageName.orEmpty(), e.className.orEmpty(), kind)
+            }
+            return steps
+        }
     }
 }

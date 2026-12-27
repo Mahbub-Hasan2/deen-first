@@ -37,13 +37,23 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.deenfirst.DeenFirstApp
 import app.deenfirst.R
 import app.deenfirst.data.db.MakeUpEntity
+import app.deenfirst.domain.HandReading
+import app.deenfirst.ui.amal.AddedLine
 import app.deenfirst.ui.amal.BeadPlan
 import app.deenfirst.ui.amal.BeadStage
 import app.deenfirst.ui.amal.Counted
+import app.deenfirst.ui.amal.HandActs
+import app.deenfirst.ui.amal.HandSheets
+import app.deenfirst.ui.amal.HandState
+import app.deenfirst.ui.amal.HandStep
+import app.deenfirst.ui.amal.HandWords
 import app.deenfirst.ui.amal.Tally
+import app.deenfirst.ui.amal.leaveOut
 import app.deenfirst.ui.amal.lowScreen
 import app.deenfirst.ui.amal.rememberCounted
 import app.deenfirst.ui.amal.rememberDayRules
+import app.deenfirst.ui.amal.rememberHandState
+import app.deenfirst.ui.amal.rememberHandTime
 import app.deenfirst.ui.components.IconAction
 import app.deenfirst.ui.theme.ClockOnSky
 import app.deenfirst.ui.theme.Green
@@ -61,8 +71,15 @@ fun AmalCounter(app: DeenFirstApp, id: Long, onBack: () -> Unit) {
     val known by remember(day) { derivedStateOf { logs.value?.first == day } }
     val a = amal?.find { it.id == id }
     val r = rules
-    Counter(if (a != null && known && r != null) rememberCounted(app, a, day, r) { logs.value?.second?.get(id) } else null, onBack)
+    val hands by remember { app.hand.reading.map { listOf(it) } }.collectAsStateWithLifecycle(null)
+    val counted = if (a != null && known && r != null && hands != null) rememberCounted(app, a, day, r) { logs.value?.second?.get(id) } else null
+    val hand = rememberHandState()
+    Counter(counted, onBack, if (a == null) null else InHand(app, hand, hands?.first()?.takeIf { it.amal == id }))
+    if (a != null && counted != null) HandSheets(app, hand, a, counted, hands?.first(), day)
 }
+
+/** The ways to read this Amal with beads in the hand, and its [reading] while one runs. */
+private class InHand(val app: DeenFirstApp, val state: HandState, val reading: HandReading?)
 
 @Composable
 fun MakeUpCounter(app: DeenFirstApp, id: Long, onBack: () -> Unit) {
@@ -89,7 +106,7 @@ private fun counted(app: DeenFirstApp, m: MakeUpEntity, day: String): Counted {
  * While the counter is being read, and when what it counted is gone, only the way back is there.
  */
 @Composable
-private fun Counter(counted: Counted?, onBack: () -> Unit) {
+private fun Counter(counted: Counted?, onBack: () -> Unit, hand: InHand? = null) {
     ClockOnSky(navigationToo = true)
     BoxWithConstraints(Modifier.fillMaxSize().background(Green.TOP)) {
         val density = LocalDensity.current
@@ -100,10 +117,20 @@ private fun Counter(counted: Counted?, onBack: () -> Unit) {
             val low = lowScreen()
             val high = maxHeight - with(density) { (safe.getTop(density) + bottom).toDp() } - 56.dp
             // As drawn it is 360 wide; the words below it need more room when the letters are large.
+            val time = hand?.reading?.let { rememberHandTime(hand.app, it) }
             val parts = if (counted.tally.inParts) 24 + 26 * density.fontScale.coerceAtMost(1.3f) else 0f
             val words = (if (low) 0f else 30 + 32 * density.fontScale) + parts
-            val unit = minOf((maxWidth.value - 40) / (2 * BeadPlan.HALF + 16), (high.value - words) / if (low) 252 else 356, 2.1f).coerceAtLeast(.6f)
-            BeadStage(counted, { head }, null, Modifier.fillMaxSize(), unit, bottom = bottom, hint = { Hint(counted) })
+            val room = when {
+                low -> (high.value - words) / 252
+                time != null -> (high.value - 60 - 110 * density.fontScale) / 262
+                else -> (high.value - words) / 356
+            }
+            val unit = minOf((maxWidth.value - 40) / (2 * BeadPlan.HALF + 16), room, 2.1f).coerceAtLeast(.6f)
+            BeadStage(
+                counted, { head }, null, Modifier.fillMaxSize(), unit, bottom = bottom, hint = if (time == null) ({ Hint(counted) }) else null,
+                onHand = hand?.let { h -> { h.state.step = HandStep.WAYS } }, words = time?.let { { HandWords(it, unit) } },
+                acts = if (time != null) ({ HandActs(time, { hand.state.step = HandStep.NUMBER }) { leaveOut(hand.app, hand.state, hand.reading) } }) else null,
+            )
         }
         Row(
             Modifier.onSizeChanged { head = it.height }.windowInsetsPadding(safe.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top)).fillMaxWidth().padding(4.dp),
@@ -112,6 +139,7 @@ private fun Counter(counted: Counted?, onBack: () -> Unit) {
             IconAction(R.drawable.ic_back, stringResource(R.string.back), onBack, tint = Color.White)
             if (counted != null) Text(counted.name, Modifier.weight(1f).padding(start = 4.dp, end = 16.dp).semantics { heading() }, Color.White, style = MaterialTheme.typography.titleLarge.snug())
         }
+        if (hand != null) AddedLine(hand.app, hand.state, Modifier.align(Alignment.BottomCenter).windowInsetsPadding(safe.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)))
     }
 }
 

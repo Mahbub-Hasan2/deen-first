@@ -28,6 +28,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -112,6 +113,10 @@ fun AmalScreen(app: DeenFirstApp, onDuas: () -> Unit, onSettings: () -> Unit, on
     val logs = remember(day) { derivedStateOf { stored.value?.takeIf { it.first == day }?.second } }
     val counts = remember(day) { derivedStateOf { logs.value?.mapValues { it.value.count } } }
     val rules by rememberDayRules(app, day)
+    // In a list, so that it is known whether one runs.
+    val hands by remember { app.hand.reading.map { listOf(it) } }.collectAsStateWithLifecycle(null)
+    val reading = hands?.first()
+    val hand = rememberHandState()
     val scope = rememberCoroutineScope()
     val tap = rememberTap(app)
     // Kept while the user is away to choose a place for the prayer times.
@@ -119,7 +124,7 @@ fun AmalScreen(app: DeenFirstApp, onDuas: () -> Unit, onSettings: () -> Unit, on
 
     val amal = amalNow.orEmpty()
     val paused = pausedNow.orEmpty()
-    val known by remember(day) { derivedStateOf { counts.value != null && amalNow != null && pausedNow != null && rules != null } }
+    val known by remember(day) { derivedStateOf { counts.value != null && amalNow != null && pausedNow != null && rules != null && hands != null } }
 
     // The last chosen counter of today, otherwise the first open one. While the page is open it stays, whatever happens to the others.
     var picked by rememberSaveable { mutableStateOf<Long?>(null) }
@@ -128,7 +133,7 @@ fun AmalScreen(app: DeenFirstApp, onDuas: () -> Unit, onSettings: () -> Unit, on
     // The counts are looked at only while nothing is picked: this page must not be built again with every touch.
     if (known) {
         if (!opened) {
-            picked = pickAtOpening(amal, paused, counts.value.orEmpty(), picked.takeIf { pickedOn == day })
+            picked = reading?.amal?.takeIf { id -> id !in paused && amal.any { it.id == id && it.kind == AmalKind.COUNTER } } ?: pickAtOpening(amal, paused, counts.value.orEmpty(), picked.takeIf { pickedOn == day })
             opened = true
         } else if (amal.isEmpty()) picked = null
         else if (picked == null) picked = firstOpen(amal, paused, counts.value.orEmpty())
@@ -136,6 +141,9 @@ fun AmalScreen(app: DeenFirstApp, onDuas: () -> Unit, onSettings: () -> Unit, on
     }
     val arch by remember(day) { derivedStateOf { if (!known) null else inArch(amalNow.orEmpty(), pausedNow.orEmpty(), counts.value.orEmpty(), picked) } }
     val counted = (arch as? InArch.Counter)?.amal?.let { a -> rules?.let { r -> key(a.id) { rememberCounted(app, a, day, r) { logs.value?.get(a.id) } } } }
+
+    val runs = reading?.takeIf { it.amal == (arch as? InArch.Counter)?.amal?.id }
+    val time = runs?.let { rememberHandTime(app, it) }
 
     val add = { editing = AmalEntity(name = "", kind = AmalKind.COUNTER, dailyTarget = 33, sortOrder = amal.size) }
     val names = suggestions.associate { it.name to stringResource(it.name) }
@@ -150,12 +158,14 @@ fun AmalScreen(app: DeenFirstApp, onDuas: () -> Unit, onSettings: () -> Unit, on
     val button = remember { mutableIntStateOf(Int.MAX_VALUE) }
     val away by remember { derivedStateOf { list.firstVisibleItemIndex > 0 || button.intValue - list.firstVisibleItemScrollOffset < top.end } }
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        GreenFrame(top, list, { 0f }, null, { Box(OnSheet) { AmalHead(counted, { away }, onSettings, null) } }, HEAD_BELOW) {
+        Box {
+        GreenFrame(top, list, { 0f }, null, { Box(OnSheet) { AmalHead(counted.takeIf { runs == null }, { away }, onSettings, (arch as? InArch.Counter)?.amal?.takeIf { runs == null }?.let { a -> { onCounter(a.id) } }) } }, HEAD_BELOW) {
             GreenPage(top, list, { 0f }, {
                 BeadStage(
                     counted, { top.end }, MaterialTheme.colorScheme.background, lit = if (arch == InArch.AllDone) BEADS else 0,
-                    onFull = (arch as? InArch.Counter)?.amal?.let { a -> { onCounter(a.id) } }, onButton = { button.intValue = it },
-                    words = { arch?.let { ArchWords(it, amal.any { a -> a.kind == AmalKind.COUNTER && a.id !in paused }) } },
+                    onHand = { hand.step = HandStep.WAYS }, onButton = { button.intValue = it },
+                    acts = if (runs != null && time != null) ({ HandActs(time, { hand.step = HandStep.NUMBER }) { leaveOut(app, hand, runs) } }) else null,
+                    words = { if (time != null) HandWords(time, 1f) else arch?.let { ArchWords(it, amal.any { a -> a.kind == AmalKind.COUNTER && a.id !in paused }) } },
                 )
             }, Green.HEAD, HEAD_BELOW) {
                 item(key = "pending") { Box(OnSheet.padding(horizontal = 16.dp)) { PendingCard(app, setOf(ChangeKind.AMAL, ChangeKind.PAUSE)) } }
@@ -179,8 +189,12 @@ fun AmalScreen(app: DeenFirstApp, onDuas: () -> Unit, onSettings: () -> Unit, on
                 item(key = "duas") { Box(OnSheet.padding(bottom = 16.dp)) { DuasTile(onDuas) } }
             }
         }
+        AddedLine(app, hand, Modifier.align(Alignment.BottomCenter))
+        }
     }
 
+    val inHand = (arch as? InArch.Counter)?.amal
+    if (counted != null && inHand != null) HandSheets(app, hand, inHand, counted, reading, day)
     editing?.let { a ->
         // A saved form is there again before the lists are read.
         if (known) AmalDialog(

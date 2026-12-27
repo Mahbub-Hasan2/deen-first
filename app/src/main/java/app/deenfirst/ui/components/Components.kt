@@ -128,17 +128,20 @@ internal fun GroupTitle(title: String, action: Pair<String, () -> Unit>? = null)
     }
 }
 
+/** Shows what is typed in the digits of the language. */
+@Composable
+internal fun localDigits(): VisualTransformation {
+    val locale = LocalConfiguration.current.locales[0]
+    return remember(locale) { VisualTransformation { t -> TransformedText(AnnotatedString(t.text.map { if (it in '0'..'9') numberIn(locale, it - '0') else it.toString() }.joinToString("")), OffsetMapping.Identity) } }
+}
+
 /** A field to write in, its name above the text. With [number], digits are shown as the language writes them. [onGo] is the key at the end of the keyboard. */
 @Composable
 fun FormField(value: String, onChange: (String) -> Unit, label: String, modifier: Modifier = Modifier, number: Boolean = false, onGo: (() -> Unit)? = null) {
     val c = MaterialTheme.colorScheme
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
-    val locale = LocalConfiguration.current.locales[0]
-    val shown = remember(number, locale) {
-        if (!number) VisualTransformation.None
-        else VisualTransformation { t -> TransformedText(AnnotatedString(t.text.map { if (it in '0'..'9') numberIn(locale, it - '0') else it.toString() }.joinToString("")), OffsetMapping.Identity) }
-    }
+    val shown = if (number) localDigits() else VisualTransformation.None
     TextField(
         value, onChange, modifier.fillMaxWidth().border(if (focused) 2.dp else 1.dp, if (focused) c.primary else c.outline, MaterialTheme.shapes.extraSmall),
         // As high as drawn, 60 dp; with large letters it grows.

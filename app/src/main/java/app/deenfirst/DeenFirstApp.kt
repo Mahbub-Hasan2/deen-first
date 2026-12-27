@@ -8,6 +8,7 @@ import app.deenfirst.content.QuranRepository
 import app.deenfirst.data.BackupRepository
 import app.deenfirst.data.FastingRepository
 import app.deenfirst.data.GoalRepository
+import app.deenfirst.data.HandReader
 import app.deenfirst.data.InOrder
 import app.deenfirst.data.LockLog
 import app.deenfirst.data.LockPrefs
@@ -63,6 +64,7 @@ class DeenFirstApp : Application() {
 
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     val counting = InOrder(scope)
+    val hand: HandReader by lazy { HandReader(this) }
 
     override fun onCreate() {
         super.onCreate()
@@ -72,6 +74,7 @@ class DeenFirstApp : Application() {
         // The calendar is a convenience: a failure here must never stop the app.
         scope.launch { runCatching { lockStatus.recordDays() } }
         scope.launch { runCatching { widget.follow() } }
+        scope.launch { runCatching { hand.follow() } }
         scope.launch { runCatching { combine(updates.state, settings.onboarded) { u, known -> u.on && known }.distinctUntilChanged().collect { UpdateJob.sync(this@DeenFirstApp, it) } } }
     }
 

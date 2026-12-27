@@ -87,8 +87,12 @@ internal class Tally(val target: Int, start: Stored, private val most: Int, priv
         val now = inOrder.after(stored)
         // After a touch in the meantime this is too old; storing that touch brings the next change.
         if (before == touches) {
+            val end = portion.run { from + size }
+            val open = shown < end
             count = now.count
             aside = now.aside
+            // Also a number that was entered can finish a part.
+            if (open && shown >= end) reached++
         }
     }
 }
