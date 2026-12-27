@@ -8,6 +8,7 @@ import app.deenfirst.content.QuranRepository
 import app.deenfirst.data.BackupRepository
 import app.deenfirst.data.FastingRepository
 import app.deenfirst.data.GoalRepository
+import app.deenfirst.data.InOrder
 import app.deenfirst.data.LockLog
 import app.deenfirst.data.LockPrefs
 import app.deenfirst.data.LockStatusSource
@@ -61,6 +62,7 @@ class DeenFirstApp : Application() {
     val widget: TodayWidgetUpdater by lazy { TodayWidgetUpdater(this) }
 
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    val counting = InOrder(scope)
 
     override fun onCreate() {
         super.onCreate()

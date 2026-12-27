@@ -1087,7 +1087,10 @@
     <string name="ramadan_only_you">শুধু আপনি দেখেন</string>
     <string name="ramadan_minutes">%1$s মিনিট</string>
     <string name="amal_enlarge">বড় করুন</string>
-    <string name="amal_plus_one">+%1$s</string>
+    <string name="amal_undo">একটা কম</string>
+    <string name="amal_of_target">%1$s-এর মধ্যে</string>
+    <string name="amal_count">গুনুন</string>
+    <string name="amal_count_more">আরেকটি গুনুন</string>
     <string name="plan_daily">প্রতিদিন প্রায়</string>
     <string name="plan_ends">%1$s তারিখে শেষ হবে</string>
     <string name="more_page">Deen First-এ যা আছে</string>

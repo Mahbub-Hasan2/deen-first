@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// What the tops of Today and of the Quran have in common: the arch of light, and the sheet of the page below it.
+// What the tops of Today, of the Quran and of Amal have in common: the arch, and the sheet of the page below it.
 package app.deenfirst.ui.components
 
 import androidx.compose.ui.geometry.CornerRadius
@@ -22,6 +22,19 @@ internal fun sheetPath(size: Size, corner: Float) = Path().apply {
     addRoundRect(RoundRect(0f, size.height - corner, size.width, size.height + 1f, topLeftCornerRadius = CornerRadius(corner), topRightCornerRadius = CornerRadius(corner)))
 }
 
+/** The line of the arch: its point is at [point], its feet at [feet], and it reaches [half] to each side of [middle]. */
+internal fun archPath(middle: Float, half: Float, point: Float, feet: Float) = Path().apply {
+    val unit = half / ARCH_DRAWN
+    moveTo(middle - half, feet)
+    lineTo(middle - half, point + 110.9f * unit)
+    cubicTo(middle - half, point + 59 * unit, middle - 54.3f * unit, point + 34.2f * unit, middle, point)
+    cubicTo(middle + 54.3f * unit, point + 34.2f * unit, middle + half, point + 59 * unit, middle + half, point + 110.9f * unit)
+    lineTo(middle + half, feet)
+}
+
+/** Half the width of the arch as it was drawn first, for Today. */
+private const val ARCH_DRAWN = 118f
+
 /**
  * The arch of light with two fainter lines around it. Its point is at [point], its feet at [feet], and it reaches [half] to each
  * side of [middle]. All of it is built once; [inside] is the light in it, [line] the light of its edge, [faint] the two lines outside.
@@ -35,14 +48,7 @@ internal class LitArch(private val middle: Float, private val half: Float, priva
     private val way = PathMeasure().apply { setPath(edge, false) }
     private val drawn = Path()
 
-    private fun arch(half: Float, point: Float) = Path().apply {
-        val unit = half / DRAWN
-        moveTo(middle - half, feet)
-        lineTo(middle - half, point + 110.9f * unit)
-        cubicTo(middle - half, point + 59 * unit, middle - 54.3f * unit, point + 34.2f * unit, middle, point)
-        cubicTo(middle + 54.3f * unit, point + 34.2f * unit, middle + half, point + 59 * unit, middle + half, point + 110.9f * unit)
-        lineTo(middle + half, feet)
-    }
+    private fun arch(half: Float, point: Float) = archPath(middle, half, point, feet)
 
     /** [lit] is how much of the line of light is there; it grows from both feet to the point. */
     fun draw(scope: DrawScope, lit: Float = 1f) = with(scope) {
@@ -58,9 +64,6 @@ internal class LitArch(private val middle: Float, private val half: Float, priva
     }
 
     companion object {
-        /** Half the width of the arch as it was drawn first, for Today. */
-        private const val DRAWN = 118f
-
         /** The light of the edge, from the point of the arch to where it is almost gone. */
         fun edge(from: Float, to: Float, last: Float) = Brush.verticalGradient(listOf(Palette.Glow.copy(alpha = .95f), Palette.Glow.copy(alpha = last)), from, to)
     }

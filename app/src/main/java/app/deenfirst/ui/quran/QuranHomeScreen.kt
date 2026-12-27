@@ -82,7 +82,7 @@ fun QuranHomeScreen(app: DeenFirstApp, onSearch: () -> Unit, onSettings: () -> U
 
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         GreenFrame(
-            top, lists[pager.currentPage], moved, { GreenHead(onSearch, onSettings) },
+            top, lists[pager.currentPage], moved, { GreenHead(R.string.tab_quran, onSearch, onSettings) },
             { GreenTabs(listOf(R.string.quran_tab_mine, R.string.quran_tab_suras, R.string.quran_tab_juz, R.string.quran_tab_bookmarks), pager.targetPage, ::go) },
         ) {
             HorizontalPager(pager, Modifier.fillMaxSize(), verticalAlignment = Alignment.Top) { page ->

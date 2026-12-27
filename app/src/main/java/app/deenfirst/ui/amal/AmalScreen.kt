@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -20,16 +19,17 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -38,17 +38,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.deenfirst.DeenFirstApp
@@ -58,7 +50,6 @@ import app.deenfirst.data.ChangeKind
 import app.deenfirst.data.db.AmalEntity
 import app.deenfirst.data.db.AmalKind
 import app.deenfirst.data.db.AmalLabel
-import app.deenfirst.domain.GoalProgress
 import app.deenfirst.ui.PauseRow
 import app.deenfirst.ui.PendingCard
 import app.deenfirst.ui.ReminderRow
@@ -66,7 +57,6 @@ import app.deenfirst.ui.SwitchRow
 import app.deenfirst.ui.TimeDialog
 import app.deenfirst.ui.components.AddChip
 import app.deenfirst.ui.components.Chips
-import app.deenfirst.ui.components.CountDoor
 import app.deenfirst.ui.components.EmptyState
 import app.deenfirst.ui.components.FormField
 import app.deenfirst.ui.components.FormSheet
@@ -83,16 +73,20 @@ import app.deenfirst.ui.components.RowLine
 import app.deenfirst.ui.components.SideButton
 import app.deenfirst.ui.digits
 import app.deenfirst.ui.localTime
+import app.deenfirst.ui.quran.GreenFrame
+import app.deenfirst.ui.quran.GreenPage
+import app.deenfirst.ui.quran.GreenTop
+import app.deenfirst.ui.quran.OnSheet
 import app.deenfirst.ui.quran.localNumber
 import app.deenfirst.ui.rememberRuleChange
+import app.deenfirst.ui.theme.Green
 import app.deenfirst.ui.theme.Space
-import app.deenfirst.ui.theme.rowName
 import app.deenfirst.ui.theme.snug
-import app.deenfirst.ui.today.rememberCountHaptics
 import app.deenfirst.ui.today.rememberTap
 import app.deenfirst.ui.today.rememberToday
 import java.time.LocalDate
 import java.time.LocalTime
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 @Composable
@@ -117,80 +111,87 @@ internal val suggestions = listOf(
 )
 
 @Composable
-fun AmalScreen(app: DeenFirstApp, onDuas: () -> Unit, onCounter: (Long) -> Unit) {
+fun AmalScreen(app: DeenFirstApp, onDuas: () -> Unit, onSettings: () -> Unit, onCounter: (Long) -> Unit) {
     val change = rememberRuleChange(app)
     val day = rememberToday()
-    val paused by remember(day) { app.goals.pausedOn(day) }.collectAsStateWithLifecycle(emptySet())
-    val amal by app.goals.activeAmal.collectAsStateWithLifecycle(emptyList())
-    val logs by remember(day) { app.goals.amalLogs(day) }.collectAsStateWithLifecycle(null)
+    val pausedNow by remember(day) { app.goals.pausedOn(day) }.collectAsStateWithLifecycle(null)
+    val amalNow by app.goals.activeAmal.collectAsStateWithLifecycle(null)
+    // The day comes with the counts, so that those of yesterday are never taken for today's.
+    val stored = remember(day) { app.goals.amalLogs(day).map { day to it } }.collectAsStateWithLifecycle(null)
+    val counts = remember(day) { derivedStateOf { stored.value?.takeIf { it.first == day }?.second } }
     val scope = rememberCoroutineScope()
     val tap = rememberTap(app)
     var editing by remember { mutableStateOf<AmalEntity?>(null) }
 
-    val add = { editing = AmalEntity(name = "", kind = AmalKind.COUNTER, dailyTarget = 33, sortOrder = amal.size) }
+    val amal = amalNow.orEmpty()
+    val paused = pausedNow.orEmpty()
+    val known by remember(day) { derivedStateOf { counts.value != null && amalNow != null && pausedNow != null } }
 
+    // The last chosen counter of today, otherwise the first open one. While the page is open it stays, whatever happens to the others.
+    var picked by rememberSaveable { mutableStateOf<Long?>(null) }
+    var pickedOn by rememberSaveable { mutableStateOf("") }
+    var opened by remember { mutableStateOf(false) }
+    // The counts are looked at only while nothing is picked: this page must not be built again with every touch.
+    if (known) {
+        if (!opened) {
+            picked = pickAtOpening(amal, paused, counts.value.orEmpty(), picked.takeIf { pickedOn == day })
+            opened = true
+        } else if (amal.isEmpty()) picked = null
+        else if (picked == null) picked = firstOpen(amal, paused, counts.value.orEmpty())
+        pickedOn = day
+    }
+    val arch by remember(day) { derivedStateOf { if (counts.value == null || amalNow == null || pausedNow == null) null else inArch(amalNow.orEmpty(), pausedNow.orEmpty(), counts.value.orEmpty(), picked) } }
+    val counted = (arch as? InArch.Counter)?.amal?.let { a -> key(a.id) { rememberCounted(app, a, day) { counts.value?.get(a.id) ?: 0 } } }
+
+    val add = { editing = AmalEntity(name = "", kind = AmalKind.COUNTER, dailyTarget = 33, sortOrder = amal.size) }
     val names = suggestions.associate { it.name to stringResource(it.name) }
 
-    LazyColumn(
-        Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = Space.edge, end = Space.edge, top = 4.dp, bottom = Space.between),
-        verticalArrangement = Arrangement.spacedBy(Space.between),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        item {
-            Column(Modifier.widthIn(max = Space.maxWidth), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                PendingCard(app, setOf(ChangeKind.AMAL, ChangeKind.PAUSE))
-                // Paused goals are not asked for, so they are not counted either.
-                val asked = amal.filter { it.id !in paused }
-                val done = asked.count { (logs?.get(it.id) ?: 0) >= it.dailyTarget }
-                if (logs != null && asked.isNotEmpty()) Text(
-                    stringResource(R.string.amal_today, localNumber(done), localNumber(asked.size)),
-                    style = MaterialTheme.typography.rowName, color = MaterialTheme.colorScheme.primary,
-                )
-                // It stays while the page is open, so that a touch never counts for another one than the last touch did.
-                var first by rememberSaveable(day) { mutableStateOf<Long?>(null) }
-                val counters = asked.filter { it.kind == AmalKind.COUNTER }
-                val chosen = counters.find { it.id == first } ?: counters.firstOrNull { (logs?.get(it.id) ?: 0) < it.dailyTarget }
-                LaunchedEffect(chosen?.id, logs != null) { if (logs != null) first = chosen?.id }
-                if (logs != null && chosen != null) {
-                    val count = logs?.get(chosen.id) ?: 0
-                    val feel = rememberCountHaptics(app, chosen.dailyTarget)
-                    NextAmal(chosen, count, { scope.launch { app.goals.addToAmal(chosen, 1, day) }; feel(count + 1) }) { onCounter(chosen.id) }
-                }
-                Group(if (amal.isEmpty()) null else stringResource(R.string.amal_yours), Modifier.padding(top = 12.dp)) {
-                    if (amal.isEmpty()) EmptyState(stringResource(R.string.amal_empty), icon = R.drawable.ic_amal)
-                    amal.forEachIndexed { i, a ->
-                        if (i > 0) RowLine()
-                        key(a.id) {
-                            val count = logs?.get(a.id) ?: 0
-                            AmalRow(a, count, a.id in paused, a.id == chosen?.id, {
-                                if (a.kind == AmalKind.COUNTER) onCounter(a.id)
-                                else { tap(); scope.launch { app.goals.addToAmal(a, if (count > 0) -1 else 1, day) } }
-                            }) { editing = a }
+    val list = rememberLazyListState()
+    val top = remember { GreenTop() }
+    val button = remember { mutableIntStateOf(Int.MAX_VALUE) }
+    val away by remember { derivedStateOf { list.firstVisibleItemIndex > 0 || button.intValue - list.firstVisibleItemScrollOffset < top.end } }
+    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+        GreenFrame(top, list, { 0f }, null, { Box(OnSheet) { AmalHead(counted, { away }, onSettings) } }, HEAD_BELOW) {
+            GreenPage(top, list, { 0f }, {
+                BeadStage(counted, { top.end }, MaterialTheme.colorScheme.background, onFull = (arch as? InArch.Counter)?.amal?.let { a -> { onCounter(a.id) } }, onButton = { button.intValue = it })
+            }, Green.HEAD, HEAD_BELOW) {
+                item(key = "pending") { Box(OnSheet.padding(horizontal = 16.dp)) { PendingCard(app, setOf(ChangeKind.AMAL, ChangeKind.PAUSE)) } }
+                item {
+                    Group(if (amal.isEmpty()) null else stringResource(R.string.amal_yours), OnSheet.padding(horizontal = Space.edge)) {
+                        if (amal.isEmpty()) EmptyState(stringResource(R.string.amal_empty), icon = R.drawable.ic_amal)
+                        amal.forEachIndexed { i, a ->
+                            if (i > 0) RowLine()
+                            key(a.id) {
+                                val count = counts.value?.get(a.id) ?: 0
+                                AmalRow(a, count, a.id in paused, (arch as? InArch.Counter)?.amal?.id == a.id, {
+                                    if (a.kind == AmalKind.COUNTER) onCounter(a.id)
+                                    else { tap(); scope.launch { app.goals.addToAmal(a, if (count > 0) -1 else 1, day) } }
+                                }) { editing = a }
+                            }
                         }
                     }
                 }
-            }
-        }
-        // Everything that adds to the list stands together: first what is not on it yet, then the user's own.
-        item {
-            val more = suggestions.filter { s -> amal.none { it.name == names[s.name] } }
-            Group(stringResource(if (more.isEmpty()) R.string.amal_add else R.string.amal_suggestions), Modifier.widthIn(max = Space.maxWidth)) {
-                Column(Modifier.padding(horizontal = Space.inside), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                    if (more.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        more.forEach { s ->
-                            val name = names.getValue(s.name)
-                            AddChip(name) { editing = AmalEntity(name = name, kind = s.kind, dailyTarget = s.target, sortOrder = amal.size) }
+                // Everything that adds to the list stands together: first what is not on it yet, then the user's own.
+                item {
+                    val more = suggestions.filter { s -> amal.none { it.name == names[s.name] } }
+                    Group(stringResource(if (more.isEmpty()) R.string.amal_add else R.string.amal_suggestions), OnSheet.padding(horizontal = Space.edge).padding(top = Space.between)) {
+                        Column(Modifier.padding(horizontal = Space.inside), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                            if (more.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                more.forEach { s ->
+                                    val name = names.getValue(s.name)
+                                    AddChip(name) { editing = AmalEntity(name = name, kind = s.kind, dailyTarget = s.target, sortOrder = amal.size) }
+                                }
+                            }
+                            if (amal.isEmpty()) MainButton(stringResource(R.string.amal_add_own), add, Modifier.fillMaxWidth())
+                            else SideButton(stringResource(R.string.amal_add_own), add, Modifier.fillMaxWidth())
                         }
                     }
-                    if (amal.isEmpty()) MainButton(stringResource(R.string.amal_add_own), add, Modifier.fillMaxWidth())
-                    else SideButton(stringResource(R.string.amal_add_own), add, Modifier.fillMaxWidth())
                 }
-            }
-        }
-        item {
-            Group(modifier = Modifier.widthIn(max = Space.maxWidth)) {
-                LineItem(stringResource(R.string.dua_title), text = stringResource(R.string.dua_entry), icon = R.drawable.ic_duas, onClick = onDuas)
+                item {
+                    Group(modifier = OnSheet.padding(horizontal = Space.edge).padding(top = Space.between)) {
+                        LineItem(stringResource(R.string.dua_title), text = stringResource(R.string.dua_entry), icon = R.drawable.ic_duas, onClick = onDuas)
+                    }
+                }
             }
         }
     }
@@ -207,25 +208,8 @@ fun AmalScreen(app: DeenFirstApp, onDuas: () -> Unit, onCounter: (Long) -> Unit)
     }
 }
 
-/** The counter that is next today, in its door, to count here or on a page of its own. */
-@Composable
-private fun NextAmal(a: AmalEntity, count: Int, onCount: () -> Unit, onOpen: () -> Unit) = Row(Modifier.fillMaxWidth().padding(top = 4.dp), Arrangement.spacedBy(20.dp), Alignment.CenterVertically) {
-    val more = LocalDensity.current.fontScale.coerceIn(1f, 1.2f)
-    val said = stringResource(R.string.counter_of, localNumber(count), localNumber(a.dailyTarget))
-    CountDoor(GoalProgress(count, a.dailyTarget).fraction, Modifier.size(116.dp * more, 148.dp * more).clearAndSetSemantics {}) { ink, _ ->
-        val size = if (count < 1000) 34.sp else 26.sp
-        Text(localNumber(count), Modifier.padding(top = 26.dp), style = MaterialTheme.typography.displaySmall.copy(fontSize = size, fontWeight = FontWeight.SemiBold).snug(size * 1.05f), color = ink, softWrap = false)
-    }
-    Column(Modifier.weight(1f)) {
-        Text(a.name, style = MaterialTheme.typography.titleLarge.copy(fontSize = 22.sp).snug())
-        Text(said, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        FlowRow(Modifier.padding(top = 12.dp), Arrangement.spacedBy(8.dp), Arrangement.spacedBy(8.dp)) {
-            val one = stringResource(R.string.amal_add_one)
-            MainButton(stringResource(R.string.amal_plus_one, localNumber(1)), onCount, Modifier.widthIn(min = 72.dp).semantics { contentDescription = one })
-            SideButton(stringResource(R.string.amal_enlarge), onOpen)
-        }
-    }
-}
+/** The solid green of the head ends this far below it. */
+private const val HEAD_BELOW = 4f
 
 /** How far it is today, and how it is set. Touching it counts or marks; the pencil opens the form. */
 @Composable

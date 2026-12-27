@@ -189,7 +189,7 @@ private fun Main(app: DeenFirstApp, themeMode: ThemeMode, open: String?, onOpene
         restoreState = true
     }
     val onTab = Tab.entries.any(::isOpen)
-    val ownTop = current?.route == Tab.TODAY.route || current?.route == Tab.QURAN.route
+    val ownTop = current?.route == Tab.TODAY.route || current?.route == Tab.QURAN.route || current?.route == Tab.AMAL.route
     // Tablets have the room beside the page; phones held in landscape lack height.
     val wide = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() } >= 600.dp
 
@@ -199,7 +199,7 @@ private fun Main(app: DeenFirstApp, themeMode: ThemeMode, open: String?, onOpene
             // The rail already keeps clear of a camera or a system bar at its edge.
             if (onTab && wide) Modifier.weight(1f).consumeWindowInsets(NavigationRailDefaults.windowInsets.only(WindowInsetsSides.Start)) else Modifier.weight(1f),
             topBar = {
-                // Today and the Quran have a top of their own.
+                // Today, the Quran and Amal have a top of their own.
                 if (onTab && !ownTop) {
                     TopAppBar(
                         title = {
@@ -265,7 +265,11 @@ private fun Main(app: DeenFirstApp, themeMode: ThemeMode, open: String?, onOpene
                         links,
                     ) }
                 }
-                composable(Tab.AMAL.route) { Box(inTab) { AmalScreen(app, onDuas = { nav.navigate(ROUTE_DUAS) }, onCounter = { id -> nav.navigate("$ROUTE_COUNTER/$id") }) } }
+                composable(Tab.AMAL.route) {
+                    Box(Modifier.padding(bottom = below.value)) {
+                        AmalScreen(app, onDuas = { nav.navigate(ROUTE_DUAS) }, onSettings = { nav.navigate(ROUTE_SETTINGS) }, onCounter = { id -> nav.navigate("$ROUTE_COUNTER/$id") })
+                    }
+                }
                 composable(Tab.PROGRESS.route) {
                     Box(inTab) {
                         ProgressScreen(

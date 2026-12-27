@@ -99,6 +99,18 @@ internal object Green {
     val TABS = Color.White.copy(alpha = .12f)
     val ON_CHOSEN = Color(0xFF0A4A38)
     val ON_TABS = Color(0xFFE4EFE9)
+    /** The lower edge of the head of Amal, which stays while the page is scrolled. */
+    val HEAD = Color(0xFF07301F)
+    /** The ground of the two round buttons beside the white one. */
+    val ROUND = Color.White.copy(alpha = .14f)
+    /** The light in the arch of beads, from its point down, and the golden light behind the button. */
+    val BEADS_TOP = Color(0xFF2A7D5F).copy(alpha = .42f)
+    val BEADS_FOOT = Color(0xFF2A7D5F).copy(alpha = .08f)
+    val BEADS_LAMP = Color(0xFFFFD98A).copy(alpha = .3f)
+    /** A bead that is not lit yet, and a lit one from its light spot to its edge, with the light around it. */
+    val BEAD = Color(0xFFCFE6DB).copy(alpha = .26f)
+    val LIT = listOf(Color(0xFFFFF3D2), Color(0xFFFFD278), Color(0xFFE9A93F))
+    val LIT_AROUND = Color(0xFFFFD98A).copy(alpha = .16f)
 }
 
 /** The ground of the few deep panels, from top to bottom. */

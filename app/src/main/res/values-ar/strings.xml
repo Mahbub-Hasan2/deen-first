@@ -1088,7 +1088,10 @@
     <string name="ramadan_only_you">لا يراه أحد سواك</string>
     <string name="ramadan_minutes">%1$s د</string>
     <string name="amal_enlarge">تكبير</string>
-    <string name="amal_plus_one">+%1$s</string>
+    <string name="amal_undo">تراجع</string>
+    <string name="amal_of_target">من %1$s</string>
+    <string name="amal_count">عُدّ</string>
+    <string name="amal_count_more">عُدّ واحدة أخرى</string>
     <string name="plan_daily">كل يوم نحو</string>
     <string name="plan_ends">ينتهي في %1$s</string>
     <string name="more_page">ما يوجد في Deen First</string>

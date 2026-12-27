@@ -2,6 +2,7 @@
 // The green top of the Quran tab, design/quran-v3: head and tabs over it, and the sheet of each page below.
 package app.deenfirst.ui.quran
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.gestures.BringIntoViewSpec
 import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
@@ -71,6 +72,8 @@ private const val TABS_BELOW_HEAD = 8f
 private const val TABS_STAY = 44f
 /** The solid green ends this far below the tabs. */
 internal const val GREEN_BELOW_TABS = 8f
+/** Over so many dp of scrolling the solid green comes, where nothing moves away. */
+private const val SOLID_AFTER = 16f
 /** The sheet of the lists begins this far below the tabs. */
 private const val SHEET_BELOW_TABS = 6f
 
@@ -88,10 +91,10 @@ internal class GreenTop {
 
 /**
  * Head and tabs over the [pages]. While a page is scrolled the head goes away and the tabs stay below the phone's clock.
- * Both are only moved: neither they nor the page are built again.
+ * Both are only moved: neither they nor the page are built again. Without a [head] the [tabs] stand in its place and always stay there.
  */
 @Composable
-internal fun GreenFrame(top: GreenTop, scrolled: LazyListState, moved: () -> Float, head: @Composable () -> Unit, tabs: @Composable () -> Unit, pages: @Composable () -> Unit) {
+internal fun GreenFrame(top: GreenTop, scrolled: LazyListState, moved: () -> Float, head: (@Composable () -> Unit)?, tabs: @Composable () -> Unit, below: Float = GREEN_BELOW_TABS, pages: @Composable () -> Unit) {
     ClockOnSky()
     val status = WindowInsets.statusBars
     // Whoever takes hold of the green moves the page below it, and never touches what lies hidden under it.
@@ -100,7 +103,7 @@ internal fun GreenFrame(top: GreenTop, scrolled: LazyListState, moved: () -> Flo
         contents = listOf(
             { Box(Modifier.semantics { isTraversalGroup = true; traversalIndex = 1f }) { pages() } },
             { Spacer(hold) },
-            { Box(hold.semantics { isTraversalGroup = true; traversalIndex = -1f }, Alignment.Center) { Box(Modifier.widthIn(max = Space.maxWidth)) { head() } } },
+            { if (head != null) Box(hold.semantics { isTraversalGroup = true; traversalIndex = -1f }, Alignment.Center) { Box(Modifier.widthIn(max = Space.maxWidth)) { head() } } },
             { Box(hold.semantics { isTraversalGroup = true }, Alignment.Center) { tabs() } },
         ),
         Modifier.fillMaxSize(),
@@ -108,18 +111,18 @@ internal fun GreenFrame(top: GreenTop, scrolled: LazyListState, moved: () -> Flo
         val wide = c.maxWidth
         val high = (status.getTop(this) - STATUS.dp.roundToPx()).coerceAtLeast(0)
         val row = Constraints(minWidth = wide, maxWidth = wide)
-        val h = first.first().measure(row)
+        val h = first.firstOrNull()?.measure(row)
         val t = second.first().measure(row)
         val headAt = HEAD.dp.roundToPx() + high
-        val tabsAt = headAt + h.height + TABS_BELOW_HEAD.dp.roundToPx()
+        val tabsAt = if (h == null) headAt else headAt + h.height + TABS_BELOW_HEAD.dp.roundToPx()
         top.end = tabsAt + t.height
-        top.way = tabsAt - TABS_STAY.dp.roundToPx() - high
-        val g = ground.first().measure(Constraints.fixed(wide, top.end + GREEN_BELOW_TABS.dp.roundToPx()))
+        top.way = if (h == null) 0 else tabsAt - TABS_STAY.dp.roundToPx() - high
+        val g = ground.first().measure(Constraints.fixed(wide, top.end + below.dp.roundToPx()))
         val p = page.first().measure(c)
         layout(wide, c.maxHeight) {
             p.place(0, 0)
             g.placeWithLayer(0, 0) { translationY = -moved() }
-            h.placeWithLayer(0, headAt) {
+            h?.placeWithLayer(0, headAt) {
                 // Gone before it reaches the clock; then it is out of the way of the finger, too.
                 val shown = 1f - moved() / 16.dp.toPx()
                 alpha = shown.coerceAtLeast(0f)
@@ -130,22 +133,22 @@ internal fun GreenFrame(top: GreenTop, scrolled: LazyListState, moved: () -> Flo
     }
 }
 
-/** The name of the page, with the ways to the search and to the settings. */
+/** The [name] of the page, with the ways to the search, where there is one, and to the settings. */
 @Composable
-internal fun GreenHead(onSearch: () -> Unit, onSettings: () -> Unit) = Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(start = Space.edge, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+internal fun GreenHead(@StringRes name: Int, onSearch: (() -> Unit)?, onSettings: () -> Unit) = Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(start = Space.edge, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
     Text(
-        stringResource(R.string.tab_quran), Modifier.weight(1f).semantics { heading() },
+        stringResource(name), Modifier.weight(1f).semantics { heading() },
         style = MaterialTheme.typography.headlineMedium.copy(fontSize = 24.sp, fontWeight = FontWeight.SemiBold).snug(), color = Color.White,
     )
-    IconAction(R.drawable.ic_search, stringResource(R.string.library_search_title), onSearch, tint = Color.White)
+    if (onSearch != null) IconAction(R.drawable.ic_search, stringResource(R.string.library_search_title), onSearch, tint = Color.White)
     IconAction(R.drawable.ic_settings, stringResource(R.string.settings), onSettings, tint = Color.White)
 }
 
 /** One of the four pages: its green with the sheet, what is on the sheet, and the solid green that keeps the way to the clock free. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-internal fun GreenPage(top: GreenTop, list: LazyListState, moved: () -> Float, first: @Composable () -> Unit = { GreenGround(top) }, content: LazyListScope.() -> Unit) = Box(Modifier.fillMaxSize()) {
-    val below = with(LocalDensity.current) { GREEN_BELOW_TABS.dp.toPx() }
+internal fun GreenPage(top: GreenTop, list: LazyListState, moved: () -> Float, first: @Composable () -> Unit = { GreenGround(top) }, solid: Color = Green.STAYS, belowTabs: Float = GREEN_BELOW_TABS, content: LazyListScope.() -> Unit) = Box(Modifier.fillMaxSize()) {
+    val below = with(LocalDensity.current) { belowTabs.dp.toPx() }
     // What is reached with keys or TalkBack comes to stand below the tabs, not behind them.
     val spec = remember(top, below) {
         object : BringIntoViewSpec {
@@ -176,10 +179,10 @@ internal fun GreenPage(top: GreenTop, list: LazyListState, moved: () -> Float, f
     Spacer(
         Modifier.fillMaxSize().graphicsLayer().drawWithCache {
             val stays = (top.end - top.way).toFloat() + below
-            val brush = Brush.verticalGradient(listOf(Green.TOP, Green.STAYS), 0f, stays)
+            val brush = Brush.verticalGradient(listOf(Green.TOP, solid), 0f, stays)
             onDrawBehind {
-                val own = top.moved(list)
-                if (own > 0f) drawRect(brush, size = Size(size.width, top.end + below - moved()), alpha = own / top.way)
+                val share = if (top.way > 0) top.moved(list) / top.way else if (list.firstVisibleItemIndex > 0) 1f else (list.firstVisibleItemScrollOffset / SOLID_AFTER.dp.toPx()).coerceAtMost(1f)
+                if (share > 0f) drawRect(brush, size = Size(size.width, top.end + below - moved()), alpha = share)
             }
         },
     )
