@@ -25,8 +25,8 @@ import app.deenfirst.ui.theme.DeenFirstTheme
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -34,6 +34,18 @@ import org.robolectric.Robolectric
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ActivityController
+
+/** Ends the work of a page. What it was writing goes back to the main thread to finish, so the thread must not wait for the store before that. */
+internal fun CoroutineScope.end() {
+    val job = coroutineContext.job
+    job.cancel()
+    val limit = System.nanoTime() + 20_000_000_000
+    while (!job.isCompleted) {
+        check(System.nanoTime() < limit) { "the page does not end" }
+        shadowOf(Looper.getMainLooper()).idle()
+        Thread.sleep(2)
+    }
+}
 
 /** A real page that real fingers touch; places are in dp of a screen of 360 x 800. */
 abstract class TouchedPage {
@@ -46,7 +58,7 @@ abstract class TouchedPage {
     private val clockwork by lazy { Recomposer(work.coroutineContext).also { work.launch { it.runRecomposeAndApplyChanges() } } }
     protected lateinit var screen: ActivityController<ComponentActivity>
 
-    @After fun tidy() = runBlocking { work.cancel(); app.counting.after {}; app.backup.deleteEverything(); app.db.close() }
+    @After fun tidy() = runBlocking { work.end(); app.counting.after {}; app.backup.deleteEverything(); app.db.close() }
 
     protected fun show(page: @Composable () -> Unit) {
         screen = Robolectric.buildActivity(ComponentActivity::class.java).setup()

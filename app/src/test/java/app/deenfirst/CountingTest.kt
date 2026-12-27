@@ -68,7 +68,7 @@ class CountingTest {
     private val app = RuntimeEnvironment.getApplication() as DeenFirstApp
     private val density = app.resources.displayMetrics.density
 
-    @After fun tidy() = runBlocking { work.cancel(); app.counting.after {}; app.backup.deleteEverything(); app.db.close() }
+    @After fun tidy() = runBlocking { work.end(); app.counting.after {}; app.backup.deleteEverything(); app.db.close() }
 
     @Test fun theLitBeadsShowTheShareOfTheGoal() {
         for (target in listOf(1, 33, 100, 1000)) {

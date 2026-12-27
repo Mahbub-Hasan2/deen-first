@@ -40,7 +40,6 @@ import java.util.Locale
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -72,7 +71,7 @@ class HandReaderTest {
     private lateinit var screen: ActivityController<ComponentActivity>
 
     @After fun tidy() = runBlocking {
-        work.cancel(); app.counting.after {}
+        work.end(); app.counting.after {}
         app.lockPrefs.setEnabled(false); app.lockPrefs.setChosen(CHOSEN, false); app.lockPrefs.setMode(LockMode.GENTLE)
         app.backup.deleteEverything(); app.db.close()
     }
