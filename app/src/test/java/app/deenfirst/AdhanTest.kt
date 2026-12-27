@@ -17,6 +17,14 @@ import app.deenfirst.adhan.AdhanService
 import app.deenfirst.content.ContentChecksums
 import app.deenfirst.content.TanzilParsers
 import app.deenfirst.domain.AdhanMoment
+import app.deenfirst.domain.AdhanNeed
+import app.deenfirst.domain.DoNotDisturb
+import app.deenfirst.domain.Prayer
+import app.deenfirst.domain.adhanIsOn
+import app.deenfirst.domain.quietCoversFajr
+import app.deenfirst.domain.withAdhan
+import java.time.LocalTime
+import org.json.JSONObject
 import app.deenfirst.domain.NextReminder
 import app.deenfirst.domain.ReminderKind
 import app.deenfirst.domain.ReminderSettings
@@ -48,15 +56,67 @@ import org.robolectric.shadows.util.DataSource
 
 class AdhanMomentTest {
     private val fine = AdhanMoment(
-        on = true, hasRecording = true, exact = true, late = Duration.ofSeconds(5), quietHours = false, ringsAloud = true, doNotDisturb = false, inCall = false,
+        prayer = Prayer.DHUHR, on = true, hasRecording = true, exact = true, late = Duration.ofSeconds(5), quietHours = false, ringsAloud = true, doNotDisturb = DoNotDisturb.OFF, inCall = false,
     )
 
     @Test fun itPlaysOnlyWhenNothingSpeaksAgainstIt() {
         assertTrue(fine.mayPlay)
         listOf(
             fine.copy(on = false), fine.copy(hasRecording = false), fine.copy(exact = false), fine.copy(late = Duration.ofMinutes(4)),
-            fine.copy(quietHours = true), fine.copy(ringsAloud = false), fine.copy(doNotDisturb = true), fine.copy(inCall = true),
+            fine.copy(quietHours = true), fine.copy(ringsAloud = false), fine.copy(inCall = true),
+            fine.copy(doNotDisturb = DoNotDisturb.LETS_ALARMS_THROUGH), fine.copy(doNotDisturb = DoNotDisturb.SILENCES_ALARMS),
         ).forEach { assertFalse("$it", it.mayPlay) }
+    }
+
+    /** The table of design/settings-share/SPEC.md, section 1b, line by line: what "Sound at Fajr even when silent" changes, and what it never does. */
+    @Test fun onlyFajrMaySoundWhenThePhoneIsSilentAndOnlyWhenTheUserSaysSo() {
+        val opened = mapOf<String, AdhanMoment.() -> AdhanMoment>(
+            "silent or on vibrate" to { copy(ringsAloud = false) },
+            "quiet hours" to { copy(quietHours = true) },
+            "Do Not Disturb that lets alarms through" to { copy(doNotDisturb = DoNotDisturb.LETS_ALARMS_THROUGH) },
+            "all of them" to { copy(ringsAloud = false, quietHours = true, doNotDisturb = DoNotDisturb.LETS_ALARMS_THROUGH) },
+        )
+        val shut = mapOf<String, AdhanMoment.() -> AdhanMoment>(
+            "Do Not Disturb without alarms" to { copy(doNotDisturb = DoNotDisturb.SILENCES_ALARMS) },
+            "in a call" to { copy(inCall = true) },
+            "more than three minutes late" to { copy(late = Duration.ofMinutes(3).plusSeconds(1)) },
+            "no exact alarm" to { copy(exact = false) },
+            "the adhan is off" to { copy(on = false) },
+            "no recording" to { copy(hasRecording = false) },
+        )
+        for (prayer in Prayer.entries) for (evenSilent in listOf(false, true)) {
+            val m = fine.copy(prayer = prayer, evenSilent = evenSilent)
+            assertTrue("nothing speaks against it: $prayer", m.mayPlay)
+            opened.forEach { (why, change) -> assertEquals("$why, $prayer, switch $evenSilent", prayer == Prayer.FAJR && evenSilent, m.change().mayPlay) }
+            shut.forEach { (why, change) -> assertFalse("$why, $prayer, switch $evenSilent", m.change().mayPlay) }
+        }
+    }
+
+    @Test fun thePageKnowsWhenTheQuietHoursCoverFajr() {
+        val fajr = LocalTime.of(5, 12)
+        val quiet = ReminderSettings(quietOn = true, quietFrom = 23 * 60, quietTo = 6 * 60)
+        assertTrue(quiet.quietCoversFajr(fajr))
+        assertFalse("before Fajr it ends", quiet.copy(quietTo = 5 * 60 + 12).quietCoversFajr(fajr))
+        assertFalse("not turned on", quiet.copy(quietOn = false).quietCoversFajr(fajr))
+        assertFalse("then it sounds", quiet.copy(adhanFajrSilent = true).quietCoversFajr(fajr))
+    }
+
+    /** One rule for every switch of the adhan. */
+    @Test fun theSwitchSaysOnOnlyWhenTheAdhanCanCome() {
+        val on = ReminderSettings().withAdhan(true, "a")
+        assertTrue(on.adhanIsOn(hasRecording = true, need = null))
+        assertTrue("the prayer reminders come with it", on.prayersOn)
+        assertFalse(on.adhanIsOn(hasRecording = false, need = null))
+        AdhanNeed.entries.forEach { assertFalse("$it", on.adhanIsOn(true, it)) }
+        assertFalse(on.copy(prayersOn = false).adhanIsOn(true, null))
+        val off = on.withAdhan(false, "a")
+        assertFalse(off.adhanIsOn(true, null))
+        assertTrue("the prayer reminders stay", off.prayersOn)
+        assertFalse("and are not turned on by turning the adhan off", ReminderSettings().withAdhan(false, "a").prayersOn)
+        assertFalse("the switch for the silent phone is another one", on.adhanFajrSilent)
+        assertEquals("the place first", AdhanNeed.PLACE, AdhanNeed.first(hasPlace = false, mayNotify = false))
+        assertEquals(AdhanNeed.NOTIFICATIONS, AdhanNeed.first(hasPlace = true, mayNotify = false))
+        assertNull(AdhanNeed.first(hasPlace = true, mayNotify = true))
     }
 
     @Test fun theVolumeStaysInItsBounds() {
@@ -75,7 +135,7 @@ class AdhanMomentTest {
             assertTrue("${f.name} is not in CONTENT_LICENSES.md", f.name in licences)
             assertEquals(f.name, ContentChecksums.expected[f.relativeTo(File("../content/assets")).path], TanzilParsers.sha256Hex(f.readBytes()))
         }
-        assertEquals(listOf("aaqib-azeez.mp3"), found.map { it.name })
+        assertEquals(listOf("aaqib-azeez.mp3", "besim-azemi-fajr.mp3"), found.map { it.name }.sorted())
     }
 }
 
@@ -116,21 +176,89 @@ class AdhanPartsTest {
         assertEquals("1-a.mp3", prayerBegins(ReminderKind.FAJR)?.getStringExtra("file"))
     }
 
-    private val own = listOf(AdhanRecording(AdhanLibrary.OWN, "", own = true))
+    private val own = listOf(AdhanRecording(AdhanLibrary.OWN, "", own = true), AdhanRecording(AdhanLibrary.FAJR, "", own = true, fajr = true))
 
-    /** Its words are not those of the Fajr adhan, so it is not used there unless the user says so. */
-    @Test fun theAppsOwnAdhanSoundsButNotAtFajrByItself(): Unit = runBlocking {
+    /** What the user chose for Fajr in any version stays; only where nothing was chosen the adhan with the words of Fajr comes in. */
+    @Test fun fajrGetsItsOwnAdhanWhereNothingElseWasChosen() {
+        val mine = recording("1-a.mp3"); val other = recording("2-f.mp3")
+        fun at(all: String?, fajr: String?) = app.adhan.forFajr(ReminderSettings(adhanFile = all, adhanFajr = fajr))
+        assertEquals("no choice, as after an update", AdhanLibrary.FAJR, at(AdhanLibrary.OWN, null))
+        assertEquals("nothing chosen at all", AdhanLibrary.FAJR, at(null, null))
+        assertEquals("the same own recording at every prayer", mine, at(mine, null))
+        assertEquals("one of the user's for Fajr", other, at(AdhanLibrary.OWN, other))
+        assertEquals(other, at(mine, other))
+        assertEquals("the new one beside an own one", AdhanLibrary.FAJR, at(mine, AdhanLibrary.FAJR))
+        assertEquals("the first adhan, chosen for Fajr by the user", AdhanLibrary.OWN, at(AdhanLibrary.OWN, AdhanLibrary.OWN))
+        assertNull("only the notification", at(AdhanLibrary.OWN, AdhanLibrary.QUIET))
+        assertNull(at(mine, AdhanLibrary.QUIET))
+        assertEquals("a recording that is gone is no choice", AdhanLibrary.FAJR, at(AdhanLibrary.OWN, "gone.mp3"))
+    }
+
+    @Test fun theAdhanOfFajrBelongsToNoOtherPrayer() {
+        val s = ReminderSettings(adhanOn = true, adhanFile = AdhanLibrary.FAJR, adhanFajr = AdhanLibrary.FAJR)
+        assertNull(app.adhan.forAll(s))
+        Prayer.entries.forEach { assertNull("$it", app.adhan.file(it, s)) }
+        assertEquals("turning the adhan on takes the other one", AdhanLibrary.OWN, app.adhan.usable(AdhanLibrary.FAJR))
+        val usual = s.copy(adhanFile = AdhanLibrary.OWN)
+        Prayer.entries.forEach { assertEquals("$it", if (it == Prayer.FAJR) AdhanLibrary.FAJR else AdhanLibrary.OWN, app.adhan.file(it, usual)?.name) }
+    }
+
+    @Test fun onlyTheNotificationCanBeChosenForFajr(): Unit = runBlocking {
+        app.reminderPrefs.set(ReminderSettings(prayersOn = true, adhanOn = true, adhanFile = AdhanLibrary.OWN, adhanFajr = AdhanLibrary.QUIET, adhanFajrSilent = true))
+        assertNull(prayerBegins(ReminderKind.FAJR))
+        assertEquals(1, shown.size())
+        assertEquals(AdhanLibrary.OWN, prayerBegins()?.getStringExtra("file"))
+    }
+
+    @Test fun onASilentPhoneOnlyFajrSoundsAndOnlyIfTheUserWantsIt(): Unit = runBlocking {
+        val s = ReminderSettings(prayersOn = true, adhanOn = true, adhanFile = AdhanLibrary.OWN)
+        assertFalse("off after an update", app.reminderPrefs.settings.first().adhanFajrSilent)
+        val manager = app.getSystemService(NotificationManager::class.java)
+        shown.setNotificationPolicyAccessGranted(true)
+        val before = audio.getStreamVolume(AudioManager.STREAM_ALARM)
+        suspend fun sounds(kind: ReminderKind, evenSilent: Boolean): Boolean { app.reminderPrefs.set(s.copy(adhanFajrSilent = evenSilent)); return prayerBegins(kind) != null }
+        for (mode in listOf(AudioManager.RINGER_MODE_SILENT, AudioManager.RINGER_MODE_VIBRATE)) {
+            audio.ringerMode = mode
+            assertFalse(sounds(ReminderKind.FAJR, false)); assertTrue(sounds(ReminderKind.FAJR, true)); assertFalse(sounds(ReminderKind.ISHA, true))
+            assertEquals("the phone's own setting stays", mode, audio.ringerMode)
+        }
+        audio.ringerMode = AudioManager.RINGER_MODE_NORMAL
+        manager.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_ALARMS)
+        assertFalse(sounds(ReminderKind.FAJR, false)); assertTrue(sounds(ReminderKind.FAJR, true)); assertFalse(sounds(ReminderKind.ISHA, true))
+        manager.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_NONE)
+        assertFalse("total silence is not gone around", sounds(ReminderKind.FAJR, true))
+        assertEquals(NotificationManager.INTERRUPTION_FILTER_NONE, manager.currentInterruptionFilter)
+        assertEquals("the volume is the user's", before, audio.getStreamVolume(AudioManager.STREAM_ALARM))
+    }
+
+    /** What an older version wrote knows neither the adhan of Fajr nor the switch for the silent phone. */
+    @Test fun aBackupKeepsTheNewChoicesAndAnOlderOneStillWorks(): Unit = runBlocking {
+        val s = ReminderSettings(prayersOn = true, adhanOn = true, adhanFile = AdhanLibrary.OWN, adhanFajr = AdhanLibrary.QUIET, adhanFajrSilent = true)
+        app.reminderPrefs.set(s)
+        val json = app.backup.export()
+        app.backup.deleteEverything()
+        app.backup.restore(json)
+        assertEquals(s, app.reminderPrefs.settings.first())
+
+        val older = JSONObject(json).apply { getJSONObject("settings").getJSONObject("reminders").apply { assertTrue(has("adhan_fajr_silent")); remove("adhan_fajr_silent"); remove("adhan_fajr") } }
+        app.backup.restore(older.toString())
+        val back = app.reminderPrefs.settings.first()
+        assertFalse(back.adhanFajrSilent)
+        assertTrue(back.adhanOn)
+        assertEquals(AdhanLibrary.FAJR, app.adhan.forFajr(back))
+    }
+
+    @Test fun theAppsOwnAdhansSoundAndCannotBeLost(): Unit = runBlocking {
         val s = ReminderSettings(prayersOn = true, adhanOn = true, adhanFile = AdhanLibrary.OWN)
         app.reminderPrefs.set(s)
         assertEquals(AdhanLibrary.OWN, prayerBegins()?.getStringExtra("file"))
-        assertNull(prayerBegins(ReminderKind.FAJR))
-        assertEquals("the ordinary notification instead", 1, shown.size())
+        assertEquals(AdhanLibrary.FAJR, prayerBegins(ReminderKind.FAJR)?.getStringExtra("file"))
         app.reminderPrefs.set(s.copy(adhanFajr = AdhanLibrary.OWN))
         assertEquals(AdhanLibrary.OWN, prayerBegins(ReminderKind.FAJR)?.getStringExtra("file"))
         val file = app.adhan.file(AdhanLibrary.OWN)!!
         file.writeText("damaged")
         assertEquals("a damaged copy is taken anew", 1_448_294L, app.adhan.file(AdhanLibrary.OWN)!!.length())
-        app.adhan.remove(AdhanLibrary.OWN)
+        app.adhan.remove(AdhanLibrary.OWN); app.adhan.remove(AdhanLibrary.FAJR)
         assertEquals(own, app.adhan.all())
     }
 
@@ -155,6 +283,7 @@ class AdhanPartsTest {
         val c = Robolectric.buildService(AdhanService::class.java, Intent().putExtra("prayer", "ASR").putExtra("file", "1-a.mp3").putExtra("volume", 60)).create().startCommand(0, 1)
         val n = shadowOf(c.get()).lastForegroundNotification
         assertEquals(app.getString(R.string.adhan_stop), n.actions.single().title)
+        assertEquals("also on the locked screen", Notification.VISIBILITY_PUBLIC, n.visibility)
         assertTrue("the adhan itself is the sound", n.groupAlertBehavior != Notification.GROUP_ALERT_ALL)
         c.get().onStartCommand(Intent("app.deenfirst.STOP_ADHAN"), 0, 2)
         assertTrue(shadowOf(c.get()).isStoppedBySelf)

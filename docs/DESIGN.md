@@ -41,6 +41,8 @@ Built after `design/settings-v3/`. The whole page fits one screen of 360 x 800 d
 - **Backup and data** (`DataSection.kt`): save, restore, privacy, and at the end "Delete all data" with its question.
 - **The pages behind it** stand on the same ground: `CardScreen` instead of `SubScreen`. Inside it `Group`, the rows and the icons take the look of the cards by themselves (`Cards.kt`, `LocalCards`); `PageCard` is a card without a title. Sheets above it keep the look of all sheets.
 
+`design/settings-share/` adds the switch for the adhan, telling friends and the website. `rememberAdhanSwitch` is the one switch for the adhan: every place that shows it uses it, so that they cannot disagree. When Fajr may sound on a silent phone stands in `AdhanMoment`. The end of the page is one tinted field for telling friends and three fields of 78 dp; with letters larger than 1.3 all four are lines of a card.
+
 ## Icons, sizes and spacing
 
 - An icon before a name is always an `IconMark`: 22 dp in Emerald on a 40 dp sage ground, on every screen. No icon has a colour of its own.
