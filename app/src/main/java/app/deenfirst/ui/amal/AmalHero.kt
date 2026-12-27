@@ -2,6 +2,7 @@
 // The green top of the tab Amal: its head, and what stands in the arch of beads.
 package app.deenfirst.ui.amal
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.focusable
@@ -22,7 +23,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshots.Snapshot
@@ -45,9 +50,15 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.deenfirst.DeenFirstApp
 import app.deenfirst.R
 import app.deenfirst.data.db.AmalEntity
+import app.deenfirst.data.db.AmalLogEntity
+import app.deenfirst.domain.AmalParts
+import app.deenfirst.domain.PartTimes
+import app.deenfirst.domain.Prayer
+import app.deenfirst.ui.components.IconAction
 import app.deenfirst.ui.quran.GreenHead
 import app.deenfirst.ui.quran.comma
 import app.deenfirst.ui.quran.localNumber
@@ -56,25 +67,69 @@ import app.deenfirst.ui.theme.Palette
 import app.deenfirst.ui.theme.Space
 import app.deenfirst.ui.theme.snug
 import app.deenfirst.ui.today.rememberCountHaptics
+import java.time.Duration
+import java.time.Instant
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+
+/** What decides how an Amal is counted on a day: when its parts begin, null without a place, and whether the lock is on. */
+internal data class DayRules(val times: PartTimes?, val lockOn: Boolean)
+
+/** Null until it is known. */
+@Composable
+internal fun rememberDayRules(app: DeenFirstApp, day: String): State<DayRules?> = remember(day) {
+    combine(app.lockStatus.partTimes(day), app.lockPrefs.settings.map { it.isOn }.distinctUntilChanged(), ::DayRules)
+}.collectAsStateWithLifecycle(null)
 
 /** The count of [a] on [day], beginning at [start]; it writes in the background, also after the page is left. */
 @Composable
-internal fun rememberCounted(app: DeenFirstApp, a: AmalEntity, day: String, start: () -> Int): Counted {
+internal fun rememberCounted(app: DeenFirstApp, a: AmalEntity, day: String, rules: DayRules, start: () -> AmalLogEntity?): Counted {
+    val times = rules.times?.takeIf { a.inParts }
+    val forLock = rules.lockOn && a.lockTarget
     val tally = remember(a.id, a.dailyTarget, day) {
-        Tally(a.dailyTarget, Snapshot.withoutReadObservation(start), Int.MAX_VALUE, app.counting, { app.goals.amalLogs(day).first()[a.id] ?: 0 }) { app.goals.addToAmal(a, it, day) }
+        fun of(log: AmalLogEntity?) = Stored(log?.count ?: 0, log?.aside ?: 0)
+        Tally(a.dailyTarget, of(Snapshot.withoutReadObservation(start)), Int.MAX_VALUE, app.counting, { of(app.goals.amalDay(day).first()[a.id]) }) { app.goals.addToAmal(a, it, day) }
+            .also { it.forLock = forLock; it.inParts = times != null }
     }
-    LaunchedEffect(tally) { tally.follow(app.goals.amalLogs(day)) }
+    SideEffect { tally.forLock = forLock; tally.inParts = times != null }
+    LaunchedEffect(tally) { tally.follow(app.goals.amalDay(day)) }
+    val begun = remember(times) { mutableIntStateOf(times?.begun(Instant.now()) ?: 0) }
+    LaunchedEffect(times) {
+        while (times != null) {
+            val now = Instant.now()
+            begun.intValue = times.begun(now)
+            delay(times.begins.filter { it > now }.minOfOrNull { Duration.between(now, it).toMillis() + 1 }?.coerceAtMost(20_000) ?: 20_000)
+        }
+    }
     val feel = rememberCountHaptics(app, a.dailyTarget)
-    return remember(tally, a.name, feel) { Counted(a.name, tally, feel) }
+    return remember(tally, a.name, feel, begun) { Counted(a.name, tally, feel, begun) }
+}
+
+@StringRes
+internal fun partName(part: Int): Int = when (AmalParts.PRAYERS[part]) {
+    Prayer.DHUHR -> R.string.part_dhuhr
+    Prayer.ASR -> R.string.part_asr
+    Prayer.MAGHRIB -> R.string.part_maghrib
+    Prayer.ISHA -> R.string.part_isha
+    else -> R.string.part_fajr
+}
+
+/** What is counted, with the name of its part. */
+@Composable
+internal fun nameNow(counted: Counted): String {
+    val part by remember(counted) { derivedStateOf { counted.tally.portion.part } }
+    return part?.let { counted.name + comma() + stringResource(partName(it)) } ?: counted.name
 }
 
 /** The name of the page, or, while the white button is out of sight, what is counted and a small button to go on. */
 @Composable
-internal fun AmalHead(counted: Counted?, away: () -> Boolean, onSettings: () -> Unit) = Box(Modifier.fillMaxWidth(), Alignment.Center) {
+internal fun AmalHead(counted: Counted?, away: () -> Boolean, onSettings: () -> Unit, onFull: (() -> Unit)?) = Box(Modifier.fillMaxWidth(), Alignment.Center) {
     val small = counted != null && away()
     // It stays in its place, so that the page below never moves.
-    Layout({ GreenHead(R.string.tab_amal, null, onSettings) }) { m, c ->
+    Layout({ GreenHead(R.string.tab_amal, null, onSettings) { if (onFull != null) IconAction(R.drawable.ic_full_screen, stringResource(R.string.amal_enlarge), onFull, tint = Color.White) } }) { m, c ->
         val head = m.first().measure(c)
         layout(head.width, head.height) { if (!small) head.place(0, 0) }
     }
@@ -85,8 +140,8 @@ internal fun AmalHead(counted: Counted?, away: () -> Boolean, onSettings: () -> 
             Row(Modifier.matchParentSize().padding(start = Space.edge, end = 12.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
                 val type = MaterialTheme.typography
                 Row(Modifier.weight(1f).clearAndSetSemantics {}, Arrangement.spacedBy(5.dp), Alignment.CenterVertically) {
-                    Text(counted.name, Modifier.weight(1f, fill = false), Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis, style = type.titleMedium.copy(fontSize = 18.sp, fontWeight = FontWeight.SemiBold).snug())
-                    Text(localNumber(counted.tally.count) + "/" + localNumber(counted.tally.target), color = Green.ON_TABS, maxLines = 1, softWrap = false, style = type.bodyLarge.copy(fontSize = 16.sp).snug())
+                    Text(nameNow(counted), Modifier.weight(1f, fill = false), Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis, style = type.titleMedium.copy(fontSize = 18.sp, fontWeight = FontWeight.SemiBold).snug())
+                    Text(localNumber(counted.tally.here) + "/" + localNumber(counted.tally.portion.size), color = Green.ON_TABS, maxLines = 1, softWrap = false, style = type.bodyLarge.copy(fontSize = 16.sp).snug())
                 }
                 SmallCount(counted)
             }
@@ -96,7 +151,7 @@ internal fun AmalHead(counted: Counted?, away: () -> Boolean, onSettings: () -> 
 
 @Composable
 private fun SmallCount(counted: Counted) {
-    val said = counted.name + comma() + stringResource(R.string.counter_of, localNumber(counted.tally.count), localNumber(counted.tally.target))
+    val said = saidOf(counted)
     val more = stringResource(R.string.amal_count_more)
     val source = remember { MutableInteractionSource() }
     val focused by source.collectIsFocusedAsState()

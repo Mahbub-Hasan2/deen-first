@@ -26,6 +26,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.IntState
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
@@ -36,6 +37,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
@@ -70,6 +72,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import app.deenfirst.R
+import app.deenfirst.domain.AmalParts
 import app.deenfirst.ui.quran.comma
 import app.deenfirst.ui.quran.isArabicUi
 import app.deenfirst.ui.quran.localNumber
@@ -91,13 +94,22 @@ private const val BUTTON = 92f
 /** From the upper edge of the buttons to the sheet, and from the feet to it where there are none. */
 private const val SHEET_BELOW_BUTTONS = 110f
 private const val SHEET_BELOW_FEET = 44f
+// With the five parts of design/amal-split/02-page.html.
+private const val PARTS_BELOW_BUTTONS = 124f
+private const val SHEET_BELOW_PARTS = 174f
 /** The rows of the sheet begin beside its round corners. */
 private const val ROWS_BELOW_SHEET = 16f
 
 /** One thing that is counted: its [name], the count, and what a touch does. */
 @Stable
-internal class Counted(val name: String, val tally: Tally, val feel: (Int) -> Unit) {
-    fun one() { if (tally.add(1)) feel(tally.count) }
+internal class Counted(val name: String, val tally: Tally, val feel: (Int) -> Unit, private val begun: IntState? = null) {
+    /** The end of a part is felt like the end of the goal. */
+    fun one() {
+        val before = tally.reached
+        if (tally.add(1)) feel(if (tally.reached != before) tally.target else tally.here)
+    }
+    /** True while a part is counted whose prayer time has not begun. */
+    val ahead: Boolean get() = begun != null && tally.portion.part.let { it != null && it >= begun.intValue }
     fun less() { tally.add(-1) }
 }
 
@@ -133,8 +145,8 @@ internal fun BeadStage(
                 )
             },
             { Beads(plan, unit, counted?.tally, lit) },
-            { if (counted != null && page != null) NameText(counted.name) },
-            { if (counted != null) CountText(counted.tally, unit) else words?.invoke() },
+            { if (counted != null && (page != null || counted.tally.inParts)) NameText(counted, page != null) },
+            { if (counted != null) CountText(counted, unit) else words?.invoke() },
             {
                 if (counted != null) {
                     val px = density.density * unit
@@ -149,11 +161,12 @@ internal fun BeadStage(
             { if (counted != null) RoundAction(R.drawable.ic_undo, stringResource(R.string.amal_undo), stringResource(R.string.amal_remove_one), counted) },
             { if (counted != null && onFull != null) RoundAction(R.drawable.ic_full_screen, stringResource(R.string.amal_enlarge), null, null, onFull) },
             { hint?.invoke() },
+            { if (counted != null && counted.tally.inParts) PartsRow(counted) },
         ),
         modifier.fillMaxWidth(),
     ) { parts, c ->
         val (ground, beads, name, inside, touch) = parts
-        val (white, undo, full, below) = parts.drop(5)
+        val (white, undo, full, below, five) = parts.drop(5)
         val px = this.density * unit
         fun of(v: Float) = (v * px).roundToInt()
         val wide = c.maxWidth
@@ -170,11 +183,20 @@ internal fun BeadStage(
         val u = undo.firstOrNull()?.measure(side)
         val f = full.firstOrNull()?.measure(side)
         val h = below.firstOrNull()?.measure(if (beside) side else Constraints(maxWidth = wide - of(48f)))
+        val five5 = five.firstOrNull()?.measure(Constraints(maxWidth = wide - 24.dp.roundToPx()))
         // Room that is left on a page of its own goes between the words and the buttons, and above and below.
         var insideAt = if (n != null) nameAt + n.height else top + of(if (counted != null) WORDS + 16 else WORDS)
         val wordsEnd = insideAt + (i?.height ?: 0)
         var row = maxOf(top + of(if (counted != null) BUTTONS else FEET), wordsEnd + of(if (counted != null) 14f else 24f))
-        val left = if (page == null) (c.maxHeight - bottom - row - (if (beside) of(8f) else of(SHEET_BELOW_BUTTONS) + (h?.height ?: 0) + of(16f))).coerceAtLeast(0) else 0
+        // From the upper edge of the buttons to the five parts, and to the end of all of it.
+        val acts = maxOf(u?.height ?: 0, f?.height ?: 0) + of(8f)
+        val fiveAt = if (beside) of(FEET - BUTTONS + 14f) else maxOf(of(PARTS_BELOW_BUTTONS), acts)
+        val under = when {
+            five5 != null -> maxOf(if (beside) 0 else of(SHEET_BELOW_PARTS), fiveAt + five5.height + of(6f))
+            beside -> of(FEET - BUTTONS + 12f)
+            else -> maxOf(of(SHEET_BELOW_BUTTONS), acts)
+        }
+        val left = if (page == null) (c.maxHeight - bottom - row - (if (beside) (if (five5 != null) under else of(8f)) else under + (h?.height ?: 0) + of(16f))).coerceAtLeast(0) else 0
         val taller = minOf(left * 3 / 5, of(110f))
         row += taller
         insideAt += taller / 2
@@ -182,7 +204,7 @@ internal fun BeadStage(
         // Beside the arch the buttons stand at half its height.
         val whiteX = if (!beside) middle else wide - (wide / 2 - of(BeadPlan.HALF)) / 2
         val whiteY = if (!beside) row + of(BUTTON / 2) else (top + feet) / 2 + of(8f)
-        val sheet = if (counted != null && !beside) row + maxOf(of(SHEET_BELOW_BUTTONS), maxOf(u?.height ?: 0, f?.height ?: 0) + of(8f)) else feet + of(if (beside) 12f else SHEET_BELOW_FEET)
+        val sheet = if (counted != null) row + under else feet + of(if (beside) 12f else SHEET_BELOW_FEET)
         val high = if (page == null) c.maxHeight else sheet + of(26f)
         val new = BeadPlan(middle / px, (top + of(POINT)) / px, feet / px)
         if (plan.value != new) plan.value = new
@@ -201,6 +223,7 @@ internal fun BeadStage(
             i?.placeRelative((wide - i.width) / 2, insideAt)
             w?.placeRelative(whiteX - w.width / 2, whiteY - w.height / 2)
             t?.place(0, 0)
+            five5?.placeRelative((wide - five5.width) / 2, row + fiveAt)
             if (beside) {
                 val startX = (wide / 2 - of(BeadPlan.HALF)) / 2
                 val both = (u?.height ?: 0) + (f?.let { it.height + of(12f) } ?: 0) + (h?.let { it.height + of(12f) } ?: 0)
@@ -220,27 +243,49 @@ internal fun BeadStage(
 
 @Composable
 private fun Beads(plan: State<BeadPlan?>, unit: Float, tally: Tally?, still: Int) {
-    val lit by remember(tally, still) { derivedStateOf { if (tally == null) still else litBeads(tally.count, tally.target) } }
+    val lit by remember(tally, still) { derivedStateOf { if (tally == null) still else litBeads(tally.here, tally.portion.size) } }
     LitBeads(plan, unit, { lit }) { tally?.reached ?: 0 }
 }
 
+/** With parts it is as wide and high as the longest of their names, so that nothing moves when the next one stands there. */
 @Composable
-private fun NameText(name: String) = Text(
-    name, Modifier.clearAndSetSemantics {}, color = Color.White, textAlign = TextAlign.Center,
-    style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp, fontWeight = FontWeight.SemiBold).snug(23.4.sp),
-)
+private fun NameText(counted: Counted, whole: Boolean) = Box(Modifier.clearAndSetSemantics {}, Alignment.TopCenter) {
+    val parts = counted.tally.inParts
+    val style = MaterialTheme.typography.titleMedium.copy(fontSize = if (parts) 16.sp else 18.sp, fontWeight = FontWeight.SemiBold).snug(if (parts) 20.8.sp else 23.4.sp)
+    val before = if (whole) counted.name + comma() else ""
+    if (parts) AmalParts.PRAYERS.indices.forEach { Text(before + stringResource(partName(it)), Modifier.alpha(0f), textAlign = TextAlign.Center, style = style) }
+    val part by remember(counted) { derivedStateOf { counted.tally.portion.part } }
+    Text(part?.let { before + stringResource(partName(it)) } ?: counted.name, color = Color.White, textAlign = TextAlign.Center, style = style)
+}
 
-/** The count, as large as the arch allows and never cut, and below it the goal. */
+/** What TalkBack says about what is counted now. */
 @Composable
-private fun CountText(tally: Tally, unit: Float) = Column(Modifier.clearAndSetSemantics {}, horizontalAlignment = Alignment.CenterHorizontally) {
+internal fun saidOf(counted: Counted): String =
+    nameNow(counted) + comma() + stringResource(R.string.counter_of, localNumber(counted.tally.here), localNumber(counted.tally.portion.size))
+
+/** The count, as large as the arch allows and never cut, and below it the goal or the size of the part. */
+@Composable
+private fun CountText(counted: Counted, unit: Float) = Column(Modifier.clearAndSetSemantics {}, horizontalAlignment = Alignment.CenterHorizontally) {
+    val tally = counted.tally
+    val size by remember(tally) { derivedStateOf { tally.portion.size } }
     // Letters of this size need not grow as much as others do.
     val more = unit * LocalDensity.current.fontScale.coerceIn(1f, 1.15f)
-    BigNumber({ tally.count }, more, Modifier.size((216 * unit).dp, (94 * more).dp))
+    BigNumber({ tally.here }, more, Modifier.size((216 * unit).dp, (94 * more).dp))
     Text(
-        stringResource(R.string.amal_of_target, localNumber(tally.target)), color = Green.ON_TABS, textAlign = TextAlign.Center,
+        stringResource(R.string.amal_of_target, localNumber(size)), color = Green.ON_TABS, textAlign = TextAlign.Center,
         style = MaterialTheme.typography.bodyLarge.copy(fontSize = 16.sp * unit).snug(20.8.sp * unit),
     )
+    val aside by remember(tally) { derivedStateOf { if (tally.forLock) tally.aside else 0 } }
+    if (aside > 0) Quiet(stringResource(R.string.amal_aside, localNumber(aside)))
+    // There is always room for this line, so that nothing moves under the finger when it comes.
+    if (tally.inParts) {
+        val ahead by remember(counted) { derivedStateOf { if (counted.ahead) tally.portion.part else null } }
+        Quiet(ahead?.let { stringResource(R.string.amal_ahead, stringResource(partName(it))) }.orEmpty())
+    }
 }
+
+@Composable
+private fun Quiet(text: String) = Text(text, color = Green.ON_TABS, textAlign = TextAlign.Center, style = MaterialTheme.typography.bodySmall.copy(fontSize = 14.sp).snug(18.sp))
 
 /** A layer of its own: a new number draws only itself again. A number too wide for its place gets smaller letters. */
 @Composable
@@ -263,7 +308,7 @@ internal fun BigNumber(number: () -> Int, scale: Float, modifier: Modifier) = Bo
 @Composable
 private fun CountTouch(counted: Counted, press: MutableInteractionSource, scrolls: Boolean, holds: (Offset) -> Boolean, onPress: (Boolean) -> Unit) {
     val tally = counted.tally
-    val said = counted.name + comma() + stringResource(R.string.counter_of, localNumber(tally.count), localNumber(tally.target))
+    val said = saidOf(counted)
     val more = stringResource(R.string.amal_count_more)
     val act by rememberUpdatedState(counted)
     val inside by rememberUpdatedState(holds)

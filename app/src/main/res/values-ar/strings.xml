@@ -1157,4 +1157,12 @@
     <string name="amal_shared_early">ما تقرؤه مبكرًا يُحسب للصلوات التالية.</string>
     <string name="amal_shared_lock">يُقفل عند دخول وقت الصلاة، ويُفتح حتى الصلاة التالية عند إتمام ذلك الجزء.</string>
     <string name="amal_shared_lock_others">وأهدافك الأخرى تأتي أولًا أيضًا.</string>
+    <string name="part_fajr">جزء الفجر</string>
+    <string name="part_dhuhr">جزء الظهر</string>
+    <string name="part_asr">جزء العصر</string>
+    <string name="part_maghrib">جزء المغرب</string>
+    <string name="part_isha">جزء العشاء</string>
+    <string name="amal_in_day">%1$s/%2$s في اليوم كله</string>
+    <string name="amal_ahead">سابقٌ للوقت: %1$s</string>
+    <string name="amal_aside">%1$s أخرى محسوبة في عدد اليوم</string>
 </resources>

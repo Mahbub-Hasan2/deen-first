@@ -22,6 +22,9 @@ object AmalParts {
 
 /** When each of the five parts begins on one day of the phone, in order. */
 data class PartTimes(val begins: List<Instant>) {
+    /** How many parts have begun. */
+    fun begun(now: Instant): Int = begins.count { it <= now }
+
     companion object {
         fun of(day: LocalDate, phone: ZoneId, place: PrayerSettings): PartTimes = of(day, phone, PrayerTimes.on(day, place))
 
@@ -40,10 +43,8 @@ data class PartTimes(val begins: List<Instant>) {
 
 /** A shared Amal on one day: [done] of [target], and when its parts begin. Only the one count is stored; everything else follows from it. */
 data class SharedAmal(val target: Int, val done: Int, val times: PartTimes) {
-    private fun begun(now: Instant) = times.begins.count { it <= now }
-
     /** The end of the last part whose prayer time has begun: so much must be done for the lock to be satisfied. */
-    fun due(now: Instant): Int = AmalParts.end(target, begun(now))
+    fun due(now: Instant): Int = AmalParts.end(target, times.begun(now))
 
     fun isOpen(now: Instant): Boolean = done < due(now)
 
@@ -56,7 +57,7 @@ data class SharedAmal(val target: Int, val done: Int, val times: PartTimes) {
     fun isAhead(now: Instant): Boolean = part?.let { times.begins[it] > now } == true
 
     /** How many parts are due and not finished. */
-    fun open(now: Instant): Int = part?.let { (begun(now) - it).coerceAtLeast(0) } ?: 0
+    fun open(now: Instant): Int = part?.let { (times.begun(now) - it).coerceAtLeast(0) } ?: 0
 
     /** What is due now, counted from the beginning of the first unfinished part. */
     fun progress(now: Instant): GoalProgress {

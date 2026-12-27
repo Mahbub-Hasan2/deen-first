@@ -1156,4 +1156,12 @@
     <string name="amal_shared_early">আগে বেশি পড়লে সেটা পরের ওয়াক্তের ভাগে যোগ হয়ে যায়।</string>
     <string name="amal_shared_lock">ওয়াক্ত শুরু হলে লক, ওই ভাগ শেষ হলে পরের ওয়াক্ত পর্যন্ত খোলা</string>
     <string name="amal_shared_lock_others">আপনার অন্য লক্ষ্যগুলোও আগে।</string>
+    <string name="part_fajr">ফজরের ভাগ</string>
+    <string name="part_dhuhr">যোহরের ভাগ</string>
+    <string name="part_asr">আসরের ভাগ</string>
+    <string name="part_maghrib">মাগরিবের ভাগ</string>
+    <string name="part_isha">ইশার ভাগ</string>
+    <string name="amal_in_day">সারা দিনে %1$s/%2$s</string>
+    <string name="amal_ahead">এগিয়ে রাখছেন: %1$s</string>
+    <string name="amal_aside">আরও %1$s আজকের হিসাবে আছে</string>
 </resources>

@@ -102,6 +102,7 @@ private fun AmalRow(a: AmalEntity, current: () -> Int, paused: Boolean, chosen: 
     }
     val state = when {
         paused -> stringResource(R.string.paused)
+        a.inParts -> stringResource(R.string.amal_in_day, localNumber(count), localNumber(a.dailyTarget))
         counter -> stringResource(R.string.counter_of, localNumber(count), localNumber(a.dailyTarget))
         else -> stringResource(if (done) R.string.amal_done else R.string.amal_not_yet)
     }

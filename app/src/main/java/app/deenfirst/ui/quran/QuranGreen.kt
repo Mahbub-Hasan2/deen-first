@@ -135,12 +135,13 @@ internal fun GreenFrame(top: GreenTop, scrolled: LazyListState, moved: () -> Flo
 
 /** The [name] of the page, with the ways to the search, where there is one, and to the settings. */
 @Composable
-internal fun GreenHead(@StringRes name: Int, onSearch: (() -> Unit)?, onSettings: () -> Unit) = Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(start = Space.edge, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+internal fun GreenHead(@StringRes name: Int, onSearch: (() -> Unit)?, onSettings: () -> Unit, more: (@Composable () -> Unit)? = null) = Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(start = Space.edge, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
     Text(
         stringResource(name), Modifier.weight(1f).semantics { heading() },
         style = MaterialTheme.typography.headlineMedium.copy(fontSize = 24.sp, fontWeight = FontWeight.SemiBold).snug(), color = Color.White,
     )
     if (onSearch != null) IconAction(R.drawable.ic_search, stringResource(R.string.library_search_title), onSearch, tint = Color.White)
+    more?.invoke()
     IconAction(R.drawable.ic_settings, stringResource(R.string.settings), onSettings, tint = Color.White)
 }
 

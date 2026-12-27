@@ -1159,4 +1159,12 @@
     <string name="amal_shared_early">What you read early counts for the next prayers.</string>
     <string name="amal_shared_lock">Locks when a prayer time begins, opens until the next one when that part is done.</string>
     <string name="amal_shared_lock_others">Your other goals come first too.</string>
+    <string name="part_fajr">Fajr part</string>
+    <string name="part_dhuhr">Dhuhr part</string>
+    <string name="part_asr">Asr part</string>
+    <string name="part_maghrib">Maghrib part</string>
+    <string name="part_isha">Isha part</string>
+    <string name="amal_in_day">%1$s/%2$s in the whole day</string>
+    <string name="amal_ahead">Ahead: %1$s</string>
+    <string name="amal_aside">%1$s more are in today\'s count</string>
 </resources>

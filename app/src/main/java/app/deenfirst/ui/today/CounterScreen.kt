@@ -43,6 +43,7 @@ import app.deenfirst.ui.amal.Counted
 import app.deenfirst.ui.amal.Tally
 import app.deenfirst.ui.amal.lowScreen
 import app.deenfirst.ui.amal.rememberCounted
+import app.deenfirst.ui.amal.rememberDayRules
 import app.deenfirst.ui.components.IconAction
 import app.deenfirst.ui.theme.ClockOnSky
 import app.deenfirst.ui.theme.Green
@@ -55,10 +56,12 @@ import kotlinx.coroutines.flow.map
 fun AmalCounter(app: DeenFirstApp, id: Long, onBack: () -> Unit) {
     val day = rememberToday()
     val amal by app.goals.activeAmal.collectAsStateWithLifecycle(null)
-    val logs = remember(day) { app.goals.amalLogs(day).map { day to it } }.collectAsStateWithLifecycle(null)
+    val logs = remember(day) { app.goals.amalDay(day).map { day to it } }.collectAsStateWithLifecycle(null)
+    val rules by rememberDayRules(app, day)
     val known by remember(day) { derivedStateOf { logs.value?.first == day } }
     val a = amal?.find { it.id == id }
-    Counter(if (a != null && known) rememberCounted(app, a, day) { logs.value?.second?.get(id) ?: 0 } else null, onBack)
+    val r = rules
+    Counter(if (a != null && known && r != null) rememberCounted(app, a, day, r) { logs.value?.second?.get(id) } else null, onBack)
 }
 
 @Composable
@@ -97,7 +100,8 @@ private fun Counter(counted: Counted?, onBack: () -> Unit) {
             val low = lowScreen()
             val high = maxHeight - with(density) { (safe.getTop(density) + bottom).toDp() } - 56.dp
             // As drawn it is 360 wide; the words below it need more room when the letters are large.
-            val words = if (low) 0f else 30 + 32 * density.fontScale
+            val parts = if (counted.tally.inParts) 24 + 26 * density.fontScale.coerceAtMost(1.3f) else 0f
+            val words = (if (low) 0f else 30 + 32 * density.fontScale) + parts
             val unit = minOf((maxWidth.value - 40) / (2 * BeadPlan.HALF + 16), (high.value - words) / if (low) 252 else 356, 2.1f).coerceAtLeast(.6f)
             BeadStage(counted, { head }, null, Modifier.fillMaxSize(), unit, bottom = bottom, hint = { Hint(counted) })
         }
@@ -113,7 +117,7 @@ private fun Counter(counted: Counted?, onBack: () -> Unit) {
 
 @Composable
 private fun Hint(counted: Counted) {
-    val done by remember(counted) { derivedStateOf { counted.tally.count >= counted.tally.target } }
+    val done by remember(counted) { derivedStateOf { counted.tally.shown >= counted.tally.target } }
     Text(
         stringResource(if (done) R.string.counter_done else R.string.counter_hint), color = if (done) Palette.Glow else Green.ON_TABS,
         style = MaterialTheme.typography.bodyLarge.copy(fontSize = 16.sp).snug(), textAlign = TextAlign.Center,

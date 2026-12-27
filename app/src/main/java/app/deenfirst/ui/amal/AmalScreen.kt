@@ -108,8 +108,10 @@ fun AmalScreen(app: DeenFirstApp, onDuas: () -> Unit, onSettings: () -> Unit, on
     val pausedNow by remember(day) { app.goals.pausedOn(day) }.collectAsStateWithLifecycle(null)
     val amalNow by app.goals.activeAmal.collectAsStateWithLifecycle(null)
     // The day comes with the counts, so that those of yesterday are never taken for today's.
-    val stored = remember(day) { app.goals.amalLogs(day).map { day to it } }.collectAsStateWithLifecycle(null)
-    val counts = remember(day) { derivedStateOf { stored.value?.takeIf { it.first == day }?.second } }
+    val stored = remember(day) { app.goals.amalDay(day).map { day to it } }.collectAsStateWithLifecycle(null)
+    val logs = remember(day) { derivedStateOf { stored.value?.takeIf { it.first == day }?.second } }
+    val counts = remember(day) { derivedStateOf { logs.value?.mapValues { it.value.count } } }
+    val rules by rememberDayRules(app, day)
     val scope = rememberCoroutineScope()
     val tap = rememberTap(app)
     // Kept while the user is away to choose a place for the prayer times.
@@ -117,7 +119,7 @@ fun AmalScreen(app: DeenFirstApp, onDuas: () -> Unit, onSettings: () -> Unit, on
 
     val amal = amalNow.orEmpty()
     val paused = pausedNow.orEmpty()
-    val known by remember(day) { derivedStateOf { counts.value != null && amalNow != null && pausedNow != null } }
+    val known by remember(day) { derivedStateOf { counts.value != null && amalNow != null && pausedNow != null && rules != null } }
 
     // The last chosen counter of today, otherwise the first open one. While the page is open it stays, whatever happens to the others.
     var picked by rememberSaveable { mutableStateOf<Long?>(null) }
@@ -132,8 +134,8 @@ fun AmalScreen(app: DeenFirstApp, onDuas: () -> Unit, onSettings: () -> Unit, on
         else if (picked == null) picked = firstOpen(amal, paused, counts.value.orEmpty())
         pickedOn = day
     }
-    val arch by remember(day) { derivedStateOf { if (counts.value == null || amalNow == null || pausedNow == null) null else inArch(amalNow.orEmpty(), pausedNow.orEmpty(), counts.value.orEmpty(), picked) } }
-    val counted = (arch as? InArch.Counter)?.amal?.let { a -> key(a.id) { rememberCounted(app, a, day) { counts.value?.get(a.id) ?: 0 } } }
+    val arch by remember(day) { derivedStateOf { if (!known) null else inArch(amalNow.orEmpty(), pausedNow.orEmpty(), counts.value.orEmpty(), picked) } }
+    val counted = (arch as? InArch.Counter)?.amal?.let { a -> rules?.let { r -> key(a.id) { rememberCounted(app, a, day, r) { logs.value?.get(a.id) } } } }
 
     val add = { editing = AmalEntity(name = "", kind = AmalKind.COUNTER, dailyTarget = 33, sortOrder = amal.size) }
     val names = suggestions.associate { it.name to stringResource(it.name) }
@@ -148,7 +150,7 @@ fun AmalScreen(app: DeenFirstApp, onDuas: () -> Unit, onSettings: () -> Unit, on
     val button = remember { mutableIntStateOf(Int.MAX_VALUE) }
     val away by remember { derivedStateOf { list.firstVisibleItemIndex > 0 || button.intValue - list.firstVisibleItemScrollOffset < top.end } }
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        GreenFrame(top, list, { 0f }, null, { Box(OnSheet) { AmalHead(counted, { away }, onSettings) } }, HEAD_BELOW) {
+        GreenFrame(top, list, { 0f }, null, { Box(OnSheet) { AmalHead(counted, { away }, onSettings, null) } }, HEAD_BELOW) {
             GreenPage(top, list, { 0f }, {
                 BeadStage(
                     counted, { top.end }, MaterialTheme.colorScheme.background, lit = if (arch == InArch.AllDone) BEADS else 0,
