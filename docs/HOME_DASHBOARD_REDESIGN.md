@@ -14,7 +14,7 @@
 | One bar | The chosen goal, its one action, and "more" | Reader, plan, counter |
 | Deen Focus | What the lock does now, what is next | App lock |
 | Adhkar | Morning and evening, as the user noted them | Passages from the Quran |
-| Ramadan | One quiet row in the two months before | Ramadan |
+| Ramadan | One quiet row in the ten days before | Ramadan |
 | More in Deen First | Four features, "Show all" for the rest | Each feature |
 
 ## Decisions

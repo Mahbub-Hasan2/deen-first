@@ -40,7 +40,7 @@ private fun WebLink(label: String, url: String, @DrawableRes icon: Int = R.drawa
     LineItem(label, text = text, icon = icon, onClick = { context.open(Intent(Intent.ACTION_VIEW, Uri.parse(url)), R.string.about_no_browser) })
 }
 
-private fun Context.open(intent: Intent, missing: Int) {
+internal fun Context.open(intent: Intent, missing: Int) {
     try { startActivity(intent) } catch (_: ActivityNotFoundException) { Toast.makeText(this, getString(missing), Toast.LENGTH_SHORT).show() }
 }
 

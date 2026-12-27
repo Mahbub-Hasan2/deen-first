@@ -46,7 +46,6 @@ Edge 20, inside a surface 20, between groups 24, between related surfaces 12 dp.
 | The next prayer and the five of the day | `TodayDoor` | no place, times only, marks, times below |
 | The goals on Today | `TodayGoals`: rings, one bar, one action | open, done, resting, chosen, asked for by the lock |
 | State of the lock | `FocusRow` (Today), the panel in `FocusHome.kt` (its page) | off, no app, no permission, no goal, open, done |
-| Adhkar | `AdhkarPreview` | not on the list, open, done |
 | Finding a feature | `MoreToFind` | four, all; fewer columns with large letters |
 | Share of something | `Bar`, `Ring`, `Door` | |
 | A page about a time of day | `tallDoor()`: prayer times, Suhoor and Iftar | |

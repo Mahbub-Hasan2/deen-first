@@ -256,14 +256,13 @@ fun TodayScreen(app: DeenFirstApp, links: TodayLinks) {
                 if (focus != null && !(focus == FocusState.OFF && focusClosed)) item(key = "focus") {
                     FocusRow(focus, status, wide.padding(top = 6.dp), links.lock) { scope.launch { app.settings.closeFocusHint() } }
                 }
-                if (ready) item(key = "adhkar") { AdhkarPreview(amal, logs.orEmpty(), wide, links.duas) }
                 if (!fasting) item(key = "ramadan") { hijri?.let { RamadanToday(it, prayer, wide, links.ramadan) } }
                 item(key = "more") {
                     val more = listOf(
-                        More(R.drawable.ic_beads, R.string.more_tasbih_title, links.amal), More(R.drawable.ic_calendar, R.string.calendar_title, links.calendar),
-                        More(R.drawable.ic_quran, R.string.dua_title, links.duas), More(R.drawable.ic_today, R.string.fasting_title, links.fasting),
+                        More(R.drawable.ic_quran, R.string.dua_title, links.duas), More(R.drawable.ic_beads, R.string.more_tasbih_title, links.amal),
+                        More(R.drawable.ic_calendar, R.string.calendar_title, links.calendar), More(R.drawable.ic_all, R.string.more_all, links.more),
                     )
-                    MoreToFind(more, Modifier.widthIn(max = Space.maxWidth).padding(horizontal = 16.dp).padding(top = 18.dp, bottom = 24.dp), links.more)
+                    MoreToFind(more, Modifier.widthIn(max = Space.maxWidth).padding(horizontal = 16.dp).padding(top = 20.dp, bottom = 28.dp))
                 }
             }
             // The phone's clock stays readable when the list has moved up under it.

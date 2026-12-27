@@ -306,10 +306,9 @@ private fun BoxScope.SunriseMark(share: Float, clock: String) {
     }
 }
 
-/** The place, and that the times are calculated and how. It stands on the light, so it grows darker (or lighter) with it. */
+/** The place, and that the times are calculated; how, stands on the page it opens. It stands on the light, so it grows darker (or lighter) with it. */
 @Composable
 private fun MethodLine(c: PrayerChoices, share: Float, onPrayer: () -> Unit) {
-    val method = stringResource(nameOf(c.method))
     val ink = MaterialTheme.colorScheme.let { lerp(it.onSurfaceVariant, it.onSurface, ON_LIGHT * share) }
     Row(
         // It lies on the light: a little over the edge of the door, and the goals come a little over its own.
@@ -321,7 +320,7 @@ private fun MethodLine(c: PrayerChoices, share: Float, onPrayer: () -> Unit) {
         Arrangement.Center, Alignment.CenterVertically,
     ) {
         Text(
-            c.placeName?.let { stringResource(R.string.today_place_calculated, it, method) } ?: stringResource(R.string.today_calculated, method),
+            c.placeName?.let { stringResource(R.string.today_place_calculated, it) } ?: stringResource(R.string.today_calculated, stringResource(nameOf(c.method))),
             Modifier.weight(1f, fill = false), style = MaterialTheme.typography.bodySmall, color = ink, textAlign = TextAlign.Center,
         )
         Icon(painterResource(R.drawable.ic_forward), null, Modifier.padding(start = 2.dp).size(18.dp), tint = ink)

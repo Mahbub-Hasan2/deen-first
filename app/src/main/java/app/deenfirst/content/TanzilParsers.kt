@@ -119,8 +119,10 @@ object ContentChecksums {
         METADATA to "8867c1d88191472adec9db694b3cd9f135b1a2ef580574d32cf888dcb22c5c7a",
         Cities.ASSET to "53e64df46329f86f258957ef74ac7c38839d66e7968c5e7885339146b5c09c48",
         MushafLines.ASSET to "660aae4aa79829c509e1c62379b598d51d885d8ff005bde034289c1ad572430f",
-        DuaPassage.ASSET to "e70486b126789bdb58ddfed9c5e88982591b8171526f82359197b7d0161942dd",
-        SuraNames.BENGALI to "cdd5c311b9b4d8ed8a3c24a010609cf95eec9fcde727462134c7d94c43840c6b",
+        DuaPassage.ASSET to "bdac5204bc822556d3405bf46013adde9d237011fa69b866121054bc618a9075",
+        HadithDuas.ASSET to "95a8d60f6428e7abedfdbf99c6e04a031a0f056312a4c88108079b3b99a7726e",
+        HadithDuas.PARTS to "0f3d43ead21bd1f4ab1130933f7c81931feeb9cda3491ee68ab940892170f291",
+        SuraNames.BENGALI to "e3e615087c287bd803b24ebdad97ae0564702f7bce7d9653bccb3e28ac94785d",
         Land.ASSET to "e2e756d0ff2df343d61f6f361bab31e5ccbee3e849b6c4095e0f5b1ae18284f0",
     )
 

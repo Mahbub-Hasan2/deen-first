@@ -4,7 +4,9 @@ package app.deenfirst.content
 /** How far a piece of religious content has been checked. Each step needs the ones before it. */
 enum class Verification { PENDING_SOURCE, SOURCE_VERIFIED, LICENSE_VERIFIED, PENDING_SCHOLAR, SCHOLAR_VERIFIED }
 
-enum class DuaSection(val id: String) { MORNING_EVENING("morning_evening"), NIGHT("night"), QURAN("quran") }
+enum class DuaSection(val id: String) {
+    MORNING_EVENING("morning_evening"), NIGHT("night"), PRAYER("prayer"), DAILY("daily"), NEED("need"), ALWAYS("always"), QURAN("quran")
+}
 
 /** A hadith by its collection and number; no wording is kept. */
 data class HadithRef(val collection: Collection, val number: Int) {
@@ -12,7 +14,17 @@ data class HadithRef(val collection: Collection, val number: Int) {
 }
 
 /** Who reviewed it and when, as in the written review. */
-data class ScholarReview(val name: String, val date: String)
+data class ScholarReview(val name: String, val date: String) {
+    companion object {
+        /** "-" for none yet, else "name; yyyy-mm-dd". */
+        fun parse(s: String): ScholarReview? {
+            if (s == "-") return null
+            val parts = s.split(';').map { it.trim() }
+            require(parts.size == 2 && parts[0].isNotEmpty() && Regex("""\d{4}-\d{2}-\d{2}""").matches(parts[1])) { "A review needs a name and a date: $s" }
+            return ScholarReview(parts[0], parts[1])
+        }
+    }
+}
 
 /** A passage of the Quran, named only by its place. What is shown is always the bundled text of the Quran itself. */
 data class DuaPassage(
@@ -52,11 +64,7 @@ data class DuaPassage(
                     HadithRef(HadithRef.Collection.entries.first { it.id == r.substringBefore(':') }, r.substringAfter(':').toInt())
                 },
                 sourceChecked = yes(p[6]), licenceChecked = yes(p[7]),
-                review = if (p[8] == "-") null else {
-                    val parts = p[8].split(';').map { it.trim() }
-                    require(parts.size == 2 && parts[0].isNotEmpty() && Regex("""\d{4}-\d{2}-\d{2}""").matches(parts[1])) { "A review needs a name and a date: $line" }
-                    ScholarReview(parts[0], parts[1])
-                },
+                review = ScholarReview.parse(p[8]),
             )
         }.toList()
     }

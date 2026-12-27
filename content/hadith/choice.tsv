@@ -1,0 +1,40 @@
+# Which hadiths of HadeethEnc.com the page "Duas" shows. SPDX-License-Identifier: GPL-3.0-or-later
+# id | section | Bengali label | English label | Arabic label | words to recite (plain, "from … to", several with ";") | note bn | note en | note ar
+# The labels and notes are the app's own words for finding a hadith; they are not part of it.
+6082|morning_evening|তিন কুল, তিনবার করে|The three Quls, three times|الإخلاص والمعوذتان ثلاثًا||||
+5503|morning_evening|সাইয়্যেদুল ইস্তেগফার|The best way to ask forgiveness|سيد الاستغفار|اللهم انت ربي … يغفر الذنوب الا انت|||
+5490|morning_evening|সকাল ও সন্ধ্যা শুরুর দোয়া|When morning or evening comes|عند الصباح والمساء|اللهم بك اصبحنا … النشور;بك امسينا وبك … النشور|||
+3008|morning_evening|সন্ধ্যা ও সকালের দোয়া|As evening and morning begin|إذا أمسى وإذا أصبح|امسينا وامسى … لا شريك له;له الملك وله … في القبر;اصبحنا واصبح … لله|||
+6093|morning_evening|অনিষ্ট থেকে নিরাপত্তা, তিনবার|Safety from harm, three times|الحفظ من الضر ثلاثًا|بسم الله الذي … العليم|বাংলা অনুবাদের ভেতরে লেখা আরবিতে প্রথম অক্ষর “ب” বাদ পড়েছে (সূত্রেই এমন)। পড়ার সময় উপরের আরবি দেখুন।|In the Bengali translation the first letter “ب” of the Arabic is missing, at the source. Recite from the Arabic above.|في الترجمة البنغالية سقط حرف الباء من أول النص العربي، وهو كذلك في المصدر.
+5485|morning_evening|নিরাপত্তা ও সুস্থতা চাওয়া|Asking for well-being|سؤال العافية|اللهم اني اسالك العافية … من تحتي|||
+5508|morning_evening|চারটি বাক্য, তিনবার|Four phrases, three times|أربع كلمات ثلاث مرات|سبحان الله وبحمده … كلماته|||
+65905|morning_evening|দিনে একশত বার|A hundred times a day|مئة مرة في اليوم|لا اله الا الله … قدير|||
+5879|night|ঘুমের আগে তিন কুল|The three Quls before sleep|المعوذات عند النوم||||
+6034|night|বিছানায় শোয়ার দোয়া|On lying down|عند الاضطجاع|باسمك ربي … الصالحين|||
+5882|night|বিছানায় গিয়ে শুকরিয়া|Thanks on going to bed|الحمد عند النوم|الحمد لله الذي … مؤوي|||
+6076|night|ঘুমের আগে ৩৩, ৩৩ ও ৩৪ বার|33, 33 and 34 times before sleep|التسبيح عند النوم||||
+6274|night|সূরা বাকারার শেষ দুই আয়াত|The last two ayahs of Al-Baqara|خاتمة سورة البقرة||||
+10947|prayer|সালাম ফেরানোর পর|After the salam|بعد السلام|اللهم انت السلام … والاكرام|||
+10948|prayer|নামাজের পর তাসবিহ|Tasbih after prayer|التسبيح دبر الصلاة|لا اله الا الله … قدير|||
+10950|prayer|নামাজের পর আয়াতুল কুরসি|Ayat al-Kursi after prayer|آية الكرسي دبر الصلاة||||
+3518|prayer|ভালো ইবাদতের সাহায্য চাওয়া|Asking for help to worship well|طلب العون على العبادة|اللهم اعني … عبادتك|আরবি বর্ণনার শুরুতে “رسول” শব্দের পরে “الله” বাদ পড়েছে (সূত্রেই এমন)। দোয়াটি সম্পূর্ণ আছে।|In the Arabic narration the word “الله” is missing after “رسول”, at the source. The supplication itself is complete.|سقط لفظ الجلالة بعد كلمة «رسول» في أول الرواية، وهو كذلك في المصدر. نص الدعاء كامل.
+65102|prayer|প্রত্যেক ফরজ নামাজের পর|After every obligatory prayer|دبر كل صلاة مكتوبة|لا اله الا الله … منك الجد|||
+10930|prayer|দুই সিজদার মাঝে|Between the two prostrations|بين السجدتين|اللهم اغفر لي … وارزقني|||
+5377|prayer|দরুদ|Blessings upon the Prophet ﷺ|الصلاة على النبي ﷺ|اللهم صل على … حميد مجيد;اللهم بارك … حميد مجيد|||
+3103|prayer|শেষ বৈঠকে আশ্রয় চাওয়া|Seeking refuge in the last sitting|التعوذ بعد التشهد|اللهم اني اعوذ … الدجال|||
+10635|daily|আজানের পর|After the adhan|بعد الأذان|اللهم رب هذه … وعدته|||
+65092|daily|মসজিদে ঢোকা ও বের হওয়া|Entering and leaving the mosque|دخول المسجد والخروج منه|اللهم افتح لي … رحمتك;اللهم اني اسالك … فضلك|বাংলা অনুবাদে “যখন হবে” কথাটির মাঝে একটি শব্দ বাদ পড়েছে (সূত্রেই এমন)। আরবিতে আছে: যখন বের হবে।|In the Bengali translation the word for “leaves” is missing, at the source.|في الترجمة البنغالية سقطت كلمة بمعنى «خرج»، وهو كذلك في المصدر.
+3504|daily|ঘর থেকে বের হওয়ার সময়|On leaving home|عند الخروج من البيت|بسم الله توكلت … الا بالله|||
+3150|daily|টয়লেটে ঢোকার আগে|Before entering the toilet|عند دخول الخلاء|اللهم اني اعوذ … والخبائث|||
+5431|daily|খাওয়ার পর|After eating|بعد الطعام|الحمد لله الذي … ولا قوة|||
+5141|need|বিপদ ও কষ্টের সময়|In times of distress|عند الكرب|لا اله الا الله العظيم … العرش الكريم|||
+5542|need|অসুস্থ মানুষের জন্য|For someone who is ill|للمريض|اذهب الباس … سقما|||
+5884|need|ঋণ শোধের জন্য|For paying off debt|لقضاء الدين|اللهم اكفني … سواك|||
+5489|need|ঋণের বোঝা থেকে আশ্রয়|Refuge from the burden of debt|التعوذ من غلبة الدين|اللهم اني اعوذ … الاعداء|||
+5488|need|নিয়ামত হারানো থেকে আশ্রয়|Refuge from losing blessings|التعوذ من زوال النعمة|اللهم اني اعوذ … سخطك|||
+5502|always|দুনিয়া ও আখিরাতের কল্যাণ|Good in this world and the next|خير الدنيا والآخرة|اللهم ربنا … النار|||
+3142|always|দীনের উপর অটল থাকা|A heart firm in the religion|ثبات القلب على الدين|يا مقلب … دينك|||
+3596|always|হেদায়াত ও তাকওয়া|Guidance and piety|الهدى والتقى|اللهم اني اسالك … والغنى|||
+5482|always|দীন, দুনিয়া ও আখিরাত শুধরে দেওয়া|Setting religion, life and hereafter right|صلاح الدين والدنيا والآخرة|اللهم اصلح … كل شر|||
+5507|always|সহজ দুটি বাক্য|Two light phrases|كلمتان خفيفتان|سبحان الله العظيم … وبحمده|||
+65906|always|আল্লাহকে রব মেনে সন্তুষ্ট|Pleased with Allah as Lord|الرضا بالله ربًا|رضيت بالله … رسولا|||

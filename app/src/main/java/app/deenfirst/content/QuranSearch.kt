@@ -19,7 +19,7 @@ class QuranSearch(private val data: QuranData) {
     private val arabic by lazy { data.arabic.map(::plainArabic) }
     private val bones by lazy { arabic.map(::bones) }
     private val translations by lazy { data.translations.mapValues { (_, t) -> t.map(::plain) } }
-    private val names by lazy { data.index.suras.map { Name(latin(it.transliteratedName), it.englishName.lowercase(), plainArabic(it.name), it.bengaliName?.let(::plain)) } }
+    private val names by lazy { data.index.suras.map { Name(latin(it.transliteratedName), it.englishName.lowercase(), plainArabic(it.name), it.bengaliName?.let(::bareBengali)) } }
 
     private class Name(val latin: String, val english: String, val arabic: String, val bengali: String?)
 
@@ -77,7 +77,7 @@ class QuranSearch(private val data: QuranData) {
         return data.index.suras.filterIndexed { i, _ ->
             val n = names[i]
             if (arabic) plainAr.isNotEmpty() && plainAr in n.arabic else (asName.length > 1 && asName in n.latin) || (lower.length > 2 && lower in n.english) ||
-                (lower.length > 1 && n.bengali?.contains(lower) == true)
+                (lower.length > 1 && n.bengali?.contains(bareBengali(lower)) == true)
         }
     }
 
@@ -113,6 +113,9 @@ class QuranSearch(private val data: QuranData) {
 
         /** Small letters, and one form of the Bengali letters that keyboards write as one sign or as two. */
         fun plain(text: String): String = TWO_SIGNS.entries.fold(text.lowercase()) { t, (one, two) -> t.replace(two, one.toString()) }
+
+        /** Without the unseen sign that keeps two letters apart, which nobody types. */
+        private fun bareBengali(name: String) = plain(name).replace("\u200c", "")
 
         /**
          * The whole words of a translation in which [query] was found, for marking them. The text itself is not touched.
