@@ -37,6 +37,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
@@ -76,9 +77,9 @@ private fun SheetCard(content: @Composable ColumnScope.() -> Unit) =
 internal fun TodaysAmal(amal: List<AmalEntity>, paused: Set<Long>, count: (Long) -> Int, inArch: Long?, onTouch: (AmalEntity) -> Unit, onEdit: (AmalEntity) -> Unit) = Column {
     val asked = amal.filter { it.id !in paused }
     val done by remember(asked, count) { derivedStateOf { asked.count { count(it.id) >= it.dailyTarget } } }
-    FlowRow(Modifier.padding(horizontal = 4.dp).padding(bottom = 12.dp), Arrangement.spacedBy(9.dp), itemVerticalAlignment = Alignment.Bottom) {
-        Text(stringResource(R.string.amal_yours), Modifier.semantics { heading() }, style = MaterialTheme.typography.section.copy(fontSize = 20.sp).snug())
-        if (asked.isNotEmpty()) Text(stringResource(R.string.amal_done_of, localNumber(done), localNumber(asked.size)), style = MaterialTheme.typography.bodySmall.snug(), color = MaterialTheme.colorScheme.onSurfaceVariant)
+    FlowRow(Modifier.padding(horizontal = 4.dp).padding(bottom = 12.dp), Arrangement.spacedBy(9.dp)) {
+        Text(stringResource(R.string.amal_yours), Modifier.alignByBaseline().semantics { heading() }, style = MaterialTheme.typography.section.copy(fontSize = 20.sp).snug())
+        if (asked.isNotEmpty()) Text(stringResource(R.string.amal_done_of, localNumber(done), localNumber(asked.size)), Modifier.alignByBaseline(), style = MaterialTheme.typography.bodySmall.snug(), color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
     SheetCard {
         amal.forEach { a -> key(a.id) { AmalRow(a, { count(a.id) }, a.id in paused, a.id == inArch, { onTouch(a) }) { onEdit(a) } } }
@@ -90,7 +91,8 @@ internal fun TodaysAmal(amal: List<AmalEntity>, paused: Set<Long>, count: (Long)
 private fun AmalRow(a: AmalEntity, current: () -> Int, paused: Boolean, chosen: Boolean, onTouch: () -> Unit, onEdit: () -> Unit) {
     val c = MaterialTheme.colorScheme
     val tones = cardTones()
-    val count = current()
+    // Only the row whose own count has changed is built again, and in a layer of its own only it is drawn again.
+    val count by remember(current) { derivedStateOf(current) }
     val counter = a.kind == AmalKind.COUNTER
     val done = count >= a.dailyTarget && !paused
     val act = when {
@@ -106,7 +108,7 @@ private fun AmalRow(a: AmalEntity, current: () -> Int, paused: Boolean, chosen: 
     val set = listOfNotNull(state, if (a.label == AmalLabel.PERSONAL) null else labelText(a.label), a.reminderMinute?.let { localTime(LocalTime.ofSecondOfDay(it * 60L)) })
     val shown = animateFloatAsState(ringPart(if (paused) 0f else count.toFloat() / a.dailyTarget), tween(350), label = "ring")
     Row(
-        (if (chosen) Modifier.drawBehind {
+        Modifier.graphicsLayer().then(if (chosen) Modifier.drawBehind {
             val corner = CornerRadius(18.dp.toPx())
             drawRoundRect(EDGE, Offset(0f, 1.5.dp.toPx()), cornerRadius = corner)
             drawRoundRect(tones.chosen, cornerRadius = corner)
@@ -114,13 +116,13 @@ private fun AmalRow(a: AmalEntity, current: () -> Int, paused: Boolean, chosen: 
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Row(act.weight(1f).heightIn(min = 70.dp).padding(start = 14.dp, top = 10.dp, bottom = 10.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
-            ProgressRing(if (paused) R.drawable.ic_pause else amalIcon(a.name, a.kind), 46, { shown.value }, done, paused, if (chosen) tones.trackChosen else tones.track)
+            ProgressRing(if (paused) R.drawable.ic_pause else amalIcon(a.name, a.kind), 46, { shown.value }, done, paused, tones.track)
             Column(Modifier.weight(1f)) {
                 NameWithLock(a.name, a.lockTarget, MaterialTheme.typography.titleMedium.copy(fontSize = 17.sp, fontWeight = if (chosen) FontWeight.Bold else FontWeight.Medium).snug(), if (paused) c.onSurfaceVariant else c.onSurface)
                 Text(set.joinToString(comma()), style = MaterialTheme.typography.bodySmall.snug(), color = if (done) c.primary else c.onSurfaceVariant)
             }
         }
-        IconAction(R.drawable.ic_edit, stringResource(R.string.amal_edit) + ": " + a.name, onEdit, Modifier.padding(end = 4.dp), tint = c.onSurfaceVariant)
+        IconAction(R.drawable.ic_edit, stringResource(R.string.amal_edit) + ": " + a.name, onEdit, Modifier.padding(end = 4.dp), tint = c.onSurfaceVariant, size = 22.dp)
     }
 }
 
@@ -157,7 +159,7 @@ private fun AddChip(name: String, filled: Boolean, onClick: () -> Unit) {
     // The touch reaches one dp beyond what is seen, above and below.
     Box(Modifier.clip(RoundedCornerShape(24.dp)).clickable(role = Role.Button, onClick = onClick).heightIn(min = 48.dp).padding(vertical = 1.dp), propagateMinConstraints = true) {
         Row(
-            Modifier.background(if (filled) c.primary else cardTones().card, RoundedCornerShape(23.dp)).padding(start = 14.dp, end = 18.dp, top = 6.dp, bottom = 6.dp),
+            Modifier.background(if (filled) c.primary else cardTones().card, RoundedCornerShape(23.dp)).padding(start = if (filled) 14.dp else 12.dp, end = if (filled) 18.dp else 16.dp, top = 6.dp, bottom = 6.dp),
             Arrangement.spacedBy(6.dp), Alignment.CenterVertically,
         ) {
             Icon(painterResource(R.drawable.ic_add), null, Modifier.size(20.dp), tint = if (filled) c.onPrimary else c.primary)

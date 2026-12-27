@@ -6,7 +6,7 @@ Deen First puts the user's own Quran and Amal goals for the day before the apps 
 
 ## The door
 
-The picture inside the app is a door with a pointed arch (`ui/components/Door.kt`). Light rises in it as the goals of the day are done. It appears where the order matters: on the pages of the prayer times and of Ramadan, on the lock screen, in Deen Focus and in the counter. Where the app shows itself, its icon stands and not a door: on About, on the first page of the welcome and beside the app's name in the steps for Android's settings (`AppMark`).
+The picture inside the app is a door with a pointed arch (`ui/components/Door.kt`). Light rises in it as the goals of the day are done. It appears where the order matters: on the pages of the prayer times and of Ramadan, on the lock screen and in Deen Focus. Where the app shows itself, its icon stands and not a door: on About, on the first page of the welcome and beside the app's name in the steps for Android's settings (`AppMark`).
 
 - It shows how far the user's own list is. It never measures worship, and no text may suggest that it does.
 - It is a shape, not calligraphy. Quran text is never used as decoration.
@@ -72,6 +72,15 @@ Nothing may stand between the reader and the text.
 - The four pages also change with a swipe.
 - A copied ayah carries its reference, the source of the text and the name of the translator.
 
+## Amal and the counter (`ui/amal`, design/amal-v3)
+
+- **The arch of beads** (`BeadArch.kt`, `BeadStage.kt`) has the shape of the arch of Today and stands on the green of the Quran tab. Its 33 beads are only a picture of the share of the goal: one as soon as something is counted, all of them only when the goal is reached. They claim nothing about a number. They begin at the lower start, in Arabic on the right.
+- **Counting** (`Counting.kt`): a touch anywhere in the arch or on the white button counts one when the finger leaves. Each finger counts by itself, one that scrolls never does. What is seen is ahead of the store; everything is written in order by the app, not by the page, so that nothing is lost when the page is left. Tested in `CountingTest`.
+- **What stands in the arch** (`InArch.kt`) is the counter last chosen today, otherwise the first open one. It never changes by itself while the page is open. If it is paused or deleted, the arch says how many are left and no other counter takes its place.
+- While counting, only the number is drawn again, a bead that changes only becomes visible, and the row of this Amal says the new count.
+- The counter page is the same arch, larger; all of the page counts. Held in landscape the buttons stand beside the arch.
+- A name wider than the beginning of the arch stands lower, and the arch grows with it. A count too long for the arch gets smaller digits.
+
 ## Progress
 
 The share of the Khatm, then 30 doors with the light of what was read. Khatm and the daily history are two tabs, because they answer two questions: how far the Quran has been read, and what each day held. In the calendar a full circle is a day with all goals done, a pale one a day with some, a ring is today, and days still to come are quiet numbers. An empty day has no mark at all.
@@ -127,7 +136,7 @@ Emerald carries the app, white pages give it room (deep green ones in the dark),
 | Deep | `#0B3B2E` | Lock screen, panels |
 | Emerald | `#0A6B4F` | Actions and progress in the light theme |
 | Mint | `#8FD9BC` | Actions and progress in the dark theme, frame of the door |
-| Glow | `#FFE7B3` | The sun, the light in the door, the next prayer. In the dark theme the light of a count and of a juz is green: `#3A7A63` to `#2B6450`, with white numbers |
+| Glow | `#FFE7B3` | The sun, the light in the door, the next prayer. In the dark theme the light of a juz is green: `#3A7A63` to `#2B6450`, with white numbers |
 | Date | `#7A5420` | Waiting changes, lock goals |
 
 There is no red, also not for errors. A state is always written in words too. `ColorContrastTest` checks every pair for WCAG AA.
@@ -147,7 +156,7 @@ Lines are higher than Material's defaults, because Bengali and Arabic have signs
 - `Tabs` for two or three pages beside each other.
 - Rings (`TodayGoals`) for the goals of today, `Chips` for a few short choices.
 - A field for touching words is wider than the words: `Modifier.outset(10.dp)` before `clip(...)`, and the same padding inside. Without it the round corners cut the first letter.
-- The tall door (`tallDoor()` in `TallDoor.kt`) for a page about a time of day (prayer times, Ramadan), `CountDoor` for a count, `MonthGrid` for every calendar.
+- The tall door (`tallDoor()` in `TallDoor.kt`) for a page about a time of day (prayer times, Ramadan), the arch of beads (`BeadStage`) for a count, `MonthGrid` for every calendar.
 - `FormField` for something to write, `OnOff` for a switch, `LightSlider` for a slider, `ReminderRow` for a switch with a time.
 - `MainButton` for the one main action, `SideButton` and `QuietButton` beside it, `Notice` for something worth knowing now, `EmptyState` for a page without anything yet, `FormSheet` for a form.
 - `Space` has the distances: 20 dp to the edge of the screen, 20 dp inside a surface, 24 dp between groups, at most 640 dp wide.

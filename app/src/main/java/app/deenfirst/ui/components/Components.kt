@@ -317,8 +317,8 @@ fun SideButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier,
 }
 
 @Composable
-fun IconAction(@DrawableRes icon: Int, label: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, tint: Color = LocalContentColor.current) =
-    IconButton(onClick, modifier.size(48.dp), enabled) { Icon(painterResource(icon), label, tint = if (enabled) tint else tint.copy(alpha = 0.38f)) }
+fun IconAction(@DrawableRes icon: Int, label: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, tint: Color = LocalContentColor.current, size: Dp = 24.dp) =
+    IconButton(onClick, modifier.size(48.dp), enabled) { Icon(painterResource(icon), label, Modifier.size(size), tint = if (enabled) tint else tint.copy(alpha = 0.38f)) }
 
 @Composable
 fun BackButton(onBack: () -> Unit) = IconAction(R.drawable.ic_back, stringResource(R.string.back), onBack)

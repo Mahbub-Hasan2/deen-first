@@ -237,7 +237,7 @@ private fun CountText(tally: Tally, unit: Float) = Column(Modifier.clearAndSetSe
     val more = unit * LocalDensity.current.fontScale.coerceIn(1f, 1.15f)
     BigNumber({ tally.count }, more, Modifier.size((216 * unit).dp, (94 * more).dp))
     Text(
-        stringResource(R.string.amal_of_target, localNumber(tally.target)), color = Palette.OnDeep, textAlign = TextAlign.Center,
+        stringResource(R.string.amal_of_target, localNumber(tally.target)), color = Green.ON_TABS, textAlign = TextAlign.Center,
         style = MaterialTheme.typography.bodyLarge.copy(fontSize = 16.sp * unit).snug(20.8.sp * unit),
     )
 }
@@ -318,6 +318,6 @@ private fun RoundAction(@DrawableRes icon: Int, name: String, said: String?, les
         Arrangement.spacedBy(4.dp), Alignment.CenterHorizontally,
     ) {
         Box(Modifier.size(50.dp).background(Green.ROUND, CircleShape), Alignment.Center) { Icon(painterResource(icon), null, Modifier.size(24.dp), tint = Color.White) }
-        Text(name, if (said != null) Modifier.clearAndSetSemantics {} else Modifier, color = Palette.OnDeep, textAlign = TextAlign.Center, style = MaterialTheme.typography.bodySmall.copy(fontSize = 14.sp).snug(18.2.sp))
+        Text(name, if (said != null) Modifier.clearAndSetSemantics {} else Modifier, color = Green.ON_TABS, textAlign = TextAlign.Center, style = MaterialTheme.typography.bodySmall.copy(fontSize = 14.sp).snug(18.2.sp))
     }
 }

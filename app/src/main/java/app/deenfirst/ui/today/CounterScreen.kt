@@ -115,7 +115,7 @@ private fun Counter(counted: Counted?, onBack: () -> Unit) {
 private fun Hint(counted: Counted) {
     val done by remember(counted) { derivedStateOf { counted.tally.count >= counted.tally.target } }
     Text(
-        stringResource(if (done) R.string.counter_done else R.string.counter_hint), color = if (done) Palette.Glow else Palette.OnDeep,
+        stringResource(if (done) R.string.counter_done else R.string.counter_hint), color = if (done) Palette.Glow else Green.ON_TABS,
         style = MaterialTheme.typography.bodyLarge.copy(fontSize = 16.sp).snug(), textAlign = TextAlign.Center,
     )
 }

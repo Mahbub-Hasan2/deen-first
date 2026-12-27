@@ -4,6 +4,8 @@ package app.deenfirst
 import android.os.Looper
 import android.os.SystemClock
 import android.view.MotionEvent
+import android.view.View
+import android.view.ViewGroup
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.BroadcastFrameClock
@@ -11,6 +13,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Recomposer
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.node.RootForTest
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import app.deenfirst.data.InOrder
 import app.deenfirst.data.ThemeMode
 import app.deenfirst.data.db.AmalEntity
@@ -292,5 +299,18 @@ class CountingTest {
         repeat(9) { touch() }
         val done = runBlocking { app.counting.after { app.lockLog.makeUps(Day.key()).first().single().done } }
         assertEquals(5, done)
+    }
+
+    /** Arch and white button are one thing for a screen reader; it says the new count, and nothing of the beads. */
+    @Test fun aScreenReaderFindsOnePlaceToCount() {
+        open("Istighfar")
+        fun all(n: SemanticsNode): List<SemanticsNode> = listOf(n) + n.children.flatMap(::all)
+        fun root(v: View): RootForTest? = v as? RootForTest ?: (v as? ViewGroup)?.let { g -> (0 until g.childCount).firstNotNullOfOrNull { root(g.getChildAt(it)) } }
+        fun counting() = all(root(screen.get().window.decorView)!!.semanticsOwner.rootSemanticsNode).filter { n -> n.config.getOrNull(SemanticsProperties.LiveRegion) != null }
+        assertEquals(listOf("Istighfar, 0 of 100"), counting().map { it.config[SemanticsProperties.ContentDescription].single() })
+        assertTrue(counting().single().config[SemanticsActions.OnClick].action!!())
+        settle()
+        assertEquals(1, stored())
+        assertEquals("Istighfar, 1 of 100", counting().single().config[SemanticsProperties.ContentDescription].single())
     }
 }

@@ -16,6 +16,8 @@ import app.deenfirst.domain.DayPart
 import app.deenfirst.ui.components.DayLight
 import app.deenfirst.ui.components.NightLight
 import app.deenfirst.ui.components.SHEET_CORNER
+import app.deenfirst.ui.amal.BeadArt
+import app.deenfirst.ui.amal.BeadPlan
 import app.deenfirst.ui.quran.GreenArt
 import app.deenfirst.ui.theme.DarkColors
 import app.deenfirst.ui.theme.DarkReaderColors
@@ -41,6 +43,7 @@ import app.deenfirst.ui.today.SkyArt
 import app.deenfirst.ui.today.SkyPlan
 import app.deenfirst.ui.today.clockGround
 import app.deenfirst.ui.theme.skyOf
+import kotlin.math.abs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -164,6 +167,36 @@ class ColorContrastTest {
         }
         need("open tab", Green.ON_CHOSEN, Color.White)
         need("button", Palette.Emerald, Color.White)
+        assertTrue(low.take(20).joinToString("\n"), low.isEmpty())
+    }
+
+    /** Half the width of the white button of the arch of beads with its ring; nothing is written there. */
+    private val buttonAndRing = 54
+
+    /** The arch of beads as it is really drawn, below every text that stands in it or beside it. */
+    @Test
+    fun everyTextInTheArchOfBeadsIsReadable() {
+        val low = mutableListOf<String>()
+        fun need(name: String, ink: Color, ground: Color) { ratio(ink, ground).let { if (it < 4.5f) low += "$name: $it" } }
+        // The tab with a counter and without one, with large letters, held in landscape, and the counter page, which has no sheet.
+        for ((at, size, plan) in listOf(
+            Triple("counted", Size(360f, 452f), BeadPlan(180f, 98f, 322f)), Triple("words", Size(360f, 392f), BeadPlan(180f, 98f, 322f)), Triple("large", Size(360f, 520f), BeadPlan(180f, 112f, 390f)),
+            Triple("landscape", Size(720f, 360f), BeadPlan(360f, 98f, 322f)), Triple("page", Size(306f, 680f), BeadPlan(153f, 90f, 372f)),
+        )) {
+            val drawn = ImageBitmap(size.width.toInt(), size.height.toInt())
+            CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, Canvas(drawn), size) { BeadArt(size, 1f, plan, null).draw(this) }
+            val pixels = drawn.toPixelMap()
+            for (x in 0 until size.width.toInt() step 4) for (y in 0 until size.height.toInt() step 4) {
+                val aside = abs(x - plan.middle)
+                // A name begins 48 below the point and is at most 130 wide; a wider one stands 24 lower, at most 192 wide. Everything else follows below, at most 226 wide.
+                val room = when { y < plan.point + 48 -> 0; y < plan.point + 72 -> 65; y < plan.point + 100 -> 96; else -> 113 }
+                val inside = aside < room && y < plan.feet - 30
+                // Names of buttons stand on both sides of the white button, the hint of the counter page below it, or all of them beside the arch.
+                val around = aside > BeadPlan.HALF + 10 || y > plan.feet + 40 && at != "words" && (aside > buttonAndRing || y > plan.feet + 100)
+                if (y < plan.point - 12 || inside || around) for ((name, ink) in listOf("strong" to Color.White, "quiet" to Green.ON_TABS, "done" to Palette.Glow)) need("$at $name $x $y", ink, pixels[x, y])
+            }
+        }
+        for (ground in listOf(Green.TOP, Green.HEAD)) need("head on $ground", Green.ON_TABS, ground)
         assertTrue(low.take(20).joinToString("\n"), low.isEmpty())
     }
 

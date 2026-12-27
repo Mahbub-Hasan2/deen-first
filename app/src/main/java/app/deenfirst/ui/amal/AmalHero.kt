@@ -3,10 +3,10 @@
 package app.deenfirst.ui.amal
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -51,6 +51,7 @@ import app.deenfirst.data.db.AmalEntity
 import app.deenfirst.ui.quran.GreenHead
 import app.deenfirst.ui.quran.comma
 import app.deenfirst.ui.quran.localNumber
+import app.deenfirst.ui.theme.Green
 import app.deenfirst.ui.theme.Palette
 import app.deenfirst.ui.theme.Space
 import app.deenfirst.ui.theme.snug
@@ -85,7 +86,7 @@ internal fun AmalHead(counted: Counted?, away: () -> Boolean, onSettings: () -> 
                 val type = MaterialTheme.typography
                 Row(Modifier.weight(1f).clearAndSetSemantics {}, Arrangement.spacedBy(5.dp), Alignment.CenterVertically) {
                     Text(counted.name, Modifier.weight(1f, fill = false), Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis, style = type.titleMedium.copy(fontSize = 18.sp, fontWeight = FontWeight.SemiBold).snug())
-                    Text(localNumber(counted.tally.count) + "/" + localNumber(counted.tally.target), color = Palette.OnDeep, maxLines = 1, softWrap = false, style = type.bodyLarge.copy(fontSize = 16.sp).snug())
+                    Text(localNumber(counted.tally.count) + "/" + localNumber(counted.tally.target), color = Green.ON_TABS, maxLines = 1, softWrap = false, style = type.bodyLarge.copy(fontSize = 16.sp).snug())
                 }
                 SmallCount(counted)
             }

@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.deenfirst.R
 import app.deenfirst.ui.quran.localNumber
+import app.deenfirst.ui.theme.Green
 import app.deenfirst.ui.theme.Palette
 import app.deenfirst.ui.theme.snug
 
@@ -49,7 +50,7 @@ internal fun ArchWords(what: InArch, counters: Boolean) {
             else -> Mark(R.drawable.ic_beads)
         }
         Text(title, Modifier.padding(top = 14.dp), Color.White, textAlign = TextAlign.Center, style = MaterialTheme.typography.titleMedium.copy(fontSize = 19.sp, fontWeight = FontWeight.SemiBold).snug())
-        if (text != null) Text(text, Modifier.padding(top = 2.dp, start = 10.dp, end = 10.dp), Palette.OnDeep, textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyMedium.copy(fontSize = 15.sp).snug(20.25.sp))
+        if (text != null) Text(text, Modifier.padding(top = 2.dp, start = 10.dp, end = 10.dp), Green.ON_TABS, textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyMedium.copy(fontSize = 15.sp).snug(20.25.sp))
     }
 }
 
@@ -57,7 +58,7 @@ internal fun ArchWords(what: InArch, counters: Boolean) {
 private fun Mark(icon: Int) = Icon(painterResource(icon), null, Modifier.padding(top = 14.dp).size(52.dp), tint = Palette.Glow)
 
 @Composable
-private fun Done() = Canvas(Modifier.padding(top = 6.dp).size(76.dp)) {
+private fun Done() = Canvas(Modifier.padding(top = 6.dp).size(80.dp)) {
     val ring = 2.dp.toPx()
     drawCircle(Palette.Glow, size.width / 2 - ring / 2, style = Stroke(ring))
     val u = 42.dp.toPx() / 24
