@@ -2,6 +2,7 @@
 // Telling others about the app, through the phone's own share window. Only on a touch; nothing is counted and nothing about the user is in it.
 package app.deenfirst.ui.share
 
+import android.annotation.SuppressLint
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -18,6 +19,7 @@ import java.io.File
 internal fun Context.shareText(): String = getString(R.string.share_text) + "\n" + AppInfo.site(resources.configuration.locales[0].language)
 
 /** The picture in the language of the app, unchanged, at the one place that other apps can be let into. */
+@SuppressLint("ResourceType") // Android reads drawables this way too; so the picture stays the one that is also shown.
 internal fun Context.sharePicture(): Uri {
     val file = File(File(cacheDir, "share").apply { mkdirs() }, "deen-first.jpg")
     resources.openRawResource(R.drawable.share_poster).use { from -> file.outputStream().use(from::copyTo) }
