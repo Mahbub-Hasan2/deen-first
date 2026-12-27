@@ -192,7 +192,7 @@ fun TodayScreen(app: DeenFirstApp, links: TodayLinks) {
     // Without its permission nothing is held back, so no goal is shown as if it were.
     val lockActive = lock?.let { it.enabled && it.packages.isNotEmpty() } == true && access.works
     val lockItems = status?.items.orEmpty()
-    val allDone = quranDone && amalDone && status?.complete != false && !(quranPaused && amal.all { it.id in paused })
+    val allDone = quranDone && amalDone && status?.complete != false && !(quranPaused && amal.all { it.id in paused }) && makeUps.all { it.done >= it.target }
 
     val parts by remember(day) { app.lockStatus.asked(day) }.collectAsStateWithLifecycle(emptyList())
 

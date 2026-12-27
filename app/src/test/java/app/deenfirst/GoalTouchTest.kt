@@ -8,6 +8,8 @@ import app.deenfirst.data.db.AmalEntity
 import app.deenfirst.data.db.AmalKind
 import app.deenfirst.data.db.MakeUpEntity
 import app.deenfirst.domain.Day
+import app.deenfirst.domain.GoalUnit
+import app.deenfirst.domain.QuranGoal
 import app.deenfirst.ui.today.TodayLinks
 import app.deenfirst.ui.today.TodayScreen
 import java.time.LocalDate
@@ -111,6 +113,19 @@ class GoalTouchTest : TouchedPage() {
         assertTrue("Done" in words(field("Istighfar")))
         touch(placeOf(field("Istighfar"))); settle()
         assertEquals(listOf("counter 1"), gone)
+    }
+
+    @Test fun nothingIsCalledReachedWhileAMakeUpIsOpen() {
+        open(short) {
+            app.goals.setQuranGoal(QuranGoal(GoalUnit.PAGES, 1)); app.goals.markAyahsRead((0..60).toList())
+            app.goals.addToAmal(short.copy(id = 1), 5)
+            app.db.lock().addMakeUp(MakeUpEntity(name = "Fajr", kind = AmalKind.COUNTER, target = 2, createdDay = Day.key()))
+        }
+        val all = app.getString(R.string.today_all_done)
+        assertFalse(says(all))
+        runBlocking { app.lockLog.addToMakeUp(1, 2) }
+        settle()
+        assertTrue(says(all))
     }
 
     @Test fun comingBackShowsTheNewCountAndTheNextGoal() {
