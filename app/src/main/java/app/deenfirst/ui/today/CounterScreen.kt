@@ -1,107 +1,121 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.deenfirst.ui.today
 
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.deenfirst.DeenFirstApp
 import app.deenfirst.R
-import app.deenfirst.domain.GoalProgress
-import app.deenfirst.ui.components.BackButton
-import app.deenfirst.ui.components.CountDoor
+import app.deenfirst.data.db.MakeUpEntity
+import app.deenfirst.ui.amal.BeadPlan
+import app.deenfirst.ui.amal.BeadStage
+import app.deenfirst.ui.amal.Counted
+import app.deenfirst.ui.amal.Tally
+import app.deenfirst.ui.amal.lowScreen
+import app.deenfirst.ui.amal.rememberCounted
 import app.deenfirst.ui.components.IconAction
-import app.deenfirst.ui.quran.localNumber
+import app.deenfirst.ui.theme.ClockOnSky
+import app.deenfirst.ui.theme.Green
+import app.deenfirst.ui.theme.Palette
 import app.deenfirst.ui.theme.snug
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 
 @Composable
 fun AmalCounter(app: DeenFirstApp, id: Long, onBack: () -> Unit) {
     val day = rememberToday()
-    val scope = rememberCoroutineScope()
-    val amal by app.goals.activeAmal.collectAsStateWithLifecycle(emptyList())
-    val logs by remember(day) { app.goals.amalLogs(day) }.collectAsStateWithLifecycle(emptyMap())
-    val a = amal.find { it.id == id }
-    if (a != null) Counter(app, a.name, logs[id] ?: 0, a.dailyTarget, onBack) { scope.launch { app.goals.addToAmal(a, it, day) } }
-    else OnlyBack(onBack)
+    val amal by app.goals.activeAmal.collectAsStateWithLifecycle(null)
+    val logs = remember(day) { app.goals.amalLogs(day).map { day to it } }.collectAsStateWithLifecycle(null)
+    val known by remember(day) { derivedStateOf { logs.value?.first == day } }
+    val a = amal?.find { it.id == id }
+    Counter(if (a != null && known) rememberCounted(app, a, day) { logs.value?.second?.get(id) ?: 0 } else null, onBack)
 }
 
 @Composable
 fun MakeUpCounter(app: DeenFirstApp, id: Long, onBack: () -> Unit) {
     val day = rememberToday()
-    val scope = rememberCoroutineScope()
-    val all by remember(day) { app.lockLog.makeUps(day) }.collectAsStateWithLifecycle(emptyList())
-    val m = all.find { it.id == id }
-    // An older commitment leaves the list once it is done.
-    if (m != null) Counter(app, m.name, m.done, m.target, onBack) { scope.launch { app.lockLog.addToMakeUp(id, it) } }
-    else OnlyBack(onBack)
+    val all by remember(day) { app.lockLog.makeUps(day) }.collectAsStateWithLifecycle(null)
+    // An older commitment leaves the list once it is done; its counter stays, so that the end can be seen and one can be taken back.
+    val last = remember { arrayOfNulls<MakeUpEntity>(1) }
+    val m = all?.find { it.id == id }?.also { last[0] = it } ?: last[0]
+    Counter(m?.let { key(day) { counted(app, it, day) } }, onBack)
 }
 
-/** While the counter is being read, and when what it counted is gone. */
 @Composable
-private fun OnlyBack(onBack: () -> Unit) = Box(Modifier.fillMaxSize().safeDrawingPadding().padding(4.dp)) { BackButton(onBack) }
+private fun counted(app: DeenFirstApp, m: MakeUpEntity, day: String): Counted {
+    val tally = remember(m.id) {
+        Tally(m.target, m.done, m.target, app.counting, { app.lockLog.makeUps(day).first().find { it.id == m.id }?.done ?: m.target }) { app.lockLog.addToMakeUp(m.id, it) }
+    }
+    LaunchedEffect(tally) { tally.follow(app.lockLog.makeUps(day)) }
+    val feel = rememberCountHaptics(app, m.target)
+    return remember(tally, m.name, feel) { Counted(m.name, tally, feel) }
+}
 
-/** The whole middle of the screen counts, so that it works without looking. */
+/**
+ * The arch of beads as large as the screen allows. All of the page counts, so that it works without looking.
+ * While the counter is being read, and when what it counted is gone, only the way back is there.
+ */
 @Composable
-private fun Counter(app: DeenFirstApp, name: String, count: Int, target: Int, onBack: () -> Unit, onChange: (Int) -> Unit) {
-    val feel = rememberCountHaptics(app, target)
-    Column(Modifier.fillMaxSize().safeDrawingPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
-        Row(Modifier.fillMaxWidth().padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
-            BackButton(onBack)
-            Text(name, Modifier.weight(1f).padding(horizontal = 4.dp).semantics { heading() }, style = MaterialTheme.typography.titleLarge)
-            IconAction(R.drawable.ic_remove, stringResource(R.string.amal_remove_one), { onChange(-1) }, enabled = count > 0)
+private fun Counter(counted: Counted?, onBack: () -> Unit) {
+    ClockOnSky(navigationToo = true)
+    BoxWithConstraints(Modifier.fillMaxSize().background(Green.TOP)) {
+        val density = LocalDensity.current
+        val safe = WindowInsets.safeDrawing
+        val bottom = safe.getBottom(density)
+        var head by remember { mutableIntStateOf(0) }
+        if (counted != null) {
+            val low = lowScreen()
+            val high = maxHeight - with(density) { (safe.getTop(density) + bottom).toDp() } - 56.dp
+            // As drawn it is 360 wide; the words below it need more room when the letters are large.
+            val words = if (low) 0f else 30 + 32 * density.fontScale
+            val unit = minOf((maxWidth.value - 40) / (2 * BeadPlan.HALF + 16), (high.value - words) / if (low) 252 else 356, 2.1f).coerceAtLeast(.6f)
+            BeadStage(counted, { head }, null, Modifier.fillMaxSize(), unit, bottom = bottom, hint = { Hint(counted) })
         }
-        BoxWithConstraints(
-            Modifier.fillMaxWidth().weight(1f).clickable(onClickLabel = stringResource(R.string.amal_add_one)) {
-                onChange(1)
-                feel(count + 1)
-            },
-            contentAlignment = Alignment.Center,
+        Row(
+            Modifier.onSizeChanged { head = it.height }.windowInsetsPadding(safe.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top)).fillMaxWidth().padding(4.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            // It grows with the letters, as far as the screen has room.
-            val more = LocalDensity.current.fontScale.coerceIn(1f, 1.2f)
-            val high = minOf(maxHeight * 0.74f, (maxWidth - 48.dp) * 1.35f, 392.dp * more)
-            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(28.dp)) {
-                CountDoor(GoalProgress(count, target).fraction, Modifier.size(high * 0.74f, high), 5.dp) { ink, quiet ->
-                    Column(Modifier.padding(top = high * 0.15f), horizontalAlignment = Alignment.CenterHorizontally) {
-                        // The number is as large as the door allows, whatever size the letters have.
-                        val number = with(LocalDensity.current) { (high * if (count < 1000) 0.235f else 0.17f).toSp() }
-                        Text(localNumber(count), Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = ink, softWrap = false, style = MaterialTheme.typography.displayLarge.copy(fontSize = number, fontWeight = FontWeight.SemiBold).snug(number * 1.05f))
-                        Text("/ " + localNumber(target), style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp, fontWeight = FontWeight.Normal), color = quiet)
-                    }
-                }
-                Text(
-                    stringResource(if (count >= target) R.string.counter_done else R.string.counter_hint), Modifier.padding(horizontal = 32.dp),
-                    style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center,
-                    color = if (count >= target) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+            IconAction(R.drawable.ic_back, stringResource(R.string.back), onBack, tint = Color.White)
+            if (counted != null) Text(counted.name, Modifier.weight(1f).padding(start = 4.dp, end = 16.dp).semantics { heading() }, Color.White, style = MaterialTheme.typography.titleLarge.snug())
         }
     }
+}
+
+@Composable
+private fun Hint(counted: Counted) {
+    val done by remember(counted) { derivedStateOf { counted.tally.count >= counted.tally.target } }
+    Text(
+        stringResource(if (done) R.string.counter_done else R.string.counter_hint), color = if (done) Palette.Glow else Palette.OnDeep,
+        style = MaterialTheme.typography.bodyLarge.copy(fontSize = 16.sp).snug(), textAlign = TextAlign.Center,
+    )
 }

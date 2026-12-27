@@ -116,9 +116,9 @@ private fun AskBarIcons(statusDark: Boolean, navigationDark: Boolean) {
 @Composable
 fun BarsOver(dark: Boolean) = AskBarIcons(statusDark = dark, navigationDark = dark)
 
-/** For a page that begins with a deep sky behind the phone's clock. The buttons below stand on the page as always. */
+/** For a page that begins with a deep sky behind the phone's clock. The buttons below stand on the page as always, unless the sky reaches [navigationToo]. */
 @Composable
-internal fun ClockOnSky() = AskBarIcons(statusDark = false, navigationDark = isLight(MaterialTheme.colorScheme))
+internal fun ClockOnSky(navigationToo: Boolean = false) = AskBarIcons(statusDark = false, navigationDark = !navigationToo && isLight(MaterialTheme.colorScheme))
 
 /** The deep green of a panel, from top to bottom. What stands on it takes `onPrimaryContainer`. */
 @Composable

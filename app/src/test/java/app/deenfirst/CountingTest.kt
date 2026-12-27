@@ -7,6 +7,7 @@ import android.view.MotionEvent
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.BroadcastFrameClock
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Recomposer
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.geometry.Offset
@@ -14,6 +15,7 @@ import app.deenfirst.data.InOrder
 import app.deenfirst.data.ThemeMode
 import app.deenfirst.data.db.AmalEntity
 import app.deenfirst.data.db.AmalKind
+import app.deenfirst.data.db.MakeUpEntity
 import app.deenfirst.domain.Day
 import app.deenfirst.ui.amal.AmalScreen
 import app.deenfirst.ui.amal.BEADS
@@ -24,6 +26,8 @@ import app.deenfirst.ui.amal.inArch
 import app.deenfirst.ui.amal.litBeads
 import app.deenfirst.ui.amal.pickAtOpening
 import app.deenfirst.ui.theme.DeenFirstTheme
+import app.deenfirst.ui.today.AmalCounter
+import app.deenfirst.ui.today.MakeUpCounter
 import java.time.LocalDate
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CoroutineScope
@@ -148,9 +152,9 @@ class CountingTest {
         show()
     }
 
-    private fun show() {
+    private fun show(page: @Composable () -> Unit = { AmalScreen(app, {}, {}, {}) }) {
         screen = Robolectric.buildActivity(ComponentActivity::class.java).setup()
-        screen.get().setContent(clockwork) { DeenFirstTheme(ThemeMode.LIGHT) { AmalScreen(app, {}, {}, {}) } }
+        screen.get().setContent(clockwork) { DeenFirstTheme(ThemeMode.LIGHT) { page() } }
         settle()
     }
 
@@ -255,5 +259,38 @@ class CountingTest {
         repeat(10) { touch() }
         assertEquals(1, stored(1))
         assertEquals("the next one did not take its place", 0, stored(2))
+    }
+
+    @Test fun undoAndTheListNeverCount() {
+        open("Istighfar", "Durood")
+        repeat(3) { touch() }
+        settle()
+        touch(Offset(68f, 350f))
+        assertEquals("undo takes one away and adds none", 2, stored(1))
+        // The second row of the list brings its Amal into the arch.
+        touch(Offset(150f, 600f))
+        settle()
+        repeat(4) { touch() }
+        assertEquals(2, stored(1))
+        assertEquals(4, stored(2))
+    }
+
+    @Test fun theWholeCounterPageCounts() {
+        runBlocking { app.goals.saveAmal(AmalEntity(name = "Istighfar", kind = AmalKind.COUNTER, dailyTarget = 33)) }
+        var back = 0
+        show { AmalCounter(app, 1) { back++ } }
+        for (at in listOf(Offset(10f, 120f), Offset(350f, 780f), middle, Offset(180f, 700f))) touch(at)
+        assertEquals(4, stored())
+        touch(Offset(28f, 28f))
+        assertEquals(1, back)
+        assertEquals("the way back does not count", 4, stored())
+    }
+
+    @Test fun makeUpPrayersCountUpToTheirNumberAndNoFurther() {
+        runBlocking { app.db.lock().addMakeUp(MakeUpEntity(name = "Fajr", kind = AmalKind.COUNTER, target = 5, createdDay = Day.key())) }
+        show { MakeUpCounter(app, 1) {} }
+        repeat(9) { touch() }
+        val done = runBlocking { app.counting.after { app.lockLog.makeUps(Day.key()).first().single().done } }
+        assertEquals(5, done)
     }
 }
