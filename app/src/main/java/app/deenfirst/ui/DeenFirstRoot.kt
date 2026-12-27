@@ -62,6 +62,11 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.util.lerp
+import androidx.compose.ui.graphics.Brush
+import app.deenfirst.ui.amal.TabBar
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -188,11 +193,16 @@ private fun Main(app: DeenFirstApp, themeMode: ThemeMode, open: String?, onOpene
         restoreState = true
     }
     val onTab = Tab.entries.any(::isOpen)
+    val below = remember { mutableStateOf(0.dp) }
     // Tablets have the room beside the page; phones held in landscape lack height.
     val wide = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() } >= 600.dp
 
+    // The large counter of the tab Amal takes the whole screen: the bar gives way to it.
+    val bar = remember { TabBar { below.value } }
+    val away = { if (isOpen(Tab.AMAL)) bar.away else 0f }
+
     Row {
-        if (onTab && wide) TabRail(::isOpen, ::go)
+        if (onTab && wide) TabRail(::isOpen, ::go, away)
         Scaffold(
             // The rail already keeps clear of a camera or a system bar at its edge.
             if (onTab && wide) Modifier.weight(1f).consumeWindowInsets(NavigationRailDefaults.windowInsets.only(WindowInsetsSides.Start)) else Modifier.weight(1f),
@@ -201,7 +211,10 @@ private fun Main(app: DeenFirstApp, themeMode: ThemeMode, open: String?, onOpene
                     val edge = MaterialTheme.colorScheme.outlineVariant
                     // Lower than Material's bar, with the name close to its icon. Large letters make it higher.
                     Row(
-                        Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background)
+                        Modifier.layout { m, c ->
+                            val p = m.measure(c)
+                            layout(p.width, p.height) { if (away() < 1f) p.placeWithLayer(0, 0) { translationY = away() * p.height } }
+                        }.fillMaxWidth().background(MaterialTheme.colorScheme.background)
                             .drawBehind { drawLine(edge, Offset.Zero, Offset(size.width, 0f), 1.dp.toPx()) }
                             .windowInsetsPadding(NavigationBarDefaults.windowInsets).selectableGroup(),
                     ) {
@@ -212,7 +225,6 @@ private fun Main(app: DeenFirstApp, themeMode: ThemeMode, open: String?, onOpene
         ) { padding ->
             // The tabs stay above the bar, also while they fade out and the bar is already gone. Each has a green top of its own,
             // and every other page looks after the edges of the screen itself.
-            val below = remember { mutableStateOf(padding.calculateBottomPadding()) }
             if (onTab) below.value = padding.calculateBottomPadding()
             val links = TodayLinks(
                 read = { index -> nav.navigate("$ROUTE_READER/$index") },
@@ -246,9 +258,7 @@ private fun Main(app: DeenFirstApp, themeMode: ThemeMode, open: String?, onOpene
                     ) }
                 }
                 composable(Tab.AMAL.route) {
-                    Box(Modifier.padding(bottom = below.value)) {
-                        AmalScreen(app, onDuas = { nav.navigate(ROUTE_DUAS) }, onSettings = { nav.navigate(ROUTE_SETTINGS) }, onPlace = { nav.navigate(ROUTE_PRAYER_SETTINGS) }, onCounter = { id -> nav.navigate("$ROUTE_COUNTER/$id") })
-                    }
+                    AmalScreen(app, onDuas = { nav.navigate(ROUTE_DUAS) }, onSettings = { nav.navigate(ROUTE_SETTINGS) }, onPlace = { nav.navigate(ROUTE_PRAYER_SETTINGS) }, onCounter = { id -> nav.navigate("$ROUTE_COUNTER/$id") }, bar = bar)
                 }
                 composable(Tab.PROGRESS.route) {
                     Box(Modifier.padding(bottom = below.value)) {
@@ -342,13 +352,21 @@ private fun Main(app: DeenFirstApp, themeMode: ThemeMode, open: String?, onOpene
 }
 
 @Composable
-private fun TabRail(isOpen: (Tab) -> Boolean, go: (Tab) -> Unit) {
+private fun TabRail(isOpen: (Tab) -> Boolean, go: (Tab) -> Unit, away: () -> Float) {
     val c = MaterialTheme.colorScheme
     val clock = WindowInsets.statusBars
     // Every tab has a dark top, and the phone's clock is white. It must not stand on the light rail.
-    val top = Modifier.drawWithContent {
+    val edge = NavigationRailDefaults.windowInsets
+    val top = Modifier.layout { m, c ->
+        // Out of the way of the large counter, except where a camera or a system bar is.
+        val p = m.measure(c)
+        val stays = if (layoutDirection == LayoutDirection.Ltr) edge.getLeft(this, layoutDirection) else edge.getRight(this, layoutDirection)
+        val w = lerp(p.width, stays.coerceAtMost(p.width), away())
+        layout(w, p.height) { if (w > 0) p.placeRelativeWithLayer(w - p.width, 0) }
+    }.drawWithContent {
         drawContent()
         drawRect(Green.TOP, size = Size(size.width, clock.getTop(this).toFloat()))
+        if (away() > 0f) drawRect(Brush.verticalGradient(0f to Green.TOP, Green.MIDDLE_AT to Green.MIDDLE, 1f to Green.FOOT), alpha = away())
     }
     NavigationRail(top, containerColor = c.background) {
         Column(

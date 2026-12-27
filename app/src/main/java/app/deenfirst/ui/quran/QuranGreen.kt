@@ -148,7 +148,7 @@ internal fun GreenHead(@StringRes name: Int, onSearch: (() -> Unit)?, onSettings
 /** One of the four pages: its green with the sheet, what is on the sheet, and the solid green that keeps the way to the clock free. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-internal fun GreenPage(top: GreenTop, list: LazyListState, moved: () -> Float, first: @Composable () -> Unit = { GreenGround(top) }, solid: Color = Green.STAYS, belowTabs: Float = GREEN_BELOW_TABS, content: LazyListScope.() -> Unit) = Box(Modifier.fillMaxSize()) {
+internal fun GreenPage(top: GreenTop, list: LazyListState, moved: () -> Float, first: @Composable () -> Unit = { GreenGround(top) }, solid: Color = Green.STAYS, belowTabs: Float = GREEN_BELOW_TABS, scrolls: Boolean = true, content: LazyListScope.() -> Unit) = Box(Modifier.fillMaxSize()) {
     val below = with(LocalDensity.current) { belowTabs.dp.toPx() }
     // What is reached with keys or TalkBack comes to stand below the tabs, not behind them.
     val spec = remember(top, below) {
@@ -164,7 +164,7 @@ internal fun GreenPage(top: GreenTop, list: LazyListState, moved: () -> Float, f
         }
     }
     CompositionLocalProvider(LocalBringIntoViewSpec provides spec) {
-        LazyColumn(Modifier.fillMaxSize(), list, contentPadding = PaddingValues(bottom = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        LazyColumn(Modifier.fillMaxSize(), list, contentPadding = PaddingValues(bottom = 24.dp), horizontalAlignment = Alignment.CenterHorizontally, userScrollEnabled = scrolls) {
             item(key = "green") {
                 // It is kept while it is out of sight, so that nothing of it is drawn a second time.
                 val place = LocalPinnableContainer.current

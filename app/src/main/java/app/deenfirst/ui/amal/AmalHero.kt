@@ -134,9 +134,9 @@ internal fun nameNow(counted: Counted): String {
     return part?.let { counted.name + comma() + stringResource(partName(it)) } ?: counted.name
 }
 
-/** The name of the page, or, while the white button is out of sight, what is counted and a small button to go on. */
+/** The name of the page, which is [gone] when the head of the large counter stands there, or, while the white button is out of sight, what is counted and a small button to go on. */
 @Composable
-internal fun AmalHead(counted: Counted?, away: () -> Boolean, onSettings: () -> Unit, onHand: (() -> Unit)?, onFull: (() -> Unit)?) = Box(Modifier.fillMaxWidth(), Alignment.Center) {
+internal fun AmalHead(counted: Counted?, away: () -> Boolean, onSettings: () -> Unit, onHand: (() -> Unit)?, onFull: (() -> Unit)?, gone: () -> Float = { 0f }) = Box(Modifier.fillMaxWidth(), Alignment.Center) {
     val small = counted != null && away()
     // It stays in its place, so that the page below never moves.
     Layout({ GreenHead(R.string.tab_amal, null, onSettings) {
@@ -144,7 +144,7 @@ internal fun AmalHead(counted: Counted?, away: () -> Boolean, onSettings: () -> 
         if (onFull != null) NamedAction(R.drawable.ic_full_screen, stringResource(R.string.amal_enlarge), onFull)
     } }) { m, c ->
         val head = m.first().measure(c)
-        layout(head.width, head.height) { if (!small) head.place(0, 0) }
+        layout(head.width, head.height) { if (!small && gone() < 1f) head.placeWithLayer(0, 0) { alpha = 1 - gone() } }
     }
     if (small && counted != null) {
         val d = LocalDensity.current

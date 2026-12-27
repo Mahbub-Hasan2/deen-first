@@ -123,11 +123,11 @@ internal class TodayGoal(
     val number: Int? = null, val brief: String = count, val more: @Composable ColumnScope.(close: () -> Unit) -> Unit,
 )
 
-/** The grounds of the cards on Today and on the Quran tab, the edge of an [empty] place, and three [dots]. The dark theme has tones of its own here, as in both designs; checked in ColorContrastTest. */
-internal class CardTones(val card: Color, val chosen: Color, val track: Color, val trackChosen: Color, val empty: Color, val dots: Color)
+/** The grounds of the cards on Today and on the Quran tab, the edge of an [empty] place, three [dots], and the [grip] of a sheet that can be pulled. The dark theme has tones of its own here, as in both designs; checked in ColorContrastTest. */
+internal class CardTones(val card: Color, val chosen: Color, val track: Color, val trackChosen: Color, val empty: Color, val dots: Color, val grip: Color)
 
-internal val LightCard = CardTones(Color(0xFFF1F5EF), Color.White, Color(0xFFD8E3D5), Color(0xFFE3EBE0), Color(0xFFC3D2C6), Color(0xFF6B8075))
-internal val DarkCard = CardTones(Color(0xFF16291F), Color(0xFF23402F), Color(0xFF2B463A), Color(0xFF33513F), Color(0xFF3E5B4C), Color(0xFF8FA89B))
+internal val LightCard = CardTones(Color(0xFFF1F5EF), Color.White, Color(0xFFD8E3D5), Color(0xFFE3EBE0), Color(0xFFC3D2C6), Color(0xFF6B8075), Color(0xFFC3D0C6))
+internal val DarkCard = CardTones(Color(0xFF16291F), Color(0xFF23402F), Color(0xFF2B463A), Color(0xFF33513F), Color(0xFF3E5B4C), Color(0xFF8FA89B), Color(0xFF3F5A4C))
 
 @Composable
 internal fun cardTones() = if (isLight(MaterialTheme.colorScheme)) LightCard else DarkCard

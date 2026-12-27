@@ -82,6 +82,7 @@ import app.deenfirst.ui.quran.localNumber
 import app.deenfirst.ui.theme.Green
 import app.deenfirst.ui.theme.Palette
 import app.deenfirst.ui.theme.snug
+import app.deenfirst.ui.today.cardTones
 import kotlin.math.roundToInt
 
 // Places of design/amal-counter/01-small.html, in dp below the head, which is higher with large letters.
@@ -211,7 +212,7 @@ internal fun BeadStage(
             { acts?.invoke() },
             // The name stands in the head of the large counter; the part is still named here.
             { if (counted != null && inParts && large) NameText(counted, false) },
-            { if (touched != null && room.handle && small) Handle(MaterialTheme.colorScheme.outlineVariant) },
+            { if (touched != null && room.handle && small) Handle(cardTones().grip) },
             { if (touched != null && room.handle && large) Handle(Color.White.copy(alpha = .45f)) },
         ),
         modifier.fillMaxWidth(),
@@ -277,10 +278,10 @@ internal fun BeadStage(
             val left = if (big) (bottom - end - (if (beside) 0 else h?.height ?: 0) - (if (touched != null) HANDLE_ROOM else 16f) * dp).coerceAtLeast(0f) else 0f
             val taller = if (touched != null && !beside) minOf(left * .79f, at(170f)) else minOf(left * .6f, at(110f))
             row += taller
-            insideAt += taller / 2
+            insideAt += taller * .46f
             val feet = if (touched == null) row else row + at((if (big && !beside) LARGE_FEET else FEET) - BUTTONS)
             return Places(
-                s, top, nameAt + taller / 2, insideAt, row, feet,
+                s, top, nameAt + taller * .46f, insideAt, row, feet,
                 // Beside the arch the buttons stand at half its height.
                 whiteX = if (!beside) middle else wide - (middle - at(BeadPlan.HALF)) / 2,
                 whiteY = if (!beside) row + at(BUTTON / 2) else (top + feet) / 2 + at(8f),
@@ -314,7 +315,7 @@ internal fun BeadStage(
         fun Placeable.PlacementScope.seen(p: Placeable?, x: Float, y: Float, seen: Float = 1f, by: Float = 1f) {
             if (p != null && seen > 0f) p.placeRelativeWithLayer((x - p.width / 2f).roundToInt(), y.roundToInt()) { alpha = seen; scaleX = by; scaleY = by; transformOrigin = TransformOrigin(.5f, 0f) }
         }
-        layout(wide, if (c.hasBoundedHeight) c.maxHeight else (sheet + ROWS_BELOW_SHEET * dp * (1 - share)).roundToInt()) {
+        layout(wide, if (c.hasBoundedHeight) c.maxHeight else (sheet + ROWS_BELOW_SHEET * dp * (1 - coming)).roundToInt()) {
             g.place(0, 0)
             b.place(0, 0)
             seen(n, middle, at.name, if (partName == null) (1 - (share - .35f) * 3).coerceIn(0f, 1f) else going)

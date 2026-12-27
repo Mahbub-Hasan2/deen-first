@@ -5,21 +5,30 @@ import android.Manifest
 import android.content.Context
 import android.content.res.Configuration
 import android.os.Build
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.core.animate
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -28,10 +37,15 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -64,14 +78,20 @@ import app.deenfirst.ui.quran.GreenFrame
 import app.deenfirst.ui.quran.GreenPage
 import app.deenfirst.ui.quran.GreenTop
 import app.deenfirst.ui.quran.OnSheet
+import app.deenfirst.ui.quran.lessMotion
 import app.deenfirst.ui.rememberRuleChange
+import app.deenfirst.ui.theme.ClockOnSky
 import app.deenfirst.ui.theme.Green
 import app.deenfirst.ui.theme.Space
+import app.deenfirst.ui.today.CounterHead
+import app.deenfirst.ui.today.CounterHint
 import app.deenfirst.ui.today.rememberTap
 import app.deenfirst.ui.today.rememberToday
 import java.time.LocalDate
 import java.time.LocalTime
 import java.util.Locale
+import kotlin.math.roundToInt
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -103,7 +123,7 @@ internal fun inAllLanguages(context: Context, name: Int): List<String> = Support
 }
 
 @Composable
-fun AmalScreen(app: DeenFirstApp, onDuas: () -> Unit, onSettings: () -> Unit, onCounter: (Long) -> Unit, onPlace: () -> Unit = {}) {
+internal fun AmalScreen(app: DeenFirstApp, onDuas: () -> Unit, onSettings: () -> Unit, onCounter: (Long) -> Unit, onPlace: () -> Unit = {}, bar: TabBar = remember { TabBar() }) {
     val change = rememberRuleChange(app)
     val day = rememberToday()
     val pausedNow by remember(day) { app.goals.pausedOn(day) }.collectAsStateWithLifecycle(null)
@@ -156,18 +176,51 @@ fun AmalScreen(app: DeenFirstApp, onDuas: () -> Unit, onSettings: () -> Unit, on
     val list = rememberLazyListState()
     val top = remember { GreenTop() }
     val button = remember { mutableIntStateOf(Int.MAX_VALUE) }
-    val away by remember { derivedStateOf { list.firstVisibleItemIndex > 0 || button.intValue - list.firstVisibleItemScrollOffset < top.end } }
+    val scrolledAway by remember { derivedStateOf { list.firstVisibleItemIndex > 0 || button.intValue - list.firstVisibleItemScrollOffset < top.end } }
+    val here = (arch as? InArch.Counter)?.amal
+    // While it is read in the hand there is nothing to touch, so there is no reason to make it larger either.
+    val pull = rememberCounterPull()
+    val canPull by rememberUpdatedState(counted != null && runs == null)
+    LaunchedEffect(known, here == null) { if (known && here == null) pull.close() }
+    val full = remember { mutableIntStateOf(0) }
+    val head = remember { mutableIntStateOf(0) }
+    val sheet = remember { mutableIntStateOf(Int.MAX_VALUE) }
+    val density = LocalDensity.current
+    val edges = WindowInsets.safeDrawing
+    val room = remember(density, edges) { StageRoom({ full.intValue }, { if (head.intValue == 0) top.end else head.intValue }, { edges.getBottom(density) }, handle = true) }
+    // The bar goes away towards the end.
+    val away = { ((pull.at - .6f) / .4f).coerceIn(0f, 1f) }
+    LaunchedEffect(pull, bar) { snapshotFlow { away() }.collect { bar.away = it } }
+    DisposableEffect(bar) { onDispose { bar.away = 0f } }
+    BackHandler(pull.large) { pull.go(false) }
+    val enlarge = { pull.go(true); scope.launch { list.animateScrollToItem(0) }; Unit }
+    val moving by remember { derivedStateOf { pull.at > 0f } }
+    val alone by remember { derivedStateOf { pull.large && pull.at == 1f } }
+    val overBar by remember { derivedStateOf { away() > .5f } }
+    val nudge = rememberNudge(app, canPull)
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        Box {
-        GreenFrame(top, list, { 0f }, null, { Box(OnSheet) { AmalHead(counted.takeIf { runs == null }, { away }, onSettings, if (counted != null && runs == null) ({ hand.step = HandStep.WAYS }) else null, (arch as? InArch.Counter)?.amal?.takeIf { runs == null }?.let { a -> { onCounter(a.id) } }) } }, HEAD_BELOW) {
+        Box(
+            Modifier.layout { m, c ->
+                full.intValue = c.maxHeight
+                val p = m.measure(c.copy(minHeight = 0, maxHeight = (c.maxHeight - (bar.height().toPx() * (1 - away())).roundToInt()).coerceAtLeast(0)))
+                pull.way = (c.maxHeight - sheet.intValue).coerceAtLeast(c.maxHeight / 3).toFloat()
+                layout(p.width, c.maxHeight) { p.place(0, 0) }
+            }.pullsCounter(pull, list, { sheet.intValue }, { edges.getBottom(density) }) { canPull },
+        ) {
+        GreenFrame(top, list, { 0f }, null, { Box(OnSheet) { AmalHead(
+            counted.takeIf { runs == null }, { away() == 0f && scrolledAway }, onSettings, if (counted != null && runs == null) ({ hand.step = HandStep.WAYS }) else null,
+            if (counted != null && runs == null) enlarge else null, { ((pull.at - .4f) / .25f).coerceIn(0f, 1f) },
+        ) } }, HEAD_BELOW) {
             GreenPage(top, list, { 0f }, {
                 BeadStage(
-                    counted, { top.end }, MaterialTheme.colorScheme.background, StageRoom({ 0 }, { 0 }, { 0 }, handle = false), lit = if (arch == InArch.AllDone) BEADS else 0,
-                    onButton = { button.intValue = it },
+                    counted, { top.end }, MaterialTheme.colorScheme.background, room, open = { pull.at }, lit = if (arch == InArch.AllDone) BEADS else 0,
+                    hint = if (counted != null && time == null) ({ CounterHint(counted) }) else null, handle = nudge, onButton = { button.intValue = it }, onSheet = { sheet.intValue = it },
                     acts = if (runs != null && time != null) ({ HandActs(time, { hand.step = HandStep.NUMBER }) { leaveOut(app, hand, runs) } }) else null,
                     words = { if (time != null) HandWords(time, 1f) else arch?.let { ArchWords(it, amal.any { a -> a.kind == AmalKind.COUNTER && a.id !in paused }) } },
                 )
-            }, Green.HEAD, HEAD_BELOW) {
+            }, Green.HEAD, HEAD_BELOW, scrolls = !alone) {
+                // The large counter is alone: nothing below it can be reached with keys or a screen reader.
+                if (alone) return@GreenPage
                 item(key = "pending") { Box(OnSheet.padding(horizontal = 16.dp)) { PendingCard(app, setOf(ChangeKind.AMAL, ChangeKind.PAUSE)) } }
                 // Until the list is known, neither it nor the way to a first one is shown.
                 if (known && amal.isEmpty()) item(key = "first") { Box(OnSheet.padding(horizontal = 16.dp)) { FirstAmal(suggestions, names, add, suggest) } }
@@ -189,7 +242,15 @@ fun AmalScreen(app: DeenFirstApp, onDuas: () -> Unit, onSettings: () -> Unit, on
                 item(key = "duas") { Box(OnSheet.padding(bottom = 16.dp)) { DuasTile(onDuas) } }
             }
         }
-        AddedLine(app, hand, Modifier.align(Alignment.BottomCenter))
+        if (moving) {
+            if (overBar) ClockOnSky(navigationToo = true)
+            CounterHead(counted, runs != null, { pull.go(false) }, { hand.step = HandStep.WAYS }, Modifier.onSizeChanged { head.intValue = it.height }.layout { m, c ->
+                val p = m.measure(c)
+                val seen = ((pull.at - .65f) / .25f).coerceAtMost(1f)
+                layout(p.width, p.height) { if (seen > 0f) p.placeWithLayer(0, 0) { alpha = seen } }
+            })
+        }
+        AddedLine(app, hand, Modifier.align(Alignment.BottomCenter).offset { IntOffset(0, -(edges.getBottom(this) * away()).roundToInt()) })
         }
     }
 
@@ -209,6 +270,23 @@ fun AmalScreen(app: DeenFirstApp, onDuas: () -> Unit, onSettings: () -> Unit, on
         )
     }
 }
+
+/** The way the handle of the sheet moves, once ever, to show that it can be pulled. */
+@Composable
+private fun rememberNudge(app: DeenFirstApp, ready: Boolean): () -> Float {
+    val at = remember { mutableFloatStateOf(0f) }
+    val still = lessMotion()
+    LaunchedEffect(ready, still) {
+        if (!ready || still || app.settings.pullShown.first()) return@LaunchedEffect
+        delay(700)
+        app.settings.setPullShown()
+        animate(0f, NUDGE, animationSpec = tween(260)) { v, _ -> at.floatValue = v }
+        animate(NUDGE, 0f, animationSpec = tween(320)) { v, _ -> at.floatValue = v }
+    }
+    return { at.floatValue }
+}
+
+private const val NUDGE = 6f
 
 private val DraftSaver = listSaver<AmalEntity?, Any>(
     save = { a -> if (a == null) emptyList() else Change.amal(a).let { listOf(it.key, it.value) } },
