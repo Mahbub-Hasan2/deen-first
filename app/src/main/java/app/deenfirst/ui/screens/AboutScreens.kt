@@ -13,6 +13,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -31,6 +35,7 @@ import app.deenfirst.ui.components.LineItem
 import app.deenfirst.ui.components.Note
 import app.deenfirst.ui.components.RowLine
 import app.deenfirst.ui.components.TickLine
+import app.deenfirst.ui.share.ShareSheet
 import app.deenfirst.ui.theme.Space
 import app.deenfirst.ui.theme.snug
 
@@ -54,7 +59,9 @@ private fun mail(subject: String) =
 @Composable
 fun AboutScreen(onBack: () -> Unit, onPrivacy: () -> Unit, onLicences: () -> Unit) {
     val context = LocalContext.current
+    var sharing by rememberSaveable { mutableStateOf(false) }
     CardScreen(stringResource(R.string.settings_about), onBack) {
+        if (sharing) ShareSheet { sharing = false }
         Column(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             AppMark(88.dp)
             Text(stringResource(R.string.app_name), Modifier.padding(top = 14.dp).semantics { heading() }, style = MaterialTheme.typography.headlineMedium.copy(fontSize = 26.sp).snug())
@@ -71,6 +78,8 @@ fun AboutScreen(onBack: () -> Unit, onPrivacy: () -> Unit, onLicences: () -> Uni
         }
         Group {
             LineItem(stringResource(R.string.settings_website), text = AppInfo.SITE, icon = R.drawable.ic_line_browser, onClick = { context.openSite() })
+            RowLine()
+            LineItem(stringResource(R.string.share_friends), text = stringResource(R.string.share_free), icon = R.drawable.ic_line_share, onClick = { sharing = true })
         }
         Group {
             LineItem(

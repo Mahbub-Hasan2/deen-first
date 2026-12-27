@@ -339,8 +339,8 @@ fun QuietButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier
 
 /** An action beside or instead of the main one. */
 @Composable
-fun SideButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, @DrawableRes icon: Int? = null, ground: Color = MaterialTheme.colorScheme.surfaceContainerLow) = FilledTonalButton(
-    onClick, modifier.heightIn(min = 52.dp), enabled, contentPadding = ButtonPadding,
+fun SideButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, @DrawableRes icon: Int? = null, ground: Color = MaterialTheme.colorScheme.surfaceContainerLow, padding: PaddingValues = ButtonPadding) = FilledTonalButton(
+    onClick, modifier.heightIn(min = 52.dp), enabled, contentPadding = padding,
     colors = MaterialTheme.colorScheme.let { ButtonDefaults.filledTonalButtonColors(ground, it.primary) },
 ) {
     if (icon != null) Icon(painterResource(icon), null, Modifier.padding(end = 8.dp).size(22.dp))

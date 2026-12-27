@@ -175,10 +175,16 @@ internal fun pageTones() = if (isLight(MaterialTheme.colorScheme)) LightPage els
 
 /** The ground of a quieter button on a sheet of the settings. */
 @Composable
-internal fun sheetButton() = if (isLight(MaterialTheme.colorScheme)) Color(0xFFEAF4EE) else MaterialTheme.colorScheme.surfaceContainerLow
+internal fun sheetButton() = if (isLight(MaterialTheme.colorScheme)) Color(0xFFEAF4EE) else MaterialTheme.colorScheme.surfaceContainerHighest
+
+/** The ground of the field for telling friends. */
+@Composable
+internal fun shareGround() = if (isLight(MaterialTheme.colorScheme)) Color(0xFFDDEEE4) else Color(0xFF1D3A2C)
 
 /** The green card of the app lock, the same in both themes. */
 internal object LockGreen {
+    /** Behind the app's sign where it stands on a tinted field. */
+    val SIGN = Color(0xFF0A3B2C)
     val GROUND = listOf(Color(0xFF05291F), Color(0xFF0A4635), Color(0xFF0F6A50))
     val TITLE = Color(0xFFFFFFFE)
     val TEXT = Color(0xFFCFE6DB)

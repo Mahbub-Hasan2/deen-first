@@ -100,6 +100,8 @@ import app.deenfirst.ui.quran.ReaderSettingsPanel
 import app.deenfirst.ui.quran.localNumber
 import app.deenfirst.ui.quran.placeName
 import app.deenfirst.ui.rememberOnResume
+import app.deenfirst.ui.share.ShareField
+import app.deenfirst.ui.share.ShareSheet
 import app.deenfirst.ui.theme.LockGreen
 import app.deenfirst.ui.theme.Space
 import app.deenfirst.ui.theme.pageTones
@@ -149,6 +151,7 @@ fun SettingsScreen(
     var editReading by rememberSaveable { mutableStateOf(false) }
     var editLanguage by rememberSaveable { mutableStateOf(false) }
     var news by rememberSaveable { mutableStateOf(false) }
+    var sharing by rememberSaveable { mutableStateOf(false) }
     var adhanOn by rememberSaveable { mutableStateOf(false) }
     val adhan = rememberAdhanSwitch(app) { adhanOn = true }
 
@@ -182,7 +185,7 @@ fun SettingsScreen(
                 app.scope.launch { app.updates.setOn(on); if (on) app.refreshUpdates() }
             }
         }
-        Ends(onBackup, onWebsite = { context.openSite() }, onAbout)
+        Ends(onShare = { sharing = true }, onBackup, onWebsite = { context.openSite() }, onAbout)
 
         if (editLanguage) ChoiceSheet(stringResource(R.string.settings_language), languages, currentLang, { editLanguage = false }) { SupportedLanguages.apply(it) }
         if (editGoal) QuranGoalEditor(app) { editGoal = false }
@@ -191,6 +194,7 @@ fun SettingsScreen(
             reader?.let { DetailSheet({ editReading = false }) { Column(Modifier.verticalScroll(rememberScrollState())) { ReaderSettingsPanel(it, app.readerPrefs, scope) } } }
         }
         if (adhanOn) AdhanSheet(app, onMore = { adhanOn = false; onAdhan() }) { adhanOn = false }
+        if (sharing) ShareSheet { sharing = false }
         if (news) NewsSheet(app, updates) { news = false }
     }
 }
@@ -371,15 +375,19 @@ private fun Themes(selected: ThemeMode, onSelect: (ThemeMode) -> Unit) {
     }
 }
 
-/** The pages at the end and the website: fields beside each other, or lines when the letters are large. */
+/** Telling friends, the pages at the end and the website: fields, or lines of a card when the letters are large. */
 @Composable
-private fun Ends(onBackup: () -> Unit, onWebsite: () -> Unit, onAbout: () -> Unit) {
+private fun Ends(onShare: () -> Unit, onBackup: () -> Unit, onWebsite: () -> Unit, onAbout: () -> Unit) {
     val fields = listOf(
         Triple(R.drawable.ic_line_backup, R.string.settings_backup, onBackup), Triple(R.drawable.ic_line_browser, R.string.settings_website, onWebsite),
         Triple(R.drawable.ic_line_info, R.string.settings_app, onAbout),
     )
-    if (LocalDensity.current.fontScale > 1.3f) Card { fields.forEachIndexed { i, (icon, name, open) -> SettingRow(icon, stringResource(name), first = i == 0, onClick = open) } }
-    else Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), Arrangement.spacedBy(9.dp)) { fields.forEach { (icon, name, open) -> End(icon, stringResource(name), Modifier.weight(1f), open) } }
+    if (LocalDensity.current.fontScale > 1.3f) return Card {
+        SettingRow(R.drawable.ic_line_share, stringResource(R.string.share_friends), first = true, onClick = onShare)
+        fields.forEach { (icon, name, open) -> SettingRow(icon, stringResource(name), onClick = open) }
+    }
+    ShareField(onShare)
+    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), Arrangement.spacedBy(9.dp)) { fields.forEach { (icon, name, open) -> End(icon, stringResource(name), Modifier.weight(1f), open) } }
 }
 
 @Composable

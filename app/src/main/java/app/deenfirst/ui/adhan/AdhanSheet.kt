@@ -94,7 +94,7 @@ private fun SheetLine(@DrawableRes icon: Int, name: String, text: String?, first
         Icon(painterResource(icon), null, Modifier.padding(end = 14.dp).size(24.dp), tint = MaterialTheme.colorScheme.primary)
         Column(Modifier.weight(1f)) {
             Text(name, style = MaterialTheme.typography.rowName.copy(fontWeight = FontWeight.Medium).snug())
-            if (text != null) Text(text, style = MaterialTheme.typography.bodyMedium.snug(), color = pageTones().value)
+            if (text != null) Text(text, style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp, letterSpacing = 0.sp).snug(), color = pageTones().value)
         }
         end()
     }

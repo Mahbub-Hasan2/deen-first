@@ -1,11 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.deenfirst.ui.quran
 
-import android.content.ClipData
-import android.content.ClipboardManager
-import android.content.Context
-import android.os.Build
-import android.widget.Toast
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -81,6 +76,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import app.deenfirst.R
+import app.deenfirst.ui.share.copy
 import app.deenfirst.content.QuranData
 import app.deenfirst.content.QuranIndex
 import app.deenfirst.content.QuranSearch
@@ -294,7 +290,6 @@ internal fun AyahActions(
         }
         val source = stringResource(R.string.library_source, passageRef(index, passage).trim('\u2068', '\u2069'))
         val by = stringResource(R.string.library_translation_by, shown.joinToString(", ") { it.translator })
-        val copied = stringResource(R.string.library_copied)
         Row(Modifier.fillMaxWidth()) {
             RoundAction(
                 if (favorite) R.drawable.ic_bookmark else R.drawable.ic_bookmark_border, stringResource(if (favorite) R.string.library_favorite_in else R.string.library_favorite_add),
@@ -305,9 +300,7 @@ internal fun AyahActions(
                 Modifier.weight(1f).clickable(!inDaily, role = Role.Button, onClick = onDaily),
             )
             RoundAction(R.drawable.ic_copy, stringResource(R.string.library_copy), Modifier.weight(1f).clickable(role = Role.Button) {
-                copy(context, copyText(data, passage, shown, source, by))
-                // From Android 13 the system says so itself.
-                if (Build.VERSION.SDK_INT < 33) Toast.makeText(context, copied, Toast.LENGTH_SHORT).show()
+                context.copy("Quran", copyText(data, passage, shown, source, by))
             })
         }
         if (onOpen != null) MainButton(stringResource(R.string.library_open), { onDismiss(); onOpen() }, Modifier.fillMaxWidth().padding(top = 18.dp))
@@ -337,9 +330,6 @@ internal fun copyText(data: QuranData, p: Passage, translations: List<Translatio
     val other = translations.map { t -> (p.first..p.last).joinToString("\n") { data.translations.getValue(t)[it] } }
     return (listOf(arabic) + other + "$source\n$translatedBy").joinToString("\n\n")
 }
-
-private fun copy(context: Context, text: String) =
-    context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Quran", text))
 
 /** Puts a list in order and takes things out. Arrows instead of dragging, so that it works for everyone. */
 @Composable
