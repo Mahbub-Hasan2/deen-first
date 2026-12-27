@@ -115,6 +115,10 @@ fun LicencesScreen(onBack: () -> Unit) {
         Group(stringResource(R.string.licences_software)) {
             AppInfo.LICENCES.forEach { (name, licence) -> LineItem(name, text = licence); RowLine() }
             WebLink("geonames.org", "https://www.geonames.org")
+            RowLine()
+            WebLink("commons.wikimedia.org", AppInfo.FAJR_ADHAN_URL, text = "Besim Azemi, Islamic Center Malmö")
+            RowLine()
+            WebLink("creativecommons.org", AppInfo.CC_BY_URL, text = "CC BY 3.0")
         }
     }
 }

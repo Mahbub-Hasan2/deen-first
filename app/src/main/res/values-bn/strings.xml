@@ -674,8 +674,8 @@
     <string name="adhan_recordings">আজানের রেকর্ডিং</string>
     <string name="adhan_own">অ্যাপের আজান</string>
     <string name="adhan_own_text">দিয়েছেন Aaqib Azeez। CC0, Wikimedia Commons</string>
+    <string name="adhan_fajr_own_text">দিয়েছেন Besim Azemi। Islamic Center Malmö, CC BY 3.0, Wikimedia Commons। অ্যাপে শুধু শব্দটি নেওয়া হয়েছে, আজানের আগে-পরের অংশ বাদ দিয়ে এবং ভলিউম সমান করে</string>
     <string name="adhan_fajr_quiet">শুধু নোটিফিকেশন</string>
-    <string name="adhan_fajr_note">অ্যাপের আজানে ফজরের বাড়তি বাক্য “আস-সালাতু খাইরুম মিনান-নাউম” নেই। তাই ফজরে এটি নিজে থেকে বাজবে না। চাইলে ফজরের জন্য আলাদা রেকর্ডিং বাছুন।</string>
     <string name="adhan_play">বাজান</string>
     <string name="adhan_pause">থামান</string>
     <string name="adhan_stop">বন্ধ করুন</string>
@@ -687,6 +687,7 @@
     <string name="adhan_now_on_text">নামাজের সময় হলে আজান বাজবে</string>
     <string name="adhan_own_by">Aaqib Azeez</string>
     <string name="adhan_fajr_own">ফজরের আজান</string>
+    <string name="adhan_fajr_by">Besim Azemi, Malmö মসজিদ</string>
     <string name="adhan_more">আরও অপশন</string>
     <string name="adhan_ok">ঠিক আছে</string>
     <string name="adhan_needs_place">নামাজের সময়ের জন্য আপনার স্থান দরকার, তাই আজান চালু হয়নি।</string>

@@ -14,46 +14,55 @@ import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/** [id] is the file name of a recording here; [name] is what the user's file was called, empty for the [own] one of the app. */
-data class AdhanRecording(val id: String, val name: String, val own: Boolean = false)
+/** [id] is the file name of a recording here; [name] is what the user's file was called, empty for the [own] ones of the app. [fajr] has the words of Fajr and is only for it. */
+data class AdhanRecording(val id: String, val name: String, val own: Boolean = false, val fajr: Boolean = false)
 
 class NotARecordingException : IOException("Not a usable audio file")
 
 /**
- * The adhan that comes with the app, and the recordings the user added from the phone. Those are copied into the app's
+ * The two adhans that come with the app, one of them for Fajr, and the recordings the user added from the phone. Those are copied into the app's
  * own storage, so that they still work when the original is moved, and they are never sent anywhere.
  *
- * The app's own adhan was given under CC0 by the one who called it; see CONTENT_LICENSES.md.
+ * Who called the app's own ones, and under which licence, stands in CONTENT_LICENSES.md.
  */
 class AdhanLibrary(private val context: Context) {
     private val dir get() = folder(context)
 
-    fun all(): List<AdhanRecording> = listOf(AdhanRecording(OWN, "", own = true)) + dir.listFiles().orEmpty().filter { !it.name.endsWith(PART) }.sortedBy { it.name }.map { AdhanRecording(it.name, it.name.substringAfter('-')) }
+    fun all(): List<AdhanRecording> = listOf(AdhanRecording(OWN, "", own = true), AdhanRecording(FAJR, "", own = true, fajr = true)) + dir.listFiles().orEmpty().filter { !it.name.endsWith(PART) }.sortedBy { it.name }.map { AdhanRecording(it.name, it.name.substringAfter('-')) }
+
+    /** What sounds at [prayer]. Nothing without a recording for every prayer: every switch then shows that the adhan is off. */
+    fun file(prayer: Prayer, s: ReminderSettings): File? = forAll(s)?.let { all -> file(if (prayer == Prayer.FAJR) forFajr(s) else all) }
+
+    /** The recording for every prayer without one of its own, or null when it is gone. The adhan of Fajr belongs to no other prayer. */
+    fun forAll(s: ReminderSettings): String? = s.adhanFile?.takeIf { it != FAJR && has(it) }
 
     /**
-     * The recording for [prayer]. The app's own adhan lacks the words that belong to Fajr ("prayer is better than sleep"),
-     * so it sounds at Fajr only when the user chose it for Fajr; else the ordinary notification comes.
+     * The recording that sounds at Fajr, or null when only the notification comes. Without a choice it is the app's adhan of
+     * Fajr, because the other one lacks its words ("prayer is better than sleep"); a recording of the user's own for all prayers stays.
      */
-    fun file(prayer: Prayer, s: ReminderSettings): File? = file(if (prayer == Prayer.FAJR) forFajr(s) else s.adhanFile)
+    fun forFajr(s: ReminderSettings): String? = when {
+        s.adhanFajr == QUIET -> null
+        has(s.adhanFajr) -> s.adhanFajr
+        s.adhanFile == null || s.adhanFile == OWN -> FAJR
+        else -> forAll(s)
+    }
 
-    /** The recording that sounds at Fajr, or null when only the notification comes. */
-    fun forFajr(s: ReminderSettings): String? = listOf(s.adhanFajr, s.adhanFile.takeIf { it != OWN }).firstOrNull(::has)
+    /** [id] while it can be used for every prayer, else the app's own. */
+    fun usable(id: String?): String = id?.takeIf { it != FAJR && has(it) } ?: OWN
 
-    /** [id] while there is such a recording, else the app's own. */
-    fun usable(id: String?): String = id?.takeIf(::has) ?: OWN
-
-    fun file(id: String?): File? = if (id == OWN) own() else id?.let { n -> dir.listFiles().orEmpty().find { it.name == n } }
+    fun file(id: String?): File? = if (id in ASSETS) own(id!!) else id?.let { n -> dir.listFiles().orEmpty().find { it.name == n } }
 
     /** Whether there is such a recording, without opening it. */
-    fun has(id: String?): Boolean = id == OWN || id != null && File(dir, id).let { it.parentFile == dir && it.isFile }
+    fun has(id: String?): Boolean = id in ASSETS || id != null && File(dir, id).let { it.parentFile == dir && it.isFile }
 
-    /** The app's own adhan as a file, taken out of the package when it is first needed. Outside [folder], which is the user's. */
-    private fun own(): File? {
-        val file = File(context.noBackupFilesDir, OWN)
-        val sum = ContentChecksums.expected.getValue(OWN_ASSET)
+    /** One of the app's own adhans as a file, taken out of the package when it is first needed. Outside [folder], which is the user's. */
+    private fun own(id: String): File? {
+        val asset = ASSETS.getValue(id)
+        val file = File(context.noBackupFilesDir, id)
+        val sum = ContentChecksums.expected.getValue(asset)
         fun intact() = file.exists() && TanzilParsers.sha256Hex(file.readBytes()) == sum
         return try {
-            if (!intact()) context.assets.open(OWN_ASSET).use { input -> file.outputStream().use { input.copyTo(it) } }
+            if (!intact()) context.assets.open(asset).use { input -> file.outputStream().use { input.copyTo(it) } }
             file.takeIf { intact() }
         } catch (_: IOException) {
             null
@@ -88,8 +97,8 @@ class AdhanLibrary(private val context: Context) {
         }
     }
 
-    /** The app's own one stays. */
-    fun remove(id: String) { if (id != OWN) file(id)?.delete() }
+    /** The app's own ones stay. */
+    fun remove(id: String) { if (id !in ASSETS) file(id)?.delete() }
 
     private fun displayName(uri: Uri): String = runCatching {
         context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { if (it.moveToFirst()) it.getString(0) else null }
@@ -112,6 +121,11 @@ class AdhanLibrary(private val context: Context) {
     companion object {
         const val OWN = "deen-first-adhan.mp3"
         const val OWN_ASSET = "adhan/aaqib-azeez.mp3"
+        const val FAJR = "deen-first-adhan-fajr.mp3"
+        const val FAJR_ASSET = "adhan/besim-azemi-fajr.mp3"
+        /** Kept instead of a recording: the user wants only the notification at Fajr. */
+        const val QUIET = "none"
+        private val ASSETS = mapOf(OWN to OWN_ASSET, FAJR to FAJR_ASSET)
         private const val PART = ".part"
         private const val MAX_BYTES = 30L * 1024 * 1024
         private const val MAX_MILLIS = 15L * 60 * 1000

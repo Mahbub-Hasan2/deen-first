@@ -675,8 +675,8 @@
     <string name="adhan_recordings">تسجيلات الأذان</string>
     <string name="adhan_own">أذان التطبيق</string>
     <string name="adhan_own_text">بصوت Aaqib Azeez. CC0، Wikimedia Commons</string>
+    <string name="adhan_fajr_own_text">بصوت Besim Azemi. ‏Islamic Center Malmö، ‏CC BY 3.0، ‏Wikimedia Commons. يستخدم التطبيق الصوت فقط، من دون ما قبل الأذان وما بعده، وبمستوى صوت موحّد</string>
     <string name="adhan_fajr_quiet">الإشعار فقط</string>
-    <string name="adhan_fajr_note">ليس في أذان التطبيق عبارة الفجر «الصلاة خير من النوم»، فلا يُشغَّل عند الفجر من تلقاء نفسه. ويمكنك اختيار تسجيل آخر للفجر.</string>
     <string name="adhan_play">تشغيل</string>
     <string name="adhan_pause">إيقاف مؤقت</string>
     <string name="adhan_stop">إيقاف</string>
@@ -688,6 +688,7 @@
     <string name="adhan_now_on_text">يُشغَّل الأذان عند دخول وقت الصلاة</string>
     <string name="adhan_own_by">Aaqib Azeez</string>
     <string name="adhan_fajr_own">أذان الفجر</string>
+    <string name="adhan_fajr_by">Besim Azemi، مسجد مالمو</string>
     <string name="adhan_more">خيارات أخرى</string>
     <string name="adhan_ok">حسنًا</string>
     <string name="adhan_needs_place">تحتاج مواقيت الصلاة إلى مكانك، لذلك بقي الأذان متوقفًا.</string>

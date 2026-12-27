@@ -677,8 +677,8 @@
     <string name="adhan_recordings">Adhan recordings</string>
     <string name="adhan_own">Adhan of the app</string>
     <string name="adhan_own_text">Called by Aaqib Azeez. CC0, Wikimedia Commons</string>
+    <string name="adhan_fajr_own_text">Called by Besim Azemi. Islamic Center Malmö, CC BY 3.0, Wikimedia Commons. The app uses only the sound, without what comes before and after the adhan, and at its own loudness</string>
     <string name="adhan_fajr_quiet">Only the notification</string>
-    <string name="adhan_fajr_note">The adhan of the app lacks the added words of Fajr, “as-salatu khayrun minan-nawm”. So it does not sound at Fajr by itself. You can choose another recording for Fajr.</string>
     <string name="adhan_play">Play</string>
     <string name="adhan_pause">Pause</string>
     <string name="adhan_stop">Stop</string>
@@ -690,6 +690,7 @@
     <string name="adhan_now_on_text">The adhan sounds when a prayer begins</string>
     <string name="adhan_own_by">Aaqib Azeez</string>
     <string name="adhan_fajr_own">Adhan of Fajr</string>
+    <string name="adhan_fajr_by">Besim Azemi, Malmö Mosque</string>
     <string name="adhan_more">More options</string>
     <string name="adhan_ok">OK</string>
     <string name="adhan_needs_place">Prayer times need your place, so the adhan stayed off.</string>

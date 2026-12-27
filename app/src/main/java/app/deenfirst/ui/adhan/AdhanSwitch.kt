@@ -119,7 +119,7 @@ internal fun rememberAdhanSwitch(app: DeenFirstApp, onTurnedOn: () -> Unit = {})
     // Before the place is read nothing is said to be missing.
     val need = AdhanNeed.first(place == null || place?.toSettings() != null, allowed)
     return AdhanSwitch(
-        on = saved?.let { it.adhanIsOn(app.adhan.has(it.adhanFile), need) } == true,
+        on = saved?.let { it.adhanIsOn(app.adhan.forAll(it) != null, need) } == true,
         missing = refused.takeIf { it == need },
         change = { on ->
             if (on) next()
