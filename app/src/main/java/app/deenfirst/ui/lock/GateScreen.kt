@@ -214,7 +214,7 @@ private fun OtherGoals(goals: List<FirstGoal>, next: FirstGoal, part: NextPart?,
     val done = goals.filter { it.done }.map { it.name }
     val open = goals.filter { !it.done && it !== next }
     if (open.isEmpty()) Row(Modifier.padding(top = 18.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
-        if (done.isNotEmpty() || part != null && !later) Icon(painterResource(R.drawable.ic_check), null, Modifier.size(22.dp), tint = Palette.Mint)
+        if (done.isNotEmpty() && (part == null || later)) Icon(painterResource(R.drawable.ic_check), null, Modifier.size(22.dp), tint = Palette.Mint)
         Text(
             // "Open" is only promised when nothing else holds the app.
             if (part != null && !later) stringResource(R.string.gate_until, part.prayer, part.time) else if (done.isEmpty()) stringResource(R.string.gate_only_this) else stringResource(R.string.gate_then_open, joined(done)),

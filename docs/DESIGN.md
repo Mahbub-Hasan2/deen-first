@@ -72,7 +72,7 @@ Nothing may stand between the reader and the text.
 - The four pages also change with a swipe.
 - A copied ayah carries its reference, the source of the text and the name of the translator.
 
-## Amal and the counter (`ui/amal`, design/amal-v3)
+## Amal and the counter (`ui/amal`, design/amal-v3 and design/amal-split)
 
 - **The arch of beads** (`BeadArch.kt`, `BeadStage.kt`) has the shape of the arch of Today and stands on the green of the Quran tab. Its 33 beads are only a picture of the share of the goal: one as soon as something is counted, all of them only when the goal is reached. They claim nothing about a number. They begin at the lower start, in Arabic on the right.
 - **Counting** (`Counting.kt`): a touch anywhere in the arch or on the white button counts one when the finger leaves. Each finger counts by itself, one that scrolls never does. What is seen is ahead of the store; everything is written in order by the app, not by the page, so that nothing is lost when the page is left. Tested in `CountingTest`.
@@ -80,6 +80,8 @@ Nothing may stand between the reader and the text.
 - While counting, only the number is drawn again, a bead that changes only becomes visible, and the row of this Amal says the new count.
 - The counter page is the same arch, larger; all of the page counts. Held in landscape the buttons stand beside the arch.
 - A name wider than the beginning of the arch stands lower, and the arch grows with it. A count too long for the arch gets smaller digits.
+- **A shared Amal** shows its first unfinished part in the arch, and the 33 beads are about this part. The five marks below (`PartsRow.kt`) are about parts, not about prayers prayed; they do nothing when touched. When a part is finished all beads light up once, then the next part stands there. The list always shows the whole day.
+- **In the hand** (`HandStage.kt`, `HandSheets.kt`): the arch shows the time instead of the count, and nothing in it counts. `data/HandReader.kt` holds the one reading of the whole app; it survives closing the app. The sheet shows what counts for the lock and what goes into the day before anything is added.
 
 ## Progress
 
