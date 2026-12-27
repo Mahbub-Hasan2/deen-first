@@ -1,6 +1,6 @@
 # An Amal shared out over the five prayers
 
-Asked for by the founder on 27 December 2026. Example: 5000 Durood a day are hard to finish at once, so 1000 are due after each prayer has begun, and the app lock follows these parts. It builds on `design/amal-v3`. Pictures: 01 the form, 02 the page, 03 the lock screen (its look is not changed, only its words; no tick stands before the last line).
+Asked for by the founder on 27 December 2026. Example: 5000 Durood a day are hard to finish at once, so 1000 are due after each prayer has begun, and the app lock follows these parts. It builds on `design/amal-v3`. Pictures: 01 the form, 02 the page, 03 the lock screen (its look is not changed, only its words; no tick stands before the last line), 04 to 06 reading with beads in the hand (section 9).
 
 ## 1. The rule
 
@@ -9,10 +9,10 @@ An Amal has a new choice: **any time** (as now, and the default) or **shared ove
 - Only for counters with a daily goal of 5 or more. Yes/no Amal cannot be shared.
 - Part k of 5 ends at `ceil(target * k / 5)`. 5000 gives 1000 each; 33 gives 7, 7, 6, 7, 6.
 - `due(now)` is the end of the last part whose prayer time has begun today: 0 before Fajr, `ceil(target / 5)` from Fajr, and so on up to the whole goal from Isha.
-- **The lock is satisfied by this Amal as long as `count >= due(now)`.** There is one count for the day, as now, and nothing is stored per part. Everything else follows from it:
+- **The lock is satisfied by this Amal as long as `forLock >= due(now)`.** `forLock` is the count of the day, less what section 9 keeps out of the lock (nothing, if no number was typed). There is one count for the day, as now, and nothing is stored per part. Everything else follows from it:
   - Who reads more than a part is ahead: 3000 at Fajr cover Dhuhr and Asr too, and the lock does not return before Maghrib. All 5000 at Fajr: open for the whole day.
   - A part that was not finished is added to the next one. Nothing is lost and nothing is called missed.
-  - When the next prayer time begins and the count is below the new `due`, the lock applies again at once.
+  - When the next prayer time begins and `forLock` is below the new `due`, the lock applies again at once.
 - The day starts at midnight, as everywhere in the app (C31). After midnight the new day has no part due until Fajr. What was left of Isha ends at midnight, as every goal does now.
 - Sunrise is not a prayer: the part of Fajr stays due until it is done.
 - If a prayer time falls after midnight or cannot be calculated, its part is due together with the one before it, or, for Fajr, from midnight.
@@ -76,3 +76,47 @@ For an Amal that belongs to the lock (`RuleChanges.softer`):
 - Softer and stricter in all three modes; a waiting change from an older version.
 - Migration, backup old and new, wrong backup.
 - `LockStatusSource` gives a new state at a prayer time without the app being opened.
+
+## 9. Reading with beads in the hand
+
+Many people read with a tasbih and not with the phone. They may type a number, but a typed number must not be a quick way to open the lock. No app can know whether someone has read. This only makes the thoughtless way slow and never accuses anybody.
+
+### Where
+
+- On the page Amal the third button is now "In hand" / "হাতে পড়ি" (beads). "Full screen" moves into the head beside the settings. For every counter, shared or not. The counter page has the same button.
+- It opens 04 with two ways: "I am starting now" / "এখন পড়া শুরু করছি" and "I have already read" / "আগেই পড়েছি".
+
+### Starting now (05, 06)
+
+- The arch shows the time; the phone may be put away and the screen may be off. One reading at a time in the whole app. While it runs this Amal cannot also be counted by touch; other Amal can.
+- "Done, enter the number" opens 06. The sheet shows at once what counts for the lock and what goes into the day. "Read on" goes back, and the time has run on meanwhile. "Leave out" ends it and adds nothing, after a question if more than a minute has passed.
+- **For the lock at most one for each second of reading time counts:** `lockPart = min(number, seconds)`. The rest goes into the day only. Keep the pace as one constant, `HAND_PER_SECOND = 1`, so that it can be changed after trying it.
+- Reading time is what has passed since the start, less:
+  - the time in which an app chosen for the lock was in front (from the usage data the lock already reads, asked for once at the end, nothing of it stored). Without that permission nothing is taken off;
+  - everything beyond 2 hours. After 2 hours the arch says that the time stands still and asks for the number;
+  - everything before midnight, if the day has changed. The number belongs to the day on which it is entered.
+- Measure with the clock that runs since the phone was started, so that changing the phone's clock gains nothing. If the phone was restarted, count only since the restart.
+- Start and Amal are stored, so that the reading survives when the app is closed. Changing, pausing or deleting the Amal ends it.
+- With permission for notifications a quiet lasting one: "Durood, reading. Touch when done". Never ask for the permission here, no foreground service.
+
+### Already read
+
+- The number always goes into the day. For the lock it depends on the mode at that moment:
+  - lock off, or this Amal does not belong to it: nothing to decide, no word about the lock;
+  - **Gentle:** after one question, "Count it for the lock too?", it counts for the lock;
+  - **Balanced and Strict:** it does not count for the lock. The sheet says so before: "Goes into today, does not open the lock" / "হিসাবে যোগ হবে, লক খুলবে না".
+- A part that was not reached is still due with the next prayer and can still be read, so nobody loses anything.
+
+### Storage and showing
+
+- `AmalLogEntity` gets one more column, `aside`, default 0: what is in the count but not for the lock. `forLock = count - aside`. Same migration and backup rules as in section 4; `0 <= aside <= count` always. One transaction for both.
+- "Undo" takes from `forLock` first, then from `aside`. A typed number can be taken back for a few seconds with "Undo" below the page.
+- The lock, `LockStatusSource.today`, `FocusState` and the lock screen use `forLock`, also for an Amal at any time. Calendar, Progress, `allGoals`, make-up and reminders use the whole count.
+- If the Amal belongs to a lock that is on, the arch and the parts show `forLock`, and if `aside` is more than 0 a quiet line: "260 more are in today's count" / "আরও ২৬০ আজকের হিসাবে আছে". Otherwise they show the count. The list always shows the whole day.
+- Numbers from 1 to 99 999. No word like "wrong", "too fast" or "cheating".
+
+### Tests
+
+- 0, 1, 740 and 7200 seconds; number below, at and above the time; 2 hours and more; midnight; phone clock moved forward and back; restart; chosen app in front for a part of the time and for all of it; no usage permission; app closed meanwhile.
+- "Already read" in all modes, lock off, Amal not in the lock. `aside` with parts, with the whole goal, with undo, with a changed goal.
+- Migration and backup of the new column.
