@@ -500,14 +500,14 @@ private fun countGoal(
         key, if (counter) R.drawable.ic_beads else R.drawable.ic_amal, name, if (paused || !counter) said else shortProgress(shown), told,
         // Of a shared Amal the lock asks only for what is due.
         shown.fraction, done && !paused, paused, lock && (parts == null || due != null), left, notes.joinToString(comma()).ifEmpty { null },
-        stringResource(if (paused) R.string.goal_options else if (counter) R.string.goal_count else if (done) R.string.goal_unmark else R.string.goal_mark),
+        stringResource(if (paused) R.string.goal_options else if (counter) R.string.counter_open else if (done) R.string.goal_unmark else R.string.goal_mark),
         if (paused) null else if (counter) onCounter else mark, number = if (counter) shown.done else null,
     ) { close ->
         val rows = buildList<@Composable () -> Unit> {
             if (counter && !paused) add { LineItem(stringResource(R.string.amal_add_one), icon = R.drawable.ic_add, onClick = { onChange(1); feel(count + 1) }) }
             // A touch on a paused goal comes here, so this is the way to count or to mark it all the same.
             if (counter && paused) add { LineItem(stringResource(R.string.counter_open), icon = R.drawable.ic_beads, onClick = { close(); onCounter() }) }
-            if (!counter && (paused || done)) add { LineItem(stringResource(if (done) R.string.today_undo else R.string.today_adhkar_done), icon = if (done) R.drawable.ic_undo else R.drawable.ic_check, onClick = { close(); mark() }) }
+            if (!counter && (paused || done)) add { LineItem(stringResource(if (done) R.string.today_undo else R.string.goal_mark), icon = if (done) R.drawable.ic_undo else R.drawable.ic_check, onClick = { close(); mark() }) }
             // The target, a pause and the lock are changed where all Amal are.
             if (onEdit != null) add { LineItem(stringResource(R.string.amal_edit), icon = R.drawable.ic_edit, onClick = { close(); onEdit() }) }
         }

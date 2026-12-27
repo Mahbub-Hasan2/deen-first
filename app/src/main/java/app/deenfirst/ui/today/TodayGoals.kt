@@ -102,9 +102,11 @@ import app.deenfirst.ui.amal.LitBeads
 import app.deenfirst.ui.amal.litBeads
 import app.deenfirst.ui.components.DetailSheet
 import app.deenfirst.ui.components.SheetTitle
+import app.deenfirst.ui.components.outset
 import app.deenfirst.ui.quran.pressed
 import app.deenfirst.ui.theme.Green
 import app.deenfirst.ui.theme.Palette
+import app.deenfirst.ui.theme.Space
 import app.deenfirst.ui.theme.isLight
 import app.deenfirst.ui.theme.snug
 import kotlinx.coroutines.delay
@@ -362,10 +364,10 @@ internal val EDGE = Color(0x0D10211A)
 
 /** How far a goal is. Reached, it is a full circle with a tick. */
 @Composable
-private fun GoalRing(g: TodayGoal, seen: Boolean, tones: CardTones, modifier: Modifier = Modifier) {
+private fun GoalRing(g: TodayGoal, seen: Boolean, tones: CardTones, modifier: Modifier = Modifier, size: Int = 42) {
     val target = if (!seen || g.resting) 0f else if (g.done) 1f else g.fraction
     val shown = animateFloatAsState(ringPart(target), if (first(seen)) tween(800, easing = FastOutSlowInEasing) else tween(350), label = "ring")
-    ProgressRing(g.icon, 42, { shown.value }, g.done, g.resting, tones.track, modifier, inside = .875f) {
+    ProgressRing(g.icon, size, { shown.value }, g.done, g.resting, tones.track, modifier, inside = size / 48f) {
         if (g.lock && !g.done) Box(Modifier.align(Alignment.TopEnd).offset(5.dp, (-3).dp).size(20.dp).background(tones.card, CircleShape), Alignment.Center) {
             Icon(painterResource(R.drawable.ic_lock), null, Modifier.size(15.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
@@ -413,6 +415,9 @@ private fun GoalSheet(g: TodayGoal, onDismiss: () -> Unit) = DetailSheet(onDismi
 
 @Composable
 internal fun GoalMore(g: TodayGoal, onDismiss: () -> Unit) = Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 20.dp)) {
-    SheetTitle(g.name, listOfNotNull(g.said, g.note).joinToString("\n"))
+    Row(Modifier.padding(start = Space.inside), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
+        GoalRing(g, true, cardTones(), Modifier.padding(bottom = 8.dp), size = 48)
+        Box(Modifier.weight(1f).outset(Space.inside)) { SheetTitle(g.name, listOfNotNull(g.said, g.note).joinToString("\n")) }
+    }
     g.more(this, onDismiss)
 }

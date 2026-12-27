@@ -1252,9 +1252,8 @@
     <string name="settings_app">About the app</string>
     <string name="settings_lock_open_apps">All apps are open</string>
     <string name="goal_open">Open</string>
-    <string name="goal_read">open the Quran</string>
-    <string name="goal_count">open the counter</string>
-    <string name="goal_mark">mark as done</string>
-    <string name="goal_unmark">take the mark away</string>
-    <string name="goal_options">show the options</string>
+    <string name="goal_read">Open the Quran</string>
+    <string name="goal_mark">Mark as done</string>
+    <string name="goal_unmark">Take the mark away</string>
+    <string name="goal_options">Show the options</string>
 </resources>
