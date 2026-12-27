@@ -8,7 +8,9 @@ import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -23,6 +25,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -38,6 +41,9 @@ import app.deenfirst.data.ChangeKind
 import app.deenfirst.data.db.AmalEntity
 import app.deenfirst.data.db.AmalKind
 import app.deenfirst.data.db.AmalLabel
+import app.deenfirst.domain.AmalParts
+import app.deenfirst.domain.LockGoal
+import app.deenfirst.domain.LockItem
 import app.deenfirst.i18n.SupportedLanguages
 import app.deenfirst.ui.PauseRow
 import app.deenfirst.ui.PendingCard
@@ -96,7 +102,7 @@ internal fun inAllLanguages(context: Context, name: Int): List<String> = Support
 }
 
 @Composable
-fun AmalScreen(app: DeenFirstApp, onDuas: () -> Unit, onSettings: () -> Unit, onCounter: (Long) -> Unit) {
+fun AmalScreen(app: DeenFirstApp, onDuas: () -> Unit, onSettings: () -> Unit, onCounter: (Long) -> Unit, onPlace: () -> Unit = {}) {
     val change = rememberRuleChange(app)
     val day = rememberToday()
     val pausedNow by remember(day) { app.goals.pausedOn(day) }.collectAsStateWithLifecycle(null)
@@ -106,7 +112,8 @@ fun AmalScreen(app: DeenFirstApp, onDuas: () -> Unit, onSettings: () -> Unit, on
     val counts = remember(day) { derivedStateOf { stored.value?.takeIf { it.first == day }?.second } }
     val scope = rememberCoroutineScope()
     val tap = rememberTap(app)
-    var editing by remember { mutableStateOf<AmalEntity?>(null) }
+    // Kept while the user is away to choose a place for the prayer times.
+    var editing by rememberSaveable(stateSaver = DraftSaver) { mutableStateOf<AmalEntity?>(null) }
 
     val amal = amalNow.orEmpty()
     val paused = pausedNow.orEmpty()
@@ -173,8 +180,11 @@ fun AmalScreen(app: DeenFirstApp, onDuas: () -> Unit, onSettings: () -> Unit, on
     }
 
     editing?.let { a ->
-        AmalDialog(
-            initial = a,
+        // A saved form is there again before the lists are read.
+        if (known) AmalDialog(
+            app, initial = a,
+            others = { it.any { item -> item.goal != LockGoal.AMAL } || amal.any { o -> o.id != a.id && o.lockTarget && o.id !in paused } },
+            onPlace = { editing = it; onPlace() },
             onDismiss = { editing = null },
             onSave = { change(Change.amal(it)); editing = null },
             paused = a.id in paused,
@@ -184,12 +194,21 @@ fun AmalScreen(app: DeenFirstApp, onDuas: () -> Unit, onSettings: () -> Unit, on
     }
 }
 
+private val DraftSaver = listSaver<AmalEntity?, Any>(
+    save = { a -> if (a == null) emptyList() else Change.amal(a).let { listOf(it.key, it.value) } },
+    restore = { (id, text) -> Change.amalOf(id as String, text as String) },
+)
+
 /** The solid green of the head ends this far below it. */
 private const val HEAD_BELOW = 4f
 
 @Composable
 private fun AmalDialog(
+    app: DeenFirstApp,
     initial: AmalEntity,
+    /** Whether something else is in the lock as well, given all that is in it. */
+    others: (List<LockItem>) -> Boolean,
+    onPlace: (AmalEntity) -> Unit,
     onDismiss: () -> Unit,
     onSave: (AmalEntity) -> Unit,
     paused: Boolean,
@@ -205,21 +224,31 @@ private fun AmalDialog(
     var target by remember { mutableStateOf(initial.dailyTarget.toString()) }
     var label by remember { mutableStateOf(initial.label) }
     var lock by remember { mutableStateOf(initial.lockTarget) }
+    var shared by remember { mutableStateOf(initial.shared) }
+    val choices by app.prayerPrefs.choices.collectAsStateWithLifecycle(null)
+    val status by app.lockStatus.today.collectAsStateWithLifecycle(null)
     val parsedTarget = if (kind == AmalKind.CHECK) 1 else target.toIntOrNull()?.takeIf { it in 1..99_999 }
     val valid = name.isNotBlank() && parsedTarget != null
+    val inParts = shared && kind == AmalKind.COUNTER && (parsedTarget == null || parsedTarget >= AmalParts.LEAST)
+    fun made(count: Int) = initial.copy(name = name.trim(), kind = kind, dailyTarget = count, label = label, lockTarget = lock, reminderMinute = reminder, shared = inParts)
 
     FormSheet(
         stringResource(if (initial.id == 0L) R.string.amal_add else R.string.amal_edit), onDismiss,
         canSave = valid, onDelete = onDelete,
-        onSave = {
-            onSave(initial.copy(name = name.trim(), kind = kind, dailyTarget = parsedTarget!!, label = label, lockTarget = lock, reminderMinute = reminder))
-        },
+        onSave = { onSave(made(parsedTarget!!)) },
     ) {
         val field = Modifier.padding(horizontal = Space.inside, vertical = 6.dp)
         FormField(name, { name = it.take(60) }, stringResource(R.string.amal_name), field)
         Pills(listOf(AmalKind.COUNTER to stringResource(R.string.amal_kind_counter), AmalKind.CHECK to stringResource(R.string.amal_kind_check)), kind, Modifier.padding(vertical = 6.dp)) { kind = it }
         if (kind == AmalKind.COUNTER) FormField(target, { target = digits(it).take(5) }, stringResource(R.string.amal_target), field, number = true)
-        SwitchRow(stringResource(R.string.goal_lock_target), lock) { lock = it }
+        if (kind == AmalKind.COUNTER) {
+            // Until it is known whether there is a place, nothing is said about it.
+            HowToRead(shared, parsedTarget, place = choices?.let { it.toSettings() != null } ?: true, onPlace = { onPlace(made(parsedTarget ?: initial.dailyTarget)) }) { shared = it }
+            Spacer(Modifier.height(10.dp))
+            RowLine()
+        }
+        val rule = if (!inParts || !lock) null else stringResource(R.string.amal_shared_lock) + if (others(status?.items.orEmpty())) "\n" + stringResource(R.string.amal_shared_lock_others) else ""
+        SwitchRow(stringResource(R.string.goal_lock_target), lock, rule) { lock = it }
         RowLine()
         ReminderRow(stringResource(R.string.amal_reminder), reminder != null, reminder?.let { localTime(LocalTime.ofSecondOfDay(it * 60L)) }.orEmpty(), { editTime = true }) { on ->
             reminder = if (on) 9 * 60 else null

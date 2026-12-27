@@ -1149,4 +1149,14 @@
     <string name="today_tasbih">Tasbih</string>
     <string name="today_calendar">Calendar</string>
     <string name="today_more">More</string>
+    <string name="amal_how">How will you read it?</string>
+    <string name="amal_any_time">Any time</string>
+    <string name="amal_any_time_text">Through the day, as you like</string>
+    <string name="amal_shared">Shared over 5 prayers</string>
+    <string name="amal_shared_text">A little at each prayer</string>
+    <string name="amal_shared_place">Needs your place for the prayer times</string>
+    <string name="amal_shared_least">For a daily target of 5 or more</string>
+    <string name="amal_shared_early">What you read early counts for the next prayers.</string>
+    <string name="amal_shared_lock">Locks when a prayer time begins, opens until the next one when that part is done.</string>
+    <string name="amal_shared_lock_others">Your other goals come first too.</string>
 </resources>

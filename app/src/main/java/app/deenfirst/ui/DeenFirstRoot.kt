@@ -267,7 +267,7 @@ private fun Main(app: DeenFirstApp, themeMode: ThemeMode, open: String?, onOpene
                 }
                 composable(Tab.AMAL.route) {
                     Box(Modifier.padding(bottom = below.value)) {
-                        AmalScreen(app, onDuas = { nav.navigate(ROUTE_DUAS) }, onSettings = { nav.navigate(ROUTE_SETTINGS) }, onCounter = { id -> nav.navigate("$ROUTE_COUNTER/$id") })
+                        AmalScreen(app, onDuas = { nav.navigate(ROUTE_DUAS) }, onSettings = { nav.navigate(ROUTE_SETTINGS) }, onPlace = { nav.navigate(ROUTE_PRAYER_SETTINGS) }, onCounter = { id -> nav.navigate("$ROUTE_COUNTER/$id") })
                     }
                 }
                 composable(Tab.PROGRESS.route) {

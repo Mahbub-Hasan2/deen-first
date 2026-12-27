@@ -1146,4 +1146,14 @@
     <string name="today_tasbih">তাসবিহ</string>
     <string name="today_calendar">ক্যালেন্ডার</string>
     <string name="today_more">আরও</string>
+    <string name="amal_how">কীভাবে পড়বেন?</string>
+    <string name="amal_any_time">যেকোনো সময়</string>
+    <string name="amal_any_time_text">সারা দিনে নিজের মতো</string>
+    <string name="amal_shared">৫ ওয়াক্তে ভাগ</string>
+    <string name="amal_shared_text">প্রতি ওয়াক্তে একটু একটু</string>
+    <string name="amal_shared_place">নামাজের সময়ের জন্য আপনার স্থান দরকার</string>
+    <string name="amal_shared_least">দৈনিক লক্ষ্য ৫ বা তার বেশি হলে</string>
+    <string name="amal_shared_early">আগে বেশি পড়লে সেটা পরের ওয়াক্তের ভাগে যোগ হয়ে যায়।</string>
+    <string name="amal_shared_lock">ওয়াক্ত শুরু হলে লক, ওই ভাগ শেষ হলে পরের ওয়াক্ত পর্যন্ত খোলা</string>
+    <string name="amal_shared_lock_others">আপনার অন্য লক্ষ্যগুলোও আগে।</string>
 </resources>

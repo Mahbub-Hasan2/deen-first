@@ -1147,4 +1147,14 @@
     <string name="today_tasbih">تسبيح</string>
     <string name="today_calendar">التقويم</string>
     <string name="today_more">المزيد</string>
+    <string name="amal_how">كيف ستقرؤه؟</string>
+    <string name="amal_any_time">في أي وقت</string>
+    <string name="amal_any_time_text">على مدار اليوم كما تشاء</string>
+    <string name="amal_shared">موزّع على الصلوات الخمس</string>
+    <string name="amal_shared_text">القليل مع كل صلاة</string>
+    <string name="amal_shared_place">يحتاج إلى مكانك لمعرفة أوقات الصلاة</string>
+    <string name="amal_shared_least">لهدف يومي من ٥ فأكثر</string>
+    <string name="amal_shared_early">ما تقرؤه مبكرًا يُحسب للصلوات التالية.</string>
+    <string name="amal_shared_lock">يُقفل عند دخول وقت الصلاة، ويُفتح حتى الصلاة التالية عند إتمام ذلك الجزء.</string>
+    <string name="amal_shared_lock_others">وأهدافك الأخرى تأتي أولًا أيضًا.</string>
 </resources>
