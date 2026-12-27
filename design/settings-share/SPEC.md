@@ -6,7 +6,7 @@ Asked for by the founder on 27 December 2026. It adds to `design/settings-v3/SPE
 
 - **Last line of the first card:** speaker icon, "Adhan" / "আজান", switch. It shows and changes what exists already (`adhanOn`, `prayersOn`, the chosen recording); no new setting. It is on only if all that is needed is there: same condition as `adhan_is_on` on the page of the reminders, and the permission for notifications.
 - **On:** the same change as the switch of `AdhanScreen` (it also turns the prayer reminders on), from one common function for both. Before that, whatever is missing is asked for, one after the other, in the way the app does it now: first the place for the prayer times, then notifications, then exact alarms. If the user refuses the place or notifications, the switch stays off and one line says why, with a way to repair it. Without exact alarms it is on, and the sheet says what the app says now (`adhan_exact`).
-- Then the sheet 03, only when it was turned on here: title "The adhan is on", the adhan of the app and that of Fajr, each with its name and a button to hear it (the player of `AdhanScreen`; one at a time, it stops when the sheet closes), and when it stays silent (`adhan_respects`, short; the whole text stays on its page). If the user chose other recordings, their names stand here. "More options" opens the page Adhan.
+- Then the sheet 03, only when it was turned on here: title "The adhan is on", the adhan of the app and that of Fajr, each with its name and a button to hear it (the player of `AdhanScreen`; one at a time, it stops when the sheet closes), and the switch for Fajr of section 1b (the whole text about silence stays on its page). If the user chose other recordings, their names stand here. "More options" opens the page Adhan.
 - **Off:** at once, without a question. Only the adhan goes off, the prayer reminders stay as they are.
 - A touch on the word opens the page Adhan, only the switch switches, as with "Fetch holiday news". TalkBack: two elements.
 - The entry on the page of the reminders stays.
@@ -25,9 +25,26 @@ Founder's decision, 27 December 2026: Fajr gets an adhan of its own, with the wo
 
 **In the app:** the list of recordings has it as "Adhan of Fajr" / "ফজরের আজান", and it can be chosen only for Fajr, never for other prayers. Without a choice of the user, Fajr uses it. Who chose a recording for Fajr keeps it. Who uses an own recording for all prayers ("the same") keeps that at Fajr too, and can choose the new one. "Only the notification" can still be chosen for Fajr. `adhan_fajr_note` goes. Backup and restore know the new choices; an older backup still works.
 
-The rules when it sounds do not change: not when the phone is silent, on vibrate or on Do Not Disturb, not in the user's quiet time, not in a call. Because many phones are silent at night, the page Adhan says at the recording of Fajr: "Your phone must not be silent at Fajr" / "ফজরে ফোন সাইলেন্ট থাকলে বাজবে না"; and if the user's own quiet time covers the next Fajr, it says so with a way to change it.
+### "Sound at Fajr even when silent" / "ফজরে সাইলেন্টেও বাজান"
 
-**Tests:** Fajr without a choice, with an own one, with "only the notification", after an update from the old version, from an old backup; it is never offered for other prayers; checksum; the hint when the quiet time covers Fajr.
+Founder's decision, 27 December 2026. One new switch, **off until the user turns it on**, in the sheet 03 and on the page Adhan below the recording of Fajr. The switch for the adhan never turns it on.
+
+| At the time of Fajr | Switch off (as now) | Switch on |
+| --- | --- | --- |
+| Phone silent or on vibrate | notification | sounds |
+| The user's quiet time in the app | notification | sounds |
+| Do Not Disturb that lets alarms through | notification | sounds |
+| Do Not Disturb without alarms, "total silence" | notification | notification: the app does not go around it and asks for no access to it |
+| In a call, more than 3 minutes late, no exact alarm | notification | notification |
+
+- Only for Fajr. For the other four prayers nothing changes, whatever the phone is set to.
+- The adhan already uses the alarm sound (`USAGE_ALARM`), so no new permission is needed and the phone's own sound settings are never changed. If the alarm volume of the phone is 0, the page says so; it is not raised by the app.
+- It must be easy to stop: the button in the notification as now, also on the locked screen, and a volume key while it plays if that is possible without a new permission; otherwise tell the founder.
+- Below the switch: off "At other prayers it stays silent when the phone is silent" / "অন্য নামাজে সাইলেন্ট থাকলে বাজবে না"; on the page Adhan also "It uses the alarm volume of your phone" / "ফোনের অ্যালার্মের ভলিউমে বাজবে". `adhan_respects` gets the exception for Fajr.
+- If the switch is off and the user's quiet time covers the next Fajr, the page Adhan says so.
+- The rule stands in `AdhanMoment`, as a tested function, not in the scheduler. The switch is kept with the other settings of the reminders and in the backup; an older backup means off.
+
+**Tests:** Fajr without a choice, with an own one, with "only the notification", after an update from the old version, from an old backup; it is never offered for other prayers; checksum; the hint when the quiet time covers Fajr; every line of the table above for Fajr and for another prayer, switch on and off; off after an update and from an old backup.
 
 ## 2. Website
 
