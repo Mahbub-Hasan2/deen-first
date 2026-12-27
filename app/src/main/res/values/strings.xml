@@ -93,7 +93,6 @@
     <string name="khatm_ayahs">%1$s of %2$s ayahs</string>
     <string name="khatm_not_started">Your Khatm begins when you start reading.</string>
     <string name="khatm_started">Started on %1$s</string>
-    <string name="khatm_completed">Khatm completed on %1$s. Alhamdulillah.</string>
     <string name="khatm_completed_count">Khatms completed: %1$s</string>
     <string name="khatm_new">Start a new Khatm</string>
     <string name="khatm_restart">Start over</string>
@@ -101,7 +100,6 @@
     <string name="khatm_restart_text">The current Khatm will begin again from zero. Your daily reading history stays.</string>
     <string name="khatm_juz_progress">Juz %1$s: %2$s of %3$s ayahs</string>
     <string name="progress_reading">%1$s ayahs · %2$s pages · %3$s minutes</string>
-    <string name="progress_amal_week">Amal, last 7 days</string>
     <string name="progress_amal_days">Days completed: %1$s</string>
 
     <string name="open_settings">Open settings</string>
@@ -219,7 +217,6 @@
     <string name="settings_hijri">Move every month (days)</string>
     <string name="settings_hijri_text">If another day was announced where you live, set the first day of the month here.</string>
     <string name="plan_title">Khatm plan</string>
-    <string name="plan_make">Make a plan</string>
     <string name="plan_remove">Remove the plan</string>
     <string name="plan_deadline">Finish in</string>
     <string name="plan_date">Finish by</string>
@@ -323,13 +320,11 @@
     <string name="gate_emergency_left">Left today: %1$s, for %2$s minutes each</string>
     <string name="gate_emergency_used">Today\'s emergency unlocks have been used. Phone, SMS and emergency calls stay open.</string>
     <string name="gate_emergency_make_up_first">Your earlier commitment comes first; then the emergency unlock is available again.</string>
-    <string name="progress_days_30">Days with reading or Amal in the last 30: %1$s</string>
     <string name="day_complete">All goals</string>
     <string name="day_partial">Some</string>
     <string name="day_empty">Nothing recorded</string>
     <string name="progress_total">Altogether</string>
     <string name="progress_milestone">You have read more than %1$s ayahs. Alhamdulillah.</string>
-    <string name="progress_reasons">Why you opened apps, last 30 days</string>
     <string name="reader_page_note">Pages and lines are as in the printed Madinah Mushaf (604 pages). A page counts after 15 seconds, once its end is in view. Tap the page to see nothing else.</string>
     <string name="reader_theme">Reading colours</string>
     <string name="reader_theme_app">Paper</string>
@@ -419,7 +414,6 @@
     <string name="quran_ayah_n">Ayah %1$s</string>
     <string name="amal_per_day">%1$s a day</string>
     <string name="amal_once">Once a day</string>
-    <string name="total_ayahs">Ayahs read</string>
     <string name="total_days">Active days</string>
     <string name="state_off">Off</string>
 
@@ -444,8 +438,6 @@
     <string name="prayer_now">now</string>
     <string name="prayer_next_state">next</string>
     <string name="amal_add_own">Add my own Amal</string>
-    <string name="khatm_juz_done">30 juz, completed: %1$s</string>
-    <string name="plan_make_text">Choose a date. You will see how much to read each day.</string>
     <string name="backup_open">The file is not encrypted: anyone who has it can read it. You choose where to keep it.</string>
 
     <string name="prayer_in_hours">%1$s h left</string>
@@ -567,7 +559,6 @@
     <string name="salah_private">This record stays on this phone. It has no part in the app lock.</string>
     <string name="salah_on_today">Show on the Today page</string>
     <string name="salah_period">%1$s to %2$s</string>
-    <string name="salah_week_count">%1$s recorded this week</string>
     <string name="prayer_fajr_ends">The time of Fajr ends</string>
     <string name="prayer_now_until">now, until sunrise</string>
     <string name="prayer_follow">Follow my place</string>
@@ -1073,14 +1064,8 @@
     <string name="salah_this_week">This week</string>
     <string name="salah_in_time">On time</string>
     <string name="salah_in_jamaah">In congregation</string>
-    <string name="progress_ayahs_week">Last 7 days, ayahs read</string>
-    <string name="total_hours">Hours of reading</string>
     <string name="khatm_touch">An ayah counts after a few seconds on screen, in any order. Touch a juz to open the first ayah in it that you have not read.</string>
-    <string name="plan_now">Today</string>
-    <string name="plan_now_amount">%1$s of %2$s %3$s</string>
-    <string name="plan_pace">At last week\'s pace</string>
     <string name="sentence_end">.</string>
-    <string name="hours_short">%1$s:%2$s</string>
     <string name="qibla_check_text">With the map and the sun</string>
     <string name="ramadan_days_left">days left</string>
     <string name="ramadan_day_left">day left</string>

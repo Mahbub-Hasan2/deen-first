@@ -91,7 +91,6 @@
     <string name="khatm_ayahs">%1$s من %2$s آية</string>
     <string name="khatm_not_started">تبدأ ختمتك عندما تبدأ القراءة.</string>
     <string name="khatm_started">بدأت في %1$s</string>
-    <string name="khatm_completed">اكتملت الختمة في %1$s. الحمد لله.</string>
     <string name="khatm_completed_count">الختمات المكتملة: %1$s</string>
     <string name="khatm_new">بدء ختمة جديدة</string>
     <string name="khatm_restart">البدء من جديد</string>
@@ -99,7 +98,6 @@
     <string name="khatm_restart_text">ستبدأ الختمة الحالية من الصفر. ويبقى سجل قراءتك اليومي.</string>
     <string name="khatm_juz_progress">الجزء %1$s: %2$s من %3$s آية</string>
     <string name="progress_reading">الآيات: %1$s · الصفحات: %2$s · الدقائق: %3$s</string>
-    <string name="progress_amal_week">الأعمال، آخر ٧ أيام</string>
     <string name="progress_amal_days">الأيام المكتملة: %1$s</string>
 
     <string name="open_settings">فتح الإعدادات</string>
@@ -217,7 +215,6 @@
     <string name="settings_hijri">تعديل كل الأشهر (أيام)</string>
     <string name="settings_hijri_text">إذا أُعلن يوم آخر حيث تعيش فاضبط أول الشهر هنا.</string>
     <string name="plan_title">خطة الختمة</string>
-    <string name="plan_make">ضع خطة</string>
     <string name="plan_remove">إزالة الخطة</string>
     <string name="plan_deadline">الإتمام خلال</string>
     <string name="plan_date">تاريخ الإتمام</string>
@@ -321,13 +318,11 @@
     <string name="gate_emergency_left">المتبقي اليوم: %1$s، ومدة كل مرة %2$s دقيقة</string>
     <string name="gate_emergency_used">استُخدمت مرات الفتح الطارئ لهذا اليوم. الهاتف والرسائل ومكالمات الطوارئ تبقى متاحة.</string>
     <string name="gate_emergency_make_up_first">التزامك السابق أولًا، ثم يتاح الفتح الطارئ من جديد.</string>
-    <string name="progress_days_30">أيام فيها قراءة أو عمل خلال آخر ٣٠ يومًا: %1$s</string>
     <string name="day_complete">كل الأهداف</string>
     <string name="day_partial">بعضها</string>
     <string name="day_empty">لا شيء مسجّل</string>
     <string name="progress_total">الإجمالي</string>
     <string name="progress_milestone">قرأت أكثر من %1$s آية. الحمد لله.</string>
-    <string name="progress_reasons">لماذا فتحت التطبيقات، آخر ٣٠ يومًا</string>
     <string name="reader_page_note">الصفحات والأسطر كما في مصحف المدينة المطبوع (604 صفحات). تُحسب الصفحة بعد 15 ثانية إذا ظهر آخرها. اضغط على الصفحة لتظهر وحدها.</string>
     <string name="reader_theme">ألوان القراءة</string>
     <string name="reader_theme_app">ورقي</string>
@@ -417,7 +412,6 @@
     <string name="quran_ayah_n">الآية %1$s</string>
     <string name="amal_per_day">%1$s في اليوم</string>
     <string name="amal_once">مرة في اليوم</string>
-    <string name="total_ayahs">الآيات المقروءة</string>
     <string name="total_days">الأيام النشطة</string>
     <string name="state_off">متوقف</string>
 
@@ -442,8 +436,6 @@
     <string name="prayer_now">الآن</string>
     <string name="prayer_next_state">القادمة</string>
     <string name="amal_add_own">إضافة عمل خاص بي</string>
-    <string name="khatm_juz_done">٣٠ جزءًا، المكتمل: %1$s</string>
-    <string name="plan_make_text">اختر تاريخًا، وسترى مقدار القراءة لكل يوم.</string>
     <string name="backup_open">الملف غير مشفّر، ويمكن لمن لديه الملف قراءته. أنت تختار مكان حفظه.</string>
 
     <string name="prayer_in_hours">بقي %1$s س</string>
@@ -565,7 +557,6 @@
     <string name="salah_private">يبقى هذا السجل على هذا الهاتف، ولا علاقة له بقفل التطبيقات.</string>
     <string name="salah_on_today">إظهاره في صفحة اليوم</string>
     <string name="salah_period">من %1$s إلى %2$s</string>
-    <string name="salah_week_count">سُجّلت %1$s هذا الأسبوع</string>
     <string name="prayer_fajr_ends">ينتهي وقت الفجر</string>
     <string name="prayer_now_until">الآن، حتى الشروق</string>
     <string name="prayer_follow">متابعة موقعي</string>
@@ -1071,14 +1062,8 @@
     <string name="salah_this_week">هذا الأسبوع</string>
     <string name="salah_in_time">في الوقت</string>
     <string name="salah_in_jamaah">في جماعة</string>
-    <string name="progress_ayahs_week">آخر ٧ أيام، الآيات المقروءة</string>
-    <string name="total_hours">ساعات القراءة</string>
     <string name="khatm_touch">تُحسب الآية بعد بقائها بضع ثوانٍ على الشاشة، بأي ترتيب. المس الجزء لفتح أول آية لم تقرأها فيه.</string>
-    <string name="plan_now">اليوم</string>
-    <string name="plan_now_amount">%1$s من %2$s %3$s</string>
-    <string name="plan_pace">بوتيرة الأسبوع الماضي</string>
     <string name="sentence_end">.</string>
-    <string name="hours_short">%1$s:%2$s</string>
     <string name="qibla_check_text">بالخريطة والشمس</string>
     <string name="ramadan_days_left">الأيام المتبقية</string>
     <string name="ramadan_day_left">يوم متبقٍ</string>

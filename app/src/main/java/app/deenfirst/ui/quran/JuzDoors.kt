@@ -2,7 +2,6 @@
 package app.deenfirst.ui.quran
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -87,12 +86,6 @@ private val chosen by lazy {
         "M11.9 62.7Q8.4 62.7 8.4 59.1V31.8C8.4 21.5 17.0 17.4 28.0 11.2C39.0 17.4 47.6 21.5 47.6 31.8V59.1Q47.6 62.7 44.1 62.7Z", 3.5f, 11.2f, 62.7f,
     )
 }
-private val small by lazy {
-    JuzShape(
-        "M5.3 61.0Q1.0 61.0 1.0 56.7V25.5C1.0 13.6 11.6 8.9 25.0 1.8C38.4 8.9 49.0 13.6 49.0 25.5V56.7Q49.0 61.0 44.7 61.0Z",
-        "M8.4 57.8Q4.8 57.8 4.8 54.2V27.0C4.8 16.7 13.7 12.6 25.0 6.4C36.3 12.6 45.2 16.7 45.2 27.0V54.2Q45.2 57.8 41.6 57.8Z", 2f, 6.4f, 57.8f, 50f, 62f,
-    )
-}
 private val Strong = Color(0xFFFFC766)
 
 /** The 30 parts as doors. The light in each is the share read in the Khatm; a touch chooses one, and the panel above opens it. */
@@ -156,23 +149,6 @@ private fun JuzDoor(juz: Int, p: GoalProgress, open: Boolean, modifier: Modifier
             .padding(vertical = 2.dp),
         Alignment.Center,
     ) { LitDoor(door, juz, p, open, 17f) }
-}
-
-/** The 30 parts on the page of the Khatm. A touch opens the first ayah of a part that is not read yet. */
-@Composable
-internal fun SmallJuzDoors(progress: List<GoalProgress>, onOpen: (Int) -> Unit) = Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-    progress.withIndex().chunked(6).forEach { row ->
-        Row {
-            row.forEach { (i, p) ->
-                val label = stringResource(R.string.khatm_juz_progress, localNumber(i + 1), localNumber(p.done), localNumber(p.target))
-                Box(
-                    Modifier.weight(1f).heightIn(min = 66.dp).clip(RoundedCornerShape(6.dp)).clickable { onOpen(i + 1) }
-                        .clearAndSetSemantics { contentDescription = label; role = Role.Button; onClick { onOpen(i + 1); true } },
-                    Alignment.Center,
-                ) { LitDoor(small, i + 1, p, false, 15f) }
-            }
-        }
-    }
 }
 
 @Composable
