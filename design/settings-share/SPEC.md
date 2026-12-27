@@ -6,10 +6,28 @@ Asked for by the founder on 27 December 2026. It adds to `design/settings-v3/SPE
 
 - **Last line of the first card:** speaker icon, "Adhan" / "আজান", switch. It shows and changes what exists already (`adhanOn`, `prayersOn`, the chosen recording); no new setting. It is on only if all that is needed is there: same condition as `adhan_is_on` on the page of the reminders, and the permission for notifications.
 - **On:** the same change as the switch of `AdhanScreen` (it also turns the prayer reminders on), from one common function for both. Before that, whatever is missing is asked for, one after the other, in the way the app does it now: first the place for the prayer times, then notifications, then exact alarms. If the user refuses the place or notifications, the switch stays off and one line says why, with a way to repair it. Without exact alarms it is on, and the sheet says what the app says now (`adhan_exact`).
-- Then the sheet 03, only when it was turned on here: title "The adhan is on", which adhan it is with a button to hear it (the player of `AdhanScreen`; it stops when the sheet closes), **that at Fajr only a notification comes** as long as no recording for Fajr is chosen, because the app's adhan does not have the words of Fajr (rule of `AdhanLibrary`, unchanged), and when it stays silent (`adhan_respects`, short; the whole text stays on its page). "More options" opens the page Adhan. With a recording for Fajr that line gives its name.
+- Then the sheet 03, only when it was turned on here: title "The adhan is on", the adhan of the app and that of Fajr, each with its name and a button to hear it (the player of `AdhanScreen`; one at a time, it stops when the sheet closes), and when it stays silent (`adhan_respects`, short; the whole text stays on its page). If the user chose other recordings, their names stand here. "More options" opens the page Adhan.
 - **Off:** at once, without a question. Only the adhan goes off, the prayer reminders stay as they are.
 - A touch on the word opens the page Adhan, only the switch switches, as with "Fetch holiday news". TalkBack: two elements.
 - The entry on the page of the reminders stays.
+
+## 1b. The adhan of Fajr sounds too
+
+Founder's decision, 27 December 2026: Fajr gets an adhan of its own, with the words "as-salatu khayrun min an-nawm". Until now only a notification came.
+
+**The recording:** [Eid al-Fitr Fajr azan at Malmö Mosque - 19 August 2012.webm](https://commons.wikimedia.org/wiki/File:Eid_al-Fitr_Fajr_azan_at_Malm%C3%B6_Mosque_-_19_August_2012.webm), Wikimedia Commons, 4 min 8 s, called by Besim Azemi, author Islamic Center Malmö, CC BY 3.0, licence reviewed on Commons on 12 February 2020. The mosque published it itself. Nobody has listened to it for this app yet.
+
+1. Take it only from Wikimedia Commons (`upload.wikimedia.org`), and compare its SHA-1 with the one the Commons API gives. Read the licence on the page again before using it. No copy from another app or repository, no other recording instead: many "free" ones on the internet are by known reciters without any proof of permission.
+2. Take out the sound only. Allowed: cutting silence or other sound before the first and after the last word, mono, MP3 at about 96 kbit/s, and one even change of loudness to match the app's adhan (integrated loudness, no clipping). Not allowed: cutting or moving anything within the adhan, effects, noise removal that changes the voice.
+3. **Check that it is complete and right:** all lines in the right order and number, the words of Fajr twice after "hayya 'ala-l-falah", nothing else before or after (it was called on the morning of Eid). Say honestly how this was checked. **The founder listens to the whole file before the pull request is merged**; give him the file.
+4. If it cannot be downloaded, is not complete or sounds bad: leave Fajr as it is now, finish all the rest and tell the founder. Do not take something else.
+5. CC BY 3.0 asks for it: name, author, link to the source and the licence, and what was changed, in `CONTENT_LICENSES.md`, `docs/CONTENT_SOURCE_AND_LICENSES.md` and in the app where the source of the first adhan stands (`AppInfo`, page Adhan). Checksum in `ContentChecksums`, as for the other one.
+
+**In the app:** the list of recordings has it as "Adhan of Fajr" / "ফজরের আজান", and it can be chosen only for Fajr, never for other prayers. Without a choice of the user, Fajr uses it. Who chose a recording for Fajr keeps it. Who uses an own recording for all prayers ("the same") keeps that at Fajr too, and can choose the new one. "Only the notification" can still be chosen for Fajr. `adhan_fajr_note` goes. Backup and restore know the new choices; an older backup still works.
+
+The rules when it sounds do not change: not when the phone is silent, on vibrate or on Do Not Disturb, not in the user's quiet time, not in a call. Because many phones are silent at night, the page Adhan says at the recording of Fajr: "Your phone must not be silent at Fajr" / "ফজরে ফোন সাইলেন্ট থাকলে বাজবে না"; and if the user's own quiet time covers the next Fajr, it says so with a way to change it.
+
+**Tests:** Fajr without a choice, with an own one, with "only the notification", after an update from the old version, from an old backup; it is never offered for other prayers; checksum; the hint when the quiet time covers Fajr.
 
 ## 2. Website
 
@@ -36,7 +54,7 @@ Asked for by the founder on 27 December 2026. It adds to `design/settings-v3/SPE
 
 ## 5. Check
 
-- Tests: switch and `AdhanScreen` always show the same; turning on without place, without notifications, without exact alarms; turning off keeps the reminders; the Fajr line with and without a recording; address and text for each language; the share intents have picture, type, text and only reading permission; the provider gives out nothing else.
+- Tests: switch and `AdhanScreen` always show the same; turning on without place, without notifications, without exact alarms; turning off keeps the reminders; section 1b; address and text for each language; the share intents have picture, type, text and only reading permission; the provider gives out nothing else.
 - Dark theme, English, Arabic, letters at 200 %, landscape.
 
 Not drawn: English, Arabic, large letters, the case that something is missing.
