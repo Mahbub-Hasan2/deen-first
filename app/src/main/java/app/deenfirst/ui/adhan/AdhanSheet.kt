@@ -61,13 +61,13 @@ internal fun AdhanSheet(app: DeenFirstApp, onMore: () -> Unit, onDismiss: () -> 
         Text(stringResource(R.string.adhan_now_on_text), Modifier.padding(top = 2.dp, bottom = 10.dp), style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp).snug(), color = pageTones().value)
         saved?.let { s ->
             val all = remember { app.adhan.all() }
-            val chosen = all.find { it.id == app.adhan.forAll(s) }
+            val chosen = all.find { it.id == s.adhanFile }
             val fajr = all.find { it.id == app.adhan.forFajr(s) }
             fun press(r: AdhanRecording) { failed = !trial.press(r.id, s.adhanVolume) }
             SheetLine(R.drawable.ic_line_speaker, stringResource(if (chosen?.own != false) R.string.adhan_own else R.string.adhan_title), chosen?.let { if (it.own) stringResource(R.string.adhan_own_by) else it.name }, first = true) {
                 chosen?.let { r -> Hear(trial.plays(r.id), recordingName(r)) { press(r) } }
             }
-            SheetLine(R.drawable.ic_moon, stringResource(R.string.adhan_fajr_own), fajr?.let { if (it.fajr) stringResource(R.string.adhan_fajr_by) else recordingName(it) } ?: stringResource(R.string.adhan_fajr_quiet)) {
+            SheetLine(R.drawable.ic_moon, stringResource(R.string.adhan_fajr_own), fajr?.let { recordingName(it) } ?: stringResource(R.string.adhan_fajr_quiet)) {
                 fajr?.let { r -> Hear(trial.plays(r.id), stringResource(R.string.adhan_fajr_own)) { press(r) } }
             }
             if (fajr != null) SheetLine(

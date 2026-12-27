@@ -83,7 +83,9 @@ class AdhanSwitchTest : TouchedPage() {
         assertTrue(isOn("Adhan"))
         assertTrue("with the prayer reminders", saved().prayersOn)
         assertEquals(AdhanLibrary.OWN, saved().adhanFile)
-        listOf("The adhan is on", "Aaqib Azeez", "Besim Azemi, Malmö Mosque", "Sound at Fajr even when silent").forEach { assertTrue(it, says(it)) }
+        listOf("The adhan is on", "Aaqib Azeez", "Only the notification").forEach { assertTrue(it, says(it)) }
+        assertFalse("nothing sounds at Fajr, so there is nothing to choose for it", says("Sound at Fajr even when silent"))
+        runBlocking { app.reminderPrefs.change { it.copy(adhanFajr = AdhanLibrary.OWN) } }; settle()
         assertFalse("never turned on by the other switch", isOn("Sound at Fajr even when silent"))
         press(switch("Sound at Fajr even when silent"))
         assertTrue(saved().adhanFajrSilent)
@@ -143,7 +145,7 @@ class AdhanSwitchTest : TouchedPage() {
         assertFalse(saved().adhanOn)
     }
 
-    @Test fun theAdhanOfFajrIsOfferedOnlyForFajr() {
+    @Test fun fajrHasAChoiceOfItsOwn() {
         place(); page()
         fun choices() = nodes().filter { it.config.getOrNull(SemanticsProperties.Role) == androidx.compose.ui.semantics.Role.RadioButton }.map { n -> labels(n).distinct().joinToString(" ") }
         press(button("Adhan"))
@@ -151,11 +153,11 @@ class AdhanSwitchTest : TouchedPage() {
         screen.pause().stop().destroy()
         page()
         press(button("For Fajr"))
-        assertEquals(listOf("Adhan of Fajr", "Only the notification", "Adhan of the app"), choices())
+        assertEquals(listOf("Only the notification", "Adhan of the app"), choices())
     }
 
     @Test fun thePageSaysWhenFajrWouldNotBeHeard() {
-        place(); runBlocking { app.reminderPrefs.set(ReminderSettings(prayersOn = true, adhanOn = true, adhanFile = AdhanLibrary.OWN, quietOn = true, quietFrom = 0, quietTo = 23 * 60 + 59)) }
+        place(); runBlocking { app.reminderPrefs.set(ReminderSettings(prayersOn = true, adhanOn = true, adhanFile = AdhanLibrary.OWN, adhanFajr = AdhanLibrary.OWN, quietOn = true, quietFrom = 0, quietTo = 23 * 60 + 59)) }
         val audio = app.getSystemService(AudioManager::class.java)
         audio.setStreamVolume(AudioManager.STREAM_ALARM, 5, 0)
         page()

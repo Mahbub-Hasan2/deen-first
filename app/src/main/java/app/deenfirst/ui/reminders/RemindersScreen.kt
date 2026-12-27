@@ -118,7 +118,7 @@ fun RemindersScreen(app: DeenFirstApp, onBack: () -> Unit, onPrayer: () -> Unit,
             RowLine()
             LineItem(
                 stringResource(R.string.adhan_title), icon = R.drawable.ic_play, onClick = onAdhan,
-                text = stringResource(if (s.adhanOn && s.prayersOn && app.adhan.forAll(s) != null) R.string.adhan_is_on else R.string.adhan_entry),
+                text = stringResource(if (s.adhanOn && s.prayersOn && app.adhan.has(s.adhanFile)) R.string.adhan_is_on else R.string.adhan_entry),
             )
             if ((s.prayersOn || s.sunriseOn || s.fastingOn) && prayer != null && prayer?.toSettings() == null) {
                 RowLine()

@@ -135,7 +135,7 @@ class AdhanMomentTest {
             assertTrue("${f.name} is not in CONTENT_LICENSES.md", f.name in licences)
             assertEquals(f.name, ContentChecksums.expected[f.relativeTo(File("../content/assets")).path], TanzilParsers.sha256Hex(f.readBytes()))
         }
-        assertEquals(listOf("aaqib-azeez.mp3", "besim-azemi-fajr.mp3"), found.map { it.name }.sorted())
+        assertEquals(listOf("aaqib-azeez.mp3"), found.map { it.name }.sorted())
     }
 }
 
@@ -176,42 +176,24 @@ class AdhanPartsTest {
         assertEquals("1-a.mp3", prayerBegins(ReminderKind.FAJR)?.getStringExtra("file"))
     }
 
-    private val own = listOf(AdhanRecording(AdhanLibrary.OWN, "", own = true), AdhanRecording(AdhanLibrary.FAJR, "", own = true, fajr = true))
+    private val own = listOf(AdhanRecording(AdhanLibrary.OWN, "", own = true))
 
-    /** What the user chose for Fajr in any version stays; only where nothing was chosen the adhan with the words of Fajr comes in. */
-    @Test fun fajrGetsItsOwnAdhanWhereNothingElseWasChosen() {
+    /** Its words are not those of the Fajr adhan, so it is not used there unless the user says so. */
+    @Test fun atFajrOnlyWhatHasItsWordsOrWasChosen() {
         val mine = recording("1-a.mp3"); val other = recording("2-f.mp3")
         fun at(all: String?, fajr: String?) = app.adhan.forFajr(ReminderSettings(adhanFile = all, adhanFajr = fajr))
-        assertEquals("no choice, as after an update", AdhanLibrary.FAJR, at(AdhanLibrary.OWN, null))
-        assertEquals("nothing chosen at all", AdhanLibrary.FAJR, at(null, null))
+        assertNull("no choice, as after an update", at(AdhanLibrary.OWN, null))
         assertEquals("the same own recording at every prayer", mine, at(mine, null))
         assertEquals("one of the user's for Fajr", other, at(AdhanLibrary.OWN, other))
         assertEquals(other, at(mine, other))
-        assertEquals("the new one beside an own one", AdhanLibrary.FAJR, at(mine, AdhanLibrary.FAJR))
-        assertEquals("the first adhan, chosen for Fajr by the user", AdhanLibrary.OWN, at(AdhanLibrary.OWN, AdhanLibrary.OWN))
-        assertNull("only the notification", at(AdhanLibrary.OWN, AdhanLibrary.QUIET))
-        assertNull(at(mine, AdhanLibrary.QUIET))
-        assertEquals("a recording that is gone is no choice", AdhanLibrary.FAJR, at(AdhanLibrary.OWN, "gone.mp3"))
-    }
-
-    @Test fun theAdhanOfFajrBelongsToNoOtherPrayer() {
-        val s = ReminderSettings(adhanOn = true, adhanFile = AdhanLibrary.FAJR, adhanFajr = AdhanLibrary.FAJR)
-        assertNull(app.adhan.forAll(s))
-        Prayer.entries.forEach { assertNull("$it", app.adhan.file(it, s)) }
-        assertEquals("turning the adhan on takes the other one", AdhanLibrary.OWN, app.adhan.usable(AdhanLibrary.FAJR))
-        val usual = s.copy(adhanFile = AdhanLibrary.OWN)
-        Prayer.entries.forEach { assertEquals("$it", if (it == Prayer.FAJR) AdhanLibrary.FAJR else AdhanLibrary.OWN, app.adhan.file(it, usual)?.name) }
-    }
-
-    @Test fun onlyTheNotificationCanBeChosenForFajr(): Unit = runBlocking {
-        app.reminderPrefs.set(ReminderSettings(prayersOn = true, adhanOn = true, adhanFile = AdhanLibrary.OWN, adhanFajr = AdhanLibrary.QUIET, adhanFajrSilent = true))
-        assertNull(prayerBegins(ReminderKind.FAJR))
-        assertEquals(1, shown.size())
-        assertEquals(AdhanLibrary.OWN, prayerBegins()?.getStringExtra("file"))
+        assertEquals("the app's adhan, chosen for Fajr by the user", AdhanLibrary.OWN, at(AdhanLibrary.OWN, AdhanLibrary.OWN))
+        assertNull("a recording that is gone is no choice", at(AdhanLibrary.OWN, "gone.mp3"))
+        val lost = ReminderSettings(adhanOn = true, adhanFile = "gone.mp3", adhanFajr = other)
+        Prayer.entries.forEach { assertNull("the switches say off, so nothing sounds: $it", app.adhan.file(it, lost)) }
     }
 
     @Test fun onASilentPhoneOnlyFajrSoundsAndOnlyIfTheUserWantsIt(): Unit = runBlocking {
-        val s = ReminderSettings(prayersOn = true, adhanOn = true, adhanFile = AdhanLibrary.OWN)
+        val s = ReminderSettings(prayersOn = true, adhanOn = true, adhanFile = AdhanLibrary.OWN, adhanFajr = AdhanLibrary.OWN)
         assertFalse("off after an update", app.reminderPrefs.settings.first().adhanFajrSilent)
         val manager = app.getSystemService(NotificationManager::class.java)
         shown.setNotificationPolicyAccessGranted(true)
@@ -231,9 +213,9 @@ class AdhanPartsTest {
         assertEquals("the volume is the user's", before, audio.getStreamVolume(AudioManager.STREAM_ALARM))
     }
 
-    /** What an older version wrote knows neither the adhan of Fajr nor the switch for the silent phone. */
+    /** What an older version wrote does not know the switch for the silent phone. */
     @Test fun aBackupKeepsTheNewChoicesAndAnOlderOneStillWorks(): Unit = runBlocking {
-        val s = ReminderSettings(prayersOn = true, adhanOn = true, adhanFile = AdhanLibrary.OWN, adhanFajr = AdhanLibrary.QUIET, adhanFajrSilent = true)
+        val s = ReminderSettings(prayersOn = true, adhanOn = true, adhanFile = AdhanLibrary.OWN, adhanFajr = AdhanLibrary.OWN, adhanFajrSilent = true)
         app.reminderPrefs.set(s)
         val json = app.backup.export()
         app.backup.deleteEverything()
@@ -245,20 +227,21 @@ class AdhanPartsTest {
         val back = app.reminderPrefs.settings.first()
         assertFalse(back.adhanFajrSilent)
         assertTrue(back.adhanOn)
-        assertEquals(AdhanLibrary.FAJR, app.adhan.forFajr(back))
+        assertNull(app.adhan.forFajr(back))
     }
 
-    @Test fun theAppsOwnAdhansSoundAndCannotBeLost(): Unit = runBlocking {
+    @Test fun theAppsOwnAdhanSoundsButNotAtFajrByItself(): Unit = runBlocking {
         val s = ReminderSettings(prayersOn = true, adhanOn = true, adhanFile = AdhanLibrary.OWN)
         app.reminderPrefs.set(s)
         assertEquals(AdhanLibrary.OWN, prayerBegins()?.getStringExtra("file"))
-        assertEquals(AdhanLibrary.FAJR, prayerBegins(ReminderKind.FAJR)?.getStringExtra("file"))
+        assertNull(prayerBegins(ReminderKind.FAJR))
+        assertEquals("the ordinary notification instead", 1, shown.size())
         app.reminderPrefs.set(s.copy(adhanFajr = AdhanLibrary.OWN))
         assertEquals(AdhanLibrary.OWN, prayerBegins(ReminderKind.FAJR)?.getStringExtra("file"))
         val file = app.adhan.file(AdhanLibrary.OWN)!!
         file.writeText("damaged")
         assertEquals("a damaged copy is taken anew", 1_448_294L, app.adhan.file(AdhanLibrary.OWN)!!.length())
-        app.adhan.remove(AdhanLibrary.OWN); app.adhan.remove(AdhanLibrary.FAJR)
+        app.adhan.remove(AdhanLibrary.OWN)
         assertEquals(own, app.adhan.all())
     }
 
