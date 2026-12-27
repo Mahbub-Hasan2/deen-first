@@ -27,7 +27,10 @@ import app.deenfirst.ui.theme.DeepLight
 import app.deenfirst.ui.theme.GateColors
 import app.deenfirst.ui.theme.Green
 import app.deenfirst.ui.theme.LightColors
+import app.deenfirst.ui.theme.LightPage
 import app.deenfirst.ui.theme.LightProgress
+import app.deenfirst.ui.theme.LockGreen
+import app.deenfirst.ui.theme.DarkPage
 import app.deenfirst.ui.theme.NightColors
 import app.deenfirst.ui.theme.Palette
 import app.deenfirst.ui.theme.PaperColors
@@ -236,6 +239,16 @@ class ColorContrastTest {
             for ((what, ground) in listOf("some" to t.some, "empty" to t.none, "begun juz" to t.begun)) need("$theme $what day", 4.5f, c.onSurface, ground)
         }
         assertTrue(low.joinToString("\n"), low.isEmpty())
+    }
+
+    @Test
+    fun thePagesOfTheSettingsAreReadable() {
+        for ((c, t) in listOf(LightColors to LightPage, DarkColors to DarkPage)) {
+            for (ink in listOf(c.onSurface, c.onSurfaceVariant, c.primary, c.error, t.value)) for (ground in listOf(t.card, t.ground)) assertTrue("$ink on $ground", ratio(ink, ground) >= 4.5f)
+            assertTrue(ratio(t.value, t.field) >= 4.5f)
+            assertTrue(ratio(c.outline, t.card) >= 3f)
+        }
+        for (ground in LockGreen.GROUND) for (ink in listOf(LockGreen.TITLE, LockGreen.TEXT, LockGreen.GOLD)) assertTrue("$ink on $ground", ratio(ink, ground) >= 4.5f)
     }
 
     @Test

@@ -33,6 +33,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -93,11 +94,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.offset
 import androidx.compose.ui.unit.sp
 import app.deenfirst.R
-import app.deenfirst.ui.ChoiceRow
 import app.deenfirst.ui.quran.numberIn
 import app.deenfirst.ui.theme.Green
 import app.deenfirst.ui.theme.Space
 import app.deenfirst.ui.theme.deepGround
+import app.deenfirst.ui.theme.pageTones
 import app.deenfirst.ui.theme.rowName
 import app.deenfirst.ui.theme.section
 import app.deenfirst.ui.theme.snug
@@ -110,8 +111,13 @@ import app.deenfirst.ui.theme.snug
 @Composable
 fun Group(title: String? = null, modifier: Modifier = Modifier, action: Pair<String, () -> Unit>? = null, content: @Composable ColumnScope.() -> Unit) {
     Column(modifier.fillMaxWidth()) {
-        if (title != null) GroupTitle(title, action)
-        Column(Modifier.outset(Space.inside).fillMaxWidth(), content = content)
+        if (LocalCards.current != null) {
+            if (title != null) Box(Modifier.padding(start = 16.dp, end = 16.dp, top = 6.dp)) { GroupTitle(title, action) }
+            PageCard(content = content)
+        } else {
+            if (title != null) GroupTitle(title, action)
+            Column(Modifier.outset(Space.inside).fillMaxWidth(), content = content)
+        }
     }
 }
 
@@ -170,7 +176,7 @@ fun DeepPanel(modifier: Modifier = Modifier, content: @Composable () -> Unit) = 
 
 /** A thin line between two rows of a group. */
 @Composable
-fun RowLine() = HorizontalDivider(Modifier.padding(horizontal = Space.inside), color = MaterialTheme.colorScheme.outlineVariant)
+fun RowLine() = HorizontalDivider(Modifier.padding(horizontal = Space.inside), color = if (LocalCards.current != null) pageTones().line else MaterialTheme.colorScheme.outlineVariant)
 
 /** Explaining text inside a group or a sheet. */
 @Composable
@@ -180,19 +186,33 @@ fun Note(text: String, modifier: Modifier = Modifier, color: Color = MaterialThe
 /** The one way an icon stands before a name: same size, same shape, same tonal ground, on every screen. */
 @Composable
 fun IconMark(@DrawableRes icon: Int, modifier: Modifier = Modifier) {
+    // On the cards of the settings an icon is a line of its own, without a field around it.
+    if (LocalCards.current != null) return Icon(painterResource(icon), null, modifier.size(24.dp), tint = MaterialTheme.colorScheme.primary)
     Box(modifier.size(40.dp).background(MaterialTheme.colorScheme.surfaceContainerLow, MaterialTheme.shapes.small), contentAlignment = Alignment.Center) {
         Icon(painterResource(icon), null, Modifier.size(22.dp), tint = MaterialTheme.colorScheme.primary)
     }
 }
 
-/** One of several answers, chosen from a sheet within reach of the thumb. */
-@OptIn(ExperimentalMaterial3Api::class)
+/** One of several answers, chosen from a sheet within reach of the thumb: a touch chooses and closes. */
 @Composable
-fun <T> ChoiceSheet(title: String, choices: List<Pair<T, String>>, selected: T, onDismiss: () -> Unit, onSelect: (T) -> Unit) {
-    ModalBottomSheet(onDismiss, containerColor = MaterialTheme.colorScheme.surfaceContainerHigh) {
-        Column(Modifier.verticalScroll(rememberScrollState()).selectableGroup().padding(bottom = 16.dp)) {
-            Text(title, Modifier.padding(horizontal = Space.inside).padding(bottom = 8.dp).semantics { heading() }, style = MaterialTheme.typography.titleLarge)
-            choices.forEach { (value, name) -> ChoiceRow(name, value == selected) { onDismiss(); onSelect(value) } }
+fun <T> ChoiceSheet(title: String, choices: List<Pair<T, String>>, selected: T, onDismiss: () -> Unit, onSelect: (T) -> Unit) = DetailSheet(onDismiss) {
+    Column(Modifier.verticalScroll(rememberScrollState()).selectableGroup().padding(horizontal = 14.dp).padding(bottom = 18.dp)) {
+        Text(title, Modifier.padding(horizontal = 16.dp).padding(bottom = 8.dp).semantics { heading() }, style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp).snug())
+        choices.forEach { (value, name) -> SheetChoice(name, value == selected) { onDismiss(); onSelect(value) } }
+    }
+}
+
+@Composable
+private fun SheetChoice(name: String, chosen: Boolean, onClick: () -> Unit) {
+    val c = MaterialTheme.colorScheme
+    Row(
+        Modifier.padding(top = 4.dp).fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(if (chosen) c.primary.copy(alpha = .09f) else Color.Transparent)
+            .selectable(chosen, role = Role.RadioButton, onClick = onClick).heightIn(min = 60.dp).padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(name, Modifier.weight(1f), style = MaterialTheme.typography.rowName.copy(fontSize = 17.sp, fontWeight = if (chosen) FontWeight.SemiBold else FontWeight.Medium).snug())
+        Box(Modifier.padding(start = 12.dp).size(24.dp).then(if (chosen) Modifier.background(c.primary, CircleShape) else Modifier.border(2.dp, c.outline, CircleShape)), Alignment.Center) {
+            if (chosen) Icon(painterResource(R.drawable.ic_line_tick), null, Modifier.size(17.dp), tint = c.onPrimary)
         }
     }
 }
@@ -203,7 +223,9 @@ internal fun veryLarge() = LocalDensity.current.fontScale > 1.5f
 
 /** Says that a touch leads to another page. */
 @Composable
-internal fun Chevron(modifier: Modifier = Modifier) = Icon(painterResource(R.drawable.ic_forward), null, modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+internal fun Chevron(modifier: Modifier = Modifier) =
+    if (LocalCards.current != null) Icon(painterResource(R.drawable.ic_line_chevron), null, modifier.size(18.dp), tint = pageTones().arrow)
+    else Icon(painterResource(R.drawable.ic_forward), null, modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
 
 /** One row: what it is, what it is set to, and where it leads. With [strong], the smaller line says what to do next. */
 @Composable
@@ -214,6 +236,7 @@ fun LineItem(
     @DrawableRes icon: Int? = null,
     value: String? = null,
     strong: Boolean = false,
+    color: Color = Color.Unspecified,
     onClick: (() -> Unit)? = null,
     leading: (@Composable RowScope.() -> Unit)? = null,
     under: (@Composable () -> Unit)? = null,
@@ -232,7 +255,7 @@ fun LineItem(
         if (leading != null) leading()
         if (icon != null) IconMark(icon, Modifier.padding(end = 14.dp))
         Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.rowName.snug())
+            Text(title, style = MaterialTheme.typography.rowName.snug(), color = color)
             if (text != null) Text(
                 text, style = MaterialTheme.typography.bodySmall.snug(), fontWeight = if (strong) FontWeight.SemiBold else null,
                 color = if (strong) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -324,7 +347,7 @@ fun IconAction(@DrawableRes icon: Int, label: String, onClick: () -> Unit, modif
     IconButton(onClick, modifier.size(48.dp), enabled) { Icon(painterResource(icon), label, Modifier.size(size), tint = if (enabled) tint else tint.copy(alpha = 0.38f)) }
 
 @Composable
-fun BackButton(onBack: () -> Unit) = IconAction(R.drawable.ic_back, stringResource(R.string.back), onBack)
+fun BackButton(onBack: () -> Unit) = IconAction(if (LocalCards.current != null) R.drawable.ic_line_back else R.drawable.ic_back, stringResource(R.string.back), onBack)
 
 /** How much of something is done. The words beside it always say the same. */
 @Composable
@@ -351,7 +374,7 @@ internal fun Grip() {
 fun DetailSheet(onDismiss: () -> Unit, content: @Composable () -> Unit) = ModalBottomSheet(
     onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
     dragHandle = { Grip() },
-) { content() }
+) { OffCards(content) }
 
 @Composable
 fun SheetTitle(title: String, text: String) = Column(Modifier.padding(horizontal = Space.inside).padding(bottom = 8.dp)) {
@@ -376,14 +399,14 @@ fun FormSheet(
         containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
         shape = MaterialTheme.shapes.extraLarge.copy(bottomStart = androidx.compose.foundation.shape.CornerSize(0.dp), bottomEnd = androidx.compose.foundation.shape.CornerSize(0.dp)),
     ) {
-        Column {
+        OffCards { Column {
             Text(title, Modifier.padding(horizontal = Space.inside).padding(bottom = 8.dp).semantics { heading() }, style = MaterialTheme.typography.titleLarge)
             Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), content = content)
             Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 20.dp, top = 20.dp, bottom = 24.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (onDelete != null) QuietButton(stringResource(R.string.delete), onDelete) else QuietButton(stringResource(R.string.cancel), onDismiss)
                 MainButton(stringResource(R.string.save), onSave, Modifier.weight(1f).padding(start = 8.dp), enabled = canSave)
             }
-        }
+        } }
     }
 }
 

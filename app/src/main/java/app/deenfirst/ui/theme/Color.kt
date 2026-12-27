@@ -159,6 +159,23 @@ internal val DarkProgress = ProgressTones(
 @Composable
 internal fun progressTones() = if (isLight(MaterialTheme.colorScheme)) LightProgress else DarkProgress
 
+/** A page of settings: its quiet [ground], the cards on it, the [line] between two rows, what a row is set to, the arrow after it, and the [field] behind the three themes. */
+internal class PageTones(val ground: Color, val card: Color, val line: Color, val value: Color, val arrow: Color, val field: Color)
+
+internal val LightPage = PageTones(Color(0xFFF2F5F0), Color.White, Color(0xFFE9EFE6), Color(0xFF5B6F65), Color(0xFF9DB0A5), Color(0xFFEEF2EC))
+internal val DarkPage = PageTones(Color(0xFF0B1611), Color(0xFF15241D), Color(0xFF22362C), Color(0xFFA6BDB2), Color(0xFF9DB0A5), Color(0xFF22362C))
+
+@Composable
+internal fun pageTones() = if (isLight(MaterialTheme.colorScheme)) LightPage else DarkPage
+
+/** The green card of the app lock, the same in both themes. */
+internal object LockGreen {
+    val GROUND = listOf(Color(0xFF05291F), Color(0xFF0A4635), Color(0xFF0F6A50))
+    val TITLE = Color(0xFFFFFFFE)
+    val TEXT = Color(0xFFCFE6DB)
+    val GOLD = Color(0xFFFFE7B3)
+}
+
 /** The ground of the few deep panels, from top to bottom. */
 internal val DeepLight = Color(0xFF0A4635) to Color(0xFF0A6B4F)
 internal val DeepDark = Color(0xFF0F4A39) to Color(0xFF0B3B2E)

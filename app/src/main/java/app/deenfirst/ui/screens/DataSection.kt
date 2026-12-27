@@ -9,11 +9,11 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.TextObfuscationMode
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.Text
@@ -25,6 +25,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -42,13 +43,11 @@ import app.deenfirst.data.WrongPasswordException
 import app.deenfirst.domain.Day
 import app.deenfirst.ui.PendingCard
 import app.deenfirst.ui.SwitchRow
-import app.deenfirst.ui.components.DetailSheet
 import app.deenfirst.ui.components.FormSheet
 import app.deenfirst.ui.components.Group
 import app.deenfirst.ui.components.LineItem
 import app.deenfirst.ui.components.Note
 import app.deenfirst.ui.components.RowLine
-import app.deenfirst.ui.components.SheetTitle
 import app.deenfirst.ui.quran.localNumber
 import app.deenfirst.ui.theme.Space
 import java.io.IOException
@@ -62,10 +61,9 @@ private const val MAX_BACKUP_BYTES = 30 * 1024 * 1024
 /** What the user decided about the next file. The password stays in memory only and is never written to a saved state. */
 private class SaveChoice(val records: Set<Record>, val password: String?)
 
-/** Backup, restore and delete. Work runs in the app's scope, so leaving the screen cannot cut it short. */
+/** Backup, restore and, at its end, delete. Work runs in the app's scope, so leaving the screen cannot cut it short. */
 @Composable
-fun DataSection(app: DeenFirstApp, onPrivacy: () -> Unit, onAbout: () -> Unit) {
-    var opened by remember { mutableStateOf(false) }
+fun BackupScreen(app: DeenFirstApp, onBack: () -> Unit, onPrivacy: () -> Unit) = CardScreen(stringResource(R.string.settings_backup), onBack) {
     val context = LocalContext.current
     var message by remember { mutableStateOf<Int?>(null) }
     var choice by remember { mutableStateOf<SaveChoice?>(null) }
@@ -116,26 +114,25 @@ fun DataSection(app: DeenFirstApp, onPrivacy: () -> Unit, onAbout: () -> Unit) {
         }
     }
 
-    Group(stringResource(R.string.settings_data)) {
-        LineItem(stringResource(R.string.backup_entry), text = stringResource(R.string.backup_entry_text), icon = R.drawable.ic_save, onClick = { opened = true })
-        message?.let { Note(stringResource(it), Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = MaterialTheme.colorScheme.primary) }
+    Group {
+        Note(stringResource(R.string.backup_text), Modifier.padding(top = 10.dp))
+        LineItem(stringResource(R.string.backup_save), icon = R.drawable.ic_line_backup, onClick = { choosing = true })
         RowLine()
-        LineItem(stringResource(R.string.delete_all), icon = R.drawable.ic_delete, onClick = { confirmDelete = true })
-        RowLine()
-        LineItem(stringResource(R.string.settings_about), text = stringResource(R.string.about_entry), icon = R.drawable.ic_info, onClick = onAbout)
+        // Many file apps do not recognise .json, so every file is shown; the content is checked instead.
+        LineItem(stringResource(R.string.backup_restore), icon = R.drawable.ic_restore, onClick = { pick.launch(arrayOf("*/*")) })
+        message?.let { Note(stringResource(it), Modifier.padding(bottom = 6.dp).semantics { liveRegion = LiveRegionMode.Polite }, color = MaterialTheme.colorScheme.primary) }
     }
-    if (opened) DetailSheet({ opened = false }) {
-        Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 20.dp)) {
-            SheetTitle(stringResource(R.string.backup_entry), stringResource(R.string.backup_text))
-            LineItem(stringResource(R.string.backup_save), icon = R.drawable.ic_save, onClick = { opened = false; choosing = true })
-            RowLine()
-            // Many file apps do not recognise .json, so every file is shown; the content is checked instead.
-            LineItem(stringResource(R.string.backup_restore), icon = R.drawable.ic_restore, onClick = { opened = false; pick.launch(arrayOf("*/*")) })
-            RowLine()
-            LineItem(stringResource(R.string.privacy_title), text = stringResource(R.string.about_privacy), icon = R.drawable.ic_shield, onClick = { opened = false; onPrivacy() })
-        }
+    Group {
+        LineItem(stringResource(R.string.privacy_title), text = stringResource(R.string.about_privacy), icon = R.drawable.ic_shield, onClick = onPrivacy)
     }
     PendingCard(app, setOf(ChangeKind.RESTORE, ChangeKind.DELETE_ALL))
+    Group {
+        val error = MaterialTheme.colorScheme.error
+        LineItem(
+            stringResource(R.string.delete_all), color = error, onClick = { confirmDelete = true },
+            leading = { Icon(painterResource(R.drawable.ic_line_delete), null, Modifier.padding(end = 14.dp).size(24.dp), tint = error) },
+        )
+    }
 
     if (choosing) {
         SaveSheet(hasSalah = !noSalah, hasFasting = !noFasting, onDismiss = { choosing = false }) {

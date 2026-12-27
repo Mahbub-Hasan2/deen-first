@@ -1,0 +1,14 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Drawn for Deen First: design/settings-v3/SPEC.md, the open lock -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+  <path
+      android:strokeColor="#FF000000"
+      android:strokeWidth="1.7"
+      android:strokeLineCap="round"
+      android:strokeLineJoin="round"
+      android:pathData="M7.8,10.5h8.4a2.8,2.8 0 0 1 2.8,2.8v4.4a2.8,2.8 0 0 1 -2.8,2.8h-8.4a2.8,2.8 0 0 1 -2.8,-2.8v-4.4a2.8,2.8 0 0 1 2.8,-2.8zM8 10.500V7.800a4 4 0 0 1 7.700-1.500M12 14.500v2"/>
+</vector>

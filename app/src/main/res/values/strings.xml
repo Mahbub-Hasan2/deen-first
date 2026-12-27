@@ -212,8 +212,7 @@
     <string name="hijri_10">Shawwal</string>
     <string name="hijri_11">Dhul Qadah</string>
     <string name="hijri_12">Dhul Hijjah</string>
-    <string name="settings_counter">Counter and date</string>
-    <string name="settings_vibrate">Vibrate lightly at every count</string>
+    <string name="settings_vibrate">Vibrate when counting</string>
     <string name="settings_hijri">Move every month (days)</string>
     <string name="settings_hijri_text">If another day was announced where you live, set the first day of the month here.</string>
     <string name="plan_title">Khatm plan</string>
@@ -365,7 +364,6 @@
     <string name="privacy_7">A backup file is made only when you ask, and your prayer and fasting records are added only if you say so. You can protect it with a password; without one, anyone who has the file can read it. The password is not saved anywhere, so a forgotten one cannot be recovered. An adhan recording you add stays on this phone.</string>
     <string name="privacy_8">You can delete everything in Settings at any time, or by removing the app.</string>
 
-    <string name="settings_vibrate_text">A little stronger at 33, 100 and the goal</string>
     <string name="reader_with_translation">With translation</string>
     <string name="reader_only_quran">Only the Quran</string>
     <string name="reader_large_page">Larger letters (the page scrolls)</string>
@@ -418,13 +416,8 @@
     <string name="state_off">Off</string>
 
     <string name="greeting">Assalamu alaikum</string>
-    <string name="settings_daily">Every day</string>
-    <string name="settings_look">Language and look</string>
     <string name="settings_quran_goal">Quran goal</string>
     <string name="settings_goal_value">Daily %2$s: %1$s</string>
-    <string name="settings_lock_on">On, chosen apps: %1$s</string>
-    <string name="settings_reading">Letters and translations</string>
-    <string name="settings_reading_text">How the Quran looks</string>
 
     <string name="today_next_prayer">Next prayer</string>
     <string name="today_next_tomorrow">Next prayer, tomorrow</string>
@@ -1095,12 +1088,6 @@
     <string name="more_prayer">Prayer</string>
     <string name="more_days">Days and fasting</string>
     <string name="more_habits">Daily habits</string>
-    <string name="updates_daily">About once a day</string>
-    <string name="settings_data">Your data</string>
-    <string name="backup_entry">Backup and restore</string>
-    <string name="backup_entry_text">It stays on this phone only</string>
-    <string name="about_entry">Completely free and open source</string>
-    <string name="settings_hijri_moved">You have moved the dates.</string>
     <string name="reminders_goals">Goals</string>
     <string name="reminders_quiet_short">They come without sound</string>
     <string name="onboarding_times">Today\'s times, compare them with your mosque</string>
@@ -1251,4 +1238,17 @@
     <string name="daily_last_30">Last 30 days</string>
     <string name="daily_reasons">Why you opened apps</string>
     <string name="daily_pages_minutes">%1$s, %2$s</string>
+    <string name="settings_lock_is_on">App lock is on</string>
+    <string name="settings_lock_is_off">App lock is off</string>
+    <string name="settings_lock_waits">App lock is not working yet</string>
+    <string name="settings_lock_apps">Apps chosen: %1$s</string>
+    <string name="settings_lock_open">See and change</string>
+    <string name="settings_lock_fix">See and repair</string>
+    <string name="settings_reminders_on">%1$s on</string>
+    <string name="settings_text">Quran text</string>
+    <string name="settings_hijri_date">Hijri date</string>
+    <string name="settings_news">Fetch holiday news</string>
+    <string name="settings_backup">Backup and data</string>
+    <string name="settings_app">About the app</string>
+    <string name="settings_lock_open_apps">All apps are open</string>
 </resources>

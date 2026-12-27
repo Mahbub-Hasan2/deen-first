@@ -99,6 +99,7 @@ import app.deenfirst.ui.ramadan.RamadanScreen
 import app.deenfirst.ui.reminders.RemindersScreen
 import app.deenfirst.ui.salah.SalahScreen
 import app.deenfirst.ui.screens.AboutScreen
+import app.deenfirst.ui.screens.BackupScreen
 import app.deenfirst.ui.screens.LicencesScreen
 import app.deenfirst.ui.screens.PrivacyScreen
 import app.deenfirst.ui.screens.SettingsScreen
@@ -141,6 +142,7 @@ private const val ROUTE_RAMADAN = "ramadan"
 private const val ROUTE_FASTING = "fasting"
 private const val ROUTE_MAKE_UP = "make_up"
 private const val ROUTE_PRIVACY = "privacy"
+private const val ROUTE_BACKUP = "backup"
 private const val ROUTE_LICENCES = "licences"
 
 @Composable
@@ -297,7 +299,7 @@ private fun Main(app: DeenFirstApp, themeMode: ThemeMode, open: String?, onOpene
                         onLock = { nav.navigate(ROUTE_LOCK) },
                         onReminders = { nav.navigate(ROUTE_REMINDERS) },
                         onPrayer = { nav.navigate(ROUTE_PRAYER) },
-                        onPrivacy = { nav.navigate(ROUTE_PRIVACY) },
+                        onBackup = { nav.navigate(ROUTE_BACKUP) },
                         onCalendar = { nav.navigate(ROUTE_CALENDAR) },
                     )
                 }
@@ -331,6 +333,7 @@ private fun Main(app: DeenFirstApp, themeMode: ThemeMode, open: String?, onOpene
                 composable(ROUTE_ABOUT) {
                     AboutScreen(onBack = { nav.popBackStack() }, onPrivacy = { nav.navigate(ROUTE_PRIVACY) }, onLicences = { nav.navigate(ROUTE_LICENCES) })
                 }
+                composable(ROUTE_BACKUP) { BackupScreen(app, onBack = { nav.popBackStack() }, onPrivacy = { nav.navigate(ROUTE_PRIVACY) }) }
                 composable(ROUTE_PRIVACY) { PrivacyScreen(onBack = { nav.popBackStack() }) }
                 composable(ROUTE_LICENCES) { LicencesScreen(onBack = { nav.popBackStack() }) }
             }

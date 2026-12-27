@@ -54,6 +54,9 @@ data class ReminderSettings(
 
     val anyOn: Boolean get() = quranOn || amalOn || khatmOn || prayersOn || sunriseOn || fastingOn
     val fastingOn: Boolean get() = suhoorOn || iftarOn || ramadanOn
+
+    /** How many of the switches for a reminder are on, as the page of the reminders has them. */
+    val countOn: Int get() = listOf(quranOn, amalOn, khatmOn, prayersOn, sunriseOn, suhoorOn, iftarOn, ramadanOn).count { it }
 }
 
 /** [amal] holds the Amal whose own reminder is due, [soon] the prayers that begin in a few minutes. */

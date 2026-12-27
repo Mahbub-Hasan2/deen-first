@@ -210,8 +210,7 @@
     <string name="hijri_10">شوال</string>
     <string name="hijri_11">ذو القعدة</string>
     <string name="hijri_12">ذو الحجة</string>
-    <string name="settings_counter">العدّاد والتاريخ</string>
-    <string name="settings_vibrate">اهتزاز خفيف عند كل عدّة</string>
+    <string name="settings_vibrate">اهتزاز عند العدّ</string>
     <string name="settings_hijri">تعديل كل الأشهر (أيام)</string>
     <string name="settings_hijri_text">إذا أُعلن يوم آخر حيث تعيش فاضبط أول الشهر هنا.</string>
     <string name="plan_title">خطة الختمة</string>
@@ -363,7 +362,6 @@
     <string name="privacy_7">يُنشأ ملف النسخ الاحتياطي عند طلبك فقط، ولا يُضاف إليه سجلا الصلاة والصيام إلا إذا وافقت. ويمكنك حمايته بكلمة مرور، ومن دونها يستطيع كل من يملك الملف قراءته. لا تُحفظ كلمة المرور في أي مكان، فلا يمكن استعادتها إن نُسيت. وتسجيل الأذان الذي تضيفه يبقى على هذا الهاتف.</string>
     <string name="privacy_8">يمكنك حذف كل شيء من الإعدادات في أي وقت أو بإزالة التطبيق.</string>
 
-    <string name="settings_vibrate_text">أقوى قليلًا عند ٣٣ و١٠٠ والهدف</string>
     <string name="reader_with_translation">مع الترجمة</string>
     <string name="reader_only_quran">القرآن فقط</string>
     <string name="reader_large_page">حروف أكبر (تُمرَّر الصفحة)</string>
@@ -416,13 +414,8 @@
     <string name="state_off">متوقف</string>
 
     <string name="greeting">السلام عليكم</string>
-    <string name="settings_daily">كل يوم</string>
-    <string name="settings_look">اللغة والمظهر</string>
     <string name="settings_quran_goal">هدف القرآن</string>
     <string name="settings_goal_value">%1$s %2$s في اليوم</string>
-    <string name="settings_lock_on">مفعّل، التطبيقات المختارة: %1$s</string>
-    <string name="settings_reading">حجم الخط والترجمات</string>
-    <string name="settings_reading_text">كيف يظهر القرآن</string>
 
     <string name="today_next_prayer">الصلاة القادمة</string>
     <string name="today_next_tomorrow">الصلاة القادمة، غدًا</string>
@@ -1093,12 +1086,6 @@
     <string name="more_prayer">الصلاة</string>
     <string name="more_days">الأيام والصيام</string>
     <string name="more_habits">عادات كل يوم</string>
-    <string name="updates_daily">مرة في اليوم تقريبًا</string>
-    <string name="settings_data">بياناتك</string>
-    <string name="backup_entry">النسخ الاحتياطي والاستعادة</string>
-    <string name="backup_entry_text">تبقى على هذا الهاتف فقط</string>
-    <string name="about_entry">مجاني بالكامل ومفتوح المصدر</string>
-    <string name="settings_hijri_moved">لقد غيّرت التواريخ.</string>
     <string name="reminders_goals">الأهداف</string>
     <string name="reminders_quiet_short">تصل دون صوت</string>
     <string name="onboarding_times">أوقات اليوم، قارنها بمسجدك</string>
@@ -1249,4 +1236,17 @@
     <string name="daily_last_30">آخر ٣٠ يومًا</string>
     <string name="daily_reasons">لماذا فتحت التطبيقات</string>
     <string name="daily_pages_minutes">%1$s، %2$s</string>
+    <string name="settings_lock_is_on">قفل التطبيقات مفعّل</string>
+    <string name="settings_lock_is_off">قفل التطبيقات متوقف</string>
+    <string name="settings_lock_waits">قفل التطبيقات لا يعمل بعد</string>
+    <string name="settings_lock_apps">التطبيقات المختارة: %1$s</string>
+    <string name="settings_lock_open">عرض وتغيير</string>
+    <string name="settings_lock_fix">عرض وإصلاح</string>
+    <string name="settings_reminders_on">المفعّلة: %1$s</string>
+    <string name="settings_text">نص القرآن</string>
+    <string name="settings_hijri_date">التاريخ الهجري</string>
+    <string name="settings_news">جلب أخبار العطلات</string>
+    <string name="settings_backup">النسخ الاحتياطي والبيانات</string>
+    <string name="settings_app">عن التطبيق</string>
+    <string name="settings_lock_open_apps">كل التطبيقات مفتوحة</string>
 </resources>
