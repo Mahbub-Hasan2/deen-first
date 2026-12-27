@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package app.deenfirst.ui.progress
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -11,6 +14,7 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
@@ -54,6 +58,23 @@ private const val GLANCE = 0
 private const val KHATM = 1
 private const val DAILY = 2
 
+/** Seen once since the app was started: then nothing moves by itself any more, also when the page is opened again. */
+private var unfolded = false
+
+/** First the arches fill, then the bars and the dots. The phone's own animation setting is respected by [Animatable]. */
+@Composable
+private fun rememberUnfolding(ready: Boolean): Pair<() -> Float, () -> Float> {
+    val arches = remember { Animatable(if (unfolded) 1f else 0f) }
+    val bars = remember { Animatable(if (unfolded) 1f else 0f) }
+    LaunchedEffect(ready) {
+        if (!ready || unfolded) return@LaunchedEffect
+        unfolded = true
+        arches.animateTo(1f, tween(900, easing = FastOutSlowInEasing))
+        bars.animateTo(1f, tween(400, easing = FastOutSlowInEasing))
+    }
+    return remember { { arches.value } to { bars.value } }
+}
+
 /** Three tabs under the green top: all of it at a glance, the Khatm, and the days. */
 @Composable
 fun ProgressScreen(app: DeenFirstApp, links: ProgressLinks) {
@@ -86,6 +107,7 @@ fun ProgressScreen(app: DeenFirstApp, links: ProgressLinks) {
             lists[DAILY].scrollToItem(at + 1, top.way - top.end)
         }
     }
+    val (arches, bars) = rememberUnfolding(facts != null)
     val glance = remember(links) { GlanceLinks({ go(KHATM) }, { go(DAILY) }, { part(AMAL) }, { part(MONTH) }, links.plan, links.salah, links.fasting, links.calendar, links.lock) }
 
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
@@ -97,9 +119,9 @@ fun ProgressScreen(app: DeenFirstApp, links: ProgressLinks) {
                 val list = lists[page]
                 when {
                     state == LoadState.Failed -> GreenPage(top, list, moved) { item { Box(OnSheet.heightIn(min = 80.dp), Alignment.Center) { WithQuran(state) {} } } }
-                    page == GLANCE -> GlanceTab(facts, top, list, moved, glance, { 1f }, { 1f })
+                    page == GLANCE -> GlanceTab(facts, top, list, moved, glance, arches, bars)
                     page == KHATM -> KhatmTab(facts, reader?.lastIndex, top, list, moved, links) { change(Change.khatm(facts?.plan?.plan, KhatmStart.BEGINNING)) }
-                    else -> DailyTab(app, facts, top, list, moved, links) { 1f }
+                    else -> DailyTab(app, facts, top, list, moved, links, bars)
                 }
             }
         }
