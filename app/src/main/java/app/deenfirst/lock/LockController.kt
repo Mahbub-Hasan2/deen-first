@@ -143,8 +143,12 @@ class LockGuard(private val app: DeenFirstApp, scope: CoroutineScope) {
         val time = ZonedDateTime.now()
         val used = if (packageName in s.packages && packageName in s.limits) usage.seconds(packageName) else 0
         val prayers = if (packageName in s.packages) prayersFor(s, time.toInstant()) else emptyList()
+        // A part of a shared Amal is due from the second its prayer time begins, whenever the state was read.
+        val status = status?.at(time.toInstant())
         warnBeforeEnd(packageName, s, time.toInstant().toEpochMilli(), LockRules.reason(packageName, s, status, time, used, prayers))
-        val hold = LockRules.hold(packageName, s, status, time, used, never, prayers) ?: pause(packageName, s, time.toInstant().toEpochMilli()) ?: return
+        val held = LockRules.hold(packageName, s, status, time, used, never, prayers)
+        if (held == null) LockRules.partSoon(packageName, s, status, time, never)?.let(::warnOnce)
+        val hold = held ?: pause(packageName, s, time.toInstant().toEpochMilli()) ?: return
         val now = SystemClock.elapsedRealtime()
         if (shownFor == packageName && now - shownAt < 2_000) return // the screen is already on its way
         shownFor = packageName
@@ -181,7 +185,11 @@ class LockGuard(private val app: DeenFirstApp, scope: CoroutineScope) {
     private fun warnBeforeEnd(packageName: String, s: LockSettings, now: Long, next: Hold?) {
         if (next == null || packageName !in s.packages || packageName in never) return
         val end = LockRules.openUntil(packageName, s, now) ?: return
-        if (end - now > LockRules.WARNING_MILLIS || warnedFor == end) return
+        if (end - now <= LockRules.WARNING_MILLIS) warnOnce(end)
+    }
+
+    private fun warnOnce(end: Long) {
+        if (warnedFor == end) return
         warnedFor = end
         Toast.makeText(app, ContextCompat.getContextForLanguage(app).getString(R.string.lock_ending_soon), Toast.LENGTH_LONG).show()
     }

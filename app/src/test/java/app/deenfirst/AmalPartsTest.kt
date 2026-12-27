@@ -179,4 +179,23 @@ class AmalPartsTest {
         assertEquals(Prayer.ASR to at(14, 33), two.next(at(12, 30)))
         assertNull(LockStatus(listOf(item(5000))).next(at(1)))
     }
+
+    @Test fun halfAMinuteBeforeTheNextPartTheUserIsTold() {
+        val noon = at(12).toEpochMilli()
+        fun soon(now: Instant, status: LockStatus = LockStatus(listOf(item(1000))), s: LockSettings = settings, never: Set<String> = emptySet(), app: String = "video") =
+            LockRules.partSoon(app, s, status, now.atZone(dhaka), never)
+        assertNull(soon(at(11, 59, 29)))
+        assertEquals(noon, soon(at(11, 59, 30)))
+        assertEquals(noon, soon(at(11, 59, 59)))
+        assertNull("it has begun", soon(at(12)))
+        assertNull("ahead", soon(at(11, 59, 45), LockStatus(listOf(item(2000)))))
+        assertNull("held already", soon(at(11, 59, 45), LockStatus(listOf(item(999)))))
+        assertNull("not a chosen app", soon(at(11, 59, 45), app = "maps"))
+        assertNull("never the phone or the messages", soon(at(11, 59, 45), never = setOf("video")))
+        assertNull("the lock is off", soon(at(11, 59, 45), s = settings.copy(enabled = false)))
+        assertNull("an unlock goes on", soon(at(11, 59, 45), s = settings.copy(emergencyUntil = noon + 60_000)))
+        assertEquals("an unlock ends before", noon, soon(at(11, 59, 45), s = settings.copy(emergencyUntil = noon - 5_000)))
+        assertNull(LockRules.partSoon("video", settings, null, at(11, 59, 45).atZone(dhaka), emptySet()))
+        assertNull(soon(at(11, 59, 45), LockStatus(emptyList())))
+    }
 }

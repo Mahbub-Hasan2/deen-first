@@ -52,7 +52,7 @@ class DeenFirstApp : Application() {
     val prayerPrefs: PrayerPrefs by lazy { PrayerPrefs(this, updates.current) }
     val reminderPrefs: ReminderPrefs by lazy { ReminderPrefs(this) }
     val lockPrefs: LockPrefs by lazy { LockPrefs(this) }
-    val lockStatus: LockStatusSource by lazy { LockStatusSource(goals, quran, lockLog) }
+    val lockStatus: LockStatusSource by lazy { LockStatusSource(goals, quran, lockLog, prayerPrefs.choices.map { it.toSettings() }) }
     val lockLog: LockLog by lazy { LockLog(db, lockPrefs) }
     val openPauses = OpenPauses()
     val rules: RuleChanges by lazy { RuleChanges(lockPrefs, goals, quran, backup, ::dataReplaced) }

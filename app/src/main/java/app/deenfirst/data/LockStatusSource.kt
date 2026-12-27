@@ -12,8 +12,14 @@ import app.deenfirst.domain.KhatmPlanMath
 import app.deenfirst.domain.LockGoal
 import app.deenfirst.domain.LockItem
 import app.deenfirst.domain.LockStatus
+import app.deenfirst.domain.PartTimes
 import app.deenfirst.domain.PlanToday
+import app.deenfirst.domain.PrayerSettings
+import app.deenfirst.domain.SharedAmal
+import java.time.Duration
+import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 import java.time.temporal.ChronoUnit
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
@@ -23,29 +29,65 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
 
 data class ActivePlan(val plan: KhatmPlan, val today: PlanToday)
 
 /** Today's goals as the lock, its screen, the calendar and the reminders see them. */
-class LockStatusSource(private val goals: GoalRepository, private val quran: QuranRepository, private val log: LockLog) {
-    private val day: Flow<String> = flow { while (true) { emit(Day.key()); delay(20_000) } }.distinctUntilChanged()
+class LockStatusSource(
+    private val goals: GoalRepository,
+    private val quran: QuranRepository,
+    private val log: LockLog,
+    /** The user's place and method; null settings without a place. */
+    private val place: Flow<PrayerSettings?> = flowOf(null),
+    private val clock: () -> Instant = Instant::now,
+) {
+    private val day: Flow<String> = flow { while (true) { emit(Day.key(today())); delay(LOOK) } }.distinctUntilChanged()
+
+    private fun today(): LocalDate = clock().atZone(ZoneId.systemDefault()).toLocalDate()
 
     /** Follows the calendar day, which starts at midnight (C31). Null when the Quran files cannot be read. */
     @OptIn(ExperimentalCoroutinesApi::class)
     val today: Flow<LockStatus?> = day.flatMapLatest(::on)
 
-    fun on(day: String): Flow<LockStatus?> = flow {
+    fun on(day: String): Flow<LockStatus?> = state(day).atEachPart()
+
+    /** When the parts of a shared Amal begin on [day]; null without a place. Calculated once for a day, a place and its settings. */
+    fun partTimes(day: String): Flow<PartTimes?> =
+        combine(place.distinctUntilChanged(), flow { while (true) { emit(ZoneId.systemDefault()); delay(LOOK) } }.distinctUntilChanged()) { p, zone ->
+            p?.let { PartTimes.of(LocalDate.parse(day), zone, it) }
+        }.distinctUntilChanged()
+
+    /** Says the state again whenever a prayer time has begun, or the phone's clock was changed. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private fun Flow<LockStatus?>.atEachPart(): Flow<LockStatus?> = flatMapLatest { s ->
+        val begins = s?.items.orEmpty().flatMap { it.shared?.times?.begins.orEmpty() }.distinct()
+        if (s == null || begins.isEmpty()) flowOf(s)
+        else flow {
+            while (true) {
+                val now = clock()
+                emit(s.at(now))
+                delay(begins.filter { it > now }.minOfOrNull { Duration.between(now, it).toMillis() + 1 }?.coerceAtMost(LOOK) ?: LOOK)
+            }
+        }
+    }.distinctUntilChanged()
+
+    /** Not yet for a certain moment. A shared Amal is one at any time as long as the prayer times are not known. */
+    private fun state(day: String): Flow<LockStatus?> = flow {
         val quranPart = combine(quranProgress(day), activePlan(day), goals.quranGoal, goals.quranGoalIsLockTarget) { progress, plan, goal, isLock ->
             if (progress == null) null
             else KhatmPlanMath.lockItems(goal, progress.takeIf { isLock }, plan?.plan, plan?.today)
         }
         emitAll(
-            combine(quranPart, goals.activeAmal, goals.amalLogs(day), log.makeUps(day), goals.pausedOn(day)) { quran, amal, logs, makeUps, paused ->
+            combine(quranPart, combine(goals.activeAmal, partTimes(day), ::Pair), goals.amalForLock(day), log.makeUps(day), goals.pausedOn(day)) { quran, (amal, times), logs, makeUps, paused ->
                 if (quran == null) null
                 else LockStatus(buildList {
                     if (GoalRepository.QURAN !in paused) addAll(quran)
                     amal.filter { it.lockTarget && it.id !in paused }
-                        .forEach { add(LockItem(LockGoal.AMAL, it.name, GoalProgress(logs[it.id] ?: 0, it.dailyTarget))) }
+                        .forEach { a ->
+                            val done = logs[a.id] ?: 0
+                            add(LockItem(LockGoal.AMAL, a.name, GoalProgress(done, a.dailyTarget), times?.takeIf { a.inParts }?.let { SharedAmal(a.dailyTarget, done, it) }))
+                        }
                     makeUps.filter { it.createdDay < day }
                         .forEach { add(LockItem(LockGoal.MAKE_UP, it.name, GoalProgress(it.done, it.target))) }
                 })
@@ -119,4 +161,9 @@ class LockStatusSource(private val goals: GoalRepository, private val quran: Qur
     suspend fun recordDays() = day.flatMapLatest { d -> combine(allGoals(d), goals.activeDays) { all, active -> Triple(d, all, d in active) } }
         .distinctUntilChanged()
         .collect { (d, all, active) -> if (active) goals.saveResult(d, all.count { it.complete }, all.size) }
+
+    private companion object {
+        /** The clock is looked at so often, also because it can be changed; while the phone sleeps nothing runs, and then it is late by this much at most. */
+        const val LOOK = 20_000L
+    }
 }

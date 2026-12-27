@@ -150,6 +150,17 @@ object LockRules {
         else -> null
     }
 
+    /**
+     * When [app], which is open now, will be held back by the next part of a shared Amal, if that is so soon that the user is told.
+     * Null when nothing changes then, for example because an unlock goes on.
+     */
+    fun partSoon(app: String, s: LockSettings, status: LockStatus?, now: ZonedDateTime, never: Set<String>): Long? {
+        if (status == null || !status.at(now.toInstant()).complete) return null
+        val begin = status.next(now.toInstant())?.second ?: return null
+        if (begin.toEpochMilli() - now.toInstant().toEpochMilli() > WARNING_MILLIS) return null
+        return begin.toEpochMilli().takeIf { hold(app, s, status.at(begin), begin.atZone(now.zone), 0, never) == Hold.GOALS }
+    }
+
     /** When a running unlock of [app] ends (epoch milliseconds); null when none is running. */
     fun openUntil(app: String, s: LockSettings, now: Long): Long? =
         listOfNotNull(s.emergencyUntil.takeIf { emergencyActive(s, now) }, s.passUntil.takeIf { passActive(app, s, now) }).maxOrNull()
