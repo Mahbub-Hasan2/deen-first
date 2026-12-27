@@ -11,6 +11,7 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -198,7 +199,8 @@ private fun GoalFields(goals: List<TodayGoal>, chosen: TodayGoal, seen: Boolean,
     }
 }
 
-private val EDGE = Color(0x0D10211A)
+/** The soft edge below a field that is lifted from its card. */
+internal val EDGE = Color(0x0D10211A)
 
 @Composable
 private fun GoalField(g: TodayGoal, field: Dp, chosen: Boolean, beside: Boolean, seen: Boolean, tones: CardTones, modifier: Modifier, onChoose: () -> Unit, onMore: () -> Unit) {
@@ -244,14 +246,26 @@ private fun Count(g: TodayGoal, room: Dp, align: TextAlign) {
 /** How far a goal is. Reached, it is a full circle with a tick. */
 @Composable
 private fun GoalRing(g: TodayGoal, size: Int, seen: Boolean, tones: CardTones, chosen: Boolean, modifier: Modifier = Modifier) {
+    val target = if (!seen || g.resting) 0f else if (g.done) 1f else g.fraction
+    val shown = animateFloatAsState(ringPart(target), if (first(seen)) tween(800, easing = FastOutSlowInEasing) else tween(350), label = "ring")
+    ProgressRing(g.icon, size, { shown.value }, g.done, g.resting, if (chosen) tones.trackChosen else tones.track, modifier) {
+        if (g.lock && !g.done) Box(Modifier.align(Alignment.TopEnd).offset(5.dp, (-3).dp).size(20.dp).background(if (chosen) tones.chosen else tones.card, CircleShape), Alignment.Center) {
+            Icon(painterResource(R.drawable.ic_lock), null, Modifier.size(15.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+/** The round ends would close the ring just before the goal; a small gap says that something is left. */
+internal fun ringPart(share: Float) = if (share >= 1f) 1f else share.coerceIn(0f, 0.95f)
+
+/** A ring that is filled as far as [shown] says, with [icon] in it. When it is [done] it is a full circle with a tick. */
+@Composable
+internal fun ProgressRing(@DrawableRes icon: Int, size: Int, shown: () -> Float, done: Boolean, quiet: Boolean, track: Color, modifier: Modifier = Modifier, more: @Composable BoxScope.() -> Unit = {}) {
     val c = MaterialTheme.colorScheme
-    // The round ends would close the ring just before the goal; a small gap says that something is left.
-    val target = if (!seen || g.resting) 0f else if (g.done) 1f else g.fraction.coerceIn(0f, 0.95f)
-    val shown by animateFloatAsState(target, if (first(seen)) tween(800, easing = FastOutSlowInEasing) else tween(350), label = "ring")
     Box(modifier.size(size.dp), Alignment.Center) {
         val tick = remember { Path().apply { moveTo(5.5f, 12.5f); lineTo(9.8f, 16.8f); lineTo(18.8f, 7.5f) } }
         Canvas(Modifier.fillMaxSize()) {
-            if (g.done) {
+            if (done) {
                 drawCircle(c.primary, this.size.width / 2)
                 val u = density
                 translate(center.x - 12 * u, center.y - 12 * u) { scale(u, u, Offset.Zero) { drawPath(tick, c.onPrimary, style = Stroke(2.4f, cap = StrokeCap.Round, join = StrokeJoin.Round)) } }
@@ -259,13 +273,12 @@ private fun GoalRing(g: TodayGoal, size: Int, seen: Boolean, tones: CardTones, c
             }
             val line = 3.5.dp.toPx()
             val radius = (size / 2 - 2).dp.toPx()
-            drawCircle(if (chosen) tones.trackChosen else tones.track, radius, style = Stroke(line))
-            if (shown > 0f) drawArc(c.primary, -90f, 360f * shown, false, center - Offset(radius, radius), Size(2 * radius, 2 * radius), style = Stroke(line, cap = StrokeCap.Round))
+            drawCircle(track, radius, style = Stroke(line))
+            val part = shown()
+            if (part > 0f) drawArc(c.primary, -90f, 360f * part, false, center - Offset(radius, radius), Size(2 * radius, 2 * radius), style = Stroke(line, cap = StrokeCap.Round))
         }
-        if (!g.done) Icon(painterResource(g.icon), null, Modifier.size(22.dp), tint = if (g.resting) c.onSurfaceVariant else c.primary)
-        if (g.lock && !g.done) Box(Modifier.align(Alignment.TopEnd).offset(5.dp, (-3).dp).size(20.dp).background(if (chosen) tones.chosen else tones.card, CircleShape), Alignment.Center) {
-            Icon(painterResource(R.drawable.ic_lock), null, Modifier.size(15.dp), tint = c.onSurfaceVariant)
-        }
+        if (!done) Icon(painterResource(icon), null, Modifier.size(22.dp), tint = if (quiet) c.onSurfaceVariant else c.primary)
+        more()
     }
 }
 

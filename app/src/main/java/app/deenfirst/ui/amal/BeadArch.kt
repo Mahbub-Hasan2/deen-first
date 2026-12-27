@@ -78,7 +78,6 @@ internal class BeadArt(size: Size, private val unit: Float, private val plan: Be
     private val high = size.height / unit
     private val ground = Brush.verticalGradient(0f to Green.TOP, Green.MIDDLE_AT to Green.MIDDLE, 1f to Green.FOOT, endY = high)
     private val lamp = Offset(plan.middle, plan.feet + 50).let { Brush.radialGradient(listOf(Green.BEADS_LAMP, Green.BEADS_LAMP.copy(alpha = 0f)), it, 150f) }
-    private val around = archPath(plan.middle, 161f, plan.point - 14, high)
     private val room = archPath(plan.middle, 116f, plan.point + 18, plan.feet + 8).apply { close() }
     private val inside = Brush.verticalGradient(listOf(Green.BEADS_TOP, Green.BEADS_FOOT), plan.point, plan.feet + 8)
     private val thread = archPath(plan.middle, BeadPlan.HALF, plan.point, plan.feet)
@@ -87,7 +86,6 @@ internal class BeadArt(size: Size, private val unit: Float, private val plan: Be
     fun draw(scope: DrawScope) = with(scope) {
         scale(unit, unit, Offset.Zero) {
             drawRect(ground, size = Size(wide, high))
-            drawPath(around, Color.White, .055f, Stroke(1f))
             drawRect(lamp, size = Size(wide, high))
             drawPath(room, inside)
             drawPath(thread, Color.White, .16f, Stroke(1f))

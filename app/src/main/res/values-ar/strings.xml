@@ -394,8 +394,7 @@
     <string name="method_france">فرنسا (١٢°)</string>
 
     <string name="counter_of">%1$s من %2$s</string>
-    <string name="amal_yours">أعمالك</string>
-    <string name="amal_empty">أضف ما تود فعله كل يوم. الأهداف من اختيارك.</string>
+    <string name="amal_yours">أعمال اليوم</string>
     <string name="about_contribute">شارك في بناء Deen First</string>
     <string name="about_contribute_text">أبلغ عن مشكلة أو ترجم أو حسّن الشيفرة.</string>
 
@@ -904,8 +903,8 @@
     <string name="more_search_title">البحث في القرآن</string>
     <string name="more_tasbih_title">عدّاد التسبيح</string>
     <string name="amal_today">تم اليوم %1$s من %2$s</string>
-    <string name="amal_not_yet">لم يتم اليوم</string>
-    <string name="amal_done">تم اليوم</string>
+    <string name="amal_not_yet">اضغط عند الإتمام</string>
+    <string name="amal_done">تم</string>
 
     <string name="focus_how_show">عرض</string>
 
@@ -1092,6 +1091,17 @@
     <string name="amal_of_target">من %1$s</string>
     <string name="amal_count">عُدّ</string>
     <string name="amal_count_more">عُدّ واحدة أخرى</string>
+    <string name="amal_done_of">%1$s من %2$s</string>
+    <string name="amal_own">عمل خاص بي</string>
+    <string name="amal_choose_number">أنت تحدد العدد</string>
+    <string name="amal_tick_after">ضع علامة بعد قراءتها</string>
+    <string name="amal_all_done">اكتمل كل شيء لهذا اليوم</string>
+    <string name="amal_all_done_text">يمكنك مواصلة العدّ إن أردت</string>
+    <string name="amal_first">اختر عملك الأول</string>
+    <string name="amal_first_text">أضف عملًا من الأسفل لتعدّه هنا</string>
+    <string name="amal_left">المتبقي اليوم: %1$s</string>
+    <string name="amal_left_text">اختر من القائمة أدناه</string>
+    <string name="amal_all_paused">كل الأعمال متوقفة مؤقتًا</string>
     <string name="plan_daily">كل يوم نحو</string>
     <string name="plan_ends">ينتهي في %1$s</string>
     <string name="more_page">ما يوجد في Deen First</string>

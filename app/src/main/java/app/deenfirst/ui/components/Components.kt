@@ -67,12 +67,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
@@ -85,6 +80,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -202,6 +198,10 @@ fun <T> ChoiceSheet(title: String, choices: List<Pair<T, String>>, selected: T, 
 @Composable
 internal fun veryLarge() = LocalDensity.current.fontScale > 1.5f
 
+/** Says that a touch leads to another page. */
+@Composable
+internal fun Chevron(modifier: Modifier = Modifier) = Icon(painterResource(R.drawable.ic_forward), null, modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+
 /** One row: what it is, what it is set to, and where it leads. With [strong], the smaller line says what to do next. */
 @Composable
 fun LineItem(
@@ -239,9 +239,7 @@ fun LineItem(
         }
         if (value != null && !below) said(Modifier.padding(start = 12.dp).widthIn(max = 190.dp))
         if (trailing != null) trailing()
-        else if (onClick != null) {
-            Icon(painterResource(R.drawable.ic_forward), null, Modifier.padding(start = 8.dp).size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
+        else if (onClick != null) Chevron(Modifier.padding(start = 8.dp))
     }
 }
 
@@ -301,17 +299,6 @@ fun OnOff(on: Boolean, onChange: ((Boolean) -> Unit)?, modifier: Modifier = Modi
 fun TickLine(text: String) = Row(Modifier.padding(vertical = 7.dp), Arrangement.spacedBy(12.dp)) {
     Icon(painterResource(R.drawable.ic_check), null, Modifier.size(22.dp), tint = MaterialTheme.colorScheme.primary)
     Text(text, style = MaterialTheme.typography.bodyLarge.copy(fontSize = 16.sp).snug(22.sp))
-}
-
-/** Something that can be added with one touch. */
-@Composable
-fun AddChip(name: String, onClick: () -> Unit) = Row(
-    Modifier.clip(CircleShape).border(1.dp, MaterialTheme.colorScheme.outline, CircleShape).clickable(role = Role.Button, onClick = onClick)
-        .heightIn(min = 44.dp).padding(horizontal = 16.dp, vertical = 6.dp),
-    Arrangement.spacedBy(6.dp), Alignment.CenterVertically,
-) {
-    Icon(painterResource(R.drawable.ic_add), null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
-    Text(name, style = MaterialTheme.typography.bodyMedium)
 }
 
 /** An action in words alone. */
@@ -397,29 +384,10 @@ fun FormSheet(
     }
 }
 
-/** How far one thing is today: a ring around its icon, closed and with a tick when it is done. */
-@Composable
-fun Ring(fraction: Float, done: Boolean, @DrawableRes icon: Int, modifier: Modifier = Modifier) {
-    // The round ends of the line would close the ring just before the goal; a small gap says that something is left.
-    val shown by animateFloatAsState(if (done) 1f else fraction.coerceIn(0f, 0.93f), tween(350), label = "ring")
-    val c = MaterialTheme.colorScheme
-    Box(
-        modifier.size(44.dp).drawBehind {
-            val line = 4.dp.toPx()
-            val area = Size(size.width - line, size.height - line)
-            val start = Offset(line / 2, line / 2)
-            if (done) drawCircle(c.surfaceContainerLow, area.width / 2)
-            drawArc(c.surfaceContainerHighest, 0f, 360f, false, start, area, style = Stroke(line))
-            if (shown > 0f) drawArc(c.primary, -90f, 360f * shown, false, start, area, style = Stroke(line, cap = StrokeCap.Round))
-        },
-        contentAlignment = Alignment.Center,
-    ) { Icon(painterResource(if (done) R.drawable.ic_check else icon), null, Modifier.size(22.dp), tint = c.primary) }
-}
-
 /** A small lock beside a name says that this goal opens the chosen apps. */
 @Composable
-fun NameWithLock(name: String, lock: Boolean) = Row(verticalAlignment = Alignment.CenterVertically) {
-    Text(name, Modifier.weight(1f, fill = false), style = MaterialTheme.typography.rowName.snug())
+fun NameWithLock(name: String, lock: Boolean, style: TextStyle = MaterialTheme.typography.rowName.snug(), color: Color = Color.Unspecified) = Row(verticalAlignment = Alignment.CenterVertically) {
+    Text(name, Modifier.weight(1f, fill = false), color, style = style)
     if (lock) {
         Icon(
             painterResource(R.drawable.ic_lock), stringResource(R.string.amal_lock_badge), Modifier.padding(start = 6.dp).size(16.dp),

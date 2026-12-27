@@ -397,7 +397,6 @@
 
     <string name="counter_of">%1$s of %2$s</string>
     <string name="amal_yours">Your Amal</string>
-    <string name="amal_empty">Add what you would like to do every day. The goals are your own.</string>
     <string name="about_contribute">Help build Deen First</string>
     <string name="about_contribute_text">Report a problem, translate, or improve the code.</string>
 
@@ -906,8 +905,8 @@
     <string name="more_search_title">Quran search</string>
     <string name="more_tasbih_title">Tasbih counter</string>
     <string name="amal_today">%1$s of %2$s done today</string>
-    <string name="amal_not_yet">Not yet today</string>
-    <string name="amal_done">Done today</string>
+    <string name="amal_not_yet">Touch when done</string>
+    <string name="amal_done">Done</string>
 
     <string name="focus_how_show">Show</string>
 
@@ -1094,6 +1093,17 @@
     <string name="amal_of_target">of %1$s</string>
     <string name="amal_count">Count</string>
     <string name="amal_count_more">count one more</string>
+    <string name="amal_done_of">%1$s of %2$s</string>
+    <string name="amal_own">My own</string>
+    <string name="amal_choose_number">You choose the number</string>
+    <string name="amal_tick_after">Tick it once you have read it</string>
+    <string name="amal_all_done">All done for today</string>
+    <string name="amal_all_done_text">You can count more if you like</string>
+    <string name="amal_first">Choose your first Amal</string>
+    <string name="amal_first_text">Add one below and you can count it here</string>
+    <string name="amal_left">%1$s left today</string>
+    <string name="amal_left_text">Choose from the list below</string>
+    <string name="amal_all_paused">Every Amal is paused</string>
     <string name="plan_daily">Each day, about</string>
     <string name="plan_ends">It ends on %1$s</string>
     <string name="more_page">What is in Deen First</string>

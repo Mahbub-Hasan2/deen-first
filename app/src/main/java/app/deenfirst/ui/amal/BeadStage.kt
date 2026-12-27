@@ -71,6 +71,7 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import app.deenfirst.R
 import app.deenfirst.ui.quran.comma
+import app.deenfirst.ui.quran.isArabicUi
 import app.deenfirst.ui.quran.localNumber
 import app.deenfirst.ui.theme.Green
 import app.deenfirst.ui.theme.Palette
@@ -159,7 +160,8 @@ internal fun BeadStage(
         val top = from()
         val middle = wide / 2
         val nameWide = name.firstOrNull()?.maxIntrinsicWidth(Constraints.Infinity) ?: 0
-        val low = nameWide > of(NAME)
+        // Large letters are too high for the narrow beginning, too.
+        val low = nameWide > of(NAME) || nameWide > 0 && fontScale > 1.3f
         val n = name.firstOrNull()?.measure(Constraints(maxWidth = of(if (low) WIDE_NAME else NAME)))
         val nameAt = top + of(WORDS + if (low) WIDE_NAME_LOWER else 0f)
         val i = inside.firstOrNull()?.measure(Constraints(maxWidth = of(BeadPlan.HALF * 2 - 36)))
@@ -171,7 +173,7 @@ internal fun BeadStage(
         // Room that is left on a page of its own goes between the words and the buttons, and above and below.
         var insideAt = if (n != null) nameAt + n.height else top + of(if (counted != null) WORDS + 16 else WORDS)
         val wordsEnd = insideAt + (i?.height ?: 0)
-        var row = maxOf(top + of(BUTTONS), wordsEnd + of(if (counted != null) 14f else 24f))
+        var row = maxOf(top + of(if (counted != null) BUTTONS else FEET), wordsEnd + of(if (counted != null) 14f else 24f))
         val left = if (page == null) (c.maxHeight - bottom - row - (if (beside) of(8f) else of(SHEET_BELOW_BUTTONS) + (h?.height ?: 0) + of(16f))).coerceAtLeast(0) else 0
         val taller = minOf(left * 3 / 5, of(110f))
         row += taller
@@ -246,7 +248,7 @@ internal fun BigNumber(number: () -> Int, scale: Float, modifier: Modifier) = Bo
     val n = number()
     val said = localNumber(n)
     val wanted = with(LocalDensity.current) { ((if (n < 1000) 88 else 72) * scale).dp.toSp() }
-    val look = MaterialTheme.typography.displayLarge.copy(color = Color.White, fontWeight = FontWeight.SemiBold, letterSpacing = (-.011).em, textAlign = TextAlign.Center)
+    val look = MaterialTheme.typography.displayLarge.copy(color = Color.White, fontWeight = FontWeight.SemiBold, letterSpacing = if (isArabicUi()) 0.em else (-.011).em, textAlign = TextAlign.Center)
     val measurer = rememberTextMeasurer()
     val room = constraints.maxWidth
     // Digits are not all as wide as each other, so the room for so many of the widest decides: the size stays while counting.
@@ -290,10 +292,10 @@ private fun CountButton(unit: Float, press: MutableInteractionSource, down: () -
         Modifier.size(((BUTTON + 2 * AROUND) * unit).dp).graphicsLayer { scaleX = scale.value; scaleY = scale.value }.drawWithCache {
             val u = unit * density
             val middle = Offset(size.width / 2, size.height / 2)
-            val low = middle + Offset(0f, 10 * u)
-            val shadow = Brush.radialGradient(.62f to SHADOW, 1f to SHADOW.copy(alpha = 0f), center = low, radius = 60 * u)
+            val low = middle + Offset(0f, 8 * u)
+            val shadow = Brush.radialGradient(.7f to SHADOW, 1f to SHADOW.copy(alpha = 0f), center = low, radius = 55 * u)
             onDrawBehind {
-                drawCircle(shadow, 60 * u, low)
+                drawCircle(shadow, 55 * u, low)
                 drawCircle(Color.White, (BUTTON / 2 + 8) * u, middle, .13f)
                 drawCircle(Color.White, BUTTON / 2 * u, middle)
                 if (focused) drawCircle(Color.White, (BUTTON / 2 + 8) * u, middle, style = Stroke(3 * u))
