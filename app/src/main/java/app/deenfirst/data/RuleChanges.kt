@@ -46,7 +46,8 @@ data class Change(val kind: ChangeKind, val key: String = "", val value: String 
         fun amal(a: AmalEntity) = Change(
             ChangeKind.AMAL, a.id.toString(),
             JSONObject().put("name", a.name).put("kind", a.kind.name).put("target", a.dailyTarget).put("label", a.label.name)
-                .put("lock", a.lockTarget).put("order", a.sortOrder).put("reminder", a.reminderMinute ?: -1).toString(),
+                .put("lock", a.lockTarget).put("order", a.sortOrder).put("reminder", a.reminderMinute ?: -1)
+                .put("shared", a.shared).toString(),
         )
 
         /** [until] null ends the pause. */
@@ -68,6 +69,8 @@ data class Change(val kind: ChangeKind, val key: String = "", val value: String 
                 id = id.toLong(), name = o.getString("name"), kind = AmalKind.valueOf(o.getString("kind")), dailyTarget = o.getInt("target"),
                 label = AmalLabel.valueOf(o.getString("label")), lockTarget = o.getBoolean("lock"), sortOrder = o.getInt("order"),
                 reminderMinute = o.getInt("reminder").takeIf { it >= 0 },
+                // A change that waits since an older version does not say it: any time.
+                shared = o.optBoolean("shared", false),
             )
         }
 
@@ -150,7 +153,8 @@ class RuleChanges(
             val old = goals.amal(c.key.toLong())
             val new = Change.amalOf(c.key, c.value)
             old != null && old.active && old.lockTarget &&
-                (new == null || !new.lockTarget || new.kind != old.kind || new.dailyTarget < old.dailyTarget)
+                // Shared over the prayers, less is due early in the day.
+                (new == null || !new.lockTarget || new.kind != old.kind || new.dailyTarget < old.dailyTarget || new.inParts && !old.inParts)
         }
         ChangeKind.PAUSE -> c.value.isNotEmpty() && holdsLock(c.key.toLong())
         // A finished Khatm holds nobody to its old plan.

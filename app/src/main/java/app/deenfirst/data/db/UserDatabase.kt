@@ -18,6 +18,7 @@ import androidx.room.TypeConverters
 import androidx.room.Upsert
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
+import app.deenfirst.domain.AmalParts
 import app.deenfirst.domain.FastMark
 import app.deenfirst.domain.Prayer
 import app.deenfirst.domain.SalahCompany
@@ -43,11 +44,24 @@ data class AmalEntity(
     val sortOrder: Int = 0,
     /** Its own reminder, in minutes after midnight; null for none. */
     val reminderMinute: Int? = null,
-)
+    /** Shared out over the five prayers instead of any time of the day; see [inParts]. */
+    @ColumnInfo(defaultValue = "0") val shared: Boolean = false,
+) {
+    /** A yes/no Amal and a very small goal cannot be shared out, whatever was chosen before. */
+    val inParts: Boolean get() = shared && kind == AmalKind.COUNTER && dailyTarget >= AmalParts.LEAST
+}
 
 /** How much of an Amal was done on a day ("yyyy-MM-dd", day resets at midnight, C31). */
 @Entity(tableName = "amal_log", primaryKeys = ["amalId", "day"])
-data class AmalLogEntity(val amalId: Long, val day: String, val count: Int)
+data class AmalLogEntity(
+    val amalId: Long,
+    val day: String,
+    val count: Int,
+    /** So many of [count] are not for the lock: a typed number can be more than was read while the app looked on. Never above [count]. */
+    @ColumnInfo(defaultValue = "0") val aside: Int = 0,
+) {
+    val forLock: Int get() = count - aside
+}
 
 /** An ayah (global index 0..6235) seen in the reader on a day. */
 @Entity(tableName = "read_ayah", primaryKeys = ["day", "ayah"])
@@ -157,8 +171,8 @@ interface AmalDao {
     @Query("SELECT * FROM amal_log WHERE day = :day")
     fun logsForDay(day: String): Flow<List<AmalLogEntity>>
 
-    @Query("SELECT count FROM amal_log WHERE amalId = :amalId AND day = :day")
-    suspend fun countFor(amalId: Long, day: String): Int?
+    @Query("SELECT * FROM amal_log WHERE amalId = :amalId AND day = :day")
+    suspend fun logFor(amalId: Long, day: String): AmalLogEntity?
 
     @Query("SELECT * FROM amal_log WHERE day >= :day")
     fun logsSince(day: String): Flow<List<AmalLogEntity>>
@@ -369,6 +383,14 @@ internal val MIGRATION_5_6 = object : Migration(5, 6) {
     }
 }
 
+/** Amal shared over the prayers, and what of a count is not for the lock. Every row stays as it is and gets the default. */
+internal val MIGRATION_6_7 = object : Migration(6, 7) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE amal ADD COLUMN shared INTEGER NOT NULL DEFAULT 0")
+        db.execSQL("ALTER TABLE amal_log ADD COLUMN aside INTEGER NOT NULL DEFAULT 0")
+    }
+}
+
 @Database(
     entities = [
         AmalEntity::class, AmalLogEntity::class, ReadAyahEntity::class, ReadingTimeEntity::class,
@@ -376,7 +398,7 @@ internal val MIGRATION_5_6 = object : Migration(5, 6) {
         MakeUpEntity::class, LockEventEntity::class, PauseDayEntity::class, DayResultEntity::class, SalahEntity::class, OpenedEntity::class,
         FastEntity::class, FastOlderEntity::class,
     ],
-    version = 6,
+    version = 7,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)
@@ -392,7 +414,7 @@ abstract class UserDatabase : RoomDatabase() {
     companion object {
         fun create(context: Context): UserDatabase =
             Room.databaseBuilder(context, UserDatabase::class.java, "user.db")
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7)
                 .build()
     }
 }

@@ -48,8 +48,9 @@ class BackupRepository(private val context: Context, private val db: UserDatabas
             "label" to { v -> AmalLabel.entries.any { it.name == v } },
             "lockTarget" to ::flag, "active" to ::flag, "sortOrder" to ::count,
             "reminderMinute" to { v -> v == null || (number(v) ?: -1) in 0..1439 },
+            "shared" to ::flag,
         ),
-        "amal_log" to mapOf("amalId" to ::positive, "day" to ::day, "count" to ::count),
+        "amal_log" to mapOf("amalId" to ::positive, "day" to ::day, "count" to ::count, "aside" to ::count),
         "read_ayah" to mapOf("day" to ::day, "ayah" to ::ayah),
         "reading_time" to mapOf("day" to ::day, "seconds" to ::count),
         "khatm" to mapOf("id" to ::positive, "startedDay" to ::day, "completedDay" to { v -> v == null || day(v) }),
@@ -75,11 +76,11 @@ class BackupRepository(private val context: Context, private val db: UserDatabas
         FAST_OLDER to mapOf("id" to { v -> number(v) == 1L }, "count" to ::count),
     )
 
-    /** Columns that a backup of the first format does not have. They get their default. */
-    private val addedLater = setOf("amal.reminderMinute", "khatm_ayah.day")
+    /** Columns that older backups do not have. They get their default. */
+    private val addedLater = setOf("amal.reminderMinute", "khatm_ayah.day", "amal.shared", "amal_log.aside")
 
     /** Belongs to the moment, not to the user's data: an old unlock or waiting change must not come back. */
-    private val momentary = setOf("emergency_until", "pass_app", "pass_until", "pending", "updates_file", "updates_holidays", "updates_country", "updates_checked", "updates_tried")
+    private val momentary = setOf("emergency_until", "pass_app", "pass_until", "pending", "updates_file", "updates_holidays", "updates_country", "updates_checked", "updates_tried", "hand_reading")
 
     /** Settings and their types. A wrong type would crash the app whenever it is read. */
     private val settingTypes: Map<String, String> = mapOf(
@@ -87,7 +88,7 @@ class BackupRepository(private val context: Context, private val db: UserDatabas
         "last_index" to "int", "bookmarks" to "set", "arabic_size_sp" to "float", "show_en" to "bool", "show_bn" to "bool",
         "sura_shortcuts" to "string", "favorite_suras" to "string", "daily_passages" to "string", "sura_places" to "string",
         "side_index" to "int", "suggest_ayahs" to "bool", "keep_history" to "bool",
-        "khatm_plan" to "string", "confirmed_days" to "set",
+        "khatm_plan" to "string", "confirmed_days" to "set", "hand_reading" to "string",
         "page_view" to "bool", "page_large" to "bool", "reader_theme" to "string", "line_spacing" to "string", "translation_size_sp" to "float", "page_turn" to "string",
         "theme_mode" to "string", "onboarded" to "bool", "count_vibrate" to "bool", "hijri_offset" to "int", "hijri_method" to "string", "hijri_starts" to "set", "welcomed_day" to "string", "focus_hint_closed" to "bool",
         "place_name" to "string", "place_country" to "string", "place_zone" to "string", "adjustments" to "string", "high_latitude" to "string", "suhoor_before" to "int", "iftar_after" to "int",
@@ -200,6 +201,8 @@ class BackupRepository(private val context: Context, private val db: UserDatabas
                     val v = row.get(i).let { if (it == JSONObject.NULL) null else it }
                     if (!checks.getValue(column)(v)) throw InvalidBackupException("Bad value in $table.$column")
                     v
+                }.also {
+                    if ("aside" in columns && number(it[columns.indexOf("aside")])!! > number(it[columns.indexOf("count")])!!) throw InvalidBackupException("Bad value in $table.aside")
                 }
             })
         }
