@@ -118,6 +118,14 @@ internal object Green {
     val QURAN = Color(0xFF74E0B6)
     val AMAL = Color(0xFFA9D8F7)
     val ARCHES_LAMP = Color(0xFFFFD98A).copy(alpha = .24f)
+    /** The golden light below the arch of the Khatm. */
+    val KHATM_LAMP = Color(0xFFFFD98A).copy(alpha = .26f)
+    /** Behind the seven days, and the days: the others, the chosen one from its point down, and one on which nothing was read. */
+    val DAYS_LAMP = Color(0xFFFFD98A).copy(alpha = .16f)
+    val DAY = Color(0xFF8FC9B1).copy(alpha = .55f)
+    val DAY_CHOSEN = listOf(Color(0xFFFFEBBF), Color(0xFFF2B955))
+    val DAY_NONE = Color.White.copy(alpha = .22f)
+    val DAY_LETTER = Color(0xFFD3E4DB)
 }
 
 /**
@@ -130,6 +138,8 @@ internal class ProgressInk(val strong: Color, val ground: Color, val empty: Colo
 internal class ProgressTones(
     val prayer: ProgressInk, val quran: ProgressInk, val amal: ProgressInk, val plain: Color, val bars: Color,
     val some: Color, val none: Color, val later: Color, val onLater: Color, val begun: Color,
+    /** On the tab Daily: a day on which something was done, and the bars of the reasons. */
+    val pale: Color, val reasons: Color,
 )
 
 internal val LightProgress = ProgressTones(
@@ -137,11 +147,13 @@ internal val LightProgress = ProgressTones(
     ProgressInk(Color(0xFFB4770F), Color(0xFFFCF4E3), Color(0xFFEEDDB8), Color(0xFF8C5A06)), ProgressInk(Palette.Emerald, Color(0xFFEAF4EE), Color(0xFFCDE3D7)),
     ProgressInk(Color(0xFF2F78A8), Color(0xFFEAF3F9), Color(0xFFCBDFEC), Color(0xFF25678F)), Color(0xFFF4F7F2), Color(0xFF7DBBA1),
     Color(0xFFA9D3BF), Color(0xFFE4EAE1), Color.White, Color(0xFF8A9A91), Color(0xFFBFE0D0),
+    Color(0xFFC9E3D5), Color(0xFF7FB9A3),
 )
 internal val DarkProgress = ProgressTones(
     ProgressInk(Color(0xFFF0B95A), Color(0xFF2A2413), Color(0xFF4D4223)), ProgressInk(Palette.Mint, Color(0xFF14291F), Color(0xFF2B4A3B)),
     ProgressInk(Color(0xFF86C3EA), Color(0xFF132632), Color(0xFF2A4555)), Color(0xFF15231D), Color(0xFF4F9A7D),
     Color(0xFF2F6B53), Color(0xFF22332B), Color(0xFF0D1B16), Color(0xFF7E9287), Color(0xFF2F6B53),
+    Color(0xFF2F6B53), Color(0xFF5C9B84),
 )
 
 @Composable

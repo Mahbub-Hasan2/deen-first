@@ -103,6 +103,7 @@ import app.deenfirst.ui.theme.snug
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.format.TextStyle
+import kotlin.math.abs
 
 
 /** Where the cards lead. */
@@ -160,6 +161,10 @@ internal fun marked(all: String, part: String, style: SpanStyle): AnnotatedStrin
     if (from >= 0) addStyle(style, from, from + part.length)
 }
 
+/** A date without its year, unless it is so far away that it could be taken for another one. */
+@Composable
+internal fun nearDate(date: LocalDate, today: LocalDate): String = if (abs(date.toEpochDay() - today.toEpochDay()) < 300) localDayOfMonth(date) else localDate(date)
+
 /** The ground of a card. */
 internal fun Modifier.glanceCard(ground: Color, corner: Dp = 24.dp) = clip(RoundedCornerShape(corner)).background(ground)
 
@@ -211,7 +216,7 @@ private fun KhatmGlance(f: ProgressFacts, bars: () -> Float, links: GlanceLinks)
                     },
                     Modifier.padding(end = 12.dp),
                 )
-                Quiet(stringResource(R.string.glance_until, localDayOfMonth(plan.plan.deadline)))
+                Quiet(stringResource(R.string.glance_until, nearDate(plan.plan.deadline, f.today)))
             } else {
                 Quiet(stringResource(R.string.glance_of_ayahs, localNumber(f.read.size), localNumber(KhatmMath.TOTAL_AYAHS)), Modifier.padding(end = 12.dp))
                 // What can be touched reaches further than the words, without moving the card.
@@ -232,7 +237,7 @@ private fun Modifier.reach(least: Dp) = layout { m, c ->
 }
 
 @Composable
-private fun shortDay(date: LocalDate): String = date.dayOfWeek.getDisplayName(TextStyle.SHORT_STANDALONE, LocalConfiguration.current.locales[0])
+internal fun shortDay(date: LocalDate): String = date.dayOfWeek.getDisplayName(TextStyle.SHORT_STANDALONE, LocalConfiguration.current.locales[0])
 
 @Composable
 private fun ReadingGlance(week: List<DayFacts>, bars: () -> Float, onOpen: () -> Unit, modifier: Modifier) {

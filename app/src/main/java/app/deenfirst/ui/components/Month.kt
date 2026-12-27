@@ -26,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -43,6 +44,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.deenfirst.R
@@ -77,9 +79,9 @@ fun MonthHead(title: String, text: String? = null, before: Boolean, after: Boole
     IconAction(R.drawable.ic_forward, stringResource(R.string.next), { onMove(1) }, enabled = after, tint = c.primary)
 }
 
-/** The [count] days of a month under the letters of the week, which begins on Saturday. */
+/** The [count] days of a month under the letters of the week, which begins on Saturday. Each is [high], with a field of [field] in it, which has the ground [some] on a pale day. */
 @Composable
-fun MonthGrid(first: LocalDate, count: Int, day: @Composable (LocalDate) -> DayView) = Column(Modifier.padding(horizontal = Space.inside)) {
+fun MonthGrid(first: LocalDate, count: Int, high: Dp = 48.dp, field: Dp = 38.dp, side: Dp = Space.inside, some: Color = MaterialTheme.colorScheme.secondaryContainer, day: @Composable (LocalDate) -> DayView) = Column(Modifier.padding(horizontal = side)) {
     val locale = LocalConfiguration.current.locales[0]
     Row(Modifier.heightIn(min = 28.dp)) {
         (0L..6L).forEach { i ->
@@ -92,21 +94,21 @@ fun MonthGrid(first: LocalDate, count: Int, day: @Composable (LocalDate) -> DayV
     val blanks = (first.dayOfWeek.value - DayOfWeek.SATURDAY.value + 7) % 7
     (List(blanks) { null } + List(count) { first.plusDays(it.toLong()) }).chunked(7).forEach { week ->
         Row {
-            week.forEach { d -> if (d == null) Box(Modifier.weight(1f)) else DayCell(day(d), Modifier.weight(1f)) }
+            week.forEach { d -> if (d == null) Box(Modifier.weight(1f)) else DayCell(day(d), high, field, some, Modifier.weight(1f)) }
             repeat(7 - week.size) { Box(Modifier.weight(1f)) }
         }
     }
 }
 
 @Composable
-private fun DayCell(v: DayView, modifier: Modifier) {
+private fun DayCell(v: DayView, high: Dp, field: Dp, some: Color, modifier: Modifier) {
     val c = MaterialTheme.colorScheme
     val more = LocalDensity.current.fontScale.coerceIn(1f, 1.2f)
     val open = v.onOpen
     val two = v.second != null
     val shape = if (two) RoundedCornerShape(16.dp) else CircleShape
     Box(
-        modifier.heightIn(min = if (two) 52.dp else 48.dp).then(if (open != null) Modifier.clip(shape).clickable(role = Role.Button, onClick = open) else Modifier)
+        modifier.heightIn(min = if (two) 52.dp else maxOf(high, field * more + 6.dp)).then(if (open != null) Modifier.clip(shape).clickable(role = Role.Button, onClick = open) else Modifier)
             .clearAndSetSemantics {
                 contentDescription = v.label
                 if (v.chosen != null) selected = v.chosen
@@ -115,8 +117,8 @@ private fun DayCell(v: DayView, modifier: Modifier) {
         Alignment.Center,
     ) {
         Column(
-            (if (two) Modifier.widthIn(max = 46.dp * more).fillMaxWidth().heightIn(min = 50.dp) else Modifier.size(38.dp * more))
-                .then(if (v.ring) Modifier.border(2.dp, c.primary, shape).padding(if (v.look == DayLook.FULL || v.look == DayLook.EDGE) 4.dp else 0.dp) else Modifier).dayLook(v.look, shape),
+            (if (two) Modifier.widthIn(max = 46.dp * more).fillMaxWidth().heightIn(min = 50.dp) else Modifier.size(field * more))
+                .then(if (v.ring) Modifier.border(2.dp, c.primary, shape).padding(if (v.look == DayLook.FULL || v.look == DayLook.EDGE) 4.dp else 0.dp) else Modifier).dayLook(v.look, shape, some),
             Arrangement.Center, Alignment.CenterHorizontally,
         ) {
             val ink = if (v.look == DayLook.FULL) c.onPrimary else c.onSurface
@@ -130,11 +132,11 @@ private fun DayCell(v: DayView, modifier: Modifier) {
 }
 
 @Composable
-private fun Modifier.dayLook(look: DayLook, shape: Shape): Modifier {
+private fun Modifier.dayLook(look: DayLook, shape: Shape, some: Color): Modifier {
     val c = MaterialTheme.colorScheme
     return when (look) {
         DayLook.FULL -> background(c.primary, shape)
-        DayLook.PALE -> background(c.secondaryContainer, shape)
+        DayLook.PALE -> background(some, shape)
         // A broken line, so that it is never taken for the ring around today.
         DayLook.EDGE -> drawBehind {
             val line = 1.5.dp.toPx()
@@ -146,11 +148,11 @@ private fun Modifier.dayLook(look: DayLook, shape: Shape): Modifier {
 
 /** What the looks of a month mean. A plain day shows as an open ring here. */
 @Composable
-fun MonthLegend(vararg looks: Pair<DayLook, Int>) = FlowRow(Modifier.padding(horizontal = Space.inside).padding(top = 10.dp), Arrangement.spacedBy(18.dp), Arrangement.spacedBy(6.dp)) {
+fun MonthLegend(vararg looks: Pair<DayLook, Int>, some: Color = MaterialTheme.colorScheme.secondaryContainer) = FlowRow(Modifier.padding(horizontal = Space.inside).padding(top = 10.dp), Arrangement.spacedBy(18.dp), Arrangement.spacedBy(6.dp)) {
     val line = MaterialTheme.colorScheme.outline
     looks.forEach { (look, name) ->
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(14.dp).then(if (look == DayLook.PLAIN) Modifier.border(1.5.dp, line, CircleShape) else Modifier).dayLook(look, CircleShape))
+            Box(Modifier.size(14.dp).then(if (look == DayLook.PLAIN) Modifier.border(1.5.dp, line, CircleShape) else Modifier).dayLook(look, CircleShape, some))
             Text(stringResource(name), style = MaterialTheme.typography.bodySmall.snug())
         }
     }

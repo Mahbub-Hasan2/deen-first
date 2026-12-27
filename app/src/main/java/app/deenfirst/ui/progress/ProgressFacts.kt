@@ -21,6 +21,7 @@ import app.deenfirst.domain.Hijri
 import app.deenfirst.domain.Khatm
 import app.deenfirst.domain.KhatmMath
 import app.deenfirst.domain.QuranGoal
+import app.deenfirst.domain.SalahPeriod
 import java.time.LocalDate
 import java.time.YearMonth
 import kotlinx.coroutines.Dispatchers
@@ -42,6 +43,9 @@ internal class ProgressFacts(
     val active30 = today.minusDays(29).toString().let { from -> active.count { it >= from } }
     val activeDays = active.size
     val fastsInMonth = fasts.count { (day, mark) -> mark.fasted && YearMonth.from(day) == month }
+
+    /** Prayers written down in the week of the prayer record, which begins on Saturday. */
+    val prayersThisWeek = SalahPeriod.weeks(1, today).single().from.let { from -> week.filter { it.date >= from }.sumOf { it.prayers.size } }
 
     private val prayersToday = week.last().prayers.size.takeIf { prayerMarks }
     private val asked = amal.filter { it.id !in paused }.map { GoalProgress(week.last().amal[it.id] ?: 0, it.dailyTarget) }

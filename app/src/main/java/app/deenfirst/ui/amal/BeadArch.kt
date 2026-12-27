@@ -18,6 +18,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathMeasure
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -49,13 +50,17 @@ internal fun litBeads(count: Int, target: Int): Int = when {
     else -> (BEADS.toLong() * count / target).toInt().coerceAtLeast(1)
 }
 
+/** The places of [count] beads at equal distances, from the beginning of the [line] to its end. */
+internal fun beadsOn(line: Path, count: Int): List<Offset> = PathMeasure().apply { setPath(line, false) }.run { List(count) { getPosition(length * it / (count - 1)) } }
+
+/** The light on a lit bead of the size [round] around [middle]. */
+internal fun beadLight(middle: Offset, round: Float) =
+    Brush.radialGradient(0f to Green.LIT[0], .55f to Green.LIT[1], 1f to Green.LIT[2], center = middle - Offset(.28f * round, .36f * round), radius = 1.6f * round)
+
 /** The arch around [middle] with its point at [point] and its feet at [feet], in the units it was drawn in. */
 internal data class BeadPlan(val middle: Float, val point: Float, val feet: Float) {
     /** The beads at equal distances, from the foot on the left over the point to the other foot. */
-    val beads: List<Offset> by lazy {
-        val line = PathMeasure().apply { setPath(archPath(middle, HALF, point, feet), false) }
-        List(BEADS) { line.getPosition(line.length * it / (BEADS - 1)) }
-    }
+    val beads: List<Offset> by lazy { beadsOn(archPath(middle, HALF, point, feet), BEADS) }
 
     /** True for a place between the two rows of beads. */
     fun holds(at: Offset): Boolean {
@@ -183,7 +188,7 @@ private fun LitBead(bead: Int, unit: Float, lights: BeadLights) {
         }.drawWithCache {
             val round = r * unit * density
             val middle = Offset(size.width / 2, size.height / 2)
-            val light = Brush.radialGradient(0f to Green.LIT[0], .55f to Green.LIT[1], 1f to Green.LIT[2], center = middle - Offset(.28f * round, .36f * round), radius = 1.6f * round)
+            val light = beadLight(middle, round)
             onDrawBehind {
                 drawCircle(Green.LIT_AROUND, size.minDimension / 2, middle)
                 drawCircle(light, round, middle)
