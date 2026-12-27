@@ -34,7 +34,12 @@ The app icon is a D whose first stroke is lit, on deep green. The files, the siz
 
 ## Settings
 
-Every row says what it is set to now. The language opens a sheet with the choices; the theme is chosen in place. Backup, restoring and privacy open from one row, so that what the app does with data stands beside the backup itself. The things people change most come first: Quran goal, app lock, reminders, prayer times. A setting that also exists elsewhere uses the same editor in both places.
+Built after `design/settings-v3/`. The whole page fits one screen of 360 x 800 dp: the green card of the app lock, then white cards on a quiet ground. Every row says what it is set to now.
+
+- **The lock** (`LockPanel`, `domain/FocusState.kt` `LockCard`): on, off, or not working yet with the reason. There is no switch on the page; the card opens the page of the lock.
+- The theme is chosen in place, the language in a sheet (`ChoiceSheet`, the same everywhere). The switch of the holiday news turns by itself; the words beside it open what is read, from where and when.
+- **Backup and data** (`DataSection.kt`): save, restore, privacy, and at the end "Delete all data" with its question.
+- **The pages behind it** stand on the same ground: `CardScreen` instead of `SubScreen`. Inside it `Group`, the rows and the icons take the look of the cards by themselves (`Cards.kt`, `LocalCards`); `PageCard` is a card without a title. Sheets above it keep the look of all sheets.
 
 ## Icons, sizes and spacing
 
@@ -85,7 +90,12 @@ Nothing may stand between the reader and the text.
 
 ## Progress
 
-The share of the Khatm, then 30 doors with the light of what was read. Khatm and the daily history are two tabs, because they answer two questions: how far the Quran has been read, and what each day held. In the calendar a full circle is a day with all goals done, a pale one a day with some, a ring is today, and days still to come are quiet numbers. An empty day has no mark at all.
+Built after `design/progress-v3/`, in `ui/progress`. Three tabs under the green top: at a glance, Khatm, daily.
+
+- **At a glance** (`GlanceTab.kt`, `domain/Glance.kt`): three arches for prayer, Quran and Amal of today, one sentence about the week, then tiles. An arch is there only for what the user keeps. Every tile opens what it is about.
+- **Khatm**: the 30 juz as beads in an arch, the plan, and each juz as a field. **Daily**: seven days as bars, a touch chooses a day; the month, the totals, and the records of their own.
+- There is no total score, no comparison, no row of days and no word about what is missing. An empty day is only quiet.
+- Everything is worked out from what is stored (`ProgressFacts.kt`), off the main thread, the days in one reading. What is drawn from it is built once; the arches fill and the bars rise once after the app is opened.
 
 ## The short pause
 
@@ -153,7 +163,7 @@ Lines are higher than Material's defaults, because Bengali and Arabic have signs
 
 ## Building a screen
 
-- `SubScreen` for every page behind the tabs, `Group` for things that belong together, `LineItem` / `SwitchRow` / `ChoiceRow` / `ValueRow` / `AdjustRow` for rows, `RowLine` between them.
+- `SubScreen` for the pages behind the tabs and `CardScreen` for those behind the settings, `Group` for things that belong together, `LineItem` / `SwitchRow` / `ChoiceRow` / `ValueRow` / `AdjustRow` for rows, `RowLine` between them.
 - `tight()` between a name and the smaller words under it; the font itself leaves room there.
 - `Tabs` for two or three pages beside each other.
 - Rings (`TodayGoals`) for the goals of today, `Chips` for a few short choices.
