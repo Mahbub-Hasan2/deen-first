@@ -107,11 +107,13 @@ internal fun Modifier.pullsCounter(pull: CounterPull, list: LazyListState, sheet
             var moved = 0f
             quick.resetTracking()
             quick.addPointerInputChange(first)
+            var seen = first.uptimeMillis
             try {
                 while (true) {
                     val event = awaitPointerEvent(PointerEventPass.Initial)
                     val c = event.changes.find { it.id == first.id } ?: break
-                    quick.addPointerInputChange(c)
+                    // A second thumb repeats the place of this finger at the same moment; from two such places no speed can be told.
+                    if (c.uptimeMillis > seen) { seen = c.uptimeMillis; quick.addPointerInputChange(c) }
                     if (back) {
                         moved += c.positionChange().y
                         if (hand.pulls) pull.move(c.positionChange().y)

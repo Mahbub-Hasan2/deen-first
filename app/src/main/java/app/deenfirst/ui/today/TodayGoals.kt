@@ -209,7 +209,8 @@ private val GoalShape.least get() = when (this) { GoalShape.LARGE, GoalShape.TAL
 private fun GoalField(g: TodayGoal, place: GoalPlace, seen: Boolean, onMore: () -> Unit) {
     val large = place.shape == GoalShape.LARGE || place.shape == GoalShape.WIDE
     val more = stringResource(R.string.today_more_for, g.name)
-    val said = listOfNotNull(g.name, g.said, if (g.lock && !g.done) stringResource(R.string.amal_lock_badge) else null).joinToString(", ")
+    val reached = stringResource(R.string.today_adhkar_done)
+    val said = listOfNotNull(g.name, g.said, reached.takeIf { g.done && g.said != it }, if (g.lock && !g.done) stringResource(R.string.amal_lock_badge) else null).joinToString(", ")
     val open = g.open ?: onMore
     val press = remember { MutableInteractionSource() }
     val tones = cardTones()

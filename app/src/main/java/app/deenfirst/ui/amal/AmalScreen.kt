@@ -187,9 +187,9 @@ internal fun AmalScreen(app: DeenFirstApp, onDuas: () -> Unit, onSettings: () ->
     val sheet = remember { mutableIntStateOf(Int.MAX_VALUE) }
     val density = LocalDensity.current
     val edges = WindowInsets.safeDrawing
-    val room = remember(density, edges) { StageRoom({ full.intValue }, { if (head.intValue == 0) top.end else head.intValue }, { edges.getBottom(density) }, handle = true) }
+    val room = remember(density, edges) { StageRoom({ full.intValue }, { maxOf(head.intValue, top.end) }, { edges.getBottom(density) }, handle = true) }
     // The bar goes away towards the end.
-    val away = { ((pull.at - .6f) / .4f).coerceIn(0f, 1f) }
+    val away = { if (pull.at == 1f) 1f else ((pull.at - .6f) / .4f).coerceIn(0f, 1f) }
     LaunchedEffect(pull, bar) { snapshotFlow { away() }.collect { bar.away = it } }
     DisposableEffect(bar) { onDispose { bar.away = 0f } }
     BackHandler(pull.large) { pull.go(false) }

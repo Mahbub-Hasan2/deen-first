@@ -219,10 +219,13 @@ class ColorContrastTest {
             need("$theme chosen ring", 3f, c.primary, tones.trackChosen)
             need("$theme tick", 3f, c.onPrimary, c.primary)
         }
-        // The next goal stands on the same green in both themes, with some light behind its middle.
-        for (ground in Green.GOAL + Green.GOAL.map { Green.GOAL_LAMP.compositeOver(it) }) {
-            for (ink in listOf(Color.White, Palette.Glow, Green.GOAL_TEXT)) need("next goal $ink on $ground", 4.5f, ink, ground)
-            need("its dots on $ground", 3f, Green.GOAL_DOTS, ground)
+        // The next goal stands on the same green in both themes. Its name begins at the middle of the light, what is left a third of the way out of it.
+        for (green in Green.GOAL) for (share in listOf(0f, .7f, 1f)) {
+            val ground = Green.GOAL_LAMP.copy(alpha = Green.GOAL_LAMP.alpha * share).compositeOver(green)
+            need("next goal at $share", 4.5f, Color.White, ground)
+            if (share < 1f) for (ink in listOf(Palette.Glow, Green.GOAL_TEXT)) need("what is left at $share", 4.5f, ink, ground)
+            need("icon at $share", 3f, Palette.Glow, ground)
+            need("dots at $share", 3f, Green.GOAL_DOTS, ground)
         }
         for (tones in listOf(LightCard, DarkCard)) need("dots", 3f, tones.dots, tones.card)
         for (ground in LightEvening + DarkEvening) for (ink in listOf(Color.White, Palette.Glow, EveningText)) need("Ramadan $ink on $ground", 4.5f, ink, ground)
