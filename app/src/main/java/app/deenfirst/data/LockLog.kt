@@ -43,6 +43,11 @@ class LockLog(private val db: UserDatabase, private val prefs: LockPrefs) {
         all.mapNotNull { e -> OpenReason.entries.find { it.name == e.reason } }.groupingBy { it }.eachCount()
     }
 
+    /** How often an app was opened all the same since [day]; null while the lock was never on. */
+    fun opensSince(day: String): Flow<Int?> = combine(prefs.settings, db.lock().anyEvent(), db.lock().eventsSince(day)) { s, any, events ->
+        if (!s.enabled && !any) null else events.count { it.type == LockEventType.OPEN_ANYWAY }
+    }
+
     /** False when the mode does not offer it any more, e.g. after a double tap. */
     suspend fun openAnyway(app: String, day: String = Day.key()): Boolean {
         val allowed = db.withTransaction {

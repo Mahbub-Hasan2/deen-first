@@ -2,8 +2,10 @@
 package app.deenfirst.ui.theme
 
 import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import app.deenfirst.domain.DayPart
@@ -111,7 +113,39 @@ internal object Green {
     val BEAD = Color(0xFFCFE6DB).copy(alpha = .26f)
     val LIT = listOf(Color(0xFFFFF3D2), Color(0xFFFFD278), Color(0xFFE9A93F))
     val LIT_AROUND = Color(0xFFFFD98A).copy(alpha = .16f)
+    /** The three arches of Progress, and the light behind them. */
+    val PRAYER = Color(0xFFFFCB62)
+    val QURAN = Color(0xFF74E0B6)
+    val AMAL = Color(0xFFA9D8F7)
+    val ARCHES_LAMP = Color(0xFFFFD98A).copy(alpha = .24f)
 }
+
+/**
+ * The three colours of the page Progress, design/progress-v3: prayer, Quran and Amal, each always with its icon and its name.
+ * [strong] is what was written down, [empty] what holds nothing yet, [word] a text in the colour.
+ */
+internal class ProgressInk(val strong: Color, val ground: Color, val empty: Color, val word: Color = strong)
+
+/** The colours of the charts. [bars] are the days before today; [some], [none] and [later] the days of the month with their numbers. */
+internal class ProgressTones(
+    val prayer: ProgressInk, val quran: ProgressInk, val amal: ProgressInk, val plain: Color, val bars: Color,
+    val some: Color, val none: Color, val later: Color, val onLater: Color, val begun: Color,
+)
+
+internal val LightProgress = ProgressTones(
+    // The gold of the dots is too pale for letters.
+    ProgressInk(Color(0xFFB4770F), Color(0xFFFCF4E3), Color(0xFFEEDDB8), Color(0xFF8C5A06)), ProgressInk(Palette.Emerald, Color(0xFFEAF4EE), Color(0xFFCDE3D7)),
+    ProgressInk(Color(0xFF2F78A8), Color(0xFFEAF3F9), Color(0xFFCBDFEC), Color(0xFF25678F)), Color(0xFFF4F7F2), Color(0xFF7DBBA1),
+    Color(0xFFA9D3BF), Color(0xFFE4EAE1), Color.White, Color(0xFF8A9A91), Color(0xFFBFE0D0),
+)
+internal val DarkProgress = ProgressTones(
+    ProgressInk(Color(0xFFF0B95A), Color(0xFF2A2413), Color(0xFF4D4223)), ProgressInk(Palette.Mint, Color(0xFF14291F), Color(0xFF2B4A3B)),
+    ProgressInk(Color(0xFF86C3EA), Color(0xFF132632), Color(0xFF2A4555)), Color(0xFF15231D), Color(0xFF4F9A7D),
+    Color(0xFF2F6B53), Color(0xFF22332B), Color(0xFF0D1B16), Color(0xFF7E9287), Color(0xFF2F6B53),
+)
+
+@Composable
+internal fun progressTones() = if (isLight(MaterialTheme.colorScheme)) LightProgress else DarkProgress
 
 /** The ground of the few deep panels, from top to bottom. */
 internal val DeepLight = Color(0xFF0A4635) to Color(0xFF0A6B4F)

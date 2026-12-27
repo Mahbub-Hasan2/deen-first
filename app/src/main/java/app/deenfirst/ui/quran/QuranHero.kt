@@ -268,21 +268,21 @@ internal fun Amounts(reading: Pair<QuranGoal, GoalProgress>?, read: Int, juz: Li
     }
 }
 
+/** The thirty juz as bars beside each other, each filled from below as far as it is read. [grown] is how much of that is shown. */
 @Composable
-private fun JuzBars(juz: List<GoalProgress>) {
-    val track = cardTones().track
+internal fun JuzBars(juz: List<GoalProgress>, modifier: Modifier = Modifier, between: Dp = 2.dp, corner: Dp = 2.dp, track: Color = cardTones().track, grown: () -> Float = { 1f }) {
     val c = MaterialTheme.colorScheme
     Spacer(
-        Modifier.fillMaxWidth().height(22.dp).drawBehind {
-            val gap = 2.dp.toPx()
+        modifier.fillMaxWidth().height(22.dp).drawBehind {
+            val gap = between.toPx()
             val wide = (size.width - gap * (JUZ - 1)) / JUZ
-            val round = CornerRadius(2.dp.toPx().coerceAtMost(wide / 2))
+            val round = CornerRadius(corner.toPx().coerceAtMost(wide / 2))
             for (i in 0 until JUZ) {
                 val x = (wide + gap) * if (layoutDirection == LayoutDirection.Rtl) JUZ - 1 - i else i
                 drawRoundRect(track, Offset(x, 0f), Size(wide, size.height), round)
                 val part = juz.getOrNull(i) ?: continue
                 // The first ayahs show too.
-                if (part.done > 0) (size.height * part.fraction).coerceAtLeast(2.dp.toPx()).let { drawRoundRect(c.primary, Offset(x, size.height - it), Size(wide, it), round) }
+                if (part.done > 0) (size.height * part.fraction).coerceAtLeast(2.dp.toPx()).let { it * grown() }.let { drawRoundRect(c.primary, Offset(x, size.height - it), Size(wide, it), round) }
             }
         },
     )

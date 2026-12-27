@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,20 +15,22 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -43,6 +44,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.util.lerp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.deenfirst.DeenFirstApp
 import app.deenfirst.R
@@ -62,13 +64,19 @@ import app.deenfirst.domain.SalahSummary
 import app.deenfirst.ui.components.Bar
 import app.deenfirst.ui.components.ColumnView
 import app.deenfirst.ui.components.Columns
+import app.deenfirst.ui.components.GreenTabs
 import app.deenfirst.ui.components.Group
 import app.deenfirst.ui.components.LineItem
 import app.deenfirst.ui.components.MainButton
 import app.deenfirst.ui.components.RowLine
-import app.deenfirst.ui.components.Tabs
 import app.deenfirst.ui.hijriText
 import app.deenfirst.ui.localDate
+import app.deenfirst.ui.quran.GreenFrame
+import app.deenfirst.ui.quran.GreenHead
+import app.deenfirst.ui.quran.GreenPage
+import app.deenfirst.ui.quran.GreenTop
+import app.deenfirst.ui.quran.LoadState
+import app.deenfirst.ui.quran.OnSheet
 import app.deenfirst.ui.quran.SmallJuzDoors
 import app.deenfirst.ui.quran.WithQuran
 import app.deenfirst.ui.quran.localNumber
@@ -83,19 +91,64 @@ import app.deenfirst.ui.today.rememberToday
 import java.text.NumberFormat
 import java.time.LocalDate
 import java.time.format.TextStyle
+import kotlin.math.abs
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.launch
 
 private const val DAYS = 7
 
 /** What was read on one day. */
 private data class DayReading(val date: LocalDate, val ayahs: Int, val pages: Int, val minutes: Int)
 
+/** Where the page leads. */
+class ProgressLinks(
+    val settings: () -> Unit, val plan: () -> Unit, val salah: () -> Unit, val fasting: () -> Unit, val calendar: () -> Unit, val lock: () -> Unit, val read: (Int) -> Unit,
+)
+
+private const val GLANCE = 0
+private const val KHATM = 1
+private const val DAILY = 2
+
+/** Three tabs under the green top: all of it at a glance, the Khatm, and the days. */
 @Composable
-fun ProgressScreen(app: DeenFirstApp, onPlan: () -> Unit, onSalah: () -> Unit, onFasting: () -> Unit, onCalendar: () -> Unit, onRead: (Int) -> Unit) {
-    WithQuran(rememberQuran(app.quran)) { data -> Progress(app, data.index, onPlan, onSalah, onFasting, onCalendar, onRead) }
+fun ProgressScreen(app: DeenFirstApp, links: ProgressLinks) {
+    val state = rememberQuran(app.quran)
+    val data = (state as? LoadState.Ready)?.data
+    val today = LocalDate.parse(rememberToday())
+    val facts = remember(data, today) { if (data == null) flowOf(null) else progressFacts(app, data.index, today) }.collectAsStateWithLifecycle(null).value
+
+    val pager = rememberPagerState { 3 }
+    val lists = List(3) { rememberLazyListState() }
+    val top = remember { GreenTop() }
+    val moved = {
+        val at = pager.currentPage + pager.currentPageOffsetFraction
+        val from = at.toInt().coerceIn(0, 2)
+        lerp(top.moved(lists[from]), top.moved(lists[(from + 1).coerceAtMost(2)]), (at - from).coerceIn(0f, 1f))
+    }
+    val scope = rememberCoroutineScope()
+    fun go(to: Int) { scope.launch { if (abs(to - pager.currentPage) > 1) pager.scrollToPage(to) else pager.animateScrollToPage(to) } }
+    val glance = remember(links) { GlanceLinks({ go(KHATM) }, { go(DAILY) }, { go(DAILY) }, { go(DAILY) }, links.plan, links.salah, links.fasting, links.calendar, links.lock) }
+
+    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+        GreenFrame(
+            top, lists[pager.currentPage], moved, { GreenHead(R.string.tab_progress, null, links.settings) },
+            { GreenTabs(listOf(R.string.progress_glance, R.string.khatm_title, R.string.progress_daily), pager.targetPage, ::go) },
+        ) {
+            HorizontalPager(pager, Modifier.fillMaxSize(), verticalAlignment = Alignment.Top) { page ->
+                val list = lists[page]
+                when {
+                    state == LoadState.Failed -> GreenPage(top, list, moved) { item { Box(OnSheet.heightIn(min = 80.dp), Alignment.Center) { WithQuran(state) {} } } }
+                    page == GLANCE -> GlanceTab(facts, top, list, moved, glance, { 1f }, { 1f })
+                    data == null -> GreenPage(top, list, moved) {}
+                    else -> GreenPage(top, list, moved) { item { OldParts(app, data.index, page, links) } }
+                }
+            }
+        }
+    }
 }
 
 @Composable
-private fun Progress(app: DeenFirstApp, index: QuranIndex, onPlan: () -> Unit, onSalah: () -> Unit, onFasting: () -> Unit, onCalendar: () -> Unit, onRead: (Int) -> Unit) {
+private fun OldParts(app: DeenFirstApp, index: QuranIndex, page: Int, links: ProgressLinks) {
     val goals = app.goals
     val change = rememberRuleChange(app)
     val today = rememberToday()
@@ -115,45 +168,24 @@ private fun Progress(app: DeenFirstApp, index: QuranIndex, onPlan: () -> Unit, o
             DayReading(d, read.size, DailyGoalMath.pagesRead(index, read), (seconds[Day.key(d)] ?: 0) / 60)
         }
     }
-
     val hijri by app.settings.hijri.collectAsStateWithLifecycle(null)
     val hijriToday = hijri?.of(LocalDate.parse(today))?.let { hijriText(it) }
-
-    // One question at a time: how far is the Khatm, and how were the days.
-    var tab by rememberSaveable { mutableIntStateOf(0) }
-    Column(Modifier.fillMaxSize()) {
-        Tabs(listOf(R.string.khatm_title, R.string.progress_days_tab), tab) { tab = it }
-        key(tab) {
-            LazyColumn(
-                Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(start = Space.edge, end = Space.edge, top = 14.dp, bottom = Space.between),
-                verticalArrangement = Arrangement.spacedBy(Space.between),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                when (tab) {
-                    0 -> item {
-                        // After a finished Khatm the next one begins without its plan; starting over keeps the current plan.
-                        KhatmCard(khatm, completed, index, reader.lastIndex, plan, onPlan, onRead) { change(Change.khatm(plan?.plan, KhatmStart.BEGINNING)) }
-                    }
-                    else -> {
-                        item { CalendarCard(app, index, LocalDate.parse(today)) }
-                        item { WeekCard(week) }
-                        item { TotalsCard(app, completed) }
-                        item {
-                            Group(modifier = Modifier.widthIn(max = Space.maxWidth)) {
-                                RowLine()
-                                SalahEntry(app, LocalDate.parse(today), onSalah)
-                                RowLine()
-                                LineItem(stringResource(R.string.fasting_title), text = stringResource(R.string.fasting_entry), icon = R.drawable.ic_adhkar, onClick = onFasting)
-                                RowLine()
-                                LineItem(stringResource(R.string.calendar_title), text = hijriToday ?: stringResource(R.string.settings_hijri_text), icon = R.drawable.ic_calendar, onClick = onCalendar)
-                            }
-                        }
-                        if (amal.isNotEmpty()) item { AmalWeekCard(amal, logs, days) }
-                        item { ReasonsCard(app, LocalDate.parse(today)) }
-                    }
-                }
+    Column(Modifier.padding(horizontal = Space.edge), Arrangement.spacedBy(Space.between)) {
+        // After a finished Khatm the next one begins without its plan; starting over keeps the current plan.
+        if (page == KHATM) KhatmCard(khatm, completed, index, reader.lastIndex, plan, links.plan, links.read) { change(Change.khatm(plan?.plan, KhatmStart.BEGINNING)) }
+        else {
+            CalendarCard(app, index, LocalDate.parse(today))
+            WeekCard(week)
+            TotalsCard(app, completed)
+            Group(modifier = Modifier.widthIn(max = Space.maxWidth)) {
+                SalahEntry(app, LocalDate.parse(today), links.salah)
+                RowLine()
+                LineItem(stringResource(R.string.fasting_title), text = stringResource(R.string.fasting_entry), icon = R.drawable.ic_adhkar, onClick = links.fasting)
+                RowLine()
+                LineItem(stringResource(R.string.calendar_title), text = hijriToday ?: stringResource(R.string.settings_hijri_text), icon = R.drawable.ic_calendar, onClick = links.calendar)
             }
+            if (amal.isNotEmpty()) AmalWeekCard(amal, logs, days)
+            ReasonsCard(app, LocalDate.parse(today))
         }
     }
 }
@@ -304,7 +336,7 @@ private fun AmalWeekCard(amal: List<AmalEntity>, logs: List<AmalLogEntity>, days
 }
 
 @Composable
-private fun readingText(ayahs: Int, pages: Int, minutes: Int): String =
+internal fun readingText(ayahs: Int, pages: Int, minutes: Int): String =
     stringResource(R.string.progress_reading, localNumber(ayahs), localNumber(pages), localNumber(minutes))
 
 /** A stored day ("yyyy-MM-dd") written in the UI language. */

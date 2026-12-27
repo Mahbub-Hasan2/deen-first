@@ -99,7 +99,7 @@ fun CalendarCard(app: DeenFirstApp, index: QuranIndex, today: LocalDate) {
     }
 }
 
-private fun nameOf(s: DayState): Int = when (s) {
+internal fun nameOf(s: DayState): Int = when (s) {
     DayState.COMPLETE -> R.string.day_complete
     DayState.PARTIAL -> R.string.day_partial
     DayState.EMPTY -> R.string.day_empty

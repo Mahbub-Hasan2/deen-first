@@ -1,0 +1,14 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Drawn for Deen First: design/progress-v3/prayer.svg -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+  <path
+      android:strokeColor="#FF000000"
+      android:strokeWidth="1.7"
+      android:strokeLineCap="round"
+      android:strokeLineJoin="round"
+      android:pathData="M4.500 20.500V13.500C4.500 10 8.500 9 12 6c3.500 3 7.500 4 7.500 7.500v7zM9.800 20.500V17a2.200 2.200 0 0 1 4.400 0v3.500M12 6V3.200"/>
+</vector>

@@ -13,23 +13,26 @@ import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import app.deenfirst.domain.DayPart
+import app.deenfirst.ui.amal.BeadArt
+import app.deenfirst.ui.amal.BeadPlan
 import app.deenfirst.ui.components.DayLight
 import app.deenfirst.ui.components.NightLight
 import app.deenfirst.ui.components.SHEET_CORNER
-import app.deenfirst.ui.amal.BeadArt
-import app.deenfirst.ui.amal.BeadPlan
 import app.deenfirst.ui.quran.GreenArt
 import app.deenfirst.ui.theme.DarkColors
+import app.deenfirst.ui.theme.DarkProgress
 import app.deenfirst.ui.theme.DarkReaderColors
 import app.deenfirst.ui.theme.DeepDark
 import app.deenfirst.ui.theme.DeepLight
 import app.deenfirst.ui.theme.GateColors
 import app.deenfirst.ui.theme.Green
 import app.deenfirst.ui.theme.LightColors
+import app.deenfirst.ui.theme.LightProgress
 import app.deenfirst.ui.theme.NightColors
 import app.deenfirst.ui.theme.Palette
 import app.deenfirst.ui.theme.PaperColors
 import app.deenfirst.ui.theme.SepiaColors
+import app.deenfirst.ui.theme.skyOf
 import app.deenfirst.ui.today.CLOCK_ALPHA
 import app.deenfirst.ui.today.DATES_ALPHA
 import app.deenfirst.ui.today.DarkCard
@@ -42,7 +45,6 @@ import app.deenfirst.ui.today.NEXT_ALPHA
 import app.deenfirst.ui.today.SkyArt
 import app.deenfirst.ui.today.SkyPlan
 import app.deenfirst.ui.today.clockGround
-import app.deenfirst.ui.theme.skyOf
 import kotlin.math.abs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -215,6 +217,24 @@ class ColorContrastTest {
             need("$theme tick", 3f, c.onPrimary, c.primary)
         }
         for (ground in LightEvening + DarkEvening) for (ink in listOf(Color.White, Palette.Glow, EveningText)) need("Ramadan $ink on $ground", 4.5f, ink, ground)
+        assertTrue(low.joinToString("\n"), low.isEmpty())
+    }
+
+    /** Every area of Progress has a colour of its own; its words and its charts can be told from its ground. */
+    @Test
+    fun theCardsOfProgressAreReadable() {
+        val low = mutableListOf<String>()
+        fun need(name: String, least: Float, ink: Color, ground: Color) { ratio(ink, ground).let { if (it < least) low += "$name: $it" } }
+        for ((theme, c, t) in listOf(Triple("light", LightColors, LightProgress), Triple("dark", DarkColors, DarkProgress))) {
+            for ((name, ink) in listOf("prayer" to t.prayer, "Quran" to t.quran, "Amal" to t.amal)) {
+                for ((what, text) in listOf("text" to c.onSurface, "quiet" to c.onSurfaceVariant, "word" to ink.word)) need("$theme $name $what", 4.5f, text, ink.ground)
+                need("$theme $name icon", 3f, ink.strong, c.background)
+                need("$theme $name marks", 3f, ink.strong, ink.ground)
+            }
+            for ((what, text) in listOf("text" to c.onSurface, "quiet" to c.onSurfaceVariant, "accent" to c.primary)) need("$theme plain $what", 4.5f, text, t.plain)
+            need("$theme full day", 4.5f, c.onPrimary, t.quran.strong)
+            for ((what, ground) in listOf("some" to t.some, "empty" to t.none, "begun juz" to t.begun)) need("$theme $what day", 4.5f, c.onSurface, ground)
+        }
         assertTrue(low.joinToString("\n"), low.isEmpty())
     }
 

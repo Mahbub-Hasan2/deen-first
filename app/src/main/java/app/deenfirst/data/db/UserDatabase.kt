@@ -201,6 +201,9 @@ interface LockDao {
     @Query("SELECT * FROM lock_event WHERE day >= :day")
     fun eventsSince(day: String): Flow<List<LockEventEntity>>
 
+    @Query("SELECT EXISTS(SELECT 1 FROM lock_event)")
+    fun anyEvent(): Flow<Boolean>
+
     @Insert
     suspend fun addMakeUp(m: MakeUpEntity)
 
