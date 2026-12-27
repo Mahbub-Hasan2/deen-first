@@ -44,6 +44,10 @@ internal fun Context.open(intent: Intent, missing: Int) {
     try { startActivity(intent) } catch (_: ActivityNotFoundException) { Toast.makeText(this, getString(missing), Toast.LENGTH_SHORT).show() }
 }
 
+/** Opens the app's website, or a [page] of it, in the browser of the phone and in the language of the app. */
+internal fun Context.openSite(page: String = "") =
+    open(Intent(Intent.ACTION_VIEW, Uri.parse(AppInfo.site(resources.configuration.locales[0].language, page))), R.string.about_no_browser)
+
 private fun mail(subject: String) =
     Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:${AppInfo.CONTACT_EMAIL}")).putExtra(Intent.EXTRA_SUBJECT, subject)
 
@@ -64,6 +68,9 @@ fun AboutScreen(onBack: () -> Unit, onPrivacy: () -> Unit, onLicences: () -> Uni
             Column(Modifier.padding(horizontal = Space.inside)) {
                 listOf(R.string.onboarding_promise_free, R.string.about_no_tracking, R.string.about_text_kept).forEach { TickLine(stringResource(it)) }
             }
+        }
+        Group {
+            LineItem(stringResource(R.string.settings_website), text = AppInfo.SITE, icon = R.drawable.ic_line_browser, onClick = { context.openSite() })
         }
         Group {
             LineItem(
@@ -87,7 +94,7 @@ fun AboutScreen(onBack: () -> Unit, onPrivacy: () -> Unit, onLicences: () -> Uni
                 onClick = { context.open(mail(AppInfo.EMAIL_SUBJECT), R.string.about_no_email_app) },
             )
             RowLine()
-            WebLink(stringResource(R.string.about_website), AppInfo.WEBSITE_URL, text = AppInfo.WEBSITE_URL)
+            WebLink(stringResource(R.string.about_website), AppInfo.CREATOR_URL, text = AppInfo.CREATOR_URL)
         }
     }
 }

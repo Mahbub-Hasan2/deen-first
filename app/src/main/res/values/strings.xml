@@ -1262,6 +1262,7 @@
     <string name="settings_news">Fetch holiday news</string>
     <string name="settings_backup">Backup and data</string>
     <string name="settings_app">About the app</string>
+    <string name="settings_website">Website</string>
     <string name="settings_lock_open_apps">All apps are open</string>
     <string name="goal_open">Open</string>
     <string name="goal_read">Open the Quran</string>

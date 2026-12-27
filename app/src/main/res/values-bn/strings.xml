@@ -1259,6 +1259,7 @@
     <string name="settings_news">ছুটির খবর আনা</string>
     <string name="settings_backup">ব্যাকআপ ও ডেটা</string>
     <string name="settings_app">অ্যাপ সম্পর্কে</string>
+    <string name="settings_website">ওয়েবসাইট</string>
     <string name="settings_lock_open_apps">সব অ্যাপ খোলা আছে</string>
     <string name="goal_open">বাকি</string>
     <string name="goal_read">কুরআন খুলুন</string>

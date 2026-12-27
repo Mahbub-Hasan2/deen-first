@@ -66,6 +66,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -181,7 +182,7 @@ fun SettingsScreen(
                 app.scope.launch { app.updates.setOn(on); if (on) app.refreshUpdates() }
             }
         }
-        Ends(onBackup, onAbout)
+        Ends(onBackup, onWebsite = { context.openSite() }, onAbout)
 
         if (editLanguage) ChoiceSheet(stringResource(R.string.settings_language), languages, currentLang, { editLanguage = false }) { SupportedLanguages.apply(it) }
         if (editGoal) QuranGoalEditor(app) { editGoal = false }
@@ -370,28 +371,24 @@ private fun Themes(selected: ThemeMode, onSelect: (ThemeMode) -> Unit) {
     }
 }
 
-/** The two pages at the end: fields beside each other, or lines when the letters are large. */
+/** The pages at the end and the website: fields beside each other, or lines when the letters are large. */
 @Composable
-private fun Ends(onBackup: () -> Unit, onAbout: () -> Unit) {
-    val backup = stringResource(R.string.settings_backup)
-    val about = stringResource(R.string.settings_app)
-    if (LocalDensity.current.fontScale > 1.3f) return Card {
-        SettingRow(R.drawable.ic_line_backup, backup, first = true, onClick = onBackup)
-        SettingRow(R.drawable.ic_line_info, about, onClick = onAbout)
-    }
-    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), Arrangement.spacedBy(9.dp)) {
-        End(R.drawable.ic_line_backup, backup, Modifier.weight(1f), onBackup)
-        End(R.drawable.ic_line_info, about, Modifier.weight(1f), onAbout)
-    }
+private fun Ends(onBackup: () -> Unit, onWebsite: () -> Unit, onAbout: () -> Unit) {
+    val fields = listOf(
+        Triple(R.drawable.ic_line_backup, R.string.settings_backup, onBackup), Triple(R.drawable.ic_line_browser, R.string.settings_website, onWebsite),
+        Triple(R.drawable.ic_line_info, R.string.settings_app, onAbout),
+    )
+    if (LocalDensity.current.fontScale > 1.3f) Card { fields.forEachIndexed { i, (icon, name, open) -> SettingRow(icon, stringResource(name), first = i == 0, onClick = open) } }
+    else Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), Arrangement.spacedBy(9.dp)) { fields.forEach { (icon, name, open) -> End(icon, stringResource(name), Modifier.weight(1f), open) } }
 }
 
 @Composable
-private fun End(@DrawableRes icon: Int, name: String, modifier: Modifier, onClick: () -> Unit) = Row(
-    modifier.fillMaxHeight().clip(RoundedCornerShape(24.dp)).background(pageTones().card).clickable(role = Role.Button, onClick = onClick).heightIn(min = 54.dp).padding(horizontal = 12.dp, vertical = 8.dp),
-    Arrangement.spacedBy(9.dp, Alignment.CenterHorizontally), Alignment.CenterVertically,
+private fun End(@DrawableRes icon: Int, name: String, modifier: Modifier, onClick: () -> Unit) = Column(
+    modifier.fillMaxHeight().clip(RoundedCornerShape(24.dp)).background(pageTones().card).clickable(role = Role.Button, onClick = onClick).heightIn(min = 78.dp).padding(horizontal = 4.dp, vertical = 8.dp),
+    Arrangement.spacedBy(5.dp, Alignment.CenterVertically), Alignment.CenterHorizontally,
 ) {
-    Icon(painterResource(icon), null, Modifier.size(21.dp), tint = MaterialTheme.colorScheme.primary)
-    Text(name, Modifier.weight(1f, fill = false), style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp, fontWeight = FontWeight.Medium).snug())
+    Icon(painterResource(icon), null, Modifier.size(23.dp), tint = MaterialTheme.colorScheme.primary)
+    Text(name, style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp, fontWeight = FontWeight.Medium).snug(), textAlign = TextAlign.Center)
 }
 
 /** What is read from the internet, who sees what, when it was read last, and a way to read it now. */
