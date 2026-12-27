@@ -684,6 +684,14 @@
     <string name="adhan_delete_text">يُزال التسجيل من التطبيق، ويبقى الملف الأصلي على هاتفك.</string>
     <string name="adhan_exact">لتشغيل الأذان في الدقيقة الصحيحة يحتاج أندرويد إلى إذنك بالمنبهات الدقيقة. ومن دونه يصل الإشعار فقط.</string>
     <string name="adhan_respects">لا يُشغَّل إذا كان الهاتف صامتًا أو على الاهتزاز، أو في وضع عدم الإزعاج، أو في ساعات الهدوء، أو أثناء مكالمة، ويصل الإشعار فقط. ويمكنك إيقافه من الإشعار.</string>
+    <string name="adhan_now_on">الأذان مفعّل</string>
+    <string name="adhan_now_on_text">يُشغَّل الأذان عند دخول وقت الصلاة</string>
+    <string name="adhan_own_by">Aaqib Azeez</string>
+    <string name="adhan_fajr_own">أذان الفجر</string>
+    <string name="adhan_more">خيارات أخرى</string>
+    <string name="adhan_ok">حسنًا</string>
+    <string name="adhan_needs_place">تحتاج مواقيت الصلاة إلى مكانك، لذلك بقي الأذان متوقفًا.</string>
+    <string name="adhan_needs_notifications">إشعارات Deen First متوقفة، لذلك بقي الأذان متوقفًا.</string>
 
     <string name="dua_title">أدعية وأذكار</string>
     <string name="dua_entry">من القرآن والحديث مع المعنى</string>

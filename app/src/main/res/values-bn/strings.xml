@@ -683,6 +683,14 @@
     <string name="adhan_delete_text">রেকর্ডিংটি অ্যাপ থেকে মুছে যাবে। ফোনের মূল ফাইলটি থেকে যাবে।</string>
     <string name="adhan_exact">ঠিক সময়ে আজান বাজাতে Android-এ সঠিক সময়ের অ্যালার্মের অনুমতি লাগে। না দিলে শুধু নোটিফিকেশন আসবে।</string>
     <string name="adhan_respects">ফোন সাইলেন্ট বা ভাইব্রেটে থাকলে, Do Not Disturb চালু থাকলে, আপনার নীরব সময়ে আর কলের মধ্যে এটি বাজবে না; তখন শুধু নোটিফিকেশন আসবে। নোটিফিকেশন থেকেই বন্ধ করা যায়।</string>
+    <string name="adhan_now_on">আজান চালু হয়েছে</string>
+    <string name="adhan_now_on_text">নামাজের সময় হলে আজান বাজবে</string>
+    <string name="adhan_own_by">Aaqib Azeez</string>
+    <string name="adhan_fajr_own">ফজরের আজান</string>
+    <string name="adhan_more">আরও অপশন</string>
+    <string name="adhan_ok">ঠিক আছে</string>
+    <string name="adhan_needs_place">নামাজের সময়ের জন্য আপনার স্থান দরকার, তাই আজান চালু হয়নি।</string>
+    <string name="adhan_needs_notifications">Deen First-এর নোটিফিকেশন বন্ধ আছে, তাই আজান চালু হয়নি।</string>
 
     <string name="dua_title">দোয়া ও আযকার</string>
     <string name="dua_entry">কুরআন ও হাদিস থেকে, অর্থসহ</string>

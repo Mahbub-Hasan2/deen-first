@@ -173,6 +173,10 @@ internal val DarkPage = PageTones(Color(0xFF0B1611), Color(0xFF15241D), Color(0x
 @Composable
 internal fun pageTones() = if (isLight(MaterialTheme.colorScheme)) LightPage else DarkPage
 
+/** The ground of a quieter button on a sheet of the settings. */
+@Composable
+internal fun sheetButton() = if (isLight(MaterialTheme.colorScheme)) Color(0xFFEAF4EE) else MaterialTheme.colorScheme.surfaceContainerLow
+
 /** The green card of the app lock, the same in both themes. */
 internal object LockGreen {
     val GROUND = listOf(Color(0xFF05291F), Color(0xFF0A4635), Color(0xFF0F6A50))

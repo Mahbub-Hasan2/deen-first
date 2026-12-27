@@ -311,6 +311,7 @@ private fun Main(app: DeenFirstApp, themeMode: ThemeMode, open: String?, onOpene
                         onPrayer = { nav.navigate(ROUTE_PRAYER) },
                         onBackup = { nav.navigate(ROUTE_BACKUP) },
                         onCalendar = { nav.navigate(ROUTE_CALENDAR) },
+                        onAdhan = { nav.navigate(ROUTE_ADHAN) },
                     )
                 }
                 composable(ROUTE_PRAYER) { PrayerScreen(app, onBack = { nav.popBackStack() }, onSettings = { nav.navigate(ROUTE_PRAYER_SETTINGS) }, onQibla = { nav.navigate(ROUTE_QIBLA) }, onSalah = { nav.navigate(ROUTE_SALAH) }, onRamadan = { nav.navigate(ROUTE_RAMADAN) { popUpTo(ROUTE_RAMADAN) { inclusive = true } } }) }

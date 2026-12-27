@@ -339,13 +339,19 @@ fun QuietButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier
 
 /** An action beside or instead of the main one. */
 @Composable
-fun SideButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, @DrawableRes icon: Int? = null) = FilledTonalButton(
+fun SideButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, @DrawableRes icon: Int? = null, ground: Color = MaterialTheme.colorScheme.surfaceContainerLow) = FilledTonalButton(
     onClick, modifier.heightIn(min = 52.dp), enabled, contentPadding = ButtonPadding,
-    colors = MaterialTheme.colorScheme.let { ButtonDefaults.filledTonalButtonColors(it.surfaceContainerLow, it.primary) },
+    colors = MaterialTheme.colorScheme.let { ButtonDefaults.filledTonalButtonColors(ground, it.primary) },
 ) {
     if (icon != null) Icon(painterResource(icon), null, Modifier.padding(end = 8.dp).size(22.dp))
     Text(text, textAlign = TextAlign.Center)
 }
+
+/** Two buttons of the same width beside each other; with large letters below each other. */
+@Composable
+internal fun ButtonPair(modifier: Modifier = Modifier, first: @Composable (Modifier) -> Unit, second: @Composable (Modifier) -> Unit) =
+    if (LocalDensity.current.fontScale > 1.3f) Column(modifier, Arrangement.spacedBy(9.dp)) { first(Modifier.fillMaxWidth()); second(Modifier.fillMaxWidth()) }
+    else Row(modifier.height(IntrinsicSize.Min), Arrangement.spacedBy(9.dp)) { first(Modifier.weight(1f).fillMaxHeight()); second(Modifier.weight(1f).fillMaxHeight()) }
 
 @Composable
 fun IconAction(@DrawableRes icon: Int, label: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, tint: Color = LocalContentColor.current, size: Dp = 24.dp) =

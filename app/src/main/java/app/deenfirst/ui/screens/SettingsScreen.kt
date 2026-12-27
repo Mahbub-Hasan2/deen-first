@@ -83,6 +83,9 @@ import app.deenfirst.domain.line
 import app.deenfirst.i18n.SupportedLanguages
 import app.deenfirst.lock.LockAccess
 import app.deenfirst.lock.LockController
+import app.deenfirst.ui.adhan.AdhanMissing
+import app.deenfirst.ui.adhan.AdhanSheet
+import app.deenfirst.ui.adhan.rememberAdhanSwitch
 import app.deenfirst.ui.components.ChoiceSheet
 import app.deenfirst.ui.components.DetailSheet
 import app.deenfirst.ui.components.MainButton
@@ -126,6 +129,7 @@ fun SettingsScreen(
     onPrayer: () -> Unit,
     onBackup: () -> Unit,
     onCalendar: () -> Unit,
+    onAdhan: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
@@ -144,6 +148,8 @@ fun SettingsScreen(
     var editReading by rememberSaveable { mutableStateOf(false) }
     var editLanguage by rememberSaveable { mutableStateOf(false) }
     var news by rememberSaveable { mutableStateOf(false) }
+    var adhanOn by rememberSaveable { mutableStateOf(false) }
+    val adhan = rememberAdhanSwitch(app) { adhanOn = true }
 
     CardScreen(stringResource(R.string.settings), onBack, between = 9.dp) {
         LockPanel(lock, access, onLock)
@@ -160,6 +166,8 @@ fun SettingsScreen(
                 R.drawable.ic_quran, stringResource(R.string.settings_quran_goal), onClick = { editGoal = true },
                 value = goal?.let { stringResource(R.string.settings_goal_value, localNumber(it.amount), if (it.unit == GoalUnit.JUZ) stringResource(R.string.quran_tab_juz) else unitText(it.unit)) },
             )
+            SwitchRow(R.drawable.ic_line_speaker, stringResource(R.string.adhan_title), adhan.on, onOpen = onAdhan, onChange = adhan.change)
+            AdhanMissing(adhan, Modifier.padding(start = 54.dp, end = 14.dp))
         }
         Card {
             Themes(themeMode) { scope.launch { settings.setThemeMode(it) } }
@@ -181,6 +189,7 @@ fun SettingsScreen(
             val reader by app.readerPrefs.settings.collectAsStateWithLifecycle(null)
             reader?.let { DetailSheet({ editReading = false }) { Column(Modifier.verticalScroll(rememberScrollState())) { ReaderSettingsPanel(it, app.readerPrefs, scope) } } }
         }
+        if (adhanOn) AdhanSheet(app, onMore = { adhanOn = false; onAdhan() }) { adhanOn = false }
         if (news) NewsSheet(app, updates) { news = false }
     }
 }

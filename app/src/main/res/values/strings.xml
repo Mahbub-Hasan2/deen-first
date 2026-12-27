@@ -686,6 +686,14 @@
     <string name="adhan_delete_text">The recording is removed from the app. The original file on your phone stays.</string>
     <string name="adhan_exact">To play the adhan at the right minute, Android needs your permission for exact alarms. Without it only the notification comes.</string>
     <string name="adhan_respects">It stays silent when the phone is on silent or vibrate, in Do Not Disturb, in your quiet hours and during a call. Then only the notification comes. You can stop it from the notification.</string>
+    <string name="adhan_now_on">The adhan is on</string>
+    <string name="adhan_now_on_text">The adhan sounds when a prayer begins</string>
+    <string name="adhan_own_by">Aaqib Azeez</string>
+    <string name="adhan_fajr_own">Adhan of Fajr</string>
+    <string name="adhan_more">More options</string>
+    <string name="adhan_ok">OK</string>
+    <string name="adhan_needs_place">Prayer times need your place, so the adhan stayed off.</string>
+    <string name="adhan_needs_notifications">Notifications are turned off for Deen First, so the adhan stayed off.</string>
 
     <string name="dua_title">Duas and adhkar</string>
     <string name="dua_entry">From the Quran and hadith, with meaning</string>

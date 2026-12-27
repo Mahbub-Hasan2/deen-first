@@ -34,10 +34,18 @@ class AdhanLibrary(private val context: Context) {
      * The recording for [prayer]. The app's own adhan lacks the words that belong to Fajr ("prayer is better than sleep"),
      * so it sounds at Fajr only when the user chose it for Fajr; else the ordinary notification comes.
      */
-    fun file(prayer: Prayer, s: ReminderSettings): File? =
-        if (prayer == Prayer.FAJR) file(s.adhanFajr) ?: file(s.adhanFile.takeIf { it != OWN }) else file(s.adhanFile)
+    fun file(prayer: Prayer, s: ReminderSettings): File? = file(if (prayer == Prayer.FAJR) forFajr(s) else s.adhanFile)
+
+    /** The recording that sounds at Fajr, or null when only the notification comes. */
+    fun forFajr(s: ReminderSettings): String? = listOf(s.adhanFajr, s.adhanFile.takeIf { it != OWN }).firstOrNull(::has)
+
+    /** [id] while there is such a recording, else the app's own. */
+    fun usable(id: String?): String = id?.takeIf(::has) ?: OWN
 
     fun file(id: String?): File? = if (id == OWN) own() else id?.let { n -> dir.listFiles().orEmpty().find { it.name == n } }
+
+    /** Whether there is such a recording, without opening it. */
+    fun has(id: String?): Boolean = id == OWN || id != null && File(dir, id).let { it.parentFile == dir && it.isFile }
 
     /** The app's own adhan as a file, taken out of the package when it is first needed. Outside [folder], which is the user's. */
     private fun own(): File? {

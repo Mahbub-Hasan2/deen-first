@@ -26,3 +26,18 @@ data class AdhanMoment(
         fun gain(percent: Int): Float = (percent.coerceIn(0, 100) / 100f).let { it * it }
     }
 }
+
+/** What the adhan cannot do without, in the order in which it is asked for. Exact alarms are not among them: without those the notification still comes. */
+enum class AdhanNeed {
+    PLACE, NOTIFICATIONS;
+
+    companion object {
+        fun first(hasPlace: Boolean, mayNotify: Boolean): AdhanNeed? = if (!hasPlace) PLACE else if (!mayNotify) NOTIFICATIONS else null
+    }
+}
+
+/** What every switch for the adhan shows. It says on only while the adhan can come. */
+fun ReminderSettings.adhanIsOn(hasRecording: Boolean, need: AdhanNeed?): Boolean = adhanOn && prayersOn && hasRecording && need == null
+
+/** What every switch for the adhan changes. On brings the prayer reminders with it; off leaves them as they are. [recording] is the one to use from now on. */
+fun ReminderSettings.withAdhan(on: Boolean, recording: String): ReminderSettings = copy(adhanOn = on, prayersOn = prayersOn || on, adhanFile = recording)
