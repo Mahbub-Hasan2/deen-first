@@ -28,7 +28,7 @@ import app.deenfirst.lock.LockController
 import app.deenfirst.ui.PendingCard
 import app.deenfirst.ui.rememberOnResume
 import app.deenfirst.ui.rememberRuleChange
-import app.deenfirst.ui.screens.SubScreen
+import app.deenfirst.ui.screens.CardScreen
 
 /** A page opened from the one that belongs to the present state. */
 private enum class Sub { GOALS, APPS, ACCESS, READY, RULES }
@@ -51,7 +51,7 @@ fun LockScreen(app: DeenFirstApp, onBack: () -> Unit, onPrayer: () -> Unit, onAm
     LaunchedEffect(access, settings) { LockController.sync(app) }
 
     val s = settings
-    if (s == null || choices == null) return SubScreen(stringResource(R.string.focus_name), onBack) {}
+    if (s == null || choices == null) return CardScreen(stringResource(R.string.focus_name), onBack) {}
     val start = FocusSteps.start(s, choices.any, access.works)
     val chosen = apps.orEmpty().filter { it.packageName in s.packages }
     val pending = @Composable { PendingCard(app) }

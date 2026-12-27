@@ -89,6 +89,7 @@ import app.deenfirst.domain.SharedAmal
 import app.deenfirst.lock.SafeApps
 import app.deenfirst.ui.amal.partName
 import app.deenfirst.ui.components.BackButton
+import app.deenfirst.ui.components.CardPage
 import app.deenfirst.ui.components.DeepPanel
 import app.deenfirst.ui.components.FocusDoor
 import app.deenfirst.ui.components.MainButton
@@ -281,7 +282,7 @@ internal fun FocusPicture(modifier: Modifier = Modifier) = DeepPanel(modifier) {
 /** A page with something fixed at its foot. [step] is one of three, or null for a page that only changes something. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun FootPage(title: String?, step: Int?, onBack: (() -> Unit)?, foot: @Composable ColumnScope.() -> Unit, content: @Composable ColumnScope.() -> Unit) = Scaffold(
+internal fun FootPage(title: String?, step: Int?, onBack: (() -> Unit)?, foot: @Composable ColumnScope.() -> Unit, content: @Composable ColumnScope.() -> Unit) = CardPage { Scaffold(
     topBar = {
         if (step != null) Row(
             Modifier.windowInsetsPadding(TopAppBarDefaults.windowInsets).fillMaxWidth().height(64.dp).padding(start = 4.dp, end = 20.dp),
@@ -304,7 +305,7 @@ internal fun FootPage(title: String?, step: Int?, onBack: (() -> Unit)?, foot: @
         Column(Modifier.widthIn(max = Space.maxWidth).fillMaxWidth().padding(horizontal = Space.edge).padding(bottom = 16.dp), content = content)
         if (LocalDensity.current.fontScale > FOOT_FITS) Foot(foot)
     }
-}
+} }
 
 private const val FOOT_FITS = 1.3f
 

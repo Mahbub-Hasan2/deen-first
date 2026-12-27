@@ -56,10 +56,9 @@ import app.deenfirst.ui.components.Note
 import app.deenfirst.ui.components.Notice
 import app.deenfirst.ui.components.RowLine
 import app.deenfirst.ui.components.SideButton
-import app.deenfirst.ui.components.outset
 import app.deenfirst.ui.quran.localNumber
 import app.deenfirst.ui.rememberOnResume
-import app.deenfirst.ui.screens.SubScreen
+import app.deenfirst.ui.screens.CardScreen
 import app.deenfirst.ui.screens.openSettings
 import app.deenfirst.ui.theme.Space
 import app.deenfirst.ui.theme.rowName
@@ -123,8 +122,8 @@ fun AdhanScreen(app: DeenFirstApp, onBack: () -> Unit) {
     }
     fun add() = pick.launch(arrayOf("audio/*"))
 
-    SubScreen(stringResource(R.string.adhan_title), onBack) {
-        val s = saved ?: return@SubScreen
+    CardScreen(stringResource(R.string.adhan_title), onBack) {
+        val s = saved ?: return@CardScreen
         val chosen = recordings.find { it.id == s.adhanFile }
         val fajr = recordings.find { it.id == s.adhanFajr }
         // The app's own adhan has no words for Fajr, so "the same" would not be true there.
@@ -176,7 +175,7 @@ fun AdhanScreen(app: DeenFirstApp, onBack: () -> Unit) {
             message?.let { Note(stringResource(it), color = MaterialTheme.colorScheme.primary) }
             SideButton(stringResource(if (busy) R.string.backup_working else R.string.adhan_add), ::add, Modifier.fillMaxWidth().padding(horizontal = Space.inside).padding(top = 14.dp), enabled = !busy)
         }
-        Text(stringResource(R.string.adhan_rights) + "\n\n" + stringResource(R.string.adhan_respects), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(stringResource(R.string.adhan_rights) + "\n\n" + stringResource(R.string.adhan_respects), Modifier.padding(horizontal = 16.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
         choosing?.let { which ->
             val none = if (which == Choosing.FAJR) listOf<Pair<String?, String>>(null to otherwise) else emptyList()

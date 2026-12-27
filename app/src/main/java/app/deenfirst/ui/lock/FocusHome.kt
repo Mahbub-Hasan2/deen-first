@@ -28,7 +28,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import app.deenfirst.ui.components.OnOff
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -75,18 +74,21 @@ import app.deenfirst.domain.share
 import app.deenfirst.ui.ChoiceRow
 import app.deenfirst.ui.NumberDialog
 import app.deenfirst.ui.ValueRow
+import app.deenfirst.ui.components.Chevron
 import app.deenfirst.ui.components.DeepPanel
 import app.deenfirst.ui.components.DetailSheet
 import app.deenfirst.ui.components.FocusDoor
 import app.deenfirst.ui.components.IconAction
 import app.deenfirst.ui.components.LineItem
 import app.deenfirst.ui.components.Note
+import app.deenfirst.ui.components.OnOff
+import app.deenfirst.ui.components.PageCard
 import app.deenfirst.ui.components.RowLine
 import app.deenfirst.ui.components.outset
 import app.deenfirst.ui.components.starPattern
 import app.deenfirst.ui.lock.Way
 import app.deenfirst.ui.quran.localNumber
-import app.deenfirst.ui.screens.SubScreen
+import app.deenfirst.ui.screens.CardScreen
 import app.deenfirst.ui.theme.Palette
 import app.deenfirst.ui.theme.Space
 import app.deenfirst.ui.theme.rowName
@@ -106,13 +108,13 @@ internal fun HomePage(
 ) {
     var how by rememberSaveable { mutableStateOf(false) }
     var strict by rememberSaveable { mutableStateOf(false) }
-    SubScreen(stringResource(R.string.focus_name), onBack, actions = { IconAction(R.drawable.ic_info, stringResource(R.string.focus_how), { how = true }) }) {
+    CardScreen(stringResource(R.string.focus_name), onBack, actions = { IconAction(R.drawable.ic_info, stringResource(R.string.focus_how), { how = true }) }) {
         Column {
-            MainSwitch(s.enabled) { change(Change.lock(it)) }
+            PageCard(Modifier.padding(bottom = 10.dp)) { Box(Modifier.padding(horizontal = Space.inside)) { MainSwitch(s.enabled) { change(Change.lock(it)) } } }
             if (state != null) FocusHero(s, state, status, first, part, chosen, links)
             Box(Modifier.padding(top = 12.dp)) { pending() }
             Heading(R.string.focus_rules, 8.dp)
-            Column(Modifier.outset(Space.inside)) {
+            PageCard {
                 LineItem(stringResource(R.string.focus_first), text = names.takeIf { it.isNotEmpty() }?.let { few(it) } ?: stringResource(R.string.focus_choose_goal), icon = R.drawable.ic_amal, onClick = links.goals) { Onward() }
                 RowLine()
                 LineItem(stringResource(R.string.focus_waits), text = few(chosen.map { it.label }), icon = R.drawable.ic_lock, onClick = links.apps) {
@@ -125,9 +127,8 @@ internal fun HomePage(
             Heading(R.string.focus_more, 18.dp)
             Tiles(s, links.rules)
             PlainButton(stringResource(R.string.focus_preview), links.preview, Modifier.padding(top = 14.dp).fillMaxWidth())
-            PhoneNote(R.string.focus_phone_open, Modifier.padding(top = 4.dp))
-            Column(Modifier.padding(top = 16.dp).outset(Space.inside)) {
-                RowLine()
+            PhoneNote(R.string.focus_phone_open, Modifier.padding(top = 4.dp).padding(horizontal = 16.dp))
+            PageCard(Modifier.padding(top = 16.dp)) {
                 LineItem(stringResource(R.string.focus_allow), text = stringResource(R.string.focus_allow_more), icon = R.drawable.ic_settings, onClick = links.access) { Onward() }
             }
         }
@@ -145,11 +146,11 @@ internal fun MainSwitch(on: Boolean, onChange: (Boolean) -> Unit) = Row(
 }
 
 @Composable
-private fun Onward() = Icon(painterResource(R.drawable.ic_forward), null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+private fun Onward() = Chevron()
 
 @Composable
 private fun Heading(@StringRes text: Int, above: Dp) =
-    Text(stringResource(text), Modifier.padding(top = above).heightIn(min = 40.dp).wrapContentHeight().semantics { heading() }, style = MaterialTheme.typography.section)
+    Text(stringResource(text), Modifier.padding(start = 16.dp, end = 16.dp, top = above).heightIn(min = 40.dp).wrapContentHeight().semantics { heading() }, style = MaterialTheme.typography.section)
 
 /** What is true at this moment, the goals on one line up to the door, and the next step. */
 @Composable

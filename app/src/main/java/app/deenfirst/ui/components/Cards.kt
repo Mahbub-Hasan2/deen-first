@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
@@ -38,7 +39,7 @@ internal fun PageCard(modifier: Modifier = Modifier, content: @Composable Column
     val card = pageTones().card
     MaterialTheme(remember(own, card) { own.copy(surface = card) }) {
         // The rows bring 20 dp of their own; the card has them 4 dp nearer to its edge.
-        Column(modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(card).outset(4.dp), content = content)
+        Column(modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(card).padding(vertical = 8.dp).outset(4.dp), content = content)
     }
 }
 

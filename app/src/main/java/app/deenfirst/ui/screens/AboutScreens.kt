@@ -50,7 +50,7 @@ private fun mail(subject: String) =
 @Composable
 fun AboutScreen(onBack: () -> Unit, onPrivacy: () -> Unit, onLicences: () -> Unit) {
     val context = LocalContext.current
-    SubScreen(stringResource(R.string.settings_about), onBack) {
+    CardScreen(stringResource(R.string.settings_about), onBack) {
         Column(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             AppMark(88.dp)
             Text(stringResource(R.string.app_name), Modifier.padding(top = 14.dp).semantics { heading() }, style = MaterialTheme.typography.headlineMedium.copy(fontSize = 26.sp).snug())
@@ -66,7 +66,6 @@ fun AboutScreen(onBack: () -> Unit, onPrivacy: () -> Unit, onLicences: () -> Uni
             }
         }
         Group {
-            RowLine()
             LineItem(
                 stringResource(R.string.about_mistake), text = stringResource(R.string.about_mistake_text), icon = R.drawable.ic_mail,
                 onClick = { context.open(mail(AppInfo.MISTAKE_SUBJECT), R.string.about_no_email_app) },
@@ -96,7 +95,7 @@ fun AboutScreen(onBack: () -> Unit, onPrivacy: () -> Unit, onLicences: () -> Uni
 /** The whole policy inside the app, so that it can be read without internet. */
 @Composable
 fun PrivacyScreen(onBack: () -> Unit) {
-    SubScreen(stringResource(R.string.privacy_title), onBack) {
+    CardScreen(stringResource(R.string.privacy_title), onBack) {
         Group { listOf(
             R.string.privacy_1, R.string.privacy_2, R.string.privacy_3, R.string.privacy_4,
             R.string.privacy_5, R.string.privacy_6, R.string.privacy_7, R.string.privacy_8,
@@ -107,7 +106,7 @@ fun PrivacyScreen(onBack: () -> Unit) {
 /** Names of works and licences are proper names and stay as their owners write them. */
 @Composable
 fun LicencesScreen(onBack: () -> Unit) {
-    SubScreen(stringResource(R.string.licences_title), onBack) {
+    CardScreen(stringResource(R.string.licences_title), onBack) {
         Group {
             Note(stringResource(R.string.about_sources_text), color = MaterialTheme.colorScheme.onSurface)
             RowLine()

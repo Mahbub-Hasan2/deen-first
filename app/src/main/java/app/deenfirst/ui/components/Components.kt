@@ -249,7 +249,7 @@ fun LineItem(
     }
     Row(
         (if (onClick != null) modifier.clickable(role = Role.Button, onClick = onClick) else modifier)
-            .fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = Space.inside, vertical = 10.dp),
+            .fillMaxWidth().heightIn(min = if (LocalCards.current != null) 56.dp else 64.dp).padding(horizontal = Space.inside, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (leading != null) leading()

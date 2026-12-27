@@ -65,7 +65,7 @@ import app.deenfirst.ui.components.SideButton
 import app.deenfirst.ui.components.outset
 import app.deenfirst.ui.localDay
 import app.deenfirst.ui.quran.localNumber
-import app.deenfirst.ui.screens.SubScreen
+import app.deenfirst.ui.screens.CardScreen
 import app.deenfirst.ui.theme.Space
 import java.time.Duration
 import java.time.Instant
@@ -151,8 +151,8 @@ fun PrayerScreen(app: DeenFirstApp, onBack: () -> Unit, onSettings: () -> Unit, 
     val choices by app.prayerPrefs.choices.collectAsStateWithLifecycle(null)
     val now = rememberNow()
 
-    SubScreen(stringResource(R.string.prayer_title), onBack) {
-        val c = choices ?: return@SubScreen
+    CardScreen(stringResource(R.string.prayer_title), onBack) {
+        val c = choices ?: return@CardScreen
         val settings = c.toSettings()
         val zone = c.zone
         if (settings == null) {
@@ -171,7 +171,6 @@ fun PrayerScreen(app: DeenFirstApp, onBack: () -> Unit, onSettings: () -> Unit, 
         }
 
         Group {
-            RowLine()
             LineItem(stringResource(R.string.qibla_title), text = stringResource(R.string.qibla_entry), icon = R.drawable.ic_qibla, onClick = onQibla)
             RowLine()
             LineItem(stringResource(R.string.salah_title), text = stringResource(R.string.salah_entry), icon = R.drawable.ic_salah, onClick = onSalah)
