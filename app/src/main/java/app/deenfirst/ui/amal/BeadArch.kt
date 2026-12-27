@@ -40,14 +40,11 @@ import kotlin.math.roundToInt
 /** How many beads there are. It is only a picture of the share of the goal and claims nothing. */
 internal const val BEADS = 33
 
-/** The bead at the point of the arch, which is larger. */
-private const val TOP_BEAD = BEADS / 2
-
-/** At least one as soon as something is counted, and all of them only when the goal is reached. */
-internal fun litBeads(count: Int, target: Int): Int = when {
+/** At least one as soon as something is counted, and all [of] them only when the goal is reached. */
+internal fun litBeads(count: Int, target: Int, of: Int = BEADS): Int = when {
     count <= 0 -> 0
-    count >= target -> BEADS
-    else -> (BEADS.toLong() * count / target).toInt().coerceAtLeast(1)
+    count >= target -> of
+    else -> (of.toLong() * count / target).toInt().coerceAtLeast(1)
 }
 
 /** The places of [count] beads at equal distances, from the beginning of the [line] to its end. */
@@ -57,18 +54,29 @@ internal fun beadsOn(line: Path, count: Int): List<Offset> = PathMeasure().apply
 internal fun beadLight(middle: Offset, round: Float) =
     Brush.radialGradient(0f to Green.LIT[0], .55f to Green.LIT[1], 1f to Green.LIT[2], center = middle - Offset(.28f * round, .36f * round), radius = 1.6f * round)
 
-/** The arch around [middle] with its point at [point] and its feet at [feet], in the units it was drawn in. */
-internal data class BeadPlan(val middle: Float, val point: Float, val feet: Float) {
+/** The arch of [count] beads around [middle] with its point at [point] and its feet at [feet], reaching [half] to each side, in the units it was drawn in. */
+internal data class BeadPlan(val middle: Float, val point: Float, val feet: Float, val half: Float = HALF, val count: Int = BEADS) {
+    /** The bead at the point of the arch, which is larger. */
+    private val top = count / 2
+
     /** The beads at equal distances, from the foot on the left over the point to the other foot. */
-    val beads: List<Offset> by lazy { beadsOn(archPath(middle, HALF, point, feet), BEADS) }
+    val beads: List<Offset> by lazy { beadsOn(archPath(middle, half, point, feet), count) }
 
     /** True for a place between the two rows of beads. */
     fun holds(at: Offset): Boolean {
         if (at.y > feet || at.y < point) return false
-        val above = (1..TOP_BEAD).first { beads[it].y <= at.y || it == TOP_BEAD }
+        val above = (1..top).first { beads[it].y <= at.y || it == top }
         val (a, b) = beads[above - 1] to beads[above]
         val edge = b.x + (a.x - b.x) * ((at.y - b.y) / (a.y - b.y).coerceAtLeast(.01f)).coerceIn(0f, 1f)
         return abs(at.x - middle) <= middle - edge
+    }
+
+    private fun radius(bead: Int) = beadRadius(bead, count)
+
+    /** The beads that are not lit. */
+    fun draw(scope: DrawScope) = beads.forEachIndexed { i, at ->
+        scope.drawCircle(Green.BEAD, radius(i), at)
+        scope.drawCircle(Color.White, 1.2f, at - Offset(1.2f, 1.4f), .3f)
     }
 
     companion object {
@@ -94,22 +102,20 @@ internal class BeadArt(size: Size, private val unit: Float, private val plan: Be
             drawRect(lamp, size = Size(wide, high))
             drawPath(room, inside)
             drawPath(thread, Color.White, .16f, Stroke(1f))
-            plan.beads.forEachIndexed { i, at ->
-                drawCircle(Green.BEAD, radius(i), at)
-                drawCircle(Color.White, 1.2f, at - Offset(1.2f, 1.4f), .3f)
-            }
+            plan.draw(this)
             if (sheet != null && page != null) drawPath(sheet, page)
         }
     }
 }
 
-private fun radius(bead: Int) = if (bead == TOP_BEAD) 6.4f else 4.7f
+/** The one at the point of the arch is larger. */
+private fun beadRadius(bead: Int, of: Int) = if (bead == of / 2) 6.4f else 4.7f
 
 /** How bright each bead is, and the light that runs once along them when the goal is reached. */
 @Stable
-internal class BeadLights(lit: Int) {
-    private val bright = List(BEADS) { mutableFloatStateOf(if (it < lit) 1f else 0f) }
-    private val wave = List(BEADS) { mutableFloatStateOf(0f) }
+internal class BeadLights(lit: Int, count: Int = BEADS) {
+    private val bright = List(count) { mutableFloatStateOf(if (it < lit) 1f else 0f) }
+    private val wave = List(count) { mutableFloatStateOf(0f) }
 
     fun bright(bead: Int) = bright[bead].floatValue
     fun wave(bead: Int) = wave[bead].floatValue
@@ -135,7 +141,7 @@ internal class BeadLights(lit: Int) {
             while (share < 1f) {
                 share = withFrameNanos { (it - start) / 1e6f / time }
                 val at = share * (1 + 2 * WIDTH) - WIDTH
-                for (i in wave.indices) wave[i].floatValue = (1 - abs(i / (BEADS - 1f) - at) / WIDTH).coerceAtLeast(0f)
+                for (i in wave.indices) wave[i].floatValue = (1 - abs(i / (wave.size - 1f) - at) / WIDTH).coerceAtLeast(0f)
             }
         } finally { wave.forEach { it.floatValue = 0f } }
     }
@@ -156,19 +162,19 @@ internal class BeadLights(lit: Int) {
  * so that a touch never draws the green again. In Arabic they begin on the right.
  */
 @Composable
-internal fun LitBeads(plan: State<BeadPlan?>, unit: Float, lit: () -> Int, reached: () -> Int) {
-    val lights = remember { BeadLights(lit()) }
+internal fun LitBeads(plan: State<BeadPlan?>, unit: Float, lit: () -> Int, count: Int = BEADS, reached: () -> Int) {
+    val lights = remember { BeadLights(lit(), count) }
     val now = lit()
     val times = reached()
     LaunchedEffect(now) { lights.follow(now) }
     LaunchedEffect(times) { if (times > 0) lights.run() }
     val px = LocalDensity.current.density * unit
-    Layout({ repeat(BEADS) { LitBead(it, unit, lights) } }) { beads, c ->
+    Layout({ repeat(count) { LitBead(beadRadius(it, count), it, unit, lights) } }) { beads, c ->
         val placed = beads.map { it.measure(Constraints()) }
         layout(c.maxWidth, c.maxHeight) {
             val p = plan.value ?: return@layout
             placed.forEachIndexed { i, b ->
-                val at = p.beads[if (layoutDirection == LayoutDirection.Rtl) BEADS - 1 - i else i]
+                val at = p.beads[if (layoutDirection == LayoutDirection.Rtl) count - 1 - i else i]
                 b.place((at.x * px).roundToInt() - b.width / 2, (at.y * px).roundToInt() - b.height / 2)
             }
         }
@@ -176,8 +182,7 @@ internal fun LitBeads(plan: State<BeadPlan?>, unit: Float, lit: () -> Int, reach
 }
 
 @Composable
-private fun LitBead(bead: Int, unit: Float, lights: BeadLights) {
-    val r = radius(bead)
+private fun LitBead(r: Float, bead: Int, unit: Float, lights: BeadLights) {
     val side = (2 * (r + 3.4f) * unit).dp
     Spacer(
         Modifier.size(side).graphicsLayer {

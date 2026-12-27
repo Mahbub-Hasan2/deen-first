@@ -1248,4 +1248,10 @@
     <string name="settings_backup">ব্যাকআপ ও ডেটা</string>
     <string name="settings_app">অ্যাপ সম্পর্কে</string>
     <string name="settings_lock_open_apps">সব অ্যাপ খোলা আছে</string>
+    <string name="goal_open">বাকি</string>
+    <string name="goal_read">কুরআন খুলতে</string>
+    <string name="goal_count">কাউন্টার খুলতে</string>
+    <string name="goal_mark">হয়েছে চিহ্ন দিতে</string>
+    <string name="goal_unmark">চিহ্ন তুলে নিতে</string>
+    <string name="goal_options">বিকল্পগুলো দেখতে</string>
 </resources>

@@ -257,7 +257,7 @@ internal fun BeadStage(
 @Composable
 private fun Beads(plan: State<BeadPlan?>, unit: Float, tally: Tally?, still: Int, reached: () -> Int) {
     val lit by remember(tally, still) { derivedStateOf { if (tally == null) still else litBeads(tally.here, tally.portion.size) } }
-    LitBeads(plan, unit, { lit }, reached)
+    LitBeads(plan, unit, { lit }, reached = reached)
 }
 
 /** With parts it is as wide and high as the longest of their names, so that nothing moves when the next one stands there. */

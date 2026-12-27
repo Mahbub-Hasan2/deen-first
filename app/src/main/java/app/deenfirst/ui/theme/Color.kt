@@ -113,6 +113,11 @@ internal object Green {
     val BEAD = Color(0xFFCFE6DB).copy(alpha = .26f)
     val LIT = listOf(Color(0xFFFFF3D2), Color(0xFFFFD278), Color(0xFFE9A93F))
     val LIT_AROUND = Color(0xFFFFD98A).copy(alpha = .16f)
+    /** The next goal on Today, design/today-goals: its ground, the line below its name, and its three dots. */
+    val GOAL = listOf(Color(0xFF0A3B2C), Color(0xFF0C5A43))
+    val GOAL_LAMP = Color(0xFFFFD98A).copy(alpha = .26f)
+    val GOAL_TEXT = Color(0xFFD5E8DE)
+    val GOAL_DOTS = Color(0xFFCFE6DB)
     /** The three arches of Progress, and the light behind them. */
     val PRAYER = Color(0xFFFFCB62)
     val QURAN = Color(0xFF74E0B6)

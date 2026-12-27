@@ -83,7 +83,6 @@ import app.deenfirst.ui.amal.labelText
 import app.deenfirst.ui.amal.rememberBegun
 import app.deenfirst.ui.components.LineItem
 import app.deenfirst.ui.components.MainButton
-import app.deenfirst.ui.components.Note
 import app.deenfirst.ui.components.Notice
 import app.deenfirst.ui.components.RowLine
 import app.deenfirst.ui.components.outset
@@ -111,6 +110,8 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 /** Today's date key; updates by itself at midnight (C31). */
@@ -154,15 +155,21 @@ fun TodayScreen(app: DeenFirstApp, links: TodayLinks) {
     val change = rememberRuleChange(app)
     val goal by goals.quranGoal.collectAsStateWithLifecycle(QuranGoal.DEFAULT)
     val quranProgress by remember(day) { app.lockStatus.quranProgress(day) }.collectAsStateWithLifecycle(null)
-    val plan by remember(day) { app.lockStatus.activePlan(day) }.collectAsStateWithLifecycle(null)
+    // In a list, so that it is known whether there is one.
+    val plans by remember(day) { app.lockStatus.activePlan(day).map(::listOf) }.collectAsStateWithLifecycle(null)
+    val plan = plans?.first()
     val status by remember(day) { app.lockStatus.on(day) }.collectAsStateWithLifecycle(null)
     val amalDone by remember(day) { app.lockStatus.allAmalDone(day) }.collectAsStateWithLifecycle(false)
-    val amal by goals.activeAmal.collectAsStateWithLifecycle(emptyList())
+    val amalNow by goals.activeAmal.collectAsStateWithLifecycle(null)
+    val amal = amalNow.orEmpty()
     val logs by remember(day) { goals.amalDay(day) }.collectAsStateWithLifecycle(null)
-    val partTimes by remember(day) { app.lockStatus.partTimes(day) }.collectAsStateWithLifecycle(null)
+    val partsNow by remember(day) { app.lockStatus.partTimes(day).map(::listOf) }.collectAsStateWithLifecycle(null)
+    val partTimes = partsNow?.first()
     val begun by rememberBegun(partTimes)
-    val paused by remember(day) { goals.pausedOn(day) }.collectAsStateWithLifecycle(emptySet())
-    val makeUps by remember(day) { app.lockLog.makeUps(day) }.collectAsStateWithLifecycle(emptyList())
+    val pausedNow by remember(day) { goals.pausedOn(day) }.collectAsStateWithLifecycle(null)
+    val paused = pausedNow.orEmpty()
+    val makeUpsNow by remember(day) { app.lockLog.makeUps(day) }.collectAsStateWithLifecycle(null)
+    val makeUps = makeUpsNow.orEmpty()
     val confirmed by goals.confirmedDays.collectAsStateWithLifecycle(emptySet())
     val reader by app.readerPrefs.settings.collectAsStateWithLifecycle(ReaderSettings())
     val prayer by app.prayerPrefs.choices.collectAsStateWithLifecycle(null)
@@ -227,9 +234,9 @@ fun TodayScreen(app: DeenFirstApp, links: TodayLinks) {
         plan?.let { add(planGoal(it, khatmFirst, read, links.plan)) }
         makeUps.forEach { u ->
             key("m", u.id) {
-                add(countGoal(app, "m${u.id}", u.name, stringResource(R.string.make_up_label), u.createdDay < day && lockActive, false, u.kind, u.done, u.target, { links.makeUp(u.id) }, null) {
-                    scope.launch { app.lockLog.addToMakeUp(u.id, it) }
-                })
+                add(countGoal(app, "m${u.id}", u.name, stringResource(R.string.make_up_label), u.createdDay < day && lockActive, false, u.kind, u.done, u.target, { links.makeUp(u.id) }, null, onMark = {
+                    app.counting.run { app.lockLog.addToMakeUp(u.id, if ((app.lockLog.makeUps(day).first().find { it.id == u.id }?.done ?: 0) > 0) -1 else 1) }
+                }) { app.counting.run { app.lockLog.addToMakeUp(u.id, it) } })
             }
         }
         amal.forEach { a ->
@@ -241,13 +248,16 @@ fun TodayScreen(app: DeenFirstApp, links: TodayLinks) {
                 val shared = partTimes?.takeIf { a.inParts }?.let { SharedAmal(a.dailyTarget, forLock, it) }
                 val parts = shared?.let { partsGoal(app, it, begun) }
                 val lockLeft = if (shared == null && first && log != null && log.aside > 0 && forLock < a.dailyTarget) stringResource(R.string.part_for_lock, localNumber(a.dailyTarget - forLock)) else null
-                add(countGoal(app, "a${a.id}", a.name, note, first, a.id in paused, a.kind, log?.count ?: 0, a.dailyTarget, { links.counter(a.id) }, links.amal, parts, lockLeft) {
-                    scope.launch { goals.addToAmal(a, it, day) }
-                })
+                add(countGoal(app, "a${a.id}", a.name, note, first, a.id in paused, a.kind, log?.count ?: 0, a.dailyTarget, { links.counter(a.id) }, links.amal, parts, lockLeft, onMark = {
+                    // What is stored decides, so that two quick touches mark it and take the mark away.
+                    app.counting.run { goals.addToAmal(a, if ((goals.amalLogs(day).first()[a.id] ?: 0) > 0) -1 else 1, day) }
+                }) { app.counting.run { goals.addToAmal(a, it, day) } })
             }
         }
     }
-    val ready = quranProgress != null && status != null && logs != null
+    // All goals are known before any is shown: their order is made once.
+    val known = status != null && logs != null && plans != null && amalNow != null && pausedNow != null && makeUpsNow != null && partsNow != null && lock != null
+    val ready = known && quranProgress != null
     // Everything is read from the phone first; what was already done is not news, and nothing slides into place.
     var settled by remember(day) { mutableStateOf(false) }
     LaunchedEffect(day, ready) { if (ready) { delay(600); settled = true } }
@@ -278,7 +288,7 @@ fun TodayScreen(app: DeenFirstApp, links: TodayLinks) {
                 item(key = "goals") {
                     Column(Modifier.widthIn(max = Space.maxWidth).padding(horizontal = 16.dp)) {
                         GoalsTitle(allDone, counted, parts.size, news, links.amal)
-                        if (ready || quranFiles is LoadState.Failed) TodayGoals(day, all) else Spacer(Modifier.height(180.dp))
+                        if (ready || known && quranFiles is LoadState.Failed) TodayGoals(day, all) else Spacer(Modifier.height(184.dp))
                     }
                 }
                 // Both are read from the phone in a moment, and then stand beside each other from the beginning.
@@ -421,15 +431,19 @@ private fun quranGoal(
     val done = progress?.complete == true && !paused
     val sura = if (last >= 0) index?.suraOf(last) else null
     val rest = stringResource(R.string.paused)
+    val left = progress?.let { it.target - it.done } ?: 0
+    // Where the reader goes on.
+    val place = if (sura != null && index != null) suraName(sura) + comma() + stringResource(R.string.today_ayah_page, localNumber(index.ayaOf(last)), localNumber(index.pageOf(last)))
+    else stringResource(R.string.today_quran_begin)
     return TodayGoal(
         "quran", R.drawable.ic_quran, name, if (paused) rest else progress?.let { shortProgress(it, unit) }.orEmpty(), if (paused) rest else progress?.let { progressText(it, unit) }.orEmpty(),
-        progress?.fraction ?: 0f, done, paused, lock,
-        sura?.let { suraName(it) } ?: name, sura?.name,
-        if (sura != null && index != null) stringResource(R.string.today_ayah_page, localNumber(index.ayaOf(last)), localNumber(index.pageOf(last)))
-        else stringResource(R.string.today_quran_begin),
-        GoalAction(stringResource(if (done) R.string.today_read_more else R.string.today_read), run = read),
-        line = if (sura != null && index != null) stringResource(R.string.today_sura_ayah, suraName(sura), localNumber(index.ayaOf(last))) else stringResource(R.string.today_quran_begin), more = more,
-    )
+        progress?.fraction ?: 0f, done, paused, lock, if (progress == null) "" else stringResource(R.string.today_left, localNumber(left), unitText(goal.unit, left)), place,
+        stringResource(if (paused) R.string.goal_options else R.string.goal_read), if (paused) null else read,
+    ) { close ->
+        // A touch on a paused goal comes here, so this is the way to the reader.
+        if (paused) { LineItem(stringResource(R.string.today_read), icon = R.drawable.ic_quran, onClick = { close(); read() }); RowLine() }
+        more(close)
+    }
 }
 
 /** Today's share of the Khatm plan. */
@@ -442,13 +456,10 @@ private fun planGoal(p: ActivePlan, lock: Boolean, read: () -> Unit, open: () ->
     val said = if (rest) stringResource(R.string.plan_rest_today) else progressText(progress, unit)
     return TodayGoal(
         "khatm", R.drawable.ic_flag, name, if (rest) stringResource(R.string.today_rest) else shortProgress(progress, unit), said,
-        if (rest) 0f else progress.fraction, progress.complete && !rest, rest, lock, name, null,
-        when {
-            rest || progress.complete -> said
-            p.today.behind > 0 -> stringResource(R.string.today_plan_behind, localNumber(p.today.behind), unit)
-            else -> stringResource(R.string.today_left, localNumber(progress.target - progress.done), if (progress.target - progress.done == 1) stringResource(if (p.plan.unit == PlanUnit.AYAHS) R.string.unit_ayah else R.string.unit_page) else unit)
-        },
-        GoalAction(stringResource(if (rest || progress.complete) R.string.today_read_more else R.string.today_read), again = rest || progress.complete, run = read),
+        if (rest) 0f else progress.fraction, progress.complete && !rest, rest, lock,
+        stringResource(R.string.today_left, localNumber(progress.target - progress.done), if (progress.target - progress.done == 1) stringResource(if (p.plan.unit == PlanUnit.AYAHS) R.string.unit_ayah else R.string.unit_page) else unit),
+        if (!rest && !progress.complete && p.today.behind > 0) stringResource(R.string.today_plan_behind, localNumber(p.today.behind), unit) else null,
+        stringResource(R.string.goal_read), read,
         brief = if (rest) stringResource(R.string.today_rest) else shortProgress(progress),
     ) { close ->
         if (p.today.behind > 0 || p.today.suggested != null) Column(Modifier.padding(horizontal = Space.inside).padding(bottom = 8.dp), Arrangement.spacedBy(6.dp)) { PlanNotes(p) }
@@ -466,47 +477,41 @@ private fun partsGoal(app: DeenFirstApp, shared: SharedAmal, begun: Int): PartsG
     return PartsGoal(shared.progress(now).takeIf { shared.isOpen(now) }, partsDue(shared, now), nextPart(app, shared.next(now)))
 }
 
-/** Up to this target a counter goes on with "+1" on Today itself. */
-private const val LONG_COUNT = 10
-
-/** An Amal or a make-up commitment. A counter goes one further with each touch; its own page can also count back. */
+/** An Amal or a make-up commitment. A counter opens its own page; one that is only done or not is marked here, or the mark is taken back. */
 @Composable
 private fun countGoal(
     app: DeenFirstApp, key: String, name: String, note: String?, lock: Boolean, paused: Boolean, kind: AmalKind, count: Int, target: Int,
-    onCounter: () -> Unit, onEdit: (() -> Unit)?, parts: PartsGoal? = null, lockLeft: String? = null, onChange: (Int) -> Unit,
+    onCounter: () -> Unit, onEdit: (() -> Unit)?, parts: PartsGoal? = null, lockLeft: String? = null, onMark: () -> Unit, onChange: (Int) -> Unit,
 ): TodayGoal {
     val due = parts?.due
     val done = count >= target && due == null
     val feel = rememberCountHaptics(app, target)
     val counter = kind == AmalKind.COUNTER
     val rest = stringResource(R.string.paused)
-    val state = stringResource(if (done) R.string.today_adhkar_done else R.string.today_adhkar_open)
-    val said = if (paused) rest else if (counter) stringResource(R.string.counter_of, localNumber(count), localNumber(target)) else state
-    // A long count has a page of its own; one more is then in the sheet.
-    val long = counter && target > LONG_COUNT
-    val one = { onChange(1); feel(count + 1) }
-    val action = if (long) GoalAction(stringResource(R.string.today_count_on), stringResource(R.string.counter_open), again = done, run = onCounter)
-    else if (counter) GoalAction("+" + localNumber(1), stringResource(R.string.amal_add_one), again = done, run = one)
-    else GoalAction(stringResource(if (done) R.string.today_undo else R.string.today_adhkar_done), again = done) { onChange(if (done) -1 else 1); if (!done) feel(target) }
+    val open = stringResource(R.string.goal_open)
+    val said = if (paused) rest else if (counter) stringResource(R.string.counter_of, localNumber(count), localNumber(target)) else if (done) stringResource(R.string.today_adhkar_done) else open
+    val mark = { onMark(); if (!done) feel(target) }
     val shown = due ?: GoalProgress(count, target)
-    val text = when {
-        paused || parts == null -> listOfNotNull(said, lockLeft, note)
-        due != null -> listOf(parts.name.orEmpty() + " " + shortProgress(due))
-        parts.next != null && !done -> listOf(stringResource(R.string.part_next, parts.next.prayer, parts.next.time))
-        else -> listOfNotNull(said, note)
-    }.joinToString(comma())
+    val next = parts?.next?.takeIf { !paused && due == null && !done }?.let { stringResource(R.string.part_next, it.prayer, it.time) }
+    val left = next ?: if (!counter) open else listOfNotNull(parts?.name?.takeIf { due != null }, stringResource(R.string.amal_of_target, localNumber(shown.target))).joinToString(comma())
+    val notes = if (paused || parts == null) listOfNotNull(lockLeft, note) else if (due != null) listOf(stringResource(R.string.counter_of, localNumber(count), localNumber(target))) else listOfNotNull(next ?: note)
     val told = if (paused || due == null) said else parts.name + comma() + stringResource(R.string.counter_of, localNumber(due.done), localNumber(due.target))
     return TodayGoal(
         key, if (counter) R.drawable.ic_beads else R.drawable.ic_amal, name, if (paused || !counter) said else shortProgress(shown), told,
         // Of a shared Amal the lock asks only for what is due.
-        shown.fraction, done && !paused, paused, lock && (parts == null || due != null), name, null, text, action,
+        shown.fraction, done && !paused, paused, lock && (parts == null || due != null), left, notes.joinToString(comma()).ifEmpty { null },
+        stringResource(if (paused) R.string.goal_options else if (counter) R.string.goal_count else if (done) R.string.goal_unmark else R.string.goal_mark),
+        if (paused) null else if (counter) onCounter else mark, number = if (counter) shown.done else null,
     ) { close ->
-        if (long && !paused) { LineItem(stringResource(R.string.amal_add_one), icon = R.drawable.ic_add, onClick = one); RowLine() }
-        if (counter) LineItem(stringResource(R.string.counter_open), icon = R.drawable.ic_beads, onClick = { close(); onCounter() })
-        if (counter && onEdit != null) RowLine()
-        // The target, a pause and the lock are changed where all Amal are.
-        if (onEdit != null) LineItem(stringResource(R.string.amal_edit), icon = R.drawable.ic_edit, onClick = { close(); onEdit() })
-        if (!counter && onEdit == null && note != null) Note(note)
+        val rows = buildList<@Composable () -> Unit> {
+            if (counter && !paused) add { LineItem(stringResource(R.string.amal_add_one), icon = R.drawable.ic_add, onClick = { onChange(1); feel(count + 1) }) }
+            // A touch on a paused goal comes here, so this is the way to count or to mark it all the same.
+            if (counter && paused) add { LineItem(stringResource(R.string.counter_open), icon = R.drawable.ic_beads, onClick = { close(); onCounter() }) }
+            if (!counter && (paused || done)) add { LineItem(stringResource(if (done) R.string.today_undo else R.string.today_adhkar_done), icon = if (done) R.drawable.ic_undo else R.drawable.ic_check, onClick = { close(); mark() }) }
+            // The target, a pause and the lock are changed where all Amal are.
+            if (onEdit != null) add { LineItem(stringResource(R.string.amal_edit), icon = R.drawable.ic_edit, onClick = { close(); onEdit() }) }
+        }
+        rows.forEachIndexed { i, row -> if (i > 0) RowLine(); row() }
     }
 }
 
