@@ -183,13 +183,13 @@ class ColorContrastTest {
     fun everyTextInTheArchOfBeadsIsReadable() {
         val low = mutableListOf<String>()
         fun need(name: String, ink: Color, ground: Color) { ratio(ink, ground).let { if (it < 4.5f) low += "$name: $it" } }
-        // The tab with a counter and without one, with large letters, held in landscape, and the counter page, which has no sheet.
+        // The tab with a counter and without one, with large letters, held in landscape, and the counter page, also as large as it is on most phones.
         for ((at, size, plan) in listOf(
             Triple("counted", Size(360f, 452f), BeadPlan(180f, 98f, 322f)), Triple("words", Size(360f, 392f), BeadPlan(180f, 98f, 322f)), Triple("large", Size(360f, 520f), BeadPlan(180f, 112f, 390f)),
-            Triple("landscape", Size(720f, 360f), BeadPlan(360f, 98f, 322f)), Triple("page", Size(306f, 680f), BeadPlan(153f, 90f, 372f)),
+            Triple("landscape", Size(720f, 360f), BeadPlan(360f, 98f, 322f)), Triple("page", Size(306f, 680f), BeadPlan(153f, 90f, 372f)), Triple("full", Size(308f, 707f), BeadPlan(154f, 92f, 459f)),
         )) {
             val drawn = ImageBitmap(size.width.toInt(), size.height.toInt())
-            CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, Canvas(drawn), size) { BeadArt(size, 1f, plan, null).draw(this) }
+            CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, Canvas(drawn), size) { BeadArt(size, 1f, 1f, plan, null).draw(this) }
             val pixels = drawn.toPixelMap()
             for (x in 0 until size.width.toInt() step 4) for (y in 0 until size.height.toInt() step 4) {
                 val aside = abs(x - plan.middle)
@@ -219,6 +219,12 @@ class ColorContrastTest {
             need("$theme chosen ring", 3f, c.primary, tones.trackChosen)
             need("$theme tick", 3f, c.onPrimary, c.primary)
         }
+        // The next goal stands on the same green in both themes, with some light behind its middle.
+        for (ground in Green.GOAL + Green.GOAL.map { Green.GOAL_LAMP.compositeOver(it) }) {
+            for (ink in listOf(Color.White, Palette.Glow, Green.GOAL_TEXT)) need("next goal $ink on $ground", 4.5f, ink, ground)
+            need("its dots on $ground", 3f, Green.GOAL_DOTS, ground)
+        }
+        for (tones in listOf(LightCard, DarkCard)) need("dots", 3f, tones.dots, tones.card)
         for (ground in LightEvening + DarkEvening) for (ink in listOf(Color.White, Palette.Glow, EveningText)) need("Ramadan $ink on $ground", 4.5f, ink, ground)
         assertTrue(low.joinToString("\n"), low.isEmpty())
     }

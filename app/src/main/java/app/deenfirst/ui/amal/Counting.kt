@@ -102,7 +102,7 @@ internal class Tally(val target: Int, start: Stored, private val most: Int, priv
  * A finger that scrolls the page, or stops it, does not count, nor one that Android takes away. With a new [key] a finger that is
  * still down belongs to nothing any more.
  */
-internal fun Modifier.countTouches(key: Any?, scrolls: Boolean, holds: (Offset) -> Boolean, onPress: (Boolean) -> Unit, onCount: () -> Unit) = pointerInput(key) {
+internal fun Modifier.countTouches(key: Any?, scrolls: () -> Boolean, holds: (Offset) -> Boolean, onPress: (Boolean) -> Unit, onCount: () -> Unit) = pointerInput(key) {
     val down = mutableMapOf<PointerId, Offset>()
     try {
         awaitPointerEventScope {
@@ -113,7 +113,7 @@ internal fun Modifier.countTouches(key: Any?, scrolls: Boolean, holds: (Offset) 
                         c.changedToDown() -> if (holds(c.position)) down[c.id] = c.position
                         from == null -> {}
                         c.isConsumed || c.position.x !in 0f..size.width.toFloat() || c.position.y !in 0f..size.height.toFloat() ||
-                            scrolls && abs(c.position.y - from.y) > viewConfiguration.touchSlop -> down -= c.id
+                            scrolls() && abs(c.position.y - from.y) > viewConfiguration.touchSlop -> down -= c.id
                         c.changedToUp() -> { down -= c.id; c.consume(); onCount() }
                     }
                 }

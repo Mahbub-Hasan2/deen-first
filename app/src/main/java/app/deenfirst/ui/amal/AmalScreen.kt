@@ -159,11 +159,11 @@ fun AmalScreen(app: DeenFirstApp, onDuas: () -> Unit, onSettings: () -> Unit, on
     val away by remember { derivedStateOf { list.firstVisibleItemIndex > 0 || button.intValue - list.firstVisibleItemScrollOffset < top.end } }
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Box {
-        GreenFrame(top, list, { 0f }, null, { Box(OnSheet) { AmalHead(counted.takeIf { runs == null }, { away }, onSettings, (arch as? InArch.Counter)?.amal?.takeIf { runs == null }?.let { a -> { onCounter(a.id) } }) } }, HEAD_BELOW) {
+        GreenFrame(top, list, { 0f }, null, { Box(OnSheet) { AmalHead(counted.takeIf { runs == null }, { away }, onSettings, if (counted != null && runs == null) ({ hand.step = HandStep.WAYS }) else null, (arch as? InArch.Counter)?.amal?.takeIf { runs == null }?.let { a -> { onCounter(a.id) } }) } }, HEAD_BELOW) {
             GreenPage(top, list, { 0f }, {
                 BeadStage(
-                    counted, { top.end }, MaterialTheme.colorScheme.background, lit = if (arch == InArch.AllDone) BEADS else 0,
-                    onHand = { hand.step = HandStep.WAYS }, onButton = { button.intValue = it },
+                    counted, { top.end }, MaterialTheme.colorScheme.background, StageRoom({ 0 }, { 0 }, { 0 }, handle = false), lit = if (arch == InArch.AllDone) BEADS else 0,
+                    onButton = { button.intValue = it },
                     acts = if (runs != null && time != null) ({ HandActs(time, { hand.step = HandStep.NUMBER }) { leaveOut(app, hand, runs) } }) else null,
                     words = { if (time != null) HandWords(time, 1f) else arch?.let { ArchWords(it, amal.any { a -> a.kind == AmalKind.COUNTER && a.id !in paused }) } },
                 )

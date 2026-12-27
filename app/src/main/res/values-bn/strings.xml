@@ -83,7 +83,6 @@
     <string name="sugg_evening">সন্ধ্যার আযকার</string>
     <string name="amal_lock_badge">লকের লক্ষ্য</string>
     <string name="amal_add_one">একটি যোগ</string>
-    <string name="amal_remove_one">একটি কমান</string>
 
     <string name="khatm_title">খতম</string>
     <string name="khatm_percent">%1$s%%</string>
@@ -1065,6 +1064,7 @@
     <string name="ramadan_minutes">%1$s মিনিট</string>
     <string name="amal_enlarge">বড় করুন</string>
     <string name="amal_undo">একটা কম</string>
+    <string name="amal_undo_said">একটা কম, একটি কমিয়ে দিন</string>
     <string name="amal_of_target">%1$s-এর মধ্যে</string>
     <string name="amal_count">গুনুন</string>
     <string name="amal_count_more">আরেকটি গুনুন</string>

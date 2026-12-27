@@ -86,7 +86,8 @@ internal data class BeadPlan(val middle: Float, val point: Float, val feet: Floa
 }
 
 /** Everything on the green that never changes: the light, the lines and the beads that are not lit. One [unit] is a dp of the drawing. */
-internal class BeadArt(size: Size, private val unit: Float, private val plan: BeadPlan, private val page: Color?) {
+internal class BeadArt(size: Size, density: Float, scale: Float, private val plan: BeadPlan, private val page: Color?) {
+    private val unit = density * scale
     private val wide = size.width / unit
     private val high = size.height / unit
     private val ground = Brush.verticalGradient(0f to Green.TOP, Green.MIDDLE_AT to Green.MIDDLE, 1f to Green.FOOT, endY = high)
@@ -94,7 +95,7 @@ internal class BeadArt(size: Size, private val unit: Float, private val plan: Be
     private val room = archPath(plan.middle, 116f, plan.point + 18, plan.feet + 8).apply { close() }
     private val inside = Brush.verticalGradient(listOf(Green.BEADS_TOP, Green.BEADS_FOOT), plan.point, plan.feet + 8)
     private val thread = archPath(plan.middle, BeadPlan.HALF, plan.point, plan.feet)
-    private val sheet = page?.let { sheetPath(Size(wide, high), SHEET_CORNER) }
+    private val sheet = if (page == null) null else sheetPath(Size(wide, high), SHEET_CORNER / scale)
 
     fun draw(scope: DrawScope) = with(scope) {
         scale(unit, unit, Offset.Zero) {
@@ -162,7 +163,7 @@ internal class BeadLights(lit: Int, count: Int = BEADS) {
  * so that a touch never draws the green again. In Arabic they begin on the right.
  */
 @Composable
-internal fun LitBeads(plan: State<BeadPlan?>, unit: Float, lit: () -> Int, count: Int = BEADS, reached: () -> Int) {
+internal fun LitBeads(plan: State<BeadPlan?>, unit: Float, lit: () -> Int, count: Int = BEADS, scale: () -> Float = { 1f }, reached: () -> Int) {
     val lights = remember { BeadLights(lit(), count) }
     val now = lit()
     val times = reached()
@@ -173,9 +174,10 @@ internal fun LitBeads(plan: State<BeadPlan?>, unit: Float, lit: () -> Int, count
         val placed = beads.map { it.measure(Constraints()) }
         layout(c.maxWidth, c.maxHeight) {
             val p = plan.value ?: return@layout
+            val by = scale()
             placed.forEachIndexed { i, b ->
                 val at = p.beads[if (layoutDirection == LayoutDirection.Rtl) count - 1 - i else i]
-                b.place((at.x * px).roundToInt() - b.width / 2, (at.y * px).roundToInt() - b.height / 2)
+                b.placeWithLayer((at.x * px * by).roundToInt() - b.width / 2, (at.y * px * by).roundToInt() - b.height / 2) { scaleX = by; scaleY = by }
             }
         }
     }

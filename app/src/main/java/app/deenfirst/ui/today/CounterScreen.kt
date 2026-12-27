@@ -2,7 +2,7 @@
 package app.deenfirst.ui.today
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -25,6 +25,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -39,8 +40,8 @@ import app.deenfirst.R
 import app.deenfirst.data.db.MakeUpEntity
 import app.deenfirst.domain.HandReading
 import app.deenfirst.ui.amal.AddedLine
-import app.deenfirst.ui.amal.BeadPlan
 import app.deenfirst.ui.amal.BeadStage
+import app.deenfirst.ui.amal.StageRoom
 import app.deenfirst.ui.amal.Counted
 import app.deenfirst.ui.amal.HandActs
 import app.deenfirst.ui.amal.HandSheets
@@ -49,12 +50,12 @@ import app.deenfirst.ui.amal.HandStep
 import app.deenfirst.ui.amal.HandWords
 import app.deenfirst.ui.amal.Tally
 import app.deenfirst.ui.amal.leaveOut
-import app.deenfirst.ui.amal.lowScreen
 import app.deenfirst.ui.amal.rememberCounted
 import app.deenfirst.ui.amal.rememberDayRules
 import app.deenfirst.ui.amal.rememberHandState
 import app.deenfirst.ui.amal.rememberHandTime
 import app.deenfirst.ui.components.IconAction
+import app.deenfirst.ui.components.NamedAction
 import app.deenfirst.ui.theme.ClockOnSky
 import app.deenfirst.ui.theme.Green
 import app.deenfirst.ui.theme.Palette
@@ -98,7 +99,8 @@ private fun counted(app: DeenFirstApp, m: MakeUpEntity, day: String): Counted {
     }
     LaunchedEffect(tally) { tally.follow(app.lockLog.makeUps(day)) }
     val feel = rememberCountHaptics(app, m.target)
-    return remember(tally, m.name, feel) { Counted(m.name, tally, feel) }
+    val less = rememberLessHaptics(app)
+    return remember(tally, m.name, feel, less) { Counted(m.name, tally, feel, feelLess = less) }
 }
 
 /**
@@ -108,43 +110,44 @@ private fun counted(app: DeenFirstApp, m: MakeUpEntity, day: String): Counted {
 @Composable
 private fun Counter(counted: Counted?, onBack: () -> Unit, hand: InHand? = null) {
     ClockOnSky(navigationToo = true)
-    BoxWithConstraints(Modifier.fillMaxSize().background(Green.TOP)) {
+    Box(Modifier.fillMaxSize().background(Green.TOP)) {
         val density = LocalDensity.current
         val safe = WindowInsets.safeDrawing
-        val bottom = safe.getBottom(density)
         var head by remember { mutableIntStateOf(0) }
+        var full by remember { mutableIntStateOf(0) }
+        val time = hand?.reading?.let { rememberHandTime(hand.app, it) }
         if (counted != null) {
-            val low = lowScreen()
-            val high = maxHeight - with(density) { (safe.getTop(density) + bottom).toDp() } - 56.dp
-            // As drawn it is 360 wide; the words below it need more room when the letters are large.
-            val time = hand?.reading?.let { rememberHandTime(hand.app, it) }
-            val parts = if (counted.tally.inParts) 24 + 26 * density.fontScale.coerceAtMost(1.3f) else 0f
-            val words = (if (low) 0f else 30 + 32 * density.fontScale) + parts
-            val room = when {
-                low -> (high.value - words) / 252
-                time != null -> (high.value - 60 - 110 * density.fontScale) / 262
-                else -> (high.value - words) / 356
-            }
-            val unit = minOf((maxWidth.value - 40) / (2 * BeadPlan.HALF + 16), room, 2.1f).coerceAtLeast(.6f)
+            val room = remember(density, safe) { StageRoom({ full }, { head }, { safe.getBottom(density) }, handle = false) }
             BeadStage(
-                counted, { head }, null, Modifier.fillMaxSize(), unit, bottom = bottom, hint = if (time == null) ({ Hint(counted) }) else null,
-                onHand = hand?.let { h -> { h.state.step = HandStep.WAYS } }, words = time?.let { { HandWords(it, unit) } },
+                counted, { head }, MaterialTheme.colorScheme.background, room, Modifier.layout { m, c -> full = c.maxHeight; m.measure(c).let { layout(it.width, it.height) { it.place(0, 0) } } }, open = { 1f },
+                hint = if (time == null) ({ CounterHint(counted) }) else null, words = time?.let { { HandWords(it, 1f) } },
                 acts = if (time != null) ({ HandActs(time, { hand.state.step = HandStep.NUMBER }) { leaveOut(hand.app, hand.state, hand.reading) } }) else null,
             )
         }
-        Row(
-            Modifier.onSizeChanged { head = it.height }.windowInsetsPadding(safe.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top)).fillMaxWidth().padding(4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            IconAction(R.drawable.ic_back, stringResource(R.string.back), onBack, tint = Color.White)
-            if (counted != null) Text(counted.name, Modifier.weight(1f).padding(start = 4.dp, end = 16.dp).semantics { heading() }, Color.White, style = MaterialTheme.typography.titleLarge.snug())
-        }
+        CounterHead(counted, time != null, onBack, hand?.let { h -> { h.state.step = HandStep.WAYS } }, Modifier.onSizeChanged { head = it.height })
         if (hand != null) AddedLine(hand.app, hand.state, Modifier.align(Alignment.BottomCenter).windowInsetsPadding(safe.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)))
     }
 }
 
+/** The way back and the name, and at the end what else can be done, out of the way of the thumb. While it is [read] in the hand only the way back is there. */
 @Composable
-private fun Hint(counted: Counted) {
+internal fun CounterHead(counted: Counted?, read: Boolean, onBack: () -> Unit, onHand: (() -> Unit)?, modifier: Modifier = Modifier) = Row(
+    modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top)).fillMaxWidth().padding(4.dp),
+    verticalAlignment = Alignment.CenterVertically,
+) {
+    IconAction(R.drawable.ic_back, stringResource(R.string.back), onBack, tint = Color.White)
+    if (counted != null) {
+        Text(counted.name, Modifier.weight(1f).padding(start = 4.dp, end = 12.dp).semantics { heading() }, Color.White, style = MaterialTheme.typography.titleLarge.snug())
+        if (!read) {
+            val some by remember(counted) { derivedStateOf { counted.tally.count > 0 } }
+            NamedAction(R.drawable.ic_undo, stringResource(R.string.amal_undo), { counted.less() }, stringResource(R.string.amal_undo_said), some)
+            if (onHand != null) NamedAction(R.drawable.ic_beads, stringResource(R.string.hand_read), onHand, size = 26.dp)
+        }
+    }
+}
+
+@Composable
+internal fun CounterHint(counted: Counted) {
     val done by remember(counted) { derivedStateOf { counted.tally.shown >= counted.tally.target } }
     Text(
         stringResource(if (done) R.string.counter_done else R.string.counter_hint), color = if (done) Palette.Glow else Green.ON_TABS,

@@ -59,7 +59,7 @@ import app.deenfirst.data.db.AmalLogEntity
 import app.deenfirst.domain.AmalParts
 import app.deenfirst.domain.PartTimes
 import app.deenfirst.domain.Prayer
-import app.deenfirst.ui.components.IconAction
+import app.deenfirst.ui.components.NamedAction
 import app.deenfirst.ui.quran.GreenHead
 import app.deenfirst.ui.quran.comma
 import app.deenfirst.ui.quran.localNumber
@@ -68,6 +68,7 @@ import app.deenfirst.ui.theme.Palette
 import app.deenfirst.ui.theme.Space
 import app.deenfirst.ui.theme.snug
 import app.deenfirst.ui.today.rememberCountHaptics
+import app.deenfirst.ui.today.rememberLessHaptics
 import java.time.Duration
 import java.time.Instant
 import kotlinx.coroutines.delay
@@ -113,7 +114,8 @@ internal fun rememberCounted(app: DeenFirstApp, a: AmalEntity, day: String, rule
     LaunchedEffect(tally) { tally.follow(app.goals.amalDay(day)) }
     val begun = rememberBegun(times)
     val feel = rememberCountHaptics(app, a.dailyTarget)
-    return remember(tally, a.name, feel, begun) { Counted(a.name, tally, feel, begun) }
+    val less = rememberLessHaptics(app)
+    return remember(tally, a.name, feel, begun, less) { Counted(a.name, tally, feel, begun, less) }
 }
 
 @StringRes
@@ -134,10 +136,13 @@ internal fun nameNow(counted: Counted): String {
 
 /** The name of the page, or, while the white button is out of sight, what is counted and a small button to go on. */
 @Composable
-internal fun AmalHead(counted: Counted?, away: () -> Boolean, onSettings: () -> Unit, onFull: (() -> Unit)?) = Box(Modifier.fillMaxWidth(), Alignment.Center) {
+internal fun AmalHead(counted: Counted?, away: () -> Boolean, onSettings: () -> Unit, onHand: (() -> Unit)?, onFull: (() -> Unit)?) = Box(Modifier.fillMaxWidth(), Alignment.Center) {
     val small = counted != null && away()
     // It stays in its place, so that the page below never moves.
-    Layout({ GreenHead(R.string.tab_amal, null, onSettings) { if (onFull != null) IconAction(R.drawable.ic_full_screen, stringResource(R.string.amal_enlarge), onFull, tint = Color.White) } }) { m, c ->
+    Layout({ GreenHead(R.string.tab_amal, null, onSettings) {
+        if (onHand != null) NamedAction(R.drawable.ic_beads, stringResource(R.string.hand_read), onHand, size = 26.dp)
+        if (onFull != null) NamedAction(R.drawable.ic_full_screen, stringResource(R.string.amal_enlarge), onFull)
+    } }) { m, c ->
         val head = m.first().measure(c)
         layout(head.width, head.height) { if (!small) head.place(0, 0) }
     }
@@ -170,7 +175,7 @@ private fun SmallCount(counted: Counted) {
             role = Role.Button
             liveRegion = LiveRegionMode.Polite
             onClick(more) { act.one(); true }
-        }.countKeys { act.one() }.focusable(interactionSource = source).countTouches(counted.tally, scrolls = true, { true }, {}) { counted.one() }.heightIn(min = 48.dp),
+        }.countKeys { act.one() }.focusable(interactionSource = source).countTouches(counted.tally, scrolls = { true }, { true }, {}) { counted.one() }.heightIn(min = 48.dp),
         Alignment.Center,
     ) {
         Row(

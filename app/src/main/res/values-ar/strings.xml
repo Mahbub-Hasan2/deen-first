@@ -84,7 +84,6 @@
     <string name="sugg_evening">أذكار المساء</string>
     <string name="amal_lock_badge">هدف القفل</string>
     <string name="amal_add_one">إضافة واحد</string>
-    <string name="amal_remove_one">إنقاص واحد</string>
 
     <string name="khatm_title">الختمة</string>
     <string name="khatm_percent">%1$s٪</string>
@@ -1066,6 +1065,7 @@
     <string name="ramadan_minutes">%1$s د</string>
     <string name="amal_enlarge">تكبير</string>
     <string name="amal_undo">تراجع</string>
+    <string name="amal_undo_said">تراجع، إنقاص واحد</string>
     <string name="amal_of_target">من %1$s</string>
     <string name="amal_count">عُدّ</string>
     <string name="amal_count_more">عُدّ واحدة أخرى</string>

@@ -56,6 +56,11 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberTooltipState
+import androidx.compose.material3.PlainTooltip
+import androidx.compose.material3.TooltipAnchorPosition
+import androidx.compose.material3.TooltipDefaults
+import androidx.compose.material3.TooltipBox
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
@@ -345,6 +350,14 @@ fun SideButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier,
 @Composable
 fun IconAction(@DrawableRes icon: Int, label: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, tint: Color = LocalContentColor.current, size: Dp = 24.dp) =
     IconButton(onClick, modifier.size(48.dp), enabled) { Icon(painterResource(icon), label, Modifier.size(size), tint = if (enabled) tint else tint.copy(alpha = 0.38f)) }
+
+/** A white icon on the green. A long touch shows its [label]; a screen reader reads [said]. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun NamedAction(@DrawableRes icon: Int, label: String, onClick: () -> Unit, said: String = label, enabled: Boolean = true, size: Dp = 24.dp) =
+    TooltipBox(TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Below), { PlainTooltip { Text(label) } }, rememberTooltipState()) {
+        IconAction(icon, said, onClick, enabled = enabled, tint = Color.White, size = size)
+    }
 
 @Composable
 fun BackButton(onBack: () -> Unit) = IconAction(if (LocalCards.current != null) R.drawable.ic_line_back else R.drawable.ic_back, stringResource(R.string.back), onBack)

@@ -41,6 +41,17 @@ internal fun rememberTap(app: DeenFirstApp): () -> Unit {
     return { if (on) vibrator?.vibrate(effect(true)) }
 }
 
+/** For one that is taken away: short and light, so that it can be told from counting. */
+@Composable
+internal fun rememberLessHaptics(app: DeenFirstApp): () -> Unit {
+    val on by app.settings.countVibrate.collectAsStateWithLifecycle(true)
+    val context = LocalContext.current
+    val vibrator = remember { vibratorOf(context) }
+    return remember(vibrator) {
+        { if (on) vibrator?.vibrate(if (Build.VERSION.SDK_INT >= 29) VibrationEffect.createPredefined(VibrationEffect.EFFECT_TICK) else VibrationEffect.createOneShot(12, VibrationEffect.DEFAULT_AMPLITUDE)) }
+    }
+}
+
 private fun vibratorOf(context: Context): Vibrator? {
     val v = if (Build.VERSION.SDK_INT >= 31) context.getSystemService(VibratorManager::class.java)?.defaultVibrator
     else @Suppress("DEPRECATION") context.getSystemService(Vibrator::class.java)

@@ -86,7 +86,6 @@
     <string name="sugg_evening">Evening Adhkar</string>
     <string name="amal_lock_badge">Lock goal</string>
     <string name="amal_add_one">Add one</string>
-    <string name="amal_remove_one">Remove one</string>
 
     <string name="khatm_title">Khatm</string>
     <string name="khatm_percent">%1$s%%</string>
@@ -1068,6 +1067,7 @@
     <string name="ramadan_minutes">%1$s min</string>
     <string name="amal_enlarge">Full screen</string>
     <string name="amal_undo">Undo</string>
+    <string name="amal_undo_said">Undo, take one away</string>
     <string name="amal_of_target">of %1$s</string>
     <string name="amal_count">Count</string>
     <string name="amal_count_more">count one more</string>
