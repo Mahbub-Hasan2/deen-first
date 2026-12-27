@@ -144,8 +144,9 @@ fun AmalScreen(app: DeenFirstApp, onDuas: () -> Unit, onSettings: () -> Unit, on
         GreenFrame(top, list, { 0f }, null, { Box(OnSheet) { AmalHead(counted, { away }, onSettings) } }, HEAD_BELOW) {
             GreenPage(top, list, { 0f }, {
                 BeadStage(
-                    counted, { top.end }, MaterialTheme.colorScheme.background, 
+                    counted, { top.end }, MaterialTheme.colorScheme.background, lit = if (arch == InArch.AllDone) BEADS else 0,
                     onFull = (arch as? InArch.Counter)?.amal?.let { a -> { onCounter(a.id) } }, onButton = { button.intValue = it },
+                    words = { arch?.let { ArchWords(it, amal.any { a -> a.kind == AmalKind.COUNTER && a.id !in paused }) } },
                 )
             }, Green.HEAD, HEAD_BELOW) {
                 item(key = "pending") { Box(OnSheet.padding(horizontal = 16.dp)) { PendingCard(app, setOf(ChangeKind.AMAL, ChangeKind.PAUSE)) } }
