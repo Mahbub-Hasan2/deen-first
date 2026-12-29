@@ -5,15 +5,12 @@
 2. Raise `versionCode` by one and set `versionName` in `app/build.gradle.kts`.
 3. Write `fastlane/metadata/android/<language>/changelogs/<versionCode>.txt` (at most 500 characters).
 4. Try the release build on a real phone: the app lock with the screen off for an hour, a reminder, a restart of the phone, the widget, a backup and its restore, TalkBack.
-5. Commit, then tag that commit: `git tag -s v0.1.0`. F-Droid builds from the tag.
+5. Merge to `main`, then start Actions > Release. It tests, builds, signs, and publishes `duljah.apk` as the GitHub release `v<versionName>`; F-Droid builds from that tag. The website reads `release.json` of the newest release and offers the file by itself. The bundle for Play is kept with the run as `duljah-for-google-play`.
 
 ## Where 0.1.0 stands
-Done: both release builds and the bundle for Play are built and checked, the texts and pictures of the stores are up to date in three languages, `versionCode` is 1.
+Done: the release and the bundle for Play are built and checked, the texts and pictures of the stores are up to date in three languages, `versionCode` is 1. The workflow "Release" signs and publishes.
 
-Still to do, by the owner:
-- Try the release build on a real phone (step 4 above).
-- Make the signing key (below). A build signed for testing has another key: the published app cannot be installed over it. Make a backup in the app first, remove the test version, install the published one and restore.
-- Tag the commit and send it to the stores.
+Still to do, by the owner: make the signing key, put it into the two secrets, start the workflow, then follow [PLAY_STORE.bn.md](PLAY_STORE.bn.md) (in Bengali). A build signed for testing has another key: the published app cannot be installed over it. Make a backup in the app first, remove the test version, install the published one and restore.
 
 ## Still open before 1.0
 - A scholar's review of the duas and adhkar; the app says that it is open.
@@ -29,7 +26,11 @@ Make it once, on your own computer, and keep two copies in different places. Who
 keytool -genkeypair -v -keystore duljah.jks -alias duljah -keyalg RSA -keysize 4096 -validity 10000
 ```
 
-Never put the key or its password into this repository, an issue or a chat. `.gitignore` already leaves out `*.jks` and `*.keystore`.
+The website and Google Play must use this one key, so that people who took the app from the website get their updates from Play later. The website offers the `play` build for the same reason.
+
+For the workflow, the key lies in two secrets of the repository: `SIGNING_KEY`, the file in base64, and `SIGNING_PASSWORD`. Only the signing step reads them, in a job where no other code of the project runs (`tools/sign.sh`).
+
+Never put the key or its password into a file of this repository, an issue or a chat. `.gitignore` already leaves out `*.jks` and `*.keystore`.
 
 ## F-Droid
 - F-Droid builds the `fdroid` flavor itself from the tag and reads the texts and pictures in `fastlane/metadata/android/`.
@@ -37,16 +38,12 @@ Never put the key or its password into this repository, an issue or a chat. `.gi
 - Name the anti-feature `NonFreeAssets`: the translations may only be used non-commercially, and the artwork is CC BY-NC-SA.
 
 ## Google Play
-- Build `./gradlew bundlePlayRelease`, sign the bundle with the key above, and turn on Play App Signing.
-- The texts and pictures are the same as for F-Droid. The privacy policy is `PRIVACY.md`; Play asks for a public link to it.
-- Data safety: no data is collected and none is shared.
-- Play asks why these are needed. Answers:
-  - Foreground service, special use: the app lock notices which app is opened, only while the user has turned the lock on.
-  - Usage access: which app is in front, and for how long if the user sets a daily limit. Nothing is stored or sent.
-  - Display over other apps: shows the Duljah screen when an app the user chose is opened.
-  - Exact alarms: prayer times and reminders the user sets.
-- The `play` build has no accessibility service, so no declaration is needed for it.
-- Check the current rules for new developer accounts: Play may ask for a closed test with a number of testers first.
+Everything is in [PLAY_STORE.bn.md](PLAY_STORE.bn.md): the order of the steps, the answers for the console, and the texts for the permissions. The three things that cannot be repaired later:
+- Choose our own signing key at the first upload, not one made by Google.
+- `applicationId` can never change.
+- A new personal account needs a closed test with 12 testers for 14 days before the app can be published for everybody.
+
+The `play` build has no accessibility service, so no declaration is needed for it.
 
 ## The pictures
 The screenshots are drawn from the app's own screens with made-up example data. Replace them when the screens change.

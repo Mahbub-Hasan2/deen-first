@@ -1,0 +1,94 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Builds, signs and publishes a release. It is started by hand only: Actions, Release, Run workflow.
+# The signing key is not in this repository. It is kept in two secrets, see docs/RELEASING.md.
+name: Release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: release
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      code: ${{ steps.version.outputs.code }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read the version, and stop if it is published already
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(sed -n 's/^ *versionName = "\([0-9.]*\)"$/\1/p' app/build.gradle.kts)
+          code=$(sed -n 's/^ *versionCode = \([0-9]*\)$/\1/p' app/build.gradle.kts)
+          test -n "$version" && test -n "$code"
+          for l in en-US bn-BD ar; do test -s "fastlane/metadata/android/$l/changelogs/$code.txt"; done
+          if [ -n "$(git ls-remote --tags origin "refs/tags/v$version")" ]; then
+            echo "::error::Version $version is published already. Raise versionCode and versionName first."; exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-disabled: true
+      - name: Test and build
+        run: ./gradlew testPlayDebugUnitTest lintPlayDebug assemblePlayRelease bundlePlayRelease --no-configuration-cache
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unsigned
+          path: |
+            app/build/outputs/apk/play/release/duljah-play-release-unsigned.apk
+            app/build/outputs/bundle/playRelease/duljah-play-release.aab
+          if-no-files-found: error
+          retention-days: 1
+
+  # A job of its own: no code of the project or of a library runs where the key is.
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: unsigned
+          path: unsigned
+      - name: Sign
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+          SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
+        run: bash tools/sign.sh unsigned signed
+      - name: Describe the file for the website
+        env:
+          VERSION: ${{ needs.build.outputs.version }}
+          CODE: ${{ needs.build.outputs.code }}
+        run: |
+          sha=$(sha256sum signed/duljah.apk | cut -d' ' -f1)
+          jq -n --arg version "$VERSION" --argjson code "$CODE" --arg date "$(date -u +%F)" --argjson size "$(stat -c %s signed/duljah.apk)" --arg sha256 "$sha" \
+            '$ARGS.named' > signed/release.json
+          cat signed/release.json
+      - name: Keep the bundle for Google Play
+        uses: actions/upload-artifact@v4
+        with:
+          name: duljah-for-google-play
+          path: signed/duljah.aab
+          if-no-files-found: error
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.build.outputs.version }}
+          CODE: ${{ needs.build.outputs.code }}
+        run: |
+          gh release create "v$VERSION" signed/duljah.apk signed/release.json --target "$GITHUB_SHA" --latest \
+            --title "Duljah $VERSION" --notes-file "fastlane/metadata/android/en-US/changelogs/$CODE.txt"
