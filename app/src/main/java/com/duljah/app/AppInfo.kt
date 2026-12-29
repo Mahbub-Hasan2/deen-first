@@ -10,7 +10,7 @@ object AppInfo {
     /** The creator's own page, not the one of the app. */
     const val CREATOR_URL = "https://mahbubdev1.vercel.app/"
     /** The website of the app, as it is written. The phone's browser opens it; the app itself never connects to it. */
-    const val SITE = "deen-first.vercel.app"
+    const val SITE = "duljah.vercel.app"
     /** The website, or a [page] of it, in Bengali for who uses the app in Bengali. */
     fun site(language: String, page: String = ""): String =
         "https://$SITE/" + listOfNotNull("bn".takeIf { language == it }, page.ifEmpty { null }).joinToString("/")

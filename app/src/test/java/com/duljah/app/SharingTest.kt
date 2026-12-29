@@ -40,17 +40,17 @@ class SharingTest {
     private fun poster(name: String) = File("../design/settings-share/pictures/$name").readBytes()
 
     @Test fun theAddressGoesWithTheLanguage() {
-        assertEquals("https://deen-first.vercel.app/", AppInfo.site("en"))
-        assertEquals("https://deen-first.vercel.app/", AppInfo.site("ar"))
-        assertEquals("https://deen-first.vercel.app/bn", AppInfo.site("bn"))
-        assertEquals("https://deen-first.vercel.app/share", AppInfo.site("en", "share"))
-        assertEquals("https://deen-first.vercel.app/bn/share", AppInfo.site("bn", "share"))
+        assertEquals("https://duljah.vercel.app/", AppInfo.site("en"))
+        assertEquals("https://duljah.vercel.app/", AppInfo.site("ar"))
+        assertEquals("https://duljah.vercel.app/bn", AppInfo.site("bn"))
+        assertEquals("https://duljah.vercel.app/share", AppInfo.site("en", "share"))
+        assertEquals("https://duljah.vercel.app/bn/share", AppInfo.site("bn", "share"))
         assertFalse("not the page of the creator", AppInfo.SITE in AppInfo.CREATOR_URL)
     }
 
-    @Test fun inEnglish() = says("Quran first, then everything else. Duljah, a free Islamic app without ads. No account needed.\nhttps://deen-first.vercel.app/", "share.jpg")
-    @Test @Config(qualifiers = "bn") fun inBengali() = says("আগে কুরআন, তারপর বাকি সব। দুলজাহ, বিজ্ঞাপন ছাড়া ফ্রি ইসলামিক অ্যাপ। অ্যাকাউন্ট লাগে না।\nhttps://deen-first.vercel.app/bn", "share-bn.jpg")
-    @Test @Config(qualifiers = "ar") fun inArabic() = says("القرآن أولًا، ثم كل شيء آخر. الدُّلجة تطبيق إسلامي مجاني بلا إعلانات، ولا يحتاج إلى حساب.\nhttps://deen-first.vercel.app/", "share.jpg")
+    @Test fun inEnglish() = says("Quran first, then everything else. Duljah, a free Islamic app without ads. No account needed.\nhttps://duljah.vercel.app/", "share.jpg")
+    @Test @Config(qualifiers = "bn") fun inBengali() = says("আগে কুরআন, তারপর বাকি সব। দুলজাহ, বিজ্ঞাপন ছাড়া ফ্রি ইসলামিক অ্যাপ। অ্যাকাউন্ট লাগে না।\nhttps://duljah.vercel.app/bn", "share-bn.jpg")
+    @Test @Config(qualifiers = "ar") fun inArabic() = says("القرآن أولًا، ثم كل شيء آخر. الدُّلجة تطبيق إسلامي مجاني بلا إعلانات، ولا يحتاج إلى حساب.\nhttps://duljah.vercel.app/", "share.jpg")
 
     private fun says(text: String, picture: String) {
         assertEquals(text, app.shareText())
@@ -110,8 +110,8 @@ class SharingTest {
         activity.openSite()
         val i = shadowOf(activity).nextStartedActivity
         assertEquals(Intent.ACTION_VIEW, i.action)
-        assertEquals("https://deen-first.vercel.app/bn", i.dataString)
+        assertEquals("https://duljah.vercel.app/bn", i.dataString)
         activity.openSite("share")
-        assertEquals("https://deen-first.vercel.app/bn/share", shadowOf(activity).nextStartedActivity.dataString)
+        assertEquals("https://duljah.vercel.app/bn/share", shadowOf(activity).nextStartedActivity.dataString)
     }
 }
