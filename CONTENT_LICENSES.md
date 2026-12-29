@@ -15,14 +15,14 @@ The GPL licence covers the **code only**. The content below is bundled with the 
 | Outline of the land on the Qibla map (1:110m) | [Natural Earth](https://www.naturalearthdata.com), stored as numbers by `content/map/build_coast.py` | Public domain |
 | Adhan (`content/assets/adhan/aaqib-azeez.mp3`), unchanged | ["The Adhan - Muslim Call to Prayer"](https://commons.wikimedia.org/wiki/File:The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3), called by Aaqib Azeez; uploaded to Wikimedia Commons as own work by the user Atcovi | CC0 1.0 |
 | Icons: Material Symbols Rounded | Google | Apache-2.0 |
-| Icons of the navigation, of Today and of what they stand for elsewhere (`design/today-v3/icons`) | Drawn for Deen First | GPL-3.0-or-later |
+| Icons of the navigation, of Today and of what they stand for elsewhere (`design/today-v3/icons`) | Drawn for Duljah | GPL-3.0-or-later |
 | Prayer-time calculation: Adhan (`adhan2` 0.0.7) | [Batoul Apps](https://github.com/batoulapps/adhan-kotlin) | MIT licence |
 | Line breaks of the printed Madinah Mushaf (number of words per line; no text) | The King Fahd Complex Mushaf, 1405 AH edition; counted from the page data of [quran-madina-html](https://github.com/tarekeldeeb/quran-madina-html) (Waqf GPL 2.0, layout by [DigitalKhatt](https://github.com/DigitalKhatt/digitalkhatt.org)) | Facts about the printed page, stored as numbers |
 | Time zone of each city | npm package `@photostructure/tz-lookup`, checked against the country table of the IANA time zone database | CC0 1.0 / public domain |
 | City names and coordinates | [GeoNames](https://www.geonames.org), taken from the npm package `all-the-cities` (MIT) and adapted | CC BY 4.0 |
 
 ## Important for forks
-Deen First uses the translations under Tanzil's **non-commercial** terms because the app is free, with no ads and no payments. If you build a commercial product from this code, you must get your own permission from the translators or publishers, or use different content.
+Duljah uses the translations under Tanzil's **non-commercial** terms because the app is free, with no ads and no payments. If you build a commercial product from this code, you must get your own permission from the translators or publishers, or use different content.
 
 ## Integrity
 The Quran text and translations are stored byte-for-byte as published. The build checks them with SHA-256 checksums, so no letter can change by accident.

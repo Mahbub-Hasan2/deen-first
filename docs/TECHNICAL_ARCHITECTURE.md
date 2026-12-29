@@ -12,7 +12,7 @@ About 13,400 lines of Kotlin in one module, `app`. Jetpack Compose and Material 
 | `lock`, `reminders`, `widget` | The parts that Android starts by itself |
 | `ui` | Compose screens, one package per area; shared parts in `ui/components`, colours and type in `ui/theme` |
 
-`DeenFirstApp` creates every repository once and hands it on. There is no injection framework.
+`DuljahApp` creates every repository once and hands it on. There is no injection framework.
 
 ## Releases
 
@@ -44,7 +44,7 @@ The files in `content/assets` have checksums in `content/SHA256SUMS`, and tests 
 
 ## Navigation
 
-Four tabs (Today, Quran, Amal, Progress); everything else is a page above them. Routes are in `ui/DeenFirstRoot.kt`.
+Four tabs (Today, Quran, Amal, Progress); everything else is a page above them. Routes are in `ui/DuljahRoot.kt`.
 
 ## Tests
 

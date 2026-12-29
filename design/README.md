@@ -1,4 +1,4 @@
-# Deen First design package
+# Duljah design package
 
 - `PROMPT.md`: what to give Claude Code, phase by phase
 - `SPEC.md`: colours, sizes, the door, behaviour, what must not change

@@ -1,4 +1,4 @@
-# Deen First: the new design
+# Duljah: the new design
 
 The founder approved these screens. They are the target, not inspiration. Build what is drawn; do not design something else, and do not fall back to Material's default look.
 

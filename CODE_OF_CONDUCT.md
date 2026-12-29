@@ -1,6 +1,6 @@
 # Code of conduct
 
-Deen First is built for the sake of Allah and for the benefit of people. In this project:
+Duljah is built for the sake of Allah and for the benefit of people. In this project:
 
 - Be kind, patient and respectful to everyone, whatever their background, madhhab, language or level of knowledge.
 - Disagree with ideas, never attack people. Assume good intentions.

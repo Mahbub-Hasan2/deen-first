@@ -1,4 +1,4 @@
-# Contributing to Deen First
+# Contributing to Duljah
 
 JazakAllahu khairan for wanting to help. Contributions of every kind are welcome: translations, bug reports, design, code and content review.
 
@@ -17,7 +17,7 @@ Every commit must be signed off, which certifies that you wrote the change or ha
 git commit -s -m "Your message"
 ```
 
-This adds `Signed-off-by: Your Name <you@example.com>`. You keep the copyright of your contribution. Because ownership is shared, no single person can later make Deen First closed or paid.
+This adds `Signed-off-by: Your Name <you@example.com>`. You keep the copyright of your contribution. Because ownership is shared, no single person can later make Duljah closed or paid.
 
 ## Translations
 See [docs/ADDING_A_LANGUAGE.md](docs/ADDING_A_LANGUAGE.md). Please translate meaning naturally; keep it gentle and respectful.

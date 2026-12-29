@@ -1,6 +1,6 @@
-# Privacy policy — Deen First
+# Privacy policy — Duljah
 
-**Short version: Deen First collects nothing about you. Only the country you live in can be seen by Google, as explained below, and you can turn that off.**
+**Short version: Duljah collects nothing about you. Only the country you live in can be seen by Google, as explained below, and you can turn that off.**
 
 - **Internet for one thing only: correct dates and times.** After the first steps, and about once a day, the app reads two public files. The first is this project's own on GitHub, with announced first days of Hijri months and corrections of prayer times; it is the same for everybody. The second is Google's public holiday calendar of your country, which shows when Ramadan, Eid and some other months began. **So Google can see which country's calendar was asked for.** It is read only for countries whose calendar the app knows. Your exact place, your prayers, your settings and an identifier are not sent, nor is the phone's model; there is no Google account, cookie or library involved. As with every internet connection, both see your IP address and handle it under their own statements ([GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement), [Google](https://policies.google.com/privacy)). You can turn this off in Settings; then the app does not connect at all, and everything keeps working.
 - **No account**, no registration, no analytics, no ads, no tracking, no third-party SDKs.
@@ -10,8 +10,8 @@
 - **Adhan recordings** that you add are copied into the app's private storage, so that they can be played at prayer times. They are not part of a backup and are removed when you delete them or everything.
 - **Delete everything** at any time from Settings, or by uninstalling the app.
 - **Permissions** are asked only when a feature needs them, with an explanation:
-  - *Usage access* and, optionally, *Accessibility* (reliable mode): used only to see **which app is in front**, so the Deen First screen can appear for apps you chose. If you set a daily limit for an app, usage access also shows **how long that app was open today**; this is read from Android each time and not stored. Screen content, messages and passwords are never read. *Reliable mode* exists only in the F-Droid build.
-  - *Display over other apps*: used only to show the Deen First screen when an app you chose opens.
+  - *Usage access* and, optionally, *Accessibility* (reliable mode): used only to see **which app is in front**, so the Duljah screen can appear for apps you chose. If you set a daily limit for an app, usage access also shows **how long that app was open today**; this is read from Android each time and not stored. Screen content, messages and passwords are never read. *Reliable mode* exists only in the F-Droid build.
+  - *Display over other apps*: used only to show the Duljah screen when an app you chose opens.
   - *Approximate location* (optional): read once, each time you ask, to calculate prayer times and the direction of the Qibla. If you turn on "Follow my place", it is also read when you open the app, at most once an hour, and never in the background. Only the coordinates, rounded to about 1 km, and the nearest listed town with its country and time zone are stored on the phone, and each new place replaces the last. You can instead choose a city from the list inside the app or type the coordinates.
   - The *compass and motion sensors* need no permission. They are read only while the Qibla page is open, and nothing of them is stored.
   - *Vibration*: a light tap in the counter, so that you can count without looking, and once when you face the Qibla. You can turn it off in Settings.
@@ -24,7 +24,7 @@ Contact: Munir Uddin Mahbub — mahbubdev1@gmail.com
 ---
 
 ## বাংলায়
-**সংক্ষেপে: Deen First আপনার কোনো তথ্য সংগ্রহ করে না। শুধু আপনার দেশ কোনটি তা গুগল দেখতে পায়, নিচে লেখা আছে, আর এটা বন্ধ করা যায়।**
+**সংক্ষেপে: দুলজাহ আপনার কোনো তথ্য সংগ্রহ করে না। শুধু আপনার দেশ কোনটি তা গুগল দেখতে পায়, নিচে লেখা আছে, আর এটা বন্ধ করা যায়।**
 - ইন্টারনেট লাগে শুধু একটি কাজে, সঠিক তারিখ ও সময়ের জন্য: দিনে একবারের মতো দুটি উন্মুক্ত ফাইল পড়া হয়। একটি GitHub-এ এই প্রকল্পের নিজের ফাইল, সবার জন্য একই। অন্যটি আপনার দেশের জন্য গুগলের উন্মুক্ত ছুটির ক্যালেন্ডার; তাই কোন দেশের ক্যালেন্ডার চাওয়া হলো তা গুগল দেখতে পায়। আপনার সঠিক অবস্থান, নামাজের হিসাব, সেটিংস বা কোনো পরিচয় পাঠানো হয় না। যেকোনো সংযোগের মতো দুই পক্ষই আপনার IP ঠিকানা দেখতে পায়। সেটিংস থেকে বন্ধ করলে অ্যাপ আর সংযোগই করে না, সব আগের মতো চলে।
 - কোনো অ্যাকাউন্ট, অ্যানালিটিক্স, বিজ্ঞাপন বা ট্র্যাকিং নেই।
 - সব ডেটা শুধু আপনার ফোনে থাকে: পড়া, পরিকল্পনা, প্রিয়, প্রতিদিনের তিলাওয়াত, আমল, নামাজ ও রোজার হিসাব, সেটিংস, লকের নিয়ম, আর লকের স্ক্রিনে যা করেন (জরুরি আনলক, "তবুও খুলুন", ব্যক্তিগত প্রতিশ্রুতি, "কেন খুলছেন?"-এর ঐচ্ছিক উত্তর)।
@@ -34,6 +34,6 @@ Contact: Munir Uddin Mahbub — mahbubdev1@gmail.com
 - আপনার যোগ করা আজানের রেকর্ডিং অ্যাপের নিজের জায়গায় থাকে; ব্যাকআপে যায় না।
 - যেকোনো সময় সব ডেটা মুছে ফেলা যায়।
 - Usage access বা Accessibility অনুমতি শুধু দেখে কোন অ্যাপ সামনে আছে; স্ক্রিনের লেখা, মেসেজ বা পাসওয়ার্ড কখনো পড়ে না। কোনো অ্যাপে দৈনিক সীমা দিলে সেটি আজ কতক্ষণ খোলা ছিল তা Android থেকে দেখা হয়, জমা রাখা হয় না।
-- অন্য অ্যাপের ওপর দেখানোর অনুমতি শুধু আপনার বাছাই করা অ্যাপ খুললে Deen First স্ক্রিন দেখাতে লাগে।
+- অন্য অ্যাপের ওপর দেখানোর অনুমতি শুধু আপনার বাছাই করা অ্যাপ খুললে দুলজাহ স্ক্রিন দেখাতে লাগে।
 - আনুমানিক অবস্থান (ঐচ্ছিক) আপনি চাইলে একবারই নেওয়া হয়, নামাজের সময় ও কিবলার জন্য। "আমার স্থান অনুসরণ করুন" চালু করলে অ্যাপ খোলার সময়ও নেওয়া হয়, ঘণ্টায় বড়জোর একবার, আড়ালে কখনো নয়। শুধু এখনকার স্থানটি ফোনে থাকে। এর বদলে তালিকা থেকে শহর বাছতে পারেন।
 - ব্যাকআপ ফাইল পাসওয়ার্ড দিয়ে সুরক্ষিত করা যায়; তখন ফোনেই তা এনক্রিপ্ট হয়। পাসওয়ার্ড কোথাও রাখা হয় না, তাই ভুলে গেলে ফেরত পাওয়া যায় না। পাসওয়ার্ড না দিলে যার হাতে ফাইল যাবে, সে-ই পড়তে পারবে। এতে সেই স্থান, খোলা সূরার তালিকা, বাছাই করা অ্যাপের তালিকা ও আপনার উত্তরও থাকে। নামাজ বা রোজার হিসাব থাকলে সেটি ফাইলে রাখবেন কি না, প্রতিবার জিজ্ঞেস করা হয়।

@@ -59,8 +59,8 @@ Founder's decision, 27 December 2026. One new switch, **off until the user turns
 - **Only the link:** the same window with `text/plain`. **Copy:** puts the text with the link on the clipboard; below Android 13 the app says "Copied", from 13 on the phone does.
 - **More pictures and texts:** opens `/share`, in Bengali `/bn/share`, in the browser.
 - Text, in the language of the app, address in a line of its own at the end:
-  - bn: `আগে কুরআন, তারপর বাকি সব। Deen First, বিজ্ঞাপন ছাড়া ফ্রি ইসলামিক অ্যাপ। অ্যাকাউন্ট লাগে না।`
-  - en: `Quran first, then everything else. Deen First, a free Islamic app without ads. No account needed.`
+  - bn: `আগে কুরআন, তারপর বাকি সব। দুলজাহ, বিজ্ঞাপন ছাড়া ফ্রি ইসলামিক অ্যাপ। অ্যাকাউন্ট লাগে না।`
+  - en: `Quran first, then everything else. Duljah, a free Islamic app without ads. No account needed.`
   - ar: to be written, and named to the founder for checking.
 - Nothing about the user is in it: no name, no counts, no address with a mark to follow it. The app does not count shares.
 - **It never asks by itself:** no window, no reminder, no dot, no reward.

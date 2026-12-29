@@ -17,6 +17,6 @@ Four tabs, as before: Today, Quran, Amal, Progress. No page was added.
 
 ## Rules
 
-- "More in Deen First" shows four entries, and all of them on request. Only what works is listed.
+- "More in Duljah" shows four entries, and all of them on request. Only what works is listed.
 - A feature that already has a part on Today is not among the first four.
 - An entry on Today that belongs to a tab opens the tab, not a second copy of the page.

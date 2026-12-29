@@ -1,7 +1,7 @@
 # Every screen
 
 Picture: `screens/<File>.jpg` (780 px wide = 390 dp at 2x). Exact values: `reference/<File>.html` (inline styles, 1 px = 1 dp, font px = sp).
-Code paths are below `app/src/main/java/app/deenfirst/`.
+Code paths are below `app/src/main/java/com/duljah/app/`.
 
 | File | Screen | Code |
 | --- | --- | --- |
@@ -60,7 +60,7 @@ Code paths are below `app/src/main/java/app/deenfirst/`.
 | 53-Welcome2 | শুরু ২: কুরআন | ui/OnboardingScreen.kt |
 | 54-Welcome3 | শুরু ৩: আমল | ui/OnboardingScreen.kt |
 | 55-Welcome4 | শুরু ৪: স্থান | ui/OnboardingScreen.kt |
-| 56-About | Deen First সম্পর্কে | ui/screens/AboutScreens.kt |
+| 56-About | দুলজাহ সম্পর্কে | ui/screens/AboutScreens.kt |
 | 57-TodayDark | আজ, ডার্ক | ui/today/TodayScreen.kt, Sky.kt |
 | 58-QuranDark | কুরআন, ডার্ক | ui/quran/QuranHomeScreen.kt, LibraryTab.kt |
 | 59-AmalDark | আমল, ডার্ক | ui/amal/AmalScreen.kt |

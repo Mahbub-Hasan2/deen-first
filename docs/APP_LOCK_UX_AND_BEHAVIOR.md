@@ -5,7 +5,7 @@
 ## What it does
 
 1. The user chooses goals that come first, and apps that wait.
-2. When a chosen app is opened and a goal is still open, Deen First shows its own screen before it.
+2. When a chosen app is opened and a goal is still open, Duljah shows its own screen before it.
 3. When the goals are done, the apps open as usual until midnight, or until the next part of a shared Amal is due. Focus times, daily limits, focus at prayer times and the short pause apply on their own, if the user set them.
 4. Phone, SMS, Settings, the launcher and emergency calls can never be chosen.
 5. In Balanced and Strict mode, a softer rule applies only after the waiting time that the user chose. This also covers switching a goal off on the lock page.

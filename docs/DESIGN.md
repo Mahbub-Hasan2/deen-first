@@ -2,7 +2,7 @@
 
 The tokens and components in short: [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md). Why it looks as it does: [PREMIUM_DESIGN_DIRECTION.md](PREMIUM_DESIGN_DIRECTION.md).
 
-Deen First puts the user's own Quran and Amal goals for the day before the apps they chose. The design has one job: to make that order clear, and then to get out of the way.
+Duljah puts the user's own Quran and Amal goals for the day before the apps they chose. The design has one job: to make that order clear, and then to get out of the way.
 
 ## The door
 

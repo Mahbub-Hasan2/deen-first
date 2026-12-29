@@ -6,8 +6,8 @@ Each idea was judged by use to the reader, fit with the aim, overlap with what e
 
 ## What others do
 
-- [Al-Azan](https://f-droid.org/en/packages/com.github.meypod.al_azan) shows that prayer times, adhan and Qibla work well without internet access. Its adhan sounds are the clearest thing Deen First lacks beside it.
-- The [religion category of F-Droid](https://f-droid.org/en/categories/religion/index.html) has separate apps for Hisn al-Muslim, for the Quran and for prayer times. None of the descriptions read for this audit joins them with an app lock that puts goals first; that is what makes Deen First its own app.
+- [Al-Azan](https://f-droid.org/en/packages/com.github.meypod.al_azan) shows that prayer times, adhan and Qibla work well without internet access. Its adhan sounds are the clearest thing Duljah lacks beside it.
+- The [religion category of F-Droid](https://f-droid.org/en/categories/religion/index.html) has separate apps for Hisn al-Muslim, for the Quran and for prayer times. None of the descriptions read for this audit joins them with an app lock that puts goals first; that is what makes Duljah its own app.
 
 This was a reading of store pages, not a test of those apps.
 

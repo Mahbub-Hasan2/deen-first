@@ -6,6 +6,7 @@ Changes since the audit of December 2026. Earlier history is in the pull request
 
 The first version. What still has to be done before it is published stands in [RELEASING.md](RELEASING.md).
 
+- The app has its name: Duljah, দুলজাহ, الدُّلجة. The `applicationId` is `com.duljah.app`. A backup made by a test version under the old name cannot be restored.
 - The settings have a switch for the adhan (`design/settings-share/`), the same as the one on its page. It asks for a place and for notifications if they are missing, and a sheet then says what will be heard and lets it be heard.
 - "Sound at Fajr even when silent": off until it is turned on, and only for Fajr. Then the adhan also sounds on a silent phone, in the quiet hours and in a Do Not Disturb that lets alarms through; never in total silence, in a call or too late. At Fajr a volume key stops it. No new permission, and no setting of the phone is changed.
 - The website of the app and "Tell your friends" stand at the end of the settings and on the page About. The browser opens the website; sharing uses the phone's own window, with a picture or only the link. The app connects to nothing new, counts nothing and never asks to be shared.
@@ -40,7 +41,7 @@ The first version. What still has to be done before it is published stands in [R
 - Quran search: a filter for names, Arabic, each translation or one surah; "Al-Kahf 10" as a place; words in any order; the found words are marked.
 - Fixed: Bengali words with য়, ড় or ঢ় were hardly found in the translation when the keyboard wrote the letter as two signs.
 - The English texts now write "surah".
-- Redesign: warm ivory pages, a new order on Today, and "More in Deen First" for features that were hard to find. See [UI_UX_IMPLEMENTATION_REPORT.md](UI_UX_IMPLEMENTATION_REPORT.md).
+- Redesign: warm ivory pages, a new order on Today, and "More in Duljah" for features that were hard to find. See [UI_UX_IMPLEMENTATION_REPORT.md](UI_UX_IMPLEMENTATION_REPORT.md).
 - The app lock is now called Deen Focus. Today and its page say what it does at this moment, also when a permission is missing, and its goals can be chosen in one place. How it blocks is unchanged.
 - Prayer times as a line through the day; Amal shows what is done today; the Quran tab shows the Arabic name of the sura.
 
