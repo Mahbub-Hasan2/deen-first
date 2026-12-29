@@ -2,7 +2,10 @@
 <!-- English: the default/fallback language. Every key here must exist in every values-xx folder
      (checked by StringParityTest). Translators: see docs/ADDING_A_LANGUAGE.md -->
 <resources>
-    <string name="app_name" translatable="false">Deen First</string>
+    <!-- Below the icon and in the phone's own lists: the same in every language. -->
+    <string name="app_name" translatable="false">Duljah</string>
+    <!-- The name inside the app, in the letters of each language. -->
+    <string name="brand_name">Duljah</string>
     <string name="tagline">Your Deen before your screen</string>
 
     <string name="tab_today">Today</string>
@@ -18,7 +21,7 @@
     <string name="theme_system">Follow phone</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
-    <string name="settings_about">About Deen First</string>
+    <string name="settings_about">About Duljah</string>
 
     <string name="about_creator_label">Created by</string>
     <string name="about_contact">Contact</string>
@@ -133,7 +136,7 @@
     <string name="reminders_title">Reminders</string>
     <string name="reminders_text">Goals that are already done are left out.</string>
     <string name="reminders_prayers">Prayer times</string>
-    <string name="reminders_blocked">Notifications are turned off for Deen First, so reminders cannot appear.</string>
+    <string name="reminders_blocked">Notifications are turned off for Duljah, so reminders cannot appear.</string>
     <string name="reminders_exact_text">Android may delay reminders to save battery. Allow exact alarms to receive them on time.</string>
     <string name="reminders_exact_allow">Allow exact alarms</string>
     <string name="reminders_time">Reminder time</string>
@@ -167,7 +170,7 @@
     <string name="backup_restore">Restore a backup</string>
     <string name="backup_restore_confirm">The file is in order. Everything now in the app will be replaced by it. If it has no prayer or fasting record, the one on this phone stays.</string>
     <string name="backup_restored">Backup restored.</string>
-    <string name="backup_invalid">This file is damaged or is not a Deen First backup. Nothing was changed.</string>
+    <string name="backup_invalid">This file is damaged or is not a Duljah backup. Nothing was changed.</string>
     <string name="delete_all">Delete all data</string>
     <string name="delete_all_confirm">Your reading, Khatm, favorites, daily recitation, Amal, prayer and fasting records, adhan recordings, lock rules and settings will be deleted from this phone. This cannot be undone. Save a backup first if you may need them.</string>
     <string name="delete_all_done">All data was deleted.</string>
@@ -297,13 +300,13 @@
     <string name="reliable_off">You can turn it off at any time in Android\'s accessibility settings.</string>
     <string name="reliable_agree">I understand, open settings</string>
     <string name="battery_title">Keep the lock running</string>
-    <string name="battery_text">Some phones stop apps in the background to save battery. If the lock stops working, allow Deen First to run without limits.</string>
-    <string name="battery_huawei">Honor and Huawei: Settings, then Apps, App launch, Deen First. Choose \"Manage manually\" and allow all three options.</string>
+    <string name="battery_text">Some phones stop apps in the background to save battery. If the lock stops working, allow Duljah to run without limits.</string>
+    <string name="battery_huawei">Honor and Huawei: Settings, then Apps, App launch, Duljah. Choose \"Manage manually\" and allow all three options.</string>
     <string name="battery_xiaomi">Xiaomi, Redmi and POCO: open the app\'s info page, turn on Autostart and set the battery saver to \"No restrictions\".</string>
     <string name="battery_samsung">Samsung: open the app\'s info page, then Battery, and choose \"Unrestricted\".</string>
     <string name="battery_oppo">OPPO, realme and OnePlus: open the app\'s info page, then Battery usage, and allow background activity and auto launch.</string>
-    <string name="battery_vivo">vivo: open the battery settings, then background power use, and allow Deen First. Also allow Autostart.</string>
-    <string name="battery_other">Open the battery settings and allow Deen First to run without optimisation.</string>
+    <string name="battery_vivo">vivo: open the battery settings, then background power use, and allow Duljah. Also allow Autostart.</string>
+    <string name="battery_other">Open the battery settings and allow Duljah to run without optimisation.</string>
     <string name="gate_focus">This is the focus time you chose. The app will be there afterwards.</string>
     <string name="gate_limit">Today\'s time for %1$s is over. It opens again after midnight.</string>
     <string name="gate_left">%1$s %2$s left</string>
@@ -354,7 +357,7 @@
     <string name="licences_title">Licences and sources</string>
     <string name="licences_software">Software and data</string>
     <string name="privacy_title">Privacy policy</string>
-    <string name="privacy_1">Deen First collects nothing about you. Only the country you live in can be seen by Google, as explained below, and you can turn that off.</string>
+    <string name="privacy_1">Duljah collects nothing about you. Only the country you live in can be seen by Google, as explained below, and you can turn that off.</string>
     <string name="privacy_2">About once a day the app reads two public files. One is the project’s own on GitHub, the same for everybody, with announced Hijri months and corrections of prayer times. The other is Google’s public holiday calendar of your country, to learn when Ramadan, Eid and other months began. So Google sees which country was asked for, and both see your internet address, as with every internet connection. Your exact place, your prayers and an identifier are never sent. You can turn this off in Settings; everything keeps working. There is no account, no advertising, no analytics and no tracking.</string>
     <string name="privacy_3">Your reading, favorites, Amal, prayer and fasting records, commitments, answers and settings are kept only in the app\'s own storage on this phone. So is the list of surahs and ayahs you opened in the last 90 days; you can clear it or turn it off. Android\'s cloud backup is turned off for the app.</string>
     <string name="privacy_4">Usage access, and the optional reliable mode, only show which app is in front and for how long. Screen content, messages and passwords are never read.</string>
@@ -389,7 +392,7 @@
 
     <string name="counter_of">%1$s of %2$s</string>
     <string name="amal_yours">Your Amal</string>
-    <string name="about_contribute">Help build Deen First</string>
+    <string name="about_contribute">Help build Duljah</string>
     <string name="about_contribute_text">Report a problem, translate, or improve the code.</string>
 
     <string name="today_goals">Today\'s goals</string>
@@ -698,7 +701,7 @@
     <string name="adhan_more">More options</string>
     <string name="adhan_ok">OK</string>
     <string name="adhan_needs_place">Prayer times need your place, so the adhan stayed off.</string>
-    <string name="adhan_needs_notifications">Notifications are turned off for Deen First, so the adhan stayed off.</string>
+    <string name="adhan_needs_notifications">Notifications are turned off for Duljah, so the adhan stayed off.</string>
 
     <string name="dua_title">Duas and adhkar</string>
     <string name="dua_entry">From the Quran and hadith, with meaning</string>
@@ -886,7 +889,7 @@
     <string name="focus_goals_plan">Set in the Khatm plan: Serious counts, Normal does not.</string>
     <string name="focus_goals_amal">Add another in Amal</string>
     <string name="focus_how">How it works</string>
-    <string name="focus_how_1">You open a chosen app. If a first goal is still open, Deen First shows it before the app.</string>
+    <string name="focus_how_1">You open a chosen app. If a first goal is still open, Duljah shows it before the app.</string>
     <string name="focus_how_2">When the first goals are done, those apps open as usual until midnight, or, with an Amal shared over the five prayers, until its next part.</string>
     <string name="focus_how_3">Calls, SMS, Settings and emergency calls are never held back.</string>
     <string name="focus_how_4">You can turn it off here. In Balanced and Strict mode a softer rule applies after the wait you chose.</string>
@@ -1096,7 +1099,7 @@
     <string name="amal_all_paused">Every Amal is paused</string>
     <string name="plan_daily">Each day, about</string>
     <string name="plan_ends">It ends on %1$s</string>
-    <string name="more_page">What is in Deen First</string>
+    <string name="more_page">What is in Duljah</string>
     <string name="more_prayer">Prayer</string>
     <string name="more_days">Days and fasting</string>
     <string name="more_habits">Daily habits</string>
@@ -1265,9 +1268,9 @@
     <string name="share_friends">Tell your friends</string>
     <string name="share_free">Free, no ads</string>
     <string name="share_button">Share</string>
-    <string name="share_title">Share Deen First</string>
+    <string name="share_title">Share Duljah</string>
     <string name="share_words">Quran first, then everything else. A free Islamic app without ads.</string>
-    <string name="share_text">Quran first, then everything else. Deen First, a free Islamic app without ads. No account needed.</string>
+    <string name="share_text">Quran first, then everything else. Duljah, a free Islamic app without ads. No account needed.</string>
     <string name="share_picture">The picture that is shared</string>
     <string name="share_with_picture">Share with picture</string>
     <string name="share_link">Only the link</string>

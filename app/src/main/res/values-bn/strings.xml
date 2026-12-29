@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="brand_name">দুলজাহ</string>
     <string name="tagline">আপনার স্ক্রিনের আগে আপনার দ্বীন</string>
 
     <string name="tab_today">আজ</string>
@@ -15,7 +16,7 @@
     <string name="theme_system">ফোনের মতো</string>
     <string name="theme_light">লাইট</string>
     <string name="theme_dark">ডার্ক</string>
-    <string name="settings_about">Deen First সম্পর্কে</string>
+    <string name="settings_about">দুলজাহ সম্পর্কে</string>
 
     <string name="about_creator_label">নির্মাতা</string>
     <string name="about_contact">যোগাযোগ</string>
@@ -130,7 +131,7 @@
     <string name="reminders_title">রিমাইন্ডার</string>
     <string name="reminders_text">যে লক্ষ্য পূরণ হয়ে গেছে, তার জন্য আসবে না।</string>
     <string name="reminders_prayers">নামাজের সময়</string>
-    <string name="reminders_blocked">Deen First-এর নোটিফিকেশন বন্ধ আছে, তাই রিমাইন্ডার দেখানো যাচ্ছে না।</string>
+    <string name="reminders_blocked">দুলজাহ-এর নোটিফিকেশন বন্ধ আছে, তাই রিমাইন্ডার দেখানো যাচ্ছে না।</string>
     <string name="reminders_exact_text">ব্যাটারি বাঁচাতে Android রিমাইন্ডার দেরিতে দেখাতে পারে। ঠিক সময়ে পেতে নির্দিষ্ট সময়ের অ্যালার্মের অনুমতি দিন।</string>
     <string name="reminders_exact_allow">সঠিক সময়ের অনুমতি দিন</string>
     <string name="reminders_time">রিমাইন্ডারের সময়</string>
@@ -164,7 +165,7 @@
     <string name="backup_restore">ব্যাকআপ ফিরিয়ে আনুন</string>
     <string name="backup_restore_confirm">ফাইলটি ঠিক আছে। অ্যাপে এখন যা আছে, সব এটি দিয়ে বদলে যাবে। এতে নামাজ বা রোজার হিসাব না থাকলে এই ফোনেরটি থেকে যাবে।</string>
     <string name="backup_restored">ব্যাকআপ ফিরিয়ে আনা হয়েছে।</string>
-    <string name="backup_invalid">ফাইলটি নষ্ট, অথবা Deen First-এর ব্যাকআপ নয়। কিছুই বদলায়নি।</string>
+    <string name="backup_invalid">ফাইলটি নষ্ট, অথবা দুলজাহ-এর ব্যাকআপ নয়। কিছুই বদলায়নি।</string>
     <string name="delete_all">সব ডেটা মুছুন</string>
     <string name="delete_all_confirm">আপনার পড়া, খতম, প্রিয়, প্রতিদিনের তিলাওয়াত, আমল, নামাজ ও রোজার হিসাব, আজানের রেকর্ডিং, লকের নিয়ম ও সেটিংস এই ফোন থেকে মুছে যাবে। এটি আর ফেরানো যাবে না। দরকার হতে পারে মনে হলে আগে ব্যাকআপ নিন।</string>
     <string name="delete_all_done">সব ডেটা মুছে ফেলা হয়েছে।</string>
@@ -294,13 +295,13 @@
     <string name="reliable_off">Android-এর অ্যাক্সেসিবিলিটি সেটিংস থেকে যেকোনো সময় এটি বন্ধ করতে পারবেন।</string>
     <string name="reliable_agree">বুঝেছি, সেটিংস খুলুন</string>
     <string name="battery_title">লক যেন চালু থাকে</string>
-    <string name="battery_text">কিছু ফোন ব্যাটারি বাঁচাতে পেছনে চলা অ্যাপ বন্ধ করে দেয়। লক কাজ না করলে Deen First-কে বাধাহীন চলার অনুমতি দিন।</string>
-    <string name="battery_huawei">Honor ও Huawei: সেটিংস, তারপর Apps, App launch, Deen First। \"Manage manually\" বেছে তিনটি অপশনই চালু করুন। মেনুর নাম একটু আলাদা হতে পারে।</string>
+    <string name="battery_text">কিছু ফোন ব্যাটারি বাঁচাতে পেছনে চলা অ্যাপ বন্ধ করে দেয়। লক কাজ না করলে দুলজাহ-কে বাধাহীন চলার অনুমতি দিন।</string>
+    <string name="battery_huawei">Honor ও Huawei: সেটিংস, তারপর Apps, App launch, Duljah। \"Manage manually\" বেছে তিনটি অপশনই চালু করুন। মেনুর নাম একটু আলাদা হতে পারে।</string>
     <string name="battery_xiaomi">Xiaomi, Redmi ও POCO: অ্যাপের তথ্য পাতা খুলে Autostart চালু করুন, Battery saver-এ \"No restrictions\" দিন।</string>
     <string name="battery_samsung">Samsung: অ্যাপের তথ্য পাতা থেকে Battery-তে গিয়ে \"Unrestricted\" বেছে নিন।</string>
     <string name="battery_oppo">OPPO, realme ও OnePlus: অ্যাপের তথ্য পাতা থেকে Battery usage-এ গিয়ে background activity ও auto launch চালু করুন।</string>
-    <string name="battery_vivo">vivo: ব্যাটারি সেটিংসে গিয়ে background power use-এ Deen First-কে অনুমতি দিন। Autostart-ও চালু করুন।</string>
-    <string name="battery_other">ব্যাটারি সেটিংসে গিয়ে Deen First-কে অপটিমাইজেশন ছাড়া চলতে দিন।</string>
+    <string name="battery_vivo">vivo: ব্যাটারি সেটিংসে গিয়ে background power use-এ দুলজাহ-কে অনুমতি দিন। Autostart-ও চালু করুন।</string>
+    <string name="battery_other">ব্যাটারি সেটিংসে গিয়ে দুলজাহ-কে অপটিমাইজেশন ছাড়া চলতে দিন।</string>
     <string name="gate_focus">এটি আপনার ঠিক করা ফোকাস সময়। অ্যাপটি এরপর খোলা যাবে।</string>
     <string name="gate_limit">%1$s-এর আজকের সময় শেষ। মধ্যরাতের পর আবার খুলবে।</string>
     <string name="gate_left">আর %1$s %2$s বাকি</string>
@@ -351,7 +352,7 @@
     <string name="licences_title">লাইসেন্স ও উৎস</string>
     <string name="licences_software">সফটওয়্যার ও ডেটা</string>
     <string name="privacy_title">গোপনীয়তা নীতি</string>
-    <string name="privacy_1">Deen First আপনার কোনো তথ্য সংগ্রহ করে না। শুধু আপনার দেশ কোনটি তা গুগল দেখতে পায়, নিচে লেখা আছে, আর এটা বন্ধ করা যায়।</string>
+    <string name="privacy_1">দুলজাহ আপনার কোনো তথ্য সংগ্রহ করে না। শুধু আপনার দেশ কোনটি তা গুগল দেখতে পায়, নিচে লেখা আছে, আর এটা বন্ধ করা যায়।</string>
     <string name="privacy_2">দিনে একবারের মতো অ্যাপ দুটি উন্মুক্ত ফাইল পড়ে। একটি GitHub-এ এই প্রকল্পের নিজের ফাইল, সবার জন্য একই, যাতে ঘোষিত হিজরি মাস ও নামাজের সময়ের সংশোধন থাকে। অন্যটি আপনার দেশের জন্য গুগলের উন্মুক্ত ছুটির ক্যালেন্ডার, যা থেকে জানা যায় রমজান, ঈদ ও অন্য কিছু মাস কবে শুরু হলো। তাই কোন দেশের ক্যালেন্ডার চাওয়া হলো তা গুগল দেখতে পায়, আর যেকোনো ইন্টারনেট সংযোগের মতো দুই পক্ষই আপনার ইন্টারনেট ঠিকানা (IP) দেখতে পায়। আপনার সঠিক অবস্থান, নামাজের হিসাব বা কোনো পরিচয় কখনো পাঠানো হয় না। সেটিংস থেকে এটা বন্ধ করা যায়, তখনও সব কাজ করে। কোনো অ্যাকাউন্ট, বিজ্ঞাপন, অ্যানালিটিক্স বা ট্র্যাকিং নেই।</string>
     <string name="privacy_3">আপনার পড়া, প্রিয়, আমল, নামাজ ও রোজার হিসাব, প্রতিশ্রুতি, উত্তর ও সেটিংস শুধু এই ফোনে অ্যাপের নিজের জায়গায় থাকে। গত ৯০ দিনে খোলা সূরা ও আয়াতের তালিকাও তাই; সেটি মুছতে বা বন্ধ করতে পারেন। Android-এর ক্লাউড ব্যাকআপ এর জন্য বন্ধ।</string>
     <string name="privacy_4">ব্যবহারের তথ্যে অ্যাক্সেস আর ঐচ্ছিক নির্ভরযোগ্য মোড শুধু জানায় কোন অ্যাপ সামনে আছে ও কতক্ষণ। স্ক্রিনের লেখা, মেসেজ বা পাসওয়ার্ড কখনো পড়া হয় না।</string>
@@ -386,7 +387,7 @@
 
     <string name="counter_of">%2$s-এর মধ্যে %1$s</string>
     <string name="amal_yours">আজকের আমল</string>
-    <string name="about_contribute">Deen First তৈরিতে অংশ নিন</string>
+    <string name="about_contribute">দুলজাহ তৈরিতে অংশ নিন</string>
     <string name="about_contribute_text">সমস্যা জানান, অনুবাদ করুন বা কোড উন্নত করুন।</string>
 
     <string name="today_goals">আজকের লক্ষ্য</string>
@@ -695,7 +696,7 @@
     <string name="adhan_more">আরও অপশন</string>
     <string name="adhan_ok">ঠিক আছে</string>
     <string name="adhan_needs_place">নামাজের সময়ের জন্য আপনার স্থান দরকার, তাই আজান চালু হয়নি।</string>
-    <string name="adhan_needs_notifications">Deen First-এর নোটিফিকেশন বন্ধ আছে, তাই আজান চালু হয়নি।</string>
+    <string name="adhan_needs_notifications">দুলজাহ-এর নোটিফিকেশন বন্ধ আছে, তাই আজান চালু হয়নি।</string>
 
     <string name="dua_title">দোয়া ও আযকার</string>
     <string name="dua_entry">কুরআন ও হাদিস থেকে, অর্থসহ</string>
@@ -883,7 +884,7 @@
     <string name="focus_goals_plan">খতমের পরিকল্পনায় ঠিক হয়: সিরিয়াস হলে গণনা হয়, সাধারণ হলে হয় না।</string>
     <string name="focus_goals_amal">আমলে আরেকটি যোগ করুন</string>
     <string name="focus_how">কীভাবে কাজ করে</string>
-    <string name="focus_how_1">আপনি বাছাই করা কোনো অ্যাপ খুললেন। আগের কোনো লক্ষ্য বাকি থাকলে Deen First সেটি অ্যাপের আগে দেখাবে।</string>
+    <string name="focus_how_1">আপনি বাছাই করা কোনো অ্যাপ খুললেন। আগের কোনো লক্ষ্য বাকি থাকলে দুলজাহ সেটি অ্যাপের আগে দেখাবে।</string>
     <string name="focus_how_2">আগের লক্ষ্যগুলো পূরণ হলে মধ্যরাত পর্যন্ত অ্যাপগুলো স্বাভাবিকভাবে খুলবে। কোনো আমল পাঁচ ওয়াক্তে ভাগ করা থাকলে খুলবে তার পরের ভাগ পর্যন্ত।</string>
     <string name="focus_how_3">কল, এসএমএস, সেটিংস ও জরুরি কল কখনো আটকানো হয় না।</string>
     <string name="focus_how_4">এখান থেকেই বন্ধ করা যায়। মধ্যম ও কঠোর মোডে নিয়ম হালকা করলে তা আপনার বেছে নেওয়া সময় পরে কার্যকর হয়।</string>
@@ -1093,7 +1094,7 @@
     <string name="amal_all_paused">সব আমল বিরতিতে আছে</string>
     <string name="plan_daily">প্রতিদিন প্রায়</string>
     <string name="plan_ends">%1$s তারিখে শেষ হবে</string>
-    <string name="more_page">Deen First-এ যা আছে</string>
+    <string name="more_page">দুলজাহ-তে যা আছে</string>
     <string name="more_prayer">নামাজ</string>
     <string name="more_days">দিন ও রোজা</string>
     <string name="more_habits">প্রতিদিনের অভ্যাস</string>
@@ -1262,9 +1263,9 @@
     <string name="share_friends">বন্ধুদের জানান</string>
     <string name="share_free">ফ্রি, বিজ্ঞাপন নেই</string>
     <string name="share_button">শেয়ার</string>
-    <string name="share_title">Deen First শেয়ার করুন</string>
+    <string name="share_title">দুলজাহ শেয়ার করুন</string>
     <string name="share_words">আগে কুরআন, তারপর বাকি সব। বিজ্ঞাপন ছাড়া ফ্রি ইসলামিক অ্যাপ।</string>
-    <string name="share_text">আগে কুরআন, তারপর বাকি সব। Deen First, বিজ্ঞাপন ছাড়া ফ্রি ইসলামিক অ্যাপ। অ্যাকাউন্ট লাগে না।</string>
+    <string name="share_text">আগে কুরআন, তারপর বাকি সব। দুলজাহ, বিজ্ঞাপন ছাড়া ফ্রি ইসলামিক অ্যাপ। অ্যাকাউন্ট লাগে না।</string>
     <string name="share_picture">যে ছবি শেয়ার হবে</string>
     <string name="share_with_picture">ছবিসহ শেয়ার</string>
     <string name="share_link">শুধু লিংক</string>

@@ -8,7 +8,7 @@ This page records what the code held **before** the work. What was done is in [I
 | Part | What is there |
 |---|---|
 | App | Android, Kotlin, Jetpack Compose with Material 3, one module, flavours `fdroid` and `play` |
-| Layers | `content` (bundled texts), `data` (Room and DataStore), `domain` (pure rules), `ui`, `reminders`, `lock`, `widget`; dependencies made by hand in `DeenFirstApp` |
+| Layers | `content` (bundled texts), `data` (Room and DataStore), `domain` (pure rules), `ui`, `reminders`, `lock`, `widget`; dependencies made by hand in `DuljahApp` |
 | Database | Room `user.db`, version 5, tested migrations 1 to 5; six DataStore files |
 | Navigation | Navigation Compose; four tabs (Today, Quran, Amal, Progress); every other page opens from one of them |
 | Design | Tokens and shared parts in `ui/theme` and `ui/components`; rules in [DESIGN.md](DESIGN.md) |

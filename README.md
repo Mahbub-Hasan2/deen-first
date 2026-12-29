@@ -1,10 +1,10 @@
 <img src="docs/brand/icon.svg" width="96" height="96" alt="">
 
-# Deen First
+# Duljah
 
 **Your Deen before your screen — আপনার স্ক্রিনের আগে আপনার দ্বীন**
 
-Deen First is a completely free, open-source Android app that helps Muslims read the Quran consistently, keep up daily Amal and Dhikr, and use their phone with intention. Before selected distracting apps open, the day's own chosen goals come first.
+Duljah is a completely free, open-source Android app that helps Muslims read the Quran consistently, keep up daily Amal and Dhikr, and use their phone with intention. Before selected distracting apps open, the day's own chosen goals come first.
 
 - **Free forever.** No ads, subscriptions, premium features or in-app purchases.
 - **Private.** No account, no tracking, no analytics. Your data stays on your phone. The internet is used only to read two public files, the project's own corrections and Google's holiday calendar of your country, and you can turn that off.
@@ -15,7 +15,7 @@ Deen First is a completely free, open-source Android app that helps Muslims read
 > Status: version 0.1.0 is ready for testing. Not yet released.
 
 ## বাংলায় সংক্ষেপে
-Deen First একটি সম্পূর্ণ ফ্রি, ওপেন সোর্স Android অ্যাপ। এটি নিয়মিত কুরআন পড়া, দৈনিক আমল ও যিকির, আর ফোনের সচেতন ব্যবহারে সাহায্য করে। বিজ্ঞাপন, অ্যাকাউন্ট বা ট্র্যাকিং নেই। আপনার সব ডেটা আপনার ফোনেই থাকে।
+দুলজাহ একটি সম্পূর্ণ ফ্রি, ওপেন সোর্স Android অ্যাপ। এটি নিয়মিত কুরআন পড়া, দৈনিক আমল ও যিকির, আর ফোনের সচেতন ব্যবহারে সাহায্য করে। বিজ্ঞাপন, অ্যাকাউন্ট বা ট্র্যাকিং নেই। আপনার সব ডেটা আপনার ফোনেই থাকে।
 
 অ্যাপের সবকিছু ইন্টারনেট ছাড়াই চলে। ইন্টারনেট লাগে শুধু তারিখ ও নামাজের সময় ঠিক রাখতে, দুটি উন্মুক্ত ফাইল পড়ার জন্য: এই প্রকল্পের নিজের সংশোধনের ফাইল, আর আপনার দেশের জন্য গুগলের ছুটির ক্যালেন্ডার। চাইলে এটি বন্ধ করা যায়। বিস্তারিত আছে [গোপনীয়তা নীতিতে](PRIVACY.md#বাংলায়)।
 

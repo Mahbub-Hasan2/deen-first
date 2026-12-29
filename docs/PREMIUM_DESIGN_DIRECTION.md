@@ -2,7 +2,7 @@
 
 ## The idea
 
-Deen First has one thing no other app of its kind has: **an order**. First the deen, then the screen. The door stands for it, and it is the one bold thing in the design. Everything around it stays quiet.
+Duljah has one thing no other app of its kind has: **an order**. First the deen, then the screen. The door stands for it, and it is the one bold thing in the design. Everything around it stays quiet.
 
 ## Directions that were compared
 

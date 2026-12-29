@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Arabic: first draft, needs review by a native speaker before release. -->
 <resources>
+    <string name="brand_name">الدُّلجة</string>
     <string name="tagline">دينك قبل شاشتك</string>
 
     <string name="tab_today">اليوم</string>
@@ -16,7 +17,7 @@
     <string name="theme_system">حسب الهاتف</string>
     <string name="theme_light">فاتح</string>
     <string name="theme_dark">داكن</string>
-    <string name="settings_about">حول Deen First</string>
+    <string name="settings_about">حول الدُّلجة</string>
 
     <string name="about_creator_label">من إعداد</string>
     <string name="about_contact">التواصل</string>
@@ -131,7 +132,7 @@
     <string name="reminders_title">التذكيرات</string>
     <string name="reminders_text">لا تظهر للأهداف المكتملة.</string>
     <string name="reminders_prayers">مواقيت الصلاة</string>
-    <string name="reminders_blocked">إشعارات Deen First متوقفة، لذلك لا يمكن إظهار التذكيرات.</string>
+    <string name="reminders_blocked">إشعارات الدُّلجة متوقفة، لذلك لا يمكن إظهار التذكيرات.</string>
     <string name="reminders_exact_text">قد يؤخّر Android التذكيرات لتوفير البطارية. اسمح بالمنبّهات الدقيقة لتصلك في وقتها.</string>
     <string name="reminders_exact_allow">السماح بالمنبّهات الدقيقة</string>
     <string name="reminders_time">وقت التذكير</string>
@@ -165,7 +166,7 @@
     <string name="backup_restore">استعادة نسخة احتياطية</string>
     <string name="backup_restore_confirm">الملف سليم. سيحل محل كل ما في التطبيق الآن. وإذا لم يكن فيه سجل الصلاة أو الصيام فسيبقى السجل الموجود على هذا الهاتف.</string>
     <string name="backup_restored">استُعيدت النسخة الاحتياطية.</string>
-    <string name="backup_invalid">الملف تالف أو ليس نسخة احتياطية من Deen First. لم يتغير شيء.</string>
+    <string name="backup_invalid">الملف تالف أو ليس نسخة احتياطية من الدُّلجة. لم يتغير شيء.</string>
     <string name="delete_all">حذف جميع البيانات</string>
     <string name="delete_all_confirm">ستُحذف من هذا الهاتف قراءتك وختمتك ومفضلتك وتلاوتك اليومية وأعمالك وسجلا الصلاة والصيام وتسجيلات الأذان وقواعد القفل والإعدادات. لا يمكن التراجع عن ذلك. احفظ نسخة أولًا إن كنت قد تحتاجها.</string>
     <string name="delete_all_done">حُذفت جميع البيانات.</string>
@@ -295,13 +296,13 @@
     <string name="reliable_off">يمكنك إيقافها في أي وقت من إعدادات إمكانية الوصول في أندرويد.</string>
     <string name="reliable_agree">فهمت، افتح الإعدادات</string>
     <string name="battery_title">إبقاء القفل يعمل</string>
-    <string name="battery_text">توقف بعض الهواتف التطبيقات في الخلفية لتوفير البطارية. إذا توقف القفل فاسمح لـ Deen First بالعمل دون قيود.</string>
-    <string name="battery_huawei">هونر وهواوي: الإعدادات، ثم التطبيقات، ثم تشغيل التطبيقات، ثم Deen First. اختر \"الإدارة يدويًا\" واسمح بالخيارات الثلاثة.</string>
+    <string name="battery_text">توقف بعض الهواتف التطبيقات في الخلفية لتوفير البطارية. إذا توقف القفل فاسمح لتطبيق الدُّلجة بالعمل دون قيود.</string>
+    <string name="battery_huawei">هونر وهواوي: الإعدادات، ثم التطبيقات، ثم تشغيل التطبيقات، ثم Duljah. اختر \"الإدارة يدويًا\" واسمح بالخيارات الثلاثة.</string>
     <string name="battery_xiaomi">شاومي وريدمي وبوكو: افتح صفحة معلومات التطبيق، وفعّل التشغيل التلقائي، واضبط توفير البطارية على \"بلا قيود\".</string>
     <string name="battery_samsung">سامسونج: افتح صفحة معلومات التطبيق، ثم البطارية، واختر \"غير مقيّد\".</string>
     <string name="battery_oppo">أوبو وريلمي وون بلس: افتح صفحة معلومات التطبيق، ثم استخدام البطارية، واسمح بالنشاط في الخلفية والتشغيل التلقائي.</string>
-    <string name="battery_vivo">فيفو: افتح إعدادات البطارية، ثم استهلاك الطاقة في الخلفية، واسمح لـ Deen First. وفعّل التشغيل التلقائي أيضًا.</string>
-    <string name="battery_other">افتح إعدادات البطارية واسمح لـ Deen First بالعمل دون تحسين.</string>
+    <string name="battery_vivo">فيفو: افتح إعدادات البطارية، ثم استهلاك الطاقة في الخلفية، واسمح لتطبيق الدُّلجة. وفعّل التشغيل التلقائي أيضًا.</string>
+    <string name="battery_other">افتح إعدادات البطارية واسمح لتطبيق الدُّلجة بالعمل دون تحسين.</string>
     <string name="gate_focus">هذا وقت التركيز الذي اخترته. سيكون التطبيق متاحًا بعده.</string>
     <string name="gate_limit">انتهى وقت %1$s لهذا اليوم. يُفتح من جديد بعد منتصف الليل.</string>
     <string name="gate_left">بقي %1$s %2$s</string>
@@ -352,7 +353,7 @@
     <string name="licences_title">التراخيص والمصادر</string>
     <string name="licences_software">البرمجيات والبيانات</string>
     <string name="privacy_title">سياسة الخصوصية</string>
-    <string name="privacy_1">لا يجمع Deen First أي بيانات عنك. يمكن لـ Google أن ترى بلدك فقط، كما هو موضّح أدناه، ويمكنك إيقاف ذلك.</string>
+    <string name="privacy_1">لا يجمع تطبيق الدُّلجة أي بيانات عنك. يمكن لـ Google أن ترى بلدك فقط، كما هو موضّح أدناه، ويمكنك إيقاف ذلك.</string>
     <string name="privacy_2">يقرأ التطبيق مرة في اليوم تقريبًا ملفين عامين. الأول ملف المشروع على GitHub، وهو واحد للجميع، وفيه الأشهر الهجرية المعلنة وتصحيحات أوقات الصلاة. والثاني تقويم العطل العام من Google لبلدك، لمعرفة متى بدأ رمضان والعيد وأشهر أخرى. لذلك ترى Google البلد المطلوب، ويرى الطرفان عنوانك على الإنترنت كأي اتصال بالإنترنت. لا يُرسل أبدًا مكانك الدقيق ولا صلواتك ولا أي معرّف. يمكنك إيقاف ذلك من الإعدادات ويبقى كل شيء يعمل. لا حساب ولا إعلانات ولا تحليلات ولا تتبّع.</string>
     <string name="privacy_3">تُحفظ قراءتك ومفضلتك وأعمالك وسجلا صلاتك وصيامك والتزاماتك وإجاباتك وإعداداتك في مساحة التطبيق على هذا الهاتف فقط. وكذلك قائمة السور والآيات التي فتحتها خلال آخر ٩٠ يومًا، ويمكنك مسحها أو إيقافها. النسخ السحابي في أندرويد متوقف للتطبيق.</string>
     <string name="privacy_4">إذن الاستخدام والوضع الموثوق الاختياري يبيّنان فقط أي تطبيق في الواجهة ومدة ذلك. لا يُقرأ محتوى الشاشة أو الرسائل أو كلمات المرور أبدًا.</string>
@@ -387,7 +388,7 @@
 
     <string name="counter_of">%1$s من %2$s</string>
     <string name="amal_yours">أعمال اليوم</string>
-    <string name="about_contribute">شارك في بناء Deen First</string>
+    <string name="about_contribute">شارك في بناء الدُّلجة</string>
     <string name="about_contribute_text">أبلغ عن مشكلة أو ترجم أو حسّن الشيفرة.</string>
 
     <string name="today_goals">أهداف اليوم</string>
@@ -696,7 +697,7 @@
     <string name="adhan_more">خيارات أخرى</string>
     <string name="adhan_ok">حسنًا</string>
     <string name="adhan_needs_place">تحتاج مواقيت الصلاة إلى مكانك، لذلك بقي الأذان متوقفًا.</string>
-    <string name="adhan_needs_notifications">إشعارات Deen First متوقفة، لذلك بقي الأذان متوقفًا.</string>
+    <string name="adhan_needs_notifications">إشعارات الدُّلجة متوقفة، لذلك بقي الأذان متوقفًا.</string>
 
     <string name="dua_title">أدعية وأذكار</string>
     <string name="dua_entry">من القرآن والحديث مع المعنى</string>
@@ -884,7 +885,7 @@
     <string name="focus_goals_plan">يُحدد في خطة الختمة: الجادة تُحتسب، والعادية لا تُحتسب.</string>
     <string name="focus_goals_amal">أضف هدفًا آخر في الأعمال</string>
     <string name="focus_how">كيف يعمل</string>
-    <string name="focus_how_1">تفتح تطبيقًا مختارًا، فإن بقي هدف أول يعرضه Deen First قبل التطبيق.</string>
+    <string name="focus_how_1">تفتح تطبيقًا مختارًا، فإن بقي هدف أول يعرضه تطبيق الدُّلجة قبل التطبيق.</string>
     <string name="focus_how_2">بعد إتمام الأهداف الأولى تُفتح التطبيقات كالمعتاد حتى منتصف الليل، أو حتى الجزء التالي إن كان العمل موزّعًا على الصلوات الخمس.</string>
     <string name="focus_how_3">لا تُحجب المكالمات والرسائل والإعدادات ومكالمات الطوارئ أبدًا.</string>
     <string name="focus_how_4">يمكنك إيقافه من هنا. في الوضعين المتوازن والصارم يسري التخفيف بعد مدة الانتظار التي اخترتها.</string>
@@ -1094,7 +1095,7 @@
     <string name="amal_all_paused">كل الأعمال متوقفة مؤقتًا</string>
     <string name="plan_daily">كل يوم نحو</string>
     <string name="plan_ends">ينتهي في %1$s</string>
-    <string name="more_page">ما يوجد في Deen First</string>
+    <string name="more_page">ما يوجد في الدُّلجة</string>
     <string name="more_prayer">الصلاة</string>
     <string name="more_days">الأيام والصيام</string>
     <string name="more_habits">عادات كل يوم</string>
@@ -1263,9 +1264,9 @@
     <string name="share_friends">أخبر أصدقاءك</string>
     <string name="share_free">مجاني وبلا إعلانات</string>
     <string name="share_button">مشاركة</string>
-    <string name="share_title">شارك Deen First</string>
+    <string name="share_title">شارك الدُّلجة</string>
     <string name="share_words">القرآن أولًا، ثم كل شيء آخر. تطبيق إسلامي مجاني بلا إعلانات.</string>
-    <string name="share_text">القرآن أولًا، ثم كل شيء آخر. Deen First تطبيق إسلامي مجاني بلا إعلانات، ولا يحتاج إلى حساب.</string>
+    <string name="share_text">القرآن أولًا، ثم كل شيء آخر. الدُّلجة تطبيق إسلامي مجاني بلا إعلانات، ولا يحتاج إلى حساب.</string>
     <string name="share_picture">الصورة التي ستُشارَك</string>
     <string name="share_with_picture">مشاركة مع الصورة</string>
     <string name="share_link">الرابط فقط</string>

@@ -1,6 +1,6 @@
 # Prompts for Claude Code
 
-মোবাইল থেকে: Claude Code-এ `deen-first` repo বেছে নিচের prompt-গুলো একটা একটা করে দিন। ডিজাইন আছে `design/new-ui` branch-এ, prompt-এ সেটা বলা আছে।
+মোবাইল থেকে: Claude Code-এ `duljah` repo বেছে নিচের prompt-গুলো একটা একটা করে দিন। ডিজাইন আছে `design/new-ui` branch-এ, prompt-এ সেটা বলা আছে।
 
 এক ধাপের pull request দেখে merge করার পর পরের prompt দিন। একসঙ্গে সব দেবেন না।
 

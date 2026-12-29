@@ -1,4 +1,4 @@
-# The Deen First icon
+# The Duljah icon
 
 A D whose first stroke is lit: what comes first has the light.
 

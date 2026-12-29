@@ -1,4 +1,4 @@
-# Deen First — rules for AI coding agents (Claude Code, Codex)
+# Duljah — rules for AI coding agents (Claude Code, Codex)
 
 Read this before changing anything. AGENTS.md points here.
 
@@ -13,12 +13,12 @@ Read this before changing anything. AGENTS.md points here.
 - Never add Firebase, Google Play Services, analytics, crash reporting or ad SDKs.
 - Never modify Quran text or translations; never generate religious content (Duas, Adhkar, rulings) with AI.
 - Never make the app relax a user's lock rules automatically, and never suggest it (decision C23).
-- Gate wording is "Deen First (order)": Quran/Amal are never framed as earning minutes (C9).
+- Gate wording speaks of order ("your goal comes first"): Quran/Amal are never framed as earning minutes (C9).
 - Phone, SMS, Settings, launcher and emergency calls must never be blockable (C10).
 - No guilt or shame in wording; no streak-loss language; no public comparison.
 
 ## Code rules
-- Kotlin, Jetpack Compose, Material 3, Room, DataStore, WorkManager. Manual DI (`DeenFirstApp`).
+- Kotlin, Jetpack Compose, Material 3, Room, DataStore, WorkManager. Manual DI (`DuljahApp`).
 - Every user-visible string in `res/values/strings.xml` **and** every `values-xx` (bn, ar…). `StringParityTest` enforces parity.
 - Use start/end, never left/right (RTL support). Arabic UI is a near-term goal.
 - New languages: only `values-xx/strings.xml` + one line in `i18n/SupportedLanguages.kt`.

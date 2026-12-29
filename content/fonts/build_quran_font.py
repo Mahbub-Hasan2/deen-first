@@ -30,7 +30,7 @@ from fontTools.varLib import instancer
 SOURCE_SHA256 = "3d9e680655a5412816abb4f75fc3df9bd8f42ab69c0af686a3478f2aa526ba37"
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "app/src/main/res/font/quran_madina.ttf"
-NAME = "Deen First Quran (from DigitalKhatt Old Madina)"
+NAME = "Duljah Quran (from DigitalKhatt Old Madina)"
 # New glyph: character, name, a mark of the font that stands in the same place, and where its middle lies from that mark's anchor.
 RHOMBUS = [(0x06EA, "rhombuslow", "roundedfilledlow", (0, -150)), (0x06EB, "rhombushigh", "roundedfilledhigh", (140, 507))]
 OUTER, INNER = 105, 55
@@ -130,9 +130,9 @@ def main():
         if record.nameID in (1, 4, 16):
             record.string = NAME
         elif record.nameID == 6:
-            record.string = "DeenFirstQuran-Regular"
+            record.string = "DuljahQuran-Regular"
         elif record.nameID == 3:
-            record.string = "DeenFirstQuran-Regular-1"
+            record.string = "DuljahQuran-Regular-1"
     data = dump(regular)
 
     after = shaper(data)

@@ -5,15 +5,20 @@ plugins {
     alias(libs.plugins.ksp)
 }
 
+// The files that are built are called duljah-….apk and duljah-….aab.
+base {
+    archivesName = "duljah"
+}
+
 android {
     // NOTE: applicationId is permanent once published. Confirm before the first release.
-    namespace = "app.deenfirst"
+    namespace = "com.duljah.app"
     compileSdk {
         version = release(37) { minorApiLevel = 1 }
     }
 
     defaultConfig {
-        applicationId = "app.deenfirst"
+        applicationId = "com.duljah.app"
         minSdk = 26
         targetSdk = 37
         versionCode = 1

@@ -1,4 +1,4 @@
-# Releasing Deen First
+# Releasing Duljah
 
 ## Before every release
 1. `./gradlew testFdroidDebugUnitTest testPlayDebugUnitTest lintFdroidDebug lintPlayDebug` passes, and so does the CI.
@@ -26,14 +26,14 @@ Still to do, by the owner:
 Make it once, on your own computer, and keep two copies in different places. Whoever has it can publish updates; without it, nobody can.
 
 ```
-keytool -genkeypair -v -keystore deenfirst.jks -alias deenfirst -keyalg RSA -keysize 4096 -validity 10000
+keytool -genkeypair -v -keystore duljah.jks -alias duljah -keyalg RSA -keysize 4096 -validity 10000
 ```
 
 Never put the key or its password into this repository, an issue or a chat. `.gitignore` already leaves out `*.jks` and `*.keystore`.
 
 ## F-Droid
 - F-Droid builds the `fdroid` flavor itself from the tag and reads the texts and pictures in `fastlane/metadata/android/`.
-- Open a merge request at https://gitlab.com/fdroid/fdroiddata with a file `metadata/app.deenfirst.yml`: licence `GPL-3.0-or-later`, this repository, `gradle: [fdroid]`, and the tag as commit.
+- Open a merge request at https://gitlab.com/fdroid/fdroiddata with a file `metadata/com.duljah.app.yml`: licence `GPL-3.0-or-later`, this repository, `gradle: [fdroid]`, and the tag as commit.
 - Name the anti-feature `NonFreeAssets`: the translations may only be used non-commercially, and the artwork is CC BY-NC-SA.
 
 ## Google Play
@@ -43,7 +43,7 @@ Never put the key or its password into this repository, an issue or a chat. `.gi
 - Play asks why these are needed. Answers:
   - Foreground service, special use: the app lock notices which app is opened, only while the user has turned the lock on.
   - Usage access: which app is in front, and for how long if the user sets a daily limit. Nothing is stored or sent.
-  - Display over other apps: shows the Deen First screen when an app the user chose is opened.
+  - Display over other apps: shows the Duljah screen when an app the user chose is opened.
   - Exact alarms: prayer times and reminders the user sets.
 - The `play` build has no accessibility service, so no declaration is needed for it.
 - Check the current rules for new developer accounts: Play may ask for a closed test with a number of testers first.
