@@ -204,7 +204,7 @@ private fun PageBar(index: QuranIndex, page: Int, reading: Pair<QuranGoal, GoalP
     Row(Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, bottom = 16.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
         IconAction(R.drawable.ic_forward, stringResource(R.string.reader_previous_page), { onTurn(-1) }, Modifier.rotate(180f), enabled = page > 1, tint = MaterialTheme.colorScheme.primary)
         CompositionLocalProvider(LocalLayoutDirection provides if (isRtlUi()) LayoutDirection.Rtl else LayoutDirection.Ltr) {
-            Box(Modifier.weight(1f).heightIn(min = 48.dp).clip(CircleShape).clickable(onClickLabel = stringResource(R.string.reader_go_to), role = Role.Button, onClick = onGoTo), Alignment.Center) {
+            Box(Modifier.weight(1f).heightIn(min = 48.dp).clip(CircleShape).clickable(onClickLabel = stringResource(R.string.reader_go_to), role = Role.Button, onClick = onGoTo).padding(horizontal = 12.dp), Alignment.Center) {
                 Text(
                     reading?.let { (goal, p) -> stringResource(R.string.reader_today, localNumber(p.done.coerceAtMost(p.target)), localNumber(p.target), unitText(goal.unit)) } ?: stringResource(R.string.quran_page_n, localNumber(page)),
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center,

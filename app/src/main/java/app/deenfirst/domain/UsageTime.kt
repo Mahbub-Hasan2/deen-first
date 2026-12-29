@@ -8,26 +8,29 @@ data class UsageStep(val at: Long, val app: String, val screen: String, val kind
 
 object UsageTime {
     /** Seconds [app] was in front between the first step and [until]. */
-    fun seconds(app: String, steps: List<UsageStep>, until: Long): Int {
-        val open = mutableSetOf<String>()
+    fun seconds(app: String, steps: List<UsageStep>, until: Long): Int = (millis(setOf(app), steps, 0..until) / 1000).toInt()
+
+    /** Milliseconds within [span] in which one of [apps] was in front. */
+    fun millis(apps: Set<String>, steps: List<UsageStep>, span: LongRange): Long {
+        val open = mutableSetOf<Pair<String, String>>()
         var since = 0L
         var total = 0L
         fun change(at: Long, block: () -> Unit) {
             val before = open.isNotEmpty()
             block()
             if (!before && open.isNotEmpty()) since = at
-            if (before && open.isEmpty()) total += (at - since).coerceAtLeast(0)
+            if (before && open.isEmpty()) total += (at.coerceAtMost(span.last) - since.coerceAtLeast(span.first)).coerceAtLeast(0)
         }
         steps.forEach { s ->
             when {
                 s.kind == UsageStep.Kind.PHONE_SLEEPS -> change(s.at) { open.clear() }
-                s.app == app && s.kind == UsageStep.Kind.OPENED -> change(s.at) { open.add(s.screen) }
-                s.app == app -> change(s.at) { open.remove(s.screen) }
+                s.app in apps && s.kind == UsageStep.Kind.OPENED -> change(s.at) { open.removeAll { it.first != s.app }; open.add(s.app to s.screen) }
+                s.app in apps -> change(s.at) { open.remove(s.app to s.screen) }
                 // Another app came to the front: whatever was left open is no longer in use.
                 s.kind == UsageStep.Kind.OPENED -> change(s.at) { open.clear() }
             }
         }
-        change(until) { open.clear() }
-        return (total / 1000).toInt()
+        change(span.last) { open.clear() }
+        return total
     }
 }

@@ -73,11 +73,11 @@ class SettingsRepository(private val context: Context, announced: Flow<Map<Hijri
     val welcomedDay: Flow<String> = context.settingsStore.data.map { it[welcomedKey].orEmpty() }
     suspend fun setWelcomed(day: String) = context.settingsStore.edit { it[welcomedKey] = day }
 
-    private val focusHintKey = booleanPreferencesKey("focus_hint_closed")
+    private val pullShownKey = booleanPreferencesKey("counter_pull_shown")
 
-    /** Whether the user put the invitation to the lock on Today aside. */
-    val focusHintClosed: Flow<Boolean> = context.settingsStore.data.map { it[focusHintKey] ?: false }
-    suspend fun closeFocusHint() = context.settingsStore.edit { it[focusHintKey] = true }
+    /** Whether the handle of the sheet on the tab Amal has shown once that it can be pulled. */
+    val pullShown: Flow<Boolean> = context.settingsStore.data.map { it[pullShownKey] ?: false }
+    suspend fun setPullShown() = context.settingsStore.edit { it[pullShownKey] = true }
 
     private val salahKey = booleanPreferencesKey("salah_on_today")
 

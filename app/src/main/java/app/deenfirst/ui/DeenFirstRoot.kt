@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -18,6 +19,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
@@ -35,7 +38,6 @@ import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -48,19 +50,25 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.util.lerp
+import androidx.compose.ui.graphics.Brush
+import app.deenfirst.ui.amal.TabBar
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -77,7 +85,6 @@ import app.deenfirst.data.ThemeMode
 import app.deenfirst.ui.adhan.AdhanScreen
 import app.deenfirst.ui.amal.AmalScreen
 import app.deenfirst.ui.calendar.CalendarScreen
-import app.deenfirst.ui.components.IconAction
 import app.deenfirst.ui.dua.DuaScreen
 import app.deenfirst.ui.fasting.FastingScreen
 import app.deenfirst.ui.lock.LockScreen
@@ -85,6 +92,7 @@ import app.deenfirst.ui.prayer.CompareScreen
 import app.deenfirst.ui.prayer.PrayerScreen
 import app.deenfirst.ui.prayer.PrayerSettingsScreen
 import app.deenfirst.ui.progress.KhatmPlanScreen
+import app.deenfirst.ui.progress.ProgressLinks
 import app.deenfirst.ui.progress.ProgressScreen
 import app.deenfirst.ui.qibla.QiblaScreen
 import app.deenfirst.ui.quran.Opening
@@ -96,9 +104,11 @@ import app.deenfirst.ui.ramadan.RamadanScreen
 import app.deenfirst.ui.reminders.RemindersScreen
 import app.deenfirst.ui.salah.SalahScreen
 import app.deenfirst.ui.screens.AboutScreen
+import app.deenfirst.ui.screens.BackupScreen
 import app.deenfirst.ui.screens.LicencesScreen
 import app.deenfirst.ui.screens.PrivacyScreen
 import app.deenfirst.ui.screens.SettingsScreen
+import app.deenfirst.ui.theme.Green
 import app.deenfirst.ui.theme.snug
 import app.deenfirst.ui.today.AmalCounter
 import app.deenfirst.ui.today.MakeUpCounter
@@ -137,6 +147,7 @@ private const val ROUTE_RAMADAN = "ramadan"
 private const val ROUTE_FASTING = "fasting"
 private const val ROUTE_MAKE_UP = "make_up"
 private const val ROUTE_PRIVACY = "privacy"
+private const val ROUTE_BACKUP = "backup"
 private const val ROUTE_LICENCES = "licences"
 
 @Composable
@@ -182,51 +193,39 @@ private fun Main(app: DeenFirstApp, themeMode: ThemeMode, open: String?, onOpene
         restoreState = true
     }
     val onTab = Tab.entries.any(::isOpen)
+    val below = remember { mutableStateOf(0.dp) }
     // Tablets have the room beside the page; phones held in landscape lack height.
     val wide = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() } >= 600.dp
 
+    // The large counter of the tab Amal takes the whole screen: the bar gives way to it.
+    val bar = remember { TabBar { below.value } }
+    val away = { if (isOpen(Tab.AMAL)) bar.away else 0f }
+
     Row {
-        if (onTab && wide) TabRail(::isOpen, ::go)
+        if (onTab && wide) TabRail(::isOpen, ::go, away)
         Scaffold(
             // The rail already keeps clear of a camera or a system bar at its edge.
             if (onTab && wide) Modifier.weight(1f).consumeWindowInsets(NavigationRailDefaults.windowInsets.only(WindowInsetsSides.Start)) else Modifier.weight(1f),
-            topBar = {
-                // Today has its own top.
-                if (onTab && current?.route != Tab.TODAY.route) {
-                    TopAppBar(
-                        title = {
-                            Text(stringResource(Tab.entries.find { it.route == current?.route }?.label ?: R.string.app_name), Modifier.padding(start = 4.dp).semantics { heading() }, style = MaterialTheme.typography.headlineMedium)
-                        },
-                        actions = {
-                            if (current?.route == Tab.QURAN.route) IconAction(R.drawable.ic_search, stringResource(R.string.library_search_title), { nav.navigate(ROUTE_SEARCH) }, tint = MaterialTheme.colorScheme.onSurface)
-                            IconAction(R.drawable.ic_settings, stringResource(R.string.settings), { nav.navigate(ROUTE_SETTINGS) }, tint = MaterialTheme.colorScheme.onSurface)
-                        },
-                    )
-                }
-            },
             bottomBar = {
                 if (onTab && !wide) {
                     val edge = MaterialTheme.colorScheme.outlineVariant
-                    // Lower than Material's bar, with the name close to its icon.
+                    // Lower than Material's bar, with the name close to its icon. Large letters make it higher.
                     Row(
-                        Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background)
+                        Modifier.layout { m, c ->
+                            val p = m.measure(c)
+                            layout(p.width, p.height) { if (away() < 1f) p.placeWithLayer(0, 0) { translationY = away() * p.height } }
+                        }.fillMaxWidth().background(MaterialTheme.colorScheme.background)
                             .drawBehind { drawLine(edge, Offset.Zero, Offset(size.width, 0f), 1.dp.toPx()) }
-                            .windowInsetsPadding(NavigationBarDefaults.windowInsets).padding(start = 8.dp, end = 8.dp, bottom = 8.dp).selectableGroup(),
+                            .windowInsetsPadding(NavigationBarDefaults.windowInsets).selectableGroup(),
                     ) {
                         Tab.entries.forEach { tab -> TabButton(tab, isOpen(tab), Modifier.weight(1f)) { go(tab) } }
                     }
                 }
             },
         ) { padding ->
-            // The tabs stay between the two bars, also while they fade out and the bars are already gone.
-            // Every other page looks after the edges of the screen itself.
-            val bars = remember { mutableStateOf(padding) }
-            val below = remember { mutableStateOf(padding.calculateBottomPadding()) }
-            if (onTab) {
-                below.value = padding.calculateBottomPadding()
-                if (current?.route != Tab.TODAY.route) bars.value = padding
-            }
-            val inTab = Modifier.padding(bars.value)
+            // The tabs stay above the bar, also while they fade out and the bar is already gone. Each has a green top of its own,
+            // and every other page looks after the edges of the screen itself.
+            if (onTab) below.value = padding.calculateBottomPadding()
             val links = TodayLinks(
                 read = { index -> nav.navigate("$ROUTE_READER/$index") },
                 amal = { go(Tab.AMAL) },
@@ -258,13 +257,18 @@ private fun Main(app: DeenFirstApp, themeMode: ThemeMode, open: String?, onOpene
                         links,
                     ) }
                 }
-                composable(Tab.AMAL.route) { Box(inTab) { AmalScreen(app, onDuas = { nav.navigate(ROUTE_DUAS) }, onCounter = { id -> nav.navigate("$ROUTE_COUNTER/$id") }) } }
+                composable(Tab.AMAL.route) {
+                    AmalScreen(app, onDuas = { nav.navigate(ROUTE_DUAS) }, onSettings = { nav.navigate(ROUTE_SETTINGS) }, onPlace = { nav.navigate(ROUTE_PRAYER_SETTINGS) }, onCounter = { id -> nav.navigate("$ROUTE_COUNTER/$id") }, bar = bar)
+                }
                 composable(Tab.PROGRESS.route) {
-                    Box(inTab) {
+                    Box(Modifier.padding(bottom = below.value)) {
                         ProgressScreen(
-                            app, onPlan = { nav.navigate(ROUTE_PLAN) }, onSalah = { nav.navigate(ROUTE_SALAH) },
-                            onFasting = { nav.navigate(ROUTE_FASTING) }, onCalendar = { nav.navigate(ROUTE_CALENDAR) },
-                        ) { index -> nav.navigate("$ROUTE_READER/$index") }
+                            app,
+                            ProgressLinks(
+                                settings = { nav.navigate(ROUTE_SETTINGS) }, plan = { nav.navigate(ROUTE_PLAN) }, salah = { nav.navigate(ROUTE_SALAH) }, fasting = { nav.navigate(ROUTE_FASTING) },
+                                calendar = { nav.navigate(ROUTE_CALENDAR) }, lock = { nav.navigate(ROUTE_LOCK) }, read = { index -> nav.navigate("$ROUTE_READER/$index") },
+                            ),
+                        )
                     }
                 }
                 val id = listOf(navArgument("id") { type = NavType.LongType })
@@ -277,7 +281,9 @@ private fun Main(app: DeenFirstApp, themeMode: ThemeMode, open: String?, onOpene
                 composable(ROUTE_SEARCH) { QuranSearchScreen(app.quran, app.readerPrefs, onBack = { nav.popBackStack() }, onOpen = open) }
                 composable(ROUTE_HISTORY) { QuranHistoryScreen(app.quran, app.library, { nav.popBackStack() }, open) }
                 composable(Tab.QURAN.route) {
-                    Box(inTab) { QuranHomeScreen(app, { nav.navigate(ROUTE_SEARCH) }, { nav.navigate(ROUTE_HISTORY) }, { go(Tab.PROGRESS) }, open) }
+                    Box(Modifier.padding(bottom = below.value)) {
+                        QuranHomeScreen(app, { nav.navigate(ROUTE_SEARCH) }, { nav.navigate(ROUTE_SETTINGS) }, { nav.navigate(ROUTE_HISTORY) }, { go(Tab.PROGRESS) }, open)
+                    }
                 }
                 composable(
                     "$ROUTE_READER/{index}?side={side}&ayah={ayah}",
@@ -303,8 +309,9 @@ private fun Main(app: DeenFirstApp, themeMode: ThemeMode, open: String?, onOpene
                         onLock = { nav.navigate(ROUTE_LOCK) },
                         onReminders = { nav.navigate(ROUTE_REMINDERS) },
                         onPrayer = { nav.navigate(ROUTE_PRAYER) },
-                        onPrivacy = { nav.navigate(ROUTE_PRIVACY) },
+                        onBackup = { nav.navigate(ROUTE_BACKUP) },
                         onCalendar = { nav.navigate(ROUTE_CALENDAR) },
+                        onAdhan = { nav.navigate(ROUTE_ADHAN) },
                     )
                 }
                 composable(ROUTE_PRAYER) { PrayerScreen(app, onBack = { nav.popBackStack() }, onSettings = { nav.navigate(ROUTE_PRAYER_SETTINGS) }, onQibla = { nav.navigate(ROUTE_QIBLA) }, onSalah = { nav.navigate(ROUTE_SALAH) }, onRamadan = { nav.navigate(ROUTE_RAMADAN) { popUpTo(ROUTE_RAMADAN) { inclusive = true } } }) }
@@ -337,6 +344,7 @@ private fun Main(app: DeenFirstApp, themeMode: ThemeMode, open: String?, onOpene
                 composable(ROUTE_ABOUT) {
                     AboutScreen(onBack = { nav.popBackStack() }, onPrivacy = { nav.navigate(ROUTE_PRIVACY) }, onLicences = { nav.navigate(ROUTE_LICENCES) })
                 }
+                composable(ROUTE_BACKUP) { BackupScreen(app, onBack = { nav.popBackStack() }, onPrivacy = { nav.navigate(ROUTE_PRIVACY) }) }
                 composable(ROUTE_PRIVACY) { PrivacyScreen(onBack = { nav.popBackStack() }) }
                 composable(ROUTE_LICENCES) { LicencesScreen(onBack = { nav.popBackStack() }) }
             }
@@ -345,9 +353,23 @@ private fun Main(app: DeenFirstApp, themeMode: ThemeMode, open: String?, onOpene
 }
 
 @Composable
-private fun TabRail(isOpen: (Tab) -> Boolean, go: (Tab) -> Unit) {
+private fun TabRail(isOpen: (Tab) -> Boolean, go: (Tab) -> Unit, away: () -> Float) {
     val c = MaterialTheme.colorScheme
-    NavigationRail(containerColor = c.background) {
+    val clock = WindowInsets.statusBars
+    // Every tab has a dark top, and the phone's clock is white. It must not stand on the light rail.
+    val edge = NavigationRailDefaults.windowInsets
+    val top = Modifier.layout { m, c ->
+        // Out of the way of the large counter, except where a camera or a system bar is.
+        val p = m.measure(c)
+        val stays = if (layoutDirection == LayoutDirection.Ltr) edge.getLeft(this, layoutDirection) else edge.getRight(this, layoutDirection)
+        val w = lerp(p.width, stays.coerceAtMost(p.width), away())
+        layout(w, p.height) { if (w > 0) p.placeRelativeWithLayer(w - p.width, 0) }
+    }.drawWithContent {
+        drawContent()
+        drawRect(Green.TOP, size = Size(size.width, clock.getTop(this).toFloat()))
+        if (away() > 0f) drawRect(Brush.verticalGradient(0f to Green.TOP, Green.MIDDLE_AT to Green.MIDDLE, 1f to Green.FOOT), alpha = away())
+    }
+    NavigationRail(top, containerColor = c.background) {
         Column(
             Modifier.fillMaxHeight().verticalScroll(rememberScrollState()), Arrangement.spacedBy(4.dp, Alignment.CenterVertically), Alignment.CenterHorizontally,
         ) {
@@ -363,18 +385,18 @@ private fun TabRail(isOpen: (Tab) -> Boolean, go: (Tab) -> Unit) {
 
 // Colour, a filled icon and heavier letters: the open page is never shown by colour alone.
 @Composable
-private fun TabIcon(tab: Tab, selected: Boolean) = Icon(painterResource(if (selected) tab.chosen else tab.icon), contentDescription = null)
+private fun TabIcon(tab: Tab, selected: Boolean) = Icon(painterResource(if (selected) tab.chosen else tab.icon), contentDescription = null, Modifier.size(26.dp))
 
 @Composable
 private fun TabButton(tab: Tab, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val ink = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
     Column(
-        modifier.clip(MaterialTheme.shapes.medium).selectable(selected, role = Role.Tab, onClick = onClick).heightIn(min = 68.dp).padding(vertical = 4.dp),
-        Arrangement.spacedBy(2.dp, Alignment.CenterVertically), Alignment.CenterHorizontally,
+        modifier.clip(MaterialTheme.shapes.small).selectable(selected, role = Role.Tab, onClick = onClick).heightIn(min = 68.dp).padding(vertical = 4.dp),
+        Arrangement.spacedBy(3.dp, Alignment.CenterVertically), Alignment.CenterHorizontally,
     ) {
         CompositionLocalProvider(LocalContentColor provides ink) {
             TabIcon(tab, selected)
-            ProvideTextStyle(MaterialTheme.typography.labelMedium.snug()) { TabName(tab, selected) }
+            ProvideTextStyle(MaterialTheme.typography.labelMedium.copy(fontSize = 13.sp).snug(16.sp)) { TabName(tab, selected) }
         }
     }
 }
@@ -384,6 +406,6 @@ private fun TabButton(tab: Tab, selected: Boolean, modifier: Modifier, onClick: 
 private fun TabName(tab: Tab, selected: Boolean) {
     val d = LocalDensity.current
     CompositionLocalProvider(LocalDensity provides Density(d.density, d.fontScale.coerceAtMost(1.3f))) {
-        Text(stringResource(tab.label), fontWeight = if (selected) FontWeight.Bold else null, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(stringResource(tab.label), fontWeight = if (selected) FontWeight.SemiBold else null, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }

@@ -5,7 +5,6 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
@@ -14,7 +13,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -23,9 +21,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
-import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.deenfirst.ui.theme.Palette
@@ -145,25 +141,6 @@ internal val NightLight = PageLight(Color(0xFF3A7A63), Color(0xFF2B6450), Color.
 
 @Composable
 internal fun pageLight(): PageLight = if (isLight(MaterialTheme.colorScheme)) DayLight else NightLight
-
-/**
- * A count in a door on the page: the light rises with it. What stands in the door is drawn in the ink of the page above the
- * light and in one of its own on it, so that it can be read at every height. [content] gets its strong and its quiet ink.
- */
-@Composable
-fun CountDoor(progress: Float, modifier: Modifier = Modifier, line: Dp = 3.dp, content: @Composable BoxScope.(Color, Color) -> Unit) {
-    val level by animateFloatAsState(progress.coerceIn(0f, 1f), tween(450), label = "count")
-    val c = MaterialTheme.colorScheme
-    val light = pageLight()
-    FocusDoor(level, modifier, line, onDeep = false, foot = light.foot, light = light.top) {
-        fun part(lit: Boolean) = Modifier.fillMaxSize().drawWithContent {
-            val at = lightTop(size.height, level)
-            clipRect(top = if (lit) at else 0f, bottom = if (lit) size.height else at) { this@drawWithContent.drawContent() }
-        }
-        Box(part(false), Alignment.Center) { content(c.onSurface, c.onSurfaceVariant) }
-        if (level > 0f) Box(part(true).clearAndSetSemantics {}, Alignment.Center) { content(light.ink, light.quiet) }
-    }
-}
 
 /** Where the light in a [FocusDoor] of this [height] begins. */
 internal fun lightTop(height: Float, level: Float): Float = height * (1 - level)

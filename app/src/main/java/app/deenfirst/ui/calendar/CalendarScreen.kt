@@ -54,7 +54,7 @@ import app.deenfirst.ui.hijriText
 import app.deenfirst.ui.localDate
 import app.deenfirst.ui.localDay
 import app.deenfirst.ui.quran.localNumber
-import app.deenfirst.ui.screens.SubScreen
+import app.deenfirst.ui.screens.CardScreen
 import app.deenfirst.ui.theme.Space
 import app.deenfirst.ui.theme.snug
 import app.deenfirst.ui.today.rememberToday
@@ -69,15 +69,15 @@ fun CalendarScreen(app: DeenFirstApp, onBack: () -> Unit, onFasting: () -> Unit)
     fun change(block: suspend () -> Unit) { scope.launch { block(); app.reminders.reschedule() } }
     val hijri by app.settings.hijri.collectAsStateWithLifecycle(null)
     val today = LocalDate.parse(rememberToday())
-    SubScreen(stringResource(R.string.calendar_title), onBack) {
-        val calendar = hijri ?: return@SubScreen
-        val now = calendar.monthOf(today) ?: return@SubScreen
+    CardScreen(stringResource(R.string.calendar_title), onBack) {
+        val calendar = hijri ?: return@CardScreen
+        val now = calendar.monthOf(today) ?: return@CardScreen
         // Kept as "months away", so that the page moves on by itself when a new month begins.
         var away by rememberSaveable { mutableIntStateOf(0) }
         var chosenDay by rememberSaveable { mutableLongStateOf(-1L) }
         val chosen = if (chosenDay < 0) today else LocalDate.ofEpochDay(chosenDay)
         val month = now.plus(away)
-        val days = remember(month, calendar) { calendar.days(month) } ?: return@SubScreen
+        val days = remember(month, calendar) { calendar.days(month) } ?: return@CardScreen
         Group {
             HijriHead(month, days, { away += it }) { calendar.days(month.plus(it)) != null }
             Spacer(Modifier.height(8.dp))
@@ -110,7 +110,7 @@ fun CalendarScreen(app: DeenFirstApp, onBack: () -> Unit, onFasting: () -> Unit)
             RowLine()
             LineItem(stringResource(R.string.calendar_calculated), text = stringResource(nameOf(calendar.method)), icon = R.drawable.ic_info, onClick = { how = true })
             RowLine()
-            LineItem(stringResource(R.string.fasting_title), text = stringResource(R.string.fasting_entry), icon = R.drawable.ic_today, onClick = onFasting)
+            LineItem(stringResource(R.string.fasting_title), text = stringResource(R.string.fasting_entry), icon = R.drawable.ic_adhkar, onClick = onFasting)
         }
         if (how) DetailSheet({ how = false }) {
             Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {

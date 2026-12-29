@@ -17,12 +17,16 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import app.deenfirst.ui.theme.snug
+
+/** A drawing as it is written in an SVG. */
+internal fun path(data: String): Path = PathParser().parsePathString(data).toPath()
 
 /** The eight-pointed star of the app's patterns, 46 wide and high. */
 internal const val STAR = "M46 23L39.26 29.73V39.26H29.73L23 46L16.27 39.26H6.74V29.73L0 23L6.74 16.27V6.74H16.27L23 0L29.73 6.74H39.26V16.27Z"

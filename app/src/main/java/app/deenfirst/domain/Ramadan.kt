@@ -20,7 +20,7 @@ sealed interface RamadanState {
 
     companion object {
         /** For so many days of Shawwal the end of Ramadan is told; after that the next one is counted to. */
-        private const val TOLD = 3
+        private const val TOLD = 2
 
         fun on(date: LocalDate, calendar: HijriCalendar): RamadanState? {
             val h = calendar.of(date) ?: return null

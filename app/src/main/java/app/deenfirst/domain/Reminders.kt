@@ -41,11 +41,13 @@ data class ReminderSettings(
     val quietOn: Boolean = false,
     val quietFrom: Int = 23 * 60,
     val quietTo: Int = 6 * 60,
-    /** Play the recording [adhanFile] when a prayer begins; [adhanFajr] is another one for Fajr. Both name files the user added. */
+    /** Play the recording [adhanFile] when a prayer begins; [adhanFajr] is another one for Fajr. Both name a file of the AdhanLibrary. */
     val adhanOn: Boolean = false,
     val adhanFile: String? = null,
     val adhanFajr: String? = null,
     val adhanVolume: Int = 80,
+    /** The adhan of Fajr also sounds when the phone is silent, like an alarm. */
+    val adhanFajrSilent: Boolean = false,
 ) {
     fun isQuiet(time: LocalTime): Boolean {
         val minute = time.hour * 60 + time.minute
@@ -54,6 +56,9 @@ data class ReminderSettings(
 
     val anyOn: Boolean get() = quranOn || amalOn || khatmOn || prayersOn || sunriseOn || fastingOn
     val fastingOn: Boolean get() = suhoorOn || iftarOn || ramadanOn
+
+    /** How many of the switches for a reminder are on, as the page of the reminders has them. */
+    val countOn: Int get() = listOf(quranOn, amalOn, khatmOn, prayersOn, sunriseOn, suhoorOn, iftarOn, ramadanOn).count { it }
 }
 
 /** [amal] holds the Amal whose own reminder is due, [soon] the prayers that begin in a few minutes. */

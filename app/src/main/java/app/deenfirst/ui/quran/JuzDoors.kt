@@ -2,7 +2,6 @@
 package app.deenfirst.ui.quran
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -15,11 +14,10 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -65,6 +63,7 @@ import app.deenfirst.ui.components.pageLight
 import app.deenfirst.ui.components.path
 import app.deenfirst.ui.theme.Space
 import app.deenfirst.ui.theme.snug
+import app.deenfirst.ui.today.cardTones
 
 // The door of design/reference/16-Juz.html, 56 wide and 70 high: its frame, and the opening the light falls into.
 private const val WIDE = 56f
@@ -87,21 +86,19 @@ private val chosen by lazy {
         "M11.9 62.7Q8.4 62.7 8.4 59.1V31.8C8.4 21.5 17.0 17.4 28.0 11.2C39.0 17.4 47.6 21.5 47.6 31.8V59.1Q47.6 62.7 44.1 62.7Z", 3.5f, 11.2f, 62.7f,
     )
 }
-private val small by lazy {
-    JuzShape(
-        "M5.3 61.0Q1.0 61.0 1.0 56.7V25.5C1.0 13.6 11.6 8.9 25.0 1.8C38.4 8.9 49.0 13.6 49.0 25.5V56.7Q49.0 61.0 44.7 61.0Z",
-        "M8.4 57.8Q4.8 57.8 4.8 54.2V27.0C4.8 16.7 13.7 12.6 25.0 6.4C36.3 12.6 45.2 16.7 45.2 27.0V54.2Q45.2 57.8 41.6 57.8Z", 2f, 6.4f, 57.8f, 50f, 62f,
-    )
-}
 private val Strong = Color(0xFFFFC766)
 
 /** The 30 parts as doors. The light in each is the share read in the Khatm; a touch chooses one, and the panel above opens it. */
 @Composable
-internal fun JuzDoors(data: QuranData, read: Set<Int>, start: Int, onOpen: (Int) -> Unit) {
+internal fun JuzTab(data: QuranData, read: Set<Int>, start: Int, top: GreenTop, list: LazyListState, moved: () -> Float, onOpen: (Int) -> Unit) =
+    GreenPage(top, list, moved) { item(key = "doors") { JuzDoors(data, read, start, onOpen) } }
+
+@Composable
+private fun JuzDoors(data: QuranData, read: Set<Int>, start: Int, onOpen: (Int) -> Unit) {
     val index = data.index
     var open by rememberSaveable { mutableIntStateOf(start) }
     val progress = remember(read) { KhatmMath.juzProgress(index, read) }
-    Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = Space.edge).padding(top = 10.dp, bottom = 24.dp)) {
+    Column(OnSheet.padding(horizontal = Space.edge).padding(top = 10.dp)) {
         JuzPanel(index, open, progress[open - 1]) { onOpen(index.juzStart(open)) }
         BoxWithConstraints(Modifier.padding(top = 14.dp)) {
             val columns = if (maxWidth >= 560.dp) 10 else 5
@@ -126,13 +123,13 @@ private fun JuzPanel(index: QuranIndex, juz: Int, p: GoalProgress, onOpen: () ->
     val type = MaterialTheme.typography
     val first = index.juzStart(juz)
     FlowRow(
-        Modifier.fillMaxWidth().background(c.surfaceContainerLow, RoundedCornerShape(24.dp)).padding(start = 18.dp, top = 14.dp, end = 14.dp, bottom = 14.dp),
+        Modifier.fillMaxWidth().background(cardTones().card, RoundedCornerShape(24.dp)).padding(start = 18.dp, top = 14.dp, end = 14.dp, bottom = 14.dp),
         Arrangement.spacedBy(12.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f).widthIn(min = 150.dp)) {
             Text(stringResource(R.string.quran_juz_n, localNumber(juz)), Modifier.semantics { heading() }, style = type.titleLarge.copy(fontSize = 20.sp).snug())
             Text(
-                suraName(index.suraOf(first)) + ", " + stringResource(R.string.quran_ayah_from, localNumber(index.ayaOf(first))) + ", " + stringResource(R.string.quran_page_n, localNumber(index.pageOf(first))),
+                suraName(index.suraOf(first)) + comma() + stringResource(R.string.quran_ayah_from, localNumber(index.ayaOf(first))) + comma() + stringResource(R.string.quran_page_n, localNumber(index.pageOf(first))),
                 style = type.bodySmall.snug(), color = c.onSurfaceVariant,
             )
             Text(stringResource(R.string.khatm_ayahs, localNumber(p.done), localNumber(p.target)), style = type.bodySmall.snug(), fontWeight = FontWeight.SemiBold, color = c.primary)
@@ -145,30 +142,13 @@ private fun JuzPanel(index: QuranIndex, juz: Int, p: GoalProgress, onOpen: () ->
 private fun JuzDoor(juz: Int, p: GoalProgress, open: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val c = MaterialTheme.colorScheme
     val door = if (open) chosen else plain
-    val label = stringResource(R.string.quran_juz_n, localNumber(juz)) + ", " + stringResource(R.string.khatm_ayahs, localNumber(p.done), localNumber(p.target))
+    val label = stringResource(R.string.quran_juz_n, localNumber(juz)) + comma() + stringResource(R.string.khatm_ayahs, localNumber(p.done), localNumber(p.target))
     Box(
-        modifier.heightIn(min = 74.dp).background(if (open) c.surfaceContainerLow else Color.Transparent, RoundedCornerShape(18.dp)).clip(RoundedCornerShape(6.dp))
+        modifier.heightIn(min = 74.dp).background(if (open) cardTones().card else Color.Transparent, RoundedCornerShape(18.dp)).clip(RoundedCornerShape(6.dp))
             .selectable(open, role = Role.RadioButton, onClick = onClick).clearAndSetSemantics { contentDescription = label; selected = open; role = Role.RadioButton; onClick(null) { onClick(); true } }
             .padding(vertical = 2.dp),
         Alignment.Center,
     ) { LitDoor(door, juz, p, open, 17f) }
-}
-
-/** The 30 parts on the page of the Khatm. A touch opens the first ayah of a part that is not read yet. */
-@Composable
-internal fun SmallJuzDoors(progress: List<GoalProgress>, onOpen: (Int) -> Unit) = Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-    progress.withIndex().chunked(6).forEach { row ->
-        Row {
-            row.forEach { (i, p) ->
-                val label = stringResource(R.string.khatm_juz_progress, localNumber(i + 1), localNumber(p.done), localNumber(p.target))
-                Box(
-                    Modifier.weight(1f).heightIn(min = 66.dp).clip(RoundedCornerShape(6.dp)).clickable { onOpen(i + 1) }
-                        .clearAndSetSemantics { contentDescription = label; role = Role.Button; onClick { onOpen(i + 1); true } },
-                    Alignment.Center,
-                ) { LitDoor(small, i + 1, p, false, 15f) }
-            }
-        }
-    }
 }
 
 @Composable

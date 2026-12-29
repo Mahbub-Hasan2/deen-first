@@ -2,8 +2,10 @@
 package app.deenfirst.ui.theme
 
 import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import app.deenfirst.domain.DayPart
@@ -66,6 +68,127 @@ internal fun doorSkyOf(part: DayPart?): DoorSky = when (part) {
     DayPart.DUSK -> DoorSky(sky(0xFF2B1C4C, 0xFF672B58, 0xFF8F3C46, 0xFFFFB45F), Color(0xFFFF9A4D), 76f, .5f, Offset(250f, 306f), Color(0xFF6B2F4A), Color(0xFF331F3E), .25f)
     DayPart.NIGHT -> DoorSky(sky(0xFF061A2C, 0xFF0A2D3B, 0xFF12443F, 0xFF3C8A70), Color(0xFFFFF1CC), 90f, .22f, Offset(195f, 92f), Color(0xFF1B5548), Color(0xFF0B3029), .95f)
     null -> DoorSky(sky(0xFF0A4F3C, 0xFF0F664C, 0xFF1C634C, 0xFFBFE5CF), Color(0xFFFFF3C4), 66f, .35f, Offset(195f, 306f), Color(0xFF5BA083), Color(0xFF1A6149), 0f)
+}
+
+/** The sky of the page Today, design/today-v3: [sky] from the top to the horizon, the arch from its point to its feet, and the hills on which the five prayers stand. */
+internal class TodaySky(val sky: List<Color>, val archTop: Color, val archFoot: Color, val hillTop: Color, val hillFoot: Color, val glow: Color, val stars: Boolean, val moon: Boolean = stars)
+
+/** The sky of [part], or the one without an hour while no place is set. Checked in ColorContrastTest wherever a text stands. */
+internal fun skyOf(part: DayPart?): TodaySky = when (part) {
+    DayPart.DAWN -> TodaySky(sky(0xFF0B1B38, 0xFF1A3A58, 0xFF3F4F72, 0xFFD98F78), Color(0xFF38597B), Color(0xFFE9A78A), Color(0xFF22364A), Color(0xFF122433), Color(0xFFFFB08F).copy(alpha = .22f), true)
+    DayPart.DAY -> TodaySky(sky(0xFF063A52, 0xFF0A4C63, 0xFF125A6B, 0xFF6FB0A8), Color(0xFF125F74), Color(0xFF8CC8BE), Color(0xFF1B5A50), Color(0xFF0C3A35), Color(0xFFD8F2E4).copy(alpha = .08f), false)
+    DayPart.AFTERNOON -> TodaySky(sky(0xFF06382F, 0xFF0B4E3F, 0xFF245B43, 0xFF8E7A3F), Color(0xFF1F6A50), Color(0xFFD9A74E), Color(0xFF14493A), Color(0xFF083228), Color(0xFFFFD98A).copy(alpha = .20f), false)
+    DayPart.DUSK -> TodaySky(sky(0xFF1D1538, 0xFF46244F, 0xFF6E3450, 0xFFD98552), Color(0xFF6A3558), Color(0xFFF0A062), Color(0xFF3A2340), Color(0xFF221629), Color(0xFFFFA665).copy(alpha = .24f), true)
+    DayPart.NIGHT -> TodaySky(sky(0xFF030F1B, 0xFF07222F, 0xFF0D3C3E, 0xFF1F6A5A), Color(0xFF1C5A5E), Color(0xFF3E9A83), Color(0xFF0D3B35), Color(0xFF072A26), Color(0xFF9FE3C8).copy(alpha = .28f), true)
+    null -> TodaySky(sky(0xFF063A2D, 0xFF0A5240, 0xFF14644D, 0xFF5FA98B), Color(0xFF1A6B53), Color(0xFF8CCBB0), Color(0xFF114A3B), Color(0xFF083228), Color(0xFFBFE5CF).copy(alpha = .16f), false)
+}
+
+/** The green top of the Quran tab, design/quran-v3. It is the same at every hour and in both themes. */
+internal object Green {
+    val TOP = Color(0xFF05291F)
+    val MIDDLE = Color(0xFF0A4635)
+    val FOOT = Color(0xFF0D5C45)
+    /** Where the middle stands. */
+    const val MIDDLE_AT = .46f
+    /** The light in the arch, from its point down, and the golden light behind the book. */
+    val ARCH_TOP = Color(0xFF1F6A50).copy(alpha = .5f)
+    val ARCH_FOOT = Color(0xFF2C8262).copy(alpha = .25f)
+    // Drawn with .55; a little less keeps 4.5 to 1 for the last line above the book.
+    val LAMP = Color(0xFFFFD98A).copy(alpha = .5f)
+    /** The lower edge of the green that stays while a page is scrolled. */
+    val STAYS = Color(0xFF0A3A2D)
+    /** The tabs: their ground, the word of an open one, and the others. */
+    val TABS = Color.White.copy(alpha = .12f)
+    val ON_CHOSEN = Color(0xFF0A4A38)
+    val ON_TABS = Color(0xFFE4EFE9)
+    /** The lower edge of the head of Amal, which stays while the page is scrolled. */
+    val HEAD = Color(0xFF07301F)
+    /** The ground of the two round buttons beside the white one. */
+    val ROUND = Color.White.copy(alpha = .14f)
+    /** The light in the arch of beads, from its point down, and the golden light behind the button. */
+    val BEADS_TOP = Color(0xFF2A7D5F).copy(alpha = .42f)
+    val BEADS_FOOT = Color(0xFF2A7D5F).copy(alpha = .08f)
+    val BEADS_LAMP = Color(0xFFFFD98A).copy(alpha = .3f)
+    /** A bead that is not lit yet, and a lit one from its light spot to its edge, with the light around it. */
+    val BEAD = Color(0xFFCFE6DB).copy(alpha = .26f)
+    val LIT = listOf(Color(0xFFFFF3D2), Color(0xFFFFD278), Color(0xFFE9A93F))
+    val LIT_AROUND = Color(0xFFFFD98A).copy(alpha = .16f)
+    /** The next goal on Today, design/today-goals: its ground, the line below its name, and its three dots. */
+    val GOAL = listOf(Color(0xFF0A3B2C), Color(0xFF0C5A43))
+    val GOAL_LAMP = Color(0xFFFFD98A).copy(alpha = .26f)
+    val GOAL_TEXT = Color(0xFFD5E8DE)
+    val GOAL_DOTS = Color(0xFFCFE6DB)
+    /** The three arches of Progress, and the light behind them. */
+    val PRAYER = Color(0xFFFFCB62)
+    val QURAN = Color(0xFF74E0B6)
+    val AMAL = Color(0xFFA9D8F7)
+    val ARCHES_LAMP = Color(0xFFFFD98A).copy(alpha = .24f)
+    /** The golden light below the arch of the Khatm. */
+    val KHATM_LAMP = Color(0xFFFFD98A).copy(alpha = .26f)
+    /** Behind the seven days, and the days: the others, the chosen one from its point down, and one on which nothing was read. */
+    val DAYS_LAMP = Color(0xFFFFD98A).copy(alpha = .16f)
+    val DAY = Color(0xFF8FC9B1).copy(alpha = .55f)
+    val DAY_CHOSEN = listOf(Color(0xFFFFEBBF), Color(0xFFF2B955))
+    val DAY_NONE = Color.White.copy(alpha = .22f)
+    val DAY_LETTER = Color(0xFFD3E4DB)
+}
+
+/**
+ * The three colours of the page Progress, design/progress-v3: prayer, Quran and Amal, each always with its icon and its name.
+ * [strong] is what was written down, [empty] what holds nothing yet, [word] a text in the colour.
+ */
+internal class ProgressInk(val strong: Color, val ground: Color, val empty: Color, val word: Color = strong)
+
+/** The colours of the charts. [bars] are the days before today; [some], [none] and [later] the days of the month with their numbers. */
+internal class ProgressTones(
+    val prayer: ProgressInk, val quran: ProgressInk, val amal: ProgressInk, val plain: Color, val bars: Color,
+    val some: Color, val none: Color, val later: Color, val onLater: Color, val begun: Color,
+    /** On the tab Daily: a day on which something was done, and the bars of the reasons. */
+    val pale: Color, val reasons: Color,
+)
+
+internal val LightProgress = ProgressTones(
+    // The gold of the dots is too pale for letters.
+    ProgressInk(Color(0xFFB4770F), Color(0xFFFCF4E3), Color(0xFFEEDDB8), Color(0xFF8C5A06)), ProgressInk(Palette.Emerald, Color(0xFFEAF4EE), Color(0xFFCDE3D7)),
+    ProgressInk(Color(0xFF2F78A8), Color(0xFFEAF3F9), Color(0xFFCBDFEC), Color(0xFF25678F)), Color(0xFFF4F7F2), Color(0xFF7DBBA1),
+    Color(0xFFA9D3BF), Color(0xFFE4EAE1), Color.White, Color(0xFF8A9A91), Color(0xFFBFE0D0),
+    Color(0xFFC9E3D5), Color(0xFF7FB9A3),
+)
+internal val DarkProgress = ProgressTones(
+    ProgressInk(Color(0xFFF0B95A), Color(0xFF2A2413), Color(0xFF4D4223)), ProgressInk(Palette.Mint, Color(0xFF14291F), Color(0xFF2B4A3B)),
+    ProgressInk(Color(0xFF86C3EA), Color(0xFF132632), Color(0xFF2A4555)), Color(0xFF15231D), Color(0xFF4F9A7D),
+    Color(0xFF2F6B53), Color(0xFF22332B), Color(0xFF0D1B16), Color(0xFF7E9287), Color(0xFF2F6B53),
+    Color(0xFF2F6B53), Color(0xFF5C9B84),
+)
+
+@Composable
+internal fun progressTones() = if (isLight(MaterialTheme.colorScheme)) LightProgress else DarkProgress
+
+/** A page of settings: its quiet [ground], the cards on it, the [line] between two rows, what a row is set to, the arrow after it, and the [field] behind the three themes. */
+internal class PageTones(val ground: Color, val card: Color, val line: Color, val value: Color, val arrow: Color, val field: Color)
+
+internal val LightPage = PageTones(Color(0xFFF2F5F0), Color.White, Color(0xFFE9EFE6), Color(0xFF5B6F65), Color(0xFF9DB0A5), Color(0xFFEEF2EC))
+internal val DarkPage = PageTones(Color(0xFF0B1611), Color(0xFF15241D), Color(0xFF22362C), Color(0xFFA6BDB2), Color(0xFF9DB0A5), Color(0xFF22362C))
+
+@Composable
+internal fun pageTones() = if (isLight(MaterialTheme.colorScheme)) LightPage else DarkPage
+
+/** The ground of a quieter button on a sheet of the settings. */
+@Composable
+internal fun sheetButton() = if (isLight(MaterialTheme.colorScheme)) Color(0xFFEAF4EE) else MaterialTheme.colorScheme.surfaceContainerHighest
+
+/** The ground of the field for telling friends. */
+@Composable
+internal fun shareGround() = if (isLight(MaterialTheme.colorScheme)) Color(0xFFDDEEE4) else Color(0xFF1D3A2C)
+
+/** The green card of the app lock, the same in both themes. */
+internal object LockGreen {
+    /** Behind the app's sign where it stands on a tinted field. */
+    val SIGN = Color(0xFF0A3B2C)
+    val GROUND = listOf(Color(0xFF05291F), Color(0xFF0A4635), Color(0xFF0F6A50))
+    val TITLE = Color(0xFFFFFFFE)
+    val TEXT = Color(0xFFCFE6DB)
+    val GOLD = Color(0xFFFFE7B3)
 }
 
 /** The ground of the few deep panels, from top to bottom. */

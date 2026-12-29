@@ -55,7 +55,7 @@ import app.deenfirst.ui.components.RowLine
 import app.deenfirst.ui.components.SheetTitle
 import app.deenfirst.ui.localDay
 import app.deenfirst.ui.prayer.nameOf
-import app.deenfirst.ui.prayer.rememberNow
+import app.deenfirst.ui.prayer.rememberByNow
 import app.deenfirst.ui.theme.Space
 import app.deenfirst.ui.theme.section
 import app.deenfirst.ui.today.rememberTap
@@ -80,10 +80,7 @@ internal fun markText(mark: SalahMark?): String =
 
 /** The day whose prayers are being prayed now, on the clock of the chosen place. */
 @Composable
-fun rememberSalahDay(choices: PrayerChoices?): LocalDate {
-    val now = rememberNow()
-    return remember(now, choices) { Salah.day(now, choices?.zone ?: ZoneId.systemDefault(), choices?.toSettings()) }
-}
+fun rememberSalahDay(choices: PrayerChoices?): LocalDate = rememberByNow(choices) { Salah.day(it, choices?.zone ?: ZoneId.systemDefault(), choices?.toSettings()) }
 
 /** [mark] is a touch on a prayer, [open] goes straight to its sheet. */
 internal class Marking(val mark: (Prayer) -> Unit, val open: (Prayer) -> Unit)

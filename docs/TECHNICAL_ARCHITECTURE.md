@@ -20,7 +20,7 @@ About 13,400 lines of Kotlin in one module, `app`. Jetpack Compose and Material 
 
 ## Stored data
 
-- **Room** `UserDatabase`, version 6: Amal and their counts, ayahs read, reading time, Khatm, commitments, lock events, pauses, day results, Salah record, fasting record, opened suras. Schemas are in `app/schemas`; every migration from 1 to 6 has a test. New versions add a migration and never drop data.
+- **Room** `UserDatabase`, version 7: Amal and their counts (with what does not count for the lock), ayahs read, reading time, Khatm, commitments, lock events, pauses, day results, Salah record, fasting record, opened suras. Schemas are in `app/schemas`; every migration from 1 to 7 has a test. New versions add a migration and never drop data.
 - **DataStore**, six files: `goals`, `reader`, `settings`, `prayer`, `reminders`, `lock`.
 - **Files**: adhan recordings the user added, in `files/adhan`. They are not in a backup.
 - **Backup**: one JSON file, format 2, or format 3 when protected with a password (`BackupCrypto`: AES-256-GCM, PBKDF2-HMAC-SHA256), from an own list of tables, columns and types (`BackupRepository`). A file is read and checked completely before anything changes. The momentary state of the lock is left out. New columns and keys must be added to those lists.

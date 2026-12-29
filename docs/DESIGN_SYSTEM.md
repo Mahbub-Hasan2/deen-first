@@ -14,7 +14,10 @@ The approved design is in [`design/SPEC.md`](../design/SPEC.md). Light, then dar
 | `outlineVariant` | `#E6ECE3` | `#22392E` | Hairlines, decoration only |
 | `tertiary` | `#7A5420` | `#FFE7B3` | Sunrise |
 | `deepGround()` | `#0A4635` to `#0A6B4F` | `#0F4A39` to `#0B3B2E` | The one deep panel of a page (`DeepPanel`) |
-| `doorSkyOf()` | the same | the same | The skies of `SkyDoor` |
+| `doorSkyOf()` | the same | the same | The skies of `tallDoor()` and the widget |
+| `skyOf()` | the same | the same | The sky of Today |
+| `LightCard`, `DarkCard` | `#F1F5EF`, chosen `#FFFFFF` | `#16291F`, chosen `#23402F` | The card of goals and the tile of the lock |
+| `LightEvening`, `DarkEvening` | `#0A2D3B` to `#0A4B3A` | `#0F3A4A` to `#115A46` | The tile of Ramadan |
 
 Gold means light: the door, the sun, the next prayer. It is never a button. The reader and the page of the app lock keep colours of their own. `ColorContrastTest` checks every colour scheme, and the skies for every place of the sun.
 
@@ -43,9 +46,9 @@ Edge 20, inside a surface 20, between groups 24, between related surfaces 12 dp.
 | --- | --- | --- |
 | Things that belong together | `Group`, `RowLine` | |
 | A row | `LineItem`, `SwitchRow`, `ChoiceRow`, `ValueRow`, `AdjustRow` | on, off, disabled |
-| The next prayer and the five of the day | `TodayDoor` | no place, times only, marks, times below |
-| The goals on Today | `TodayGoals`: rings, one bar, one action | open, done, resting, chosen, asked for by the lock |
-| State of the lock | `FocusRow` (Today), the panel in `FocusHome.kt` (its page) | off, no app, no permission, no goal, open, done |
+| The next prayer and the five of the day | `TodaySky`, `PrayerRow` | no place, times only, marks, as a list |
+| The goals on Today | `TodayGoals`: one card, one action | open, done, resting, chosen, asked for by the lock |
+| State of the lock | `TodayTiles` (Today), the panel in `FocusHome.kt` (its page) | off, no app, no permission, no goal, open, done |
 | Finding a feature | `MoreToFind` | four, all; fewer columns with large letters |
 | Share of something | `Bar`, `Ring`, `Door` | |
 | A page about a time of day | `tallDoor()`: prayer times, Suhoor and Iftar | |

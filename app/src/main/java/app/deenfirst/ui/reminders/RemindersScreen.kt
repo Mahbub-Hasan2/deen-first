@@ -52,7 +52,7 @@ import app.deenfirst.ui.localTime
 import app.deenfirst.ui.prayer.nameOf
 import app.deenfirst.ui.quran.localNumber
 import app.deenfirst.ui.rememberOnResume
-import app.deenfirst.ui.screens.SubScreen
+import app.deenfirst.ui.screens.CardScreen
 import app.deenfirst.ui.screens.openSettings
 import app.deenfirst.ui.theme.Space
 import java.time.LocalTime
@@ -80,9 +80,9 @@ fun RemindersScreen(app: DeenFirstApp, onBack: () -> Unit, onPrayer: () -> Unit,
         if (s.anyOn && !allowed && !asked && Build.VERSION.SDK_INT >= 33) ask.launch(Manifest.permission.POST_NOTIFICATIONS)
     }
 
-    SubScreen(stringResource(R.string.reminders_title), onBack) {
-        val s = settings ?: return@SubScreen
-        Text(stringResource(R.string.reminders_text), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    CardScreen(stringResource(R.string.reminders_title), onBack) {
+        val s = settings ?: return@CardScreen
+        Text(stringResource(R.string.reminders_text), Modifier.padding(horizontal = 16.dp), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (s.anyOn && !allowed) {
             Notice(null, stringResource(R.string.reminders_blocked), icon = R.drawable.ic_bell, waiting = true) {
                 SideButton(stringResource(R.string.open_settings), {
@@ -118,7 +118,7 @@ fun RemindersScreen(app: DeenFirstApp, onBack: () -> Unit, onPrayer: () -> Unit,
             RowLine()
             LineItem(
                 stringResource(R.string.adhan_title), icon = R.drawable.ic_play, onClick = onAdhan,
-                text = stringResource(if (s.adhanOn && s.prayersOn && app.adhan.file(s.adhanFile) != null) R.string.adhan_is_on else R.string.adhan_entry),
+                text = stringResource(if (s.adhanOn && s.prayersOn && app.adhan.has(s.adhanFile)) R.string.adhan_is_on else R.string.adhan_entry),
             )
             if ((s.prayersOn || s.sunriseOn || s.fastingOn) && prayer != null && prayer?.toSettings() == null) {
                 RowLine()

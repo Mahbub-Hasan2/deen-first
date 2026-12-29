@@ -82,6 +82,7 @@ import app.deenfirst.ui.components.BackButton
 import app.deenfirst.ui.components.DetailSheet
 import app.deenfirst.ui.components.IconAction
 import app.deenfirst.ui.components.Tabs
+import app.deenfirst.ui.components.outset
 import app.deenfirst.ui.theme.ReaderColors
 import app.deenfirst.ui.theme.Space
 import app.deenfirst.ui.theme.section
@@ -200,14 +201,14 @@ private fun Reader(data: QuranData, prefs: ReaderPrefs, library: QuranLibrary, g
 private fun PlaceTitle(data: QuranData, position: Int, onClick: () -> Unit) {
     val s = data.index.suraOf(position)
     Row(
-        Modifier.clip(RoundedCornerShape(4.dp)).clickable(onClickLabel = stringResource(R.string.reader_go_to), role = Role.Button, onClick = onClick).heightIn(min = 48.dp).padding(end = 8.dp),
+        Modifier.padding(end = 8.dp).outset(10.dp).clip(RoundedCornerShape(4.dp)).clickable(onClickLabel = stringResource(R.string.reader_go_to), role = Role.Button, onClick = onClick).heightIn(min = 48.dp).padding(horizontal = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         // Room for the signs above and below the letters, which the bar would cut off; so would rounder corners.
         Column(Modifier.padding(vertical = 4.dp)) {
             Text(suraName(s), style = MaterialTheme.typography.section.snug())
             Text(
-                stringResource(R.string.quran_page_n, localNumber(data.index.pageOf(position))) + ", " +
+                stringResource(R.string.quran_page_n, localNumber(data.index.pageOf(position))) + comma() +
                     stringResource(R.string.quran_juz_n, localNumber(data.index.juzOf(position))),
                 style = MaterialTheme.typography.bodySmall.snug(), color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

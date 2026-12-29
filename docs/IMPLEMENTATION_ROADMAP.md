@@ -15,7 +15,7 @@ States: Completed, In progress, Planned, Blocked, Requires approval. Each milest
 | 6 | Correct the mention of WorkManager in `CLAUDE.md` | None | Requires approval |
 | 7 | Morning and evening Adhkar, Duas | | Duas of the Quran done; the rest blocked: licensed source and scholar's review |
 | 8 | Bengali names of the suras | | Blocked: checked list with a source |
-| 9 | Adhan sound | | Done with the user's own recording; a bundled one blocked: licence |
+| 9 | Adhan sound | | Done: one adhan comes with the app (CC0), others can be added from the phone |
 | 10 | Backup with a password | | Completed |
 | 11 | Hijri month view | | Completed |
 | 12 | Fasting record | | Completed |

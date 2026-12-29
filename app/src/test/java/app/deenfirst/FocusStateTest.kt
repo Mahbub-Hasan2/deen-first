@@ -8,8 +8,10 @@ import app.deenfirst.domain.LockItem
 import app.deenfirst.domain.LockSettings
 import app.deenfirst.domain.LockStatus
 import app.deenfirst.domain.hasOtherRules
+import app.deenfirst.ui.today.LockWords
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -39,5 +41,18 @@ class FocusStateTest {
         assertTrue(on.copy(pauseFirst = true).hasOtherRules)
         assertTrue(on.copy(limits = mapOf("a" to 30)).hasOtherRules)
         assertTrue(on.copy(prayerFocus = 10).hasOtherRules)
+    }
+
+    /** What Today says of the lock in each state. */
+    @Test
+    fun theTileNeverCallsItOnWhileNothingCouldBeHeldBack() {
+        for (s in listOf(FocusState.OFF, FocusState.NO_APPS, FocusState.NO_ACCESS, FocusState.NO_GOALS)) {
+            assertFalse(LockWords.of(s, 6).holds)
+            assertNotEquals(R.string.focus_is_on, LockWords.of(s, 6).state)
+        }
+        assertEquals(LockWords(true, R.string.focus_is_on, R.string.today_lock_waits), LockWords.of(FocusState.OPEN, 6))
+        assertEquals(LockWords(true, R.string.focus_is_on, R.string.today_lock_waits_one), LockWords.of(FocusState.OPEN, 1))
+        // Not that the apps are open: the times and limits may still apply.
+        assertEquals(LockWords(true, R.string.focus_is_on, R.string.today_lock_done), LockWords.of(FocusState.DONE, 6))
     }
 }

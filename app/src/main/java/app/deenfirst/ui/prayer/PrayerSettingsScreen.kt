@@ -39,7 +39,7 @@ import app.deenfirst.ui.components.RowLine
 import app.deenfirst.ui.components.SideButton
 import app.deenfirst.ui.components.outset
 import app.deenfirst.ui.localTime
-import app.deenfirst.ui.screens.SubScreen
+import app.deenfirst.ui.screens.CardScreen
 import app.deenfirst.ui.theme.Space
 import kotlinx.coroutines.launch
 
@@ -54,8 +54,8 @@ fun PrayerSettingsScreen(app: DeenFirstApp, onBack: () -> Unit, onCompare: () ->
     /** Saves a choice, then moves the prayer reminder to the new times. */
     fun change(block: suspend () -> Unit) { scope.launch { block(); app.reminders.reschedule() } }
 
-    SubScreen(stringResource(R.string.prayer_settings), onBack) {
-        val c = choices ?: return@SubScreen
+    CardScreen(stringResource(R.string.prayer_settings), onBack) {
+        val c = choices ?: return@CardScreen
         val settings = c.toSettings()
         PlaceGroup(app, c)
 

@@ -1,0 +1,14 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Drawn for Deen First: design/today-v3/icons/adhkar.svg -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+  <path
+      android:strokeColor="#FF000000"
+      android:strokeWidth="1.7"
+      android:strokeLineCap="round"
+      android:strokeLineJoin="round"
+      android:pathData="M8,13a4,4 0 1 0 8,0a4,4 0 1 0 -8,0zM12 4.500v1.500M5 7.500l1.200 1M19 7.500l-1.200 1M3.500 14H5M19 14h1.500M4.500 20h15"/>
+</vector>

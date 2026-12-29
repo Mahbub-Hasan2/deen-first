@@ -5,20 +5,19 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -63,6 +62,7 @@ import app.deenfirst.ui.components.SideButton
 import app.deenfirst.ui.theme.Space
 import app.deenfirst.ui.theme.rowName
 import app.deenfirst.ui.theme.snug
+import app.deenfirst.ui.today.cardTones
 import kotlinx.coroutines.launch
 
 /** Well-known places to begin with: 2:255, 2:285–286 and 59:22–24. Only a hint; nothing is saved until the user does. */
@@ -88,7 +88,8 @@ private enum class Sheet { SHORTCUTS, ADD_SHORTCUT, DAILY, ADD_DAILY }
 /** The user's own shelf below the open book: what was opened lately, the suras they know, and their daily recitation. */
 @Composable
 internal fun LibraryTab(
-    data: QuranData, shelf: Shelf, opened: List<Opened>, library: QuranLibrary, onOpen: (Opening) -> Unit, onHistory: () -> Unit, top: @Composable () -> Unit,
+    data: QuranData, shelf: Shelf, opened: List<Opened>, library: QuranLibrary, onOpen: (Opening) -> Unit, onHistory: () -> Unit,
+    top: GreenTop, list: LazyListState, moved: () -> Float, hero: @Composable () -> Unit, amounts: @Composable () -> Unit,
 ) {
     val index = data.index
     val scope = rememberCoroutineScope()
@@ -97,21 +98,21 @@ internal fun LibraryTab(
     var rangeIn by rememberSaveable { mutableStateOf<Int?>(null) }
     val recent = remember(opened, shelf) { recentVisits(index, shelf, opened) }
 
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
-        item(key = "top") { top() }
-        if (recent.isNotEmpty() || !shelf.keepHistory) item(key = "recent") {
+    GreenPage(top, list, moved, hero) {
+        item(key = "amounts") { Box(OnSheet) { amounts() } }
+        if (recent.isNotEmpty() || !shelf.keepHistory) item(key = "recent") { Column(OnSheet) {
             SectionTitle(stringResource(R.string.library_recent), stringResource(if (shelf.keepHistory) R.string.library_see_all else R.string.library_history), Modifier.padding(top = 10.dp), onHistory)
             if (recent.isEmpty()) Note(stringResource(R.string.library_history_empty))
-            FlowRow(Modifier.padding(horizontal = Space.edge), Arrangement.spacedBy(8.dp)) {
-                recent.forEach { v -> PlaceChip(suraName(index.suras[v.sura - 1]) + v.ayah?.let { " " + localNumber(index.ayaOf(it)) }.orEmpty()) { onOpen(v.opening(index)) } }
+            Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), Arrangement.spacedBy(8.dp)) {
+                recent.forEach { v -> PlaceChip(suraName(index.suras[v.sura - 1]), v.ayah?.let { stringResource(R.string.quran_ayah_n_within, localNumber(index.ayaOf(it))) }) { onOpen(v.opening(index)) } }
             }
-        }
-        item(key = "shortcuts") {
+        } }
+        item(key = "shortcuts") { Column(OnSheet) {
             SectionTitle(stringResource(R.string.library_shortcuts), stringResource(R.string.library_edit), Modifier.padding(top = 16.dp)) { sheet = Sheet.SHORTCUTS }
             if (shelf.shortcuts.isEmpty()) Note(stringResource(R.string.library_shortcuts_empty))
-            SuraTiles(shelf.shortcuts.map { index.suras[it - 1] }, 3, openSura)
-        }
-        item(key = "daily") {
+            SuraTiles(shelf.shortcuts.map { index.suras[it - 1] }, openSura) { sheet = Sheet.SHORTCUTS }
+        } }
+        item(key = "daily") { Column(OnSheet) {
             val empty = shelf.daily.isEmpty()
             SectionTitle(stringResource(R.string.library_daily), if (empty) null else stringResource(R.string.library_edit), Modifier.padding(top = 20.dp)) { sheet = Sheet.DAILY }
             if (empty) LineItem(stringResource(R.string.library_daily_begin), text = stringResource(R.string.library_daily_empty), icon = R.drawable.ic_add, onClick = { sheet = Sheet.ADD_DAILY })
@@ -120,7 +121,7 @@ internal fun LibraryTab(
                 val whole = p == index.suraOf(p.first).passage()
                 DailyRow(index, p, if (whole) shelf.places[index.suraOf(p.first).index]?.takeIf { it in p } else null) { if (whole) openSura(index.suraOf(p.first)) else onOpen(Opening(p.first, side = true, ayah = true)) }
             }
-        }
+        } }
     }
 
     when (sheet) {
@@ -141,23 +142,24 @@ internal fun LibraryTab(
     rangeIn?.let { sura -> RangeSheet(index.suras[sura - 1], { rangeIn = null }) { p -> scope.launch { library.addDaily(p) }; rangeIn = null } }
 }
 
-/** At most three places for the shelf. The latest visit from it is kept apart from the history, so it is there without one too. */
+/** At most three suras for the shelf, each with its latest place. The latest visit from it is kept apart from the history, so it is there without one too. */
 internal fun recentVisits(index: QuranIndex, shelf: Shelf, opened: List<Opened>): List<Visit> {
     val side = shelf.sidePlace?.takeIf { it in 0 until index.total }?.let { Visit(index.suraOf(it).index, it) }
     val before = if (shelf.keepHistory) OpenHistory.recent(opened) { shelf.places[it] }.map { it.first } else emptyList()
-    return (listOfNotNull(side) + before).distinctBy { it.sura to (it.ayah ?: index.suras[it.sura - 1].start) }.take(3)
+    return (listOfNotNull(side) + before).distinctBy { it.sura }.take(3)
 }
 
 internal fun Visit.opening(index: QuranIndex) = Opening(ayah ?: index.suras[sura - 1].start, side = true, ayah = asked)
 
+/** A sura that was opened, and more quietly the ayah. */
 @Composable
-private fun PlaceChip(name: String, onClick: () -> Unit) {
+private fun PlaceChip(name: String, ayah: String?, onClick: () -> Unit) {
     val c = MaterialTheme.colorScheme
-    Box(Modifier.heightIn(min = 48.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onClick).padding(vertical = 2.dp), Alignment.Center) {
-        Text(
-            name, Modifier.border(1.dp, c.surfaceContainerHighest, CircleShape).heightIn(min = 44.dp).wrapContentHeight().padding(horizontal = 16.dp, vertical = 6.dp),
-            style = MaterialTheme.typography.bodyMedium.snug(), fontWeight = FontWeight.Medium,
-        )
+    Box(Modifier.heightIn(min = 48.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onClick), Alignment.Center) {
+        Row(Modifier.clip(CircleShape).background(cardTones().card).heightIn(min = 44.dp).padding(horizontal = 16.dp, vertical = 6.dp), Arrangement.spacedBy(6.dp), Alignment.CenterVertically) {
+            Text(name, style = MaterialTheme.typography.bodyMedium.copy(fontSize = 15.sp, fontWeight = FontWeight.Medium).snug())
+            if (ayah != null) Text(ayah, style = MaterialTheme.typography.bodySmall.copy(fontSize = 14.sp).snug(), color = c.onSurfaceVariant)
+        }
     }
 }
 
@@ -189,25 +191,11 @@ internal fun LibraryAyahSheet(data: QuranData, settings: ReaderSettings, shelf: 
     AyahSheet(data, settings, p, shelf.daily, onDismiss, { on -> scope.launch { library.setBookmarked(p, on) } }, { scope.launch { library.addDaily(p) } }, onOpen)
 }
 
-/** Looks like the field it opens. */
-@Composable
-internal fun SearchEntry(onSearch: () -> Unit) {
-    val c = MaterialTheme.colorScheme
-    Row(
-        Modifier.fillMaxWidth().padding(horizontal = Space.edge).padding(top = 8.dp, bottom = 6.dp).clip(CircleShape).background(c.surfaceContainerLow)
-            .clickable(role = Role.Button, onClick = onSearch).heightIn(min = 50.dp).padding(horizontal = 18.dp, vertical = 6.dp),
-        Arrangement.spacedBy(12.dp), Alignment.CenterVertically,
-    ) {
-        Icon(painterResource(R.drawable.ic_search), null, Modifier.size(23.dp), tint = c.primary)
-        Text(stringResource(R.string.library_search_hint), style = MaterialTheme.typography.bodyLarge.snug(), color = c.onSurfaceVariant)
-    }
-}
-
 /** Saved ayahs by name and place, never by a part of their text. A touch shows the whole of it, with everything that can be done. */
 @Composable
 internal fun AyahRows(index: QuranIndex, passages: List<Passage>, onShow: (Passage) -> Unit) {
     passages.forEachIndexed { i, p ->
-        ListRow(localNumber(index.suraOf(p.first).index), ayahName(index, p), ayahPlace(index, p), "", line = i < passages.lastIndex, trailing = {
+        SheetRow(localNumber(index.suraOf(p.first).index), ayahName(index, p), ayahPlace(index, p), "", line = i < passages.lastIndex, trailing = {
             Box(Modifier.size(48.dp), Alignment.Center) { Icon(painterResource(R.drawable.ic_more), null, Modifier.size(22.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant) }
         }) { onShow(p) }
     }
@@ -222,7 +210,7 @@ internal fun ayahName(index: QuranIndex, p: Passage): String = if (isKursi(index
 /** Its page, and the place as well for an ayah with a name of its own. */
 @Composable
 internal fun ayahPlace(index: QuranIndex, p: Passage): String =
-    (if (isKursi(index, p)) placeName(index, p) + ", " else "") + stringResource(R.string.quran_page_n, localNumber(index.pageOf(p.first)))
+    (if (isKursi(index, p)) placeName(index, p) + comma() else "") + stringResource(R.string.quran_page_n, localNumber(index.pageOf(p.first)))
 
 /** Smaller than what the user saved, always marked as suggestions, and gone when saved or hidden. A touch shows the text. */
 @Composable
@@ -241,7 +229,7 @@ internal fun Suggestions(index: QuranIndex, settings: ReaderSettings, shelf: She
 
 /** All favorites: whole suras, then ayahs. */
 @Composable
-internal fun FavoritesTab(data: QuranData, settings: ReaderSettings, shelf: Shelf, library: QuranLibrary, onOpen: (Opening) -> Unit) {
+internal fun FavoritesTab(data: QuranData, settings: ReaderSettings, shelf: Shelf, library: QuranLibrary, top: GreenTop, list: LazyListState, moved: () -> Float, onOpen: (Opening) -> Unit) {
     val index = data.index
     val scope = rememberCoroutineScope()
     val openSura = rememberSuraOpener(index, shelf, onOpen)
@@ -250,20 +238,23 @@ internal fun FavoritesTab(data: QuranData, settings: ReaderSettings, shelf: Shel
     var add by rememberSaveable { mutableStateOf(false) }
     val favorites = remember(settings.bookmarks) { favoritePassages(index, settings.bookmarks) }
     val none = favorites.isEmpty() && shelf.favoriteSuras.isEmpty()
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(top = 4.dp, bottom = 24.dp)) {
-        if (none) item {
+    GreenPage(top, list, moved) {
+        if (none) item { Column(OnSheet) {
             EmptyState(stringResource(R.string.library_favorites_none) + "\n" + stringResource(R.string.library_favorites_how), Modifier.padding(top = 24.dp), R.drawable.ic_bookmark_border) {
                 SideButton(stringResource(R.string.library_choose_sura), { add = true })
             }
-        } else item {
+        } } else item { Column(OnSheet) {
             SectionTitle(stringResource(R.string.library_favorite_suras), stringResource(if (shelf.favoriteSuras.isEmpty()) R.string.library_add else R.string.library_edit)) { if (shelf.favoriteSuras.isEmpty()) add = true else arrange = true }
-            SuraTiles(shelf.favoriteSuras.map { index.suras[it - 1] }, 2, openSura)
-        }
-        if (favorites.isNotEmpty()) item {
+            shelf.favoriteSuras.forEachIndexed { i, n ->
+                val s = index.suras[n - 1]
+                SheetRow(localNumber(n), suraName(s), suraDetails(s), arabicName(s), line = i < shelf.favoriteSuras.lastIndex) { openSura(s) }
+            }
+        } }
+        if (favorites.isNotEmpty()) item { Column(OnSheet) {
             SectionTitle(stringResource(R.string.library_favorite_ayahs), modifier = Modifier.padding(top = 22.dp))
             AyahRows(index, favorites) { ayahs = it }
-        }
-        item { Suggestions(index, settings, shelf, { scope.launch { library.setSuggestAyahs(false) } }) { ayahs = it } }
+        } }
+        item { Column(OnSheet) { Suggestions(index, settings, shelf, { scope.launch { library.setSuggestAyahs(false) } }) { ayahs = it } } }
     }
     ayahs?.let { p -> LibraryAyahSheet(data, settings, shelf, library, p, { ayahs = null }) { onOpen(Opening(p.first, side = true, ayah = true)) } }
     if (arrange) ArrangeSheet(

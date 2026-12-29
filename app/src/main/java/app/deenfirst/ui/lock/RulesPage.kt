@@ -24,9 +24,7 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import app.deenfirst.ui.components.OnOff
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -75,11 +73,13 @@ import app.deenfirst.ui.components.FormSheet
 import app.deenfirst.ui.components.IconAction
 import app.deenfirst.ui.components.IconMark
 import app.deenfirst.ui.components.LineItem
+import app.deenfirst.ui.components.OnOff
+import app.deenfirst.ui.components.PageCard
 import app.deenfirst.ui.components.outset
 import app.deenfirst.ui.localTime
 import app.deenfirst.ui.quran.localNumber
 import app.deenfirst.ui.rememberOnResume
-import app.deenfirst.ui.screens.SubScreen
+import app.deenfirst.ui.screens.CardScreen
 import app.deenfirst.ui.screens.openSettings
 import app.deenfirst.ui.theme.Space
 import app.deenfirst.ui.theme.rowName
@@ -104,9 +104,9 @@ internal fun RulesPage(
 ) {
     val context = LocalContext.current
     var editing by remember { mutableStateOf<Editing?>(null) }
-    SubScreen(stringResource(R.string.focus_extra), onBack) {
+    CardScreen(stringResource(R.string.focus_extra), onBack) {
         Column {
-            Text(stringResource(R.string.focus_extra_text), style = MaterialTheme.typography.bodyLarge.copy(fontSize = 16.sp).snug(21.6.sp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(R.string.focus_extra_text), Modifier.padding(horizontal = 16.dp), style = MaterialTheme.typography.bodyLarge.copy(fontSize = 16.sp).snug(21.6.sp), color = MaterialTheme.colorScheme.onSurfaceVariant)
             Box(Modifier.padding(top = 12.dp)) { pending() }
             Rule(R.drawable.ic_salah, R.string.prayer_focus, stringResource(R.string.prayer_focus_text), s.prayerFocus > 0, { change(Change.prayerFocus(if (it) 15 else 0)) }) {
                 if (s.prayerFocus > 0) {
@@ -134,7 +134,7 @@ internal fun RulesPage(
                 stringResource(R.string.pause_first_text, localNumber(LockRules.PAUSE_SECONDS), localNumber((LockRules.PAUSE_REST_MILLIS / 60_000).toInt())), s.pauseFirst, { change(Change.pauseFirst(it)) },
             ) { PlainButton(stringResource(R.string.pause_preview), onPreview, Modifier.outset(12.dp)) }
             val limited = chosen.filter { it.packageName in s.limits }
-            Rule(R.drawable.ic_progress_fill, R.string.limit_title, stringResource(R.string.limit_text), limited.isNotEmpty(), { editing = if (it) Editing.WhichApp else Editing.NoLimits }, last = true) {
+            Rule(R.drawable.ic_progress_fill, R.string.limit_title, stringResource(R.string.limit_text), limited.isNotEmpty(), { editing = if (it) Editing.WhichApp else Editing.NoLimits }) {
                 val used = rememberUsedMinutes(limited.map { it.packageName }, usage)
                 limited.forEach { a -> LimitRow(a, s.limits.getValue(a.packageName), used[a.packageName]) { editing = Editing.Limit(a) } }
                 if (limited.isNotEmpty() && !usage) Column(Modifier.outset(Space.inside)) {
@@ -144,7 +144,7 @@ internal fun RulesPage(
                 if (rest.size == 1) PlainButton(stringResource(R.string.limit_add_to, rest.first().label), { editing = Editing.Limit(rest.first()) }, Modifier.outset(12.dp), R.drawable.ic_add)
                 else if (rest.size > 1) PlainButton(stringResource(R.string.limit_add), { editing = Editing.WhichApp }, Modifier.outset(12.dp), R.drawable.ic_add)
             }
-            Text(stringResource(R.string.lock_limits_text), Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(R.string.lock_limits_text), Modifier.padding(top = 14.dp).padding(horizontal = 16.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
     val close = { editing = null }
@@ -178,8 +178,8 @@ private fun Remove(@StringRes text: Int, onDismiss: () -> Unit, onRemove: () -> 
 
 /** One rule: its name with a switch, one sentence, and what belongs to it. */
 @Composable
-private fun Rule(@DrawableRes icon: Int, @StringRes title: Int, text: String, on: Boolean, onChange: (Boolean) -> Unit, last: Boolean = false, more: @Composable ColumnScope.() -> Unit) {
-    Column(Modifier.padding(vertical = 18.dp)) {
+private fun Rule(@DrawableRes icon: Int, @StringRes title: Int, text: String, on: Boolean, onChange: (Boolean) -> Unit, more: @Composable ColumnScope.() -> Unit) {
+    PageCard(Modifier.padding(top = 10.dp)) { Column(Modifier.padding(horizontal = Space.inside, vertical = 8.dp)) {
         Row(Modifier.fillMaxWidth().toggleable(on, role = Role.Switch, onValueChange = onChange).heightIn(min = 48.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
             IconMark(icon)
             Text(stringResource(title), Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.section.snug())
@@ -187,8 +187,7 @@ private fun Rule(@DrawableRes icon: Int, @StringRes title: Int, text: String, on
         }
         Text(text, Modifier.padding(top = 4.dp), style = MaterialTheme.typography.bodyMedium.snug(20.25.sp), color = MaterialTheme.colorScheme.onSurfaceVariant)
         more()
-    }
-    if (!last) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+    } }
 }
 
 /** The day from midnight to midnight, with the focus times filled in. */

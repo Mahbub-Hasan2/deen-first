@@ -65,7 +65,7 @@ import app.deenfirst.ui.components.SideButton
 import app.deenfirst.ui.components.outset
 import app.deenfirst.ui.localDay
 import app.deenfirst.ui.quran.localNumber
-import app.deenfirst.ui.screens.SubScreen
+import app.deenfirst.ui.screens.CardScreen
 import app.deenfirst.ui.theme.Space
 import java.time.Duration
 import java.time.Instant
@@ -127,12 +127,23 @@ internal fun rememberNow(): Instant {
     return now
 }
 
+/** What follows from the present minute. Only a new value, not every new minute, draws the page again that asks for it. */
+@Composable
+internal fun <T> rememberByNow(vararg keys: Any?, read: (Instant) -> T): T {
+    var value by remember(*keys) { mutableStateOf(read(Instant.now())) }
+    LaunchedEffect(*keys) { while (true) { delay(60_000 - System.currentTimeMillis() % 60_000); value = read(Instant.now()) } }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { value = read(Instant.now()) }
+    return value
+}
+
+/** Whether the place of the prayer times has another time of day than the phone. */
+internal fun clockDiffers(c: PrayerChoices): Boolean = Instant.now().let { c.zone.rules.getOffset(it) != ZoneId.systemDefault().rules.getOffset(it) }
+
 /** Shown when the phone's clock and the place's clock differ, e.g. on a journey. */
 @Composable
-internal fun OtherClockNote(c: PrayerChoices, short: Boolean = false) {
-    val now = Instant.now()
-    if (c.zone.rules.getOffset(now) == ZoneId.systemDefault().rules.getOffset(now)) return
-    Text(stringResource(if (short) R.string.prayer_there else R.string.prayer_other_clock), Modifier.padding(top = 4.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+internal fun OtherClockNote(c: PrayerChoices) {
+    if (!clockDiffers(c)) return
+    Text(stringResource(R.string.prayer_other_clock), Modifier.padding(top = 4.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
 @Composable
@@ -140,8 +151,8 @@ fun PrayerScreen(app: DeenFirstApp, onBack: () -> Unit, onSettings: () -> Unit, 
     val choices by app.prayerPrefs.choices.collectAsStateWithLifecycle(null)
     val now = rememberNow()
 
-    SubScreen(stringResource(R.string.prayer_title), onBack) {
-        val c = choices ?: return@SubScreen
+    CardScreen(stringResource(R.string.prayer_title), onBack) {
+        val c = choices ?: return@CardScreen
         val settings = c.toSettings()
         val zone = c.zone
         if (settings == null) {
@@ -160,12 +171,11 @@ fun PrayerScreen(app: DeenFirstApp, onBack: () -> Unit, onSettings: () -> Unit, 
         }
 
         Group {
-            RowLine()
             LineItem(stringResource(R.string.qibla_title), text = stringResource(R.string.qibla_entry), icon = R.drawable.ic_qibla, onClick = onQibla)
             RowLine()
             LineItem(stringResource(R.string.salah_title), text = stringResource(R.string.salah_entry), icon = R.drawable.ic_salah, onClick = onSalah)
             RowLine()
-            LineItem(stringResource(R.string.ramadan_title), text = stringResource(R.string.ramadan_entry), icon = R.drawable.ic_clock, onClick = onRamadan)
+            LineItem(stringResource(R.string.ramadan_title), text = stringResource(R.string.ramadan_entry), icon = R.drawable.ic_moon, onClick = onRamadan)
         }
     }
 }

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- The only folder that can be handed to another app: the picture for telling friends. -->
+<paths>
+    <cache-path name="share" path="share/" />
+</paths>

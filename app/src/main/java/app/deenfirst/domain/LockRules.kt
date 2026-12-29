@@ -8,12 +8,23 @@ import java.time.ZonedDateTime
 
 enum class LockGoal { QURAN, KHATM, AMAL, MAKE_UP }
 
-/** One goal that comes before the chosen apps today. [name] is set for Amal and make-up Amal. */
-data class LockItem(val goal: LockGoal, val name: String?, val progress: GoalProgress)
+/**
+ * One goal that comes before the chosen apps today. [name] is set for Amal and make-up Amal.
+ * For an Amal that is [shared] over the prayers, [progress] is about what is due now.
+ */
+data class LockItem(val goal: LockGoal, val name: String?, val progress: GoalProgress, val shared: SharedAmal? = null) {
+    fun at(now: Instant): LockItem = if (shared == null) this else copy(progress = shared.progress(now))
+}
 
 data class LockStatus(val items: List<LockItem>) {
     /** With no lock goals there is nothing to come first, so nothing is held back. */
     val complete: Boolean get() = items.all { it.progress.complete }
+
+    /** The same goals at another moment of the day: a part of a shared Amal may be due by then. */
+    fun at(now: Instant): LockStatus = if (items.none { it.shared != null }) this else LockStatus(items.map { it.at(now) })
+
+    /** When a goal comes first again once all that is due now is done; null when nothing more comes today. */
+    fun next(now: Instant): Pair<Prayer, Instant>? = items.mapNotNull { it.shared?.next(now) }.minByOrNull { it.second }
 }
 
 /** One mode for all chosen apps (C38, C39, C42), from softest to strictest. */
@@ -72,8 +83,11 @@ data class LockSettings(
     /** Minutes after the beginning of each prayer time in which the chosen apps wait (C20); 0 is off. */
     val prayerFocus: Int = 0,
 ) {
-    /** Softer rules wait first in Balanced and Strict (C40, C45). Without chosen apps the lock holds nothing. */
-    val loosensLater: Boolean get() = enabled && packages.isNotEmpty() && mode != LockMode.GENTLE
+    /** Softer rules wait first in Balanced and Strict (C40, C45). */
+    val loosensLater: Boolean get() = isOn && mode != LockMode.GENTLE
+
+    /** Without chosen apps the lock holds nothing. */
+    val isOn: Boolean get() = enabled && packages.isNotEmpty()
 }
 
 /** Why a chosen app is held back. */
@@ -134,6 +148,17 @@ object LockRules {
         prayers.any { now.toInstant() >= it && now.toInstant() < it.plusSeconds(s.prayerFocus * 60L) } -> Hold.PRAYER
         s.limits[app]?.let { usedSeconds >= it * 60 } == true -> Hold.LIMIT
         else -> null
+    }
+
+    /**
+     * When [app], which is open now, will be held back by the next part of a shared Amal, if that is so soon that the user is told.
+     * Null when nothing changes then, for example because an unlock goes on.
+     */
+    fun partSoon(app: String, s: LockSettings, status: LockStatus?, now: ZonedDateTime, never: Set<String>): Long? {
+        if (status == null || !status.at(now.toInstant()).complete) return null
+        val begin = status.next(now.toInstant())?.second ?: return null
+        if (begin.toEpochMilli() - now.toInstant().toEpochMilli() > WARNING_MILLIS) return null
+        return begin.toEpochMilli().takeIf { hold(app, s, status.at(begin), begin.atZone(now.zone), 0, never) == Hold.GOALS }
     }
 
     /** When a running unlock of [app] ends (epoch milliseconds); null when none is running. */

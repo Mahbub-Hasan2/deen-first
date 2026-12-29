@@ -38,7 +38,7 @@ import app.deenfirst.ui.components.Notice
 import app.deenfirst.ui.components.RowLine
 import app.deenfirst.ui.components.SideButton
 import app.deenfirst.ui.localDate
-import app.deenfirst.ui.screens.SubScreen
+import app.deenfirst.ui.screens.CardScreen
 import app.deenfirst.ui.shortTime
 import app.deenfirst.ui.theme.Space
 import app.deenfirst.ui.theme.snug
@@ -52,9 +52,9 @@ fun CompareScreen(app: DeenFirstApp, onBack: () -> Unit) {
     val now = rememberNow()
     var picked by rememberSaveable { mutableStateOf<CalculationMethod?>(null) }
     var choosing by remember { mutableStateOf(false) }
-    SubScreen(stringResource(R.string.compare_title), onBack) {
-        val c = choices ?: return@SubScreen
-        val settings = c.toSettings() ?: return@SubScreen Notice(null, stringResource(R.string.prayer_place_needed), icon = R.drawable.ic_place)
+    CardScreen(stringResource(R.string.compare_title), onBack) {
+        val c = choices ?: return@CardScreen
+        val settings = c.toSettings() ?: return@CardScreen Notice(null, stringResource(R.string.prayer_place_needed), icon = R.drawable.ic_place)
         val usual = RegionalProfile.methodIn(c.country)
         val other = picked?.takeIf { it != c.method } ?: listOf(usual, CalculationMethod.MAKKAH, CalculationMethod.MWL).first { it != c.method }
         val today = now.atZone(c.zone).toLocalDate()

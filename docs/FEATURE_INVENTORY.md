@@ -32,7 +32,7 @@ What is in the app, judged from the code and from running it, not from the exist
 | Audio centre | Missing | | | See Quran audio |
 | Progress and statistics | Fully working | Khatm, calendar, week, totals, reasons | Test, picture | |
 | Reminders | Needs improvement | Quran, Amal, Khatm, each prayer, before a prayer, quiet hours | Test | **Silently dropped when Android delivers late** (B2) |
-| Adhan sound | Partially implemented | Plays recordings the user adds, at prayer times | Test | No bundled recording: needs a clear one with a licence. Not yet heard on a real phone |
+| Adhan sound | Implemented | Plays the adhan of the app (CC0) or recordings the user adds, at prayer times | Test | Not yet heard on a real phone |
 | Widget | Fully working | Next prayer and goals of today | Test | One size and design |
 | Focus times | Fully working | Weekly focus times and focus around prayers | Test | |
 | App lock | Fully working | Three modes, limits, pause before opening, emergency opening, waiting time for softer rules; phone, SMS, settings and launcher can never be blocked | Test (29 tests) | A daily limit ignores use that began before midnight. Looks once per second in the standard mode |

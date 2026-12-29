@@ -31,6 +31,9 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -42,7 +45,7 @@ import app.deenfirst.ui.theme.rowName
 import app.deenfirst.ui.theme.snug
 
 /** One part of the app that is not on Today itself. */
-internal class More(@param:DrawableRes val icon: Int, @param:StringRes val title: Int, val open: () -> Unit)
+internal class More(@param:DrawableRes val icon: Int, @param:StringRes val title: Int, val open: () -> Unit, @param:StringRes val short: Int = title)
 
 /** Three tools used often, and the way to everything else. */
 @Composable
@@ -53,12 +56,13 @@ internal fun MoreToFind(all: List<More>, modifier: Modifier) {
         all.chunked(columns).forEach { row ->
             Row(Modifier.fillMaxWidth()) {
                 row.forEach { m ->
+                    val name = stringResource(m.title)
                     Column(
-                        Modifier.weight(1f).clip(MaterialTheme.shapes.small).clickable(role = Role.Button, onClick = m.open).heightIn(min = 84.dp).padding(horizontal = 2.dp, vertical = 6.dp),
-                        Arrangement.spacedBy(8.dp), Alignment.CenterHorizontally,
+                        Modifier.weight(1f).clip(MaterialTheme.shapes.small).clickable(role = Role.Button, onClick = m.open).semantics { contentDescription = name }.heightIn(min = 64.dp).padding(horizontal = 2.dp, vertical = 6.dp),
+                        Arrangement.spacedBy(7.dp), Alignment.CenterHorizontally,
                     ) {
-                        Icon(painterResource(m.icon), null, Modifier.size(26.dp), tint = MaterialTheme.colorScheme.primary)
-                        Text(stringResource(m.title), style = MaterialTheme.typography.bodySmall.snug(17.5.sp), textAlign = TextAlign.Center)
+                        Icon(painterResource(m.icon), null, Modifier.size(25.dp), tint = MaterialTheme.colorScheme.primary)
+                        Text(stringResource(m.short), Modifier.clearAndSetSemantics {}, style = MaterialTheme.typography.bodySmall.snug(17.5.sp), textAlign = TextAlign.Center)
                     }
                 }
                 repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
@@ -77,11 +81,11 @@ fun MoreScreen(links: TodayLinks, onBack: () -> Unit) = SubScreen(stringResource
         ),
         R.string.tab_quran to listOf(
             More(R.drawable.ic_bookmark_border, R.string.more_quran_title, links.quran), More(R.drawable.ic_search, R.string.more_search_title, links.search),
-            More(R.drawable.ic_quran, R.string.dua_title, links.duas), More(R.drawable.ic_flag, R.string.plan_title, links.plan),
+            More(R.drawable.ic_duas, R.string.dua_title, links.duas), More(R.drawable.ic_flag, R.string.plan_title, links.plan),
         ),
         R.string.more_days to listOf(
-            More(R.drawable.ic_calendar, R.string.calendar_title, links.calendar), More(R.drawable.ic_clock, R.string.ramadan_title, links.ramadan),
-            More(R.drawable.ic_today, R.string.fasting_title, links.fasting),
+            More(R.drawable.ic_calendar, R.string.calendar_title, links.calendar), More(R.drawable.ic_moon, R.string.ramadan_title, links.ramadan),
+            More(R.drawable.ic_adhkar, R.string.fasting_title, links.fasting),
         ),
         R.string.more_habits to listOf(
             More(R.drawable.ic_beads, R.string.more_tasbih_title, links.amal), More(R.drawable.ic_bell, R.string.reminders_title, links.reminders),

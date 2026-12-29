@@ -189,7 +189,7 @@ internal fun QiblaView(place: QiblaPlace, compass: CompassState, onPlace: () -> 
             val off = turn(sun.azimuth, place.bearing)
             LineItem(
                 stringResource(if (off >= 0) R.string.qibla_sun_right else R.string.qibla_sun_left, direction(sun.azimuth), localNumber(abs(off).roundToInt())),
-                text = stringResource(R.string.qibla_sun_text), icon = R.drawable.ic_today,
+                text = stringResource(R.string.qibla_sun_text), icon = R.drawable.ic_adhkar,
             )
         }
     }

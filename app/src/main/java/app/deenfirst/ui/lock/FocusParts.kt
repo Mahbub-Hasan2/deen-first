@@ -83,21 +83,29 @@ import app.deenfirst.domain.LockGoal
 import app.deenfirst.domain.LockItem
 import app.deenfirst.domain.LockStatus
 import app.deenfirst.domain.PlanUnit
+import app.deenfirst.domain.Prayer
 import app.deenfirst.domain.QuranGoal
+import app.deenfirst.domain.SharedAmal
 import app.deenfirst.lock.SafeApps
+import app.deenfirst.ui.amal.partName
 import app.deenfirst.ui.components.BackButton
+import app.deenfirst.ui.components.CardPage
 import app.deenfirst.ui.components.DeepPanel
 import app.deenfirst.ui.components.FocusDoor
 import app.deenfirst.ui.components.MainButton
 import app.deenfirst.ui.components.starPattern
 import app.deenfirst.ui.lock.Way
+import app.deenfirst.ui.prayer.nameOf
+import app.deenfirst.ui.quran.comma
 import app.deenfirst.ui.quran.localNumber
+import app.deenfirst.ui.shortTime
 import app.deenfirst.ui.theme.Palette
 import app.deenfirst.ui.theme.Space
 import app.deenfirst.ui.theme.snug
 import app.deenfirst.ui.today.nameOf
 import app.deenfirst.ui.today.rememberToday
 import app.deenfirst.ui.today.unitText
+import java.time.Instant
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -134,7 +142,9 @@ internal data class GoalPlace(val kind: PlaceKind, val route: String? = null)
 /** An Amal or a commitment that is counted has a page of its own; what is only ticked is ticked on Today. */
 internal fun placeOf(item: LockItem, amal: List<AmalEntity>, logs: Map<Long, Int>, makeUps: List<MakeUpEntity>): GoalPlace = when (item.goal) {
     LockGoal.QURAN, LockGoal.KHATM -> GoalPlace(PlaceKind.READ)
-    LockGoal.AMAL -> amal.firstOrNull { it.lockTarget && it.name == item.name && it.dailyTarget == item.progress.target && (logs[it.id] ?: 0) == item.progress.done }
+    LockGoal.AMAL -> amal.filter { it.lockTarget && it.name == item.name && it.dailyTarget == (item.shared?.target ?: item.progress.target) }
+        // Two may have the same name and target; the count tells them apart. Of a shared one the page is known without it.
+        .let { same -> same.firstOrNull { (logs[it.id] ?: 0) == (item.shared?.done ?: item.progress.done) } ?: same.firstOrNull { item.shared != null } }
         ?.takeIf { it.kind == AmalKind.COUNTER }?.let { GoalPlace(PlaceKind.COUNT, MainActivity.counterOf(it.id)) }
     LockGoal.MAKE_UP -> makeUps.firstOrNull { it.name == item.name && it.target == item.progress.target && it.done == item.progress.done }
         ?.takeIf { it.kind == AmalKind.COUNTER }?.let { GoalPlace(PlaceKind.COUNT, MainActivity.makeUpOf(it.id)) }
@@ -145,6 +155,30 @@ internal class FirstGoal(val item: LockItem, val name: String, @param:DrawableRe
     val done: Boolean get() = item.progress.complete
 }
 
+/** With which prayer the next part of a shared Amal begins, in words. */
+internal class NextPart(val prayer: String, val time: String)
+
+/** When a goal comes first again after all that is due now is done; null when nothing more comes today. */
+@Composable
+internal fun nextPart(app: DeenFirstApp, status: LockStatus?): NextPart? =
+    // A part that begins changes the status, and with it this.
+    nextPart(app, remember(status) { status?.next(Instant.now()) })
+
+@Composable
+internal fun nextPart(app: DeenFirstApp, next: Pair<Prayer, Instant>?): NextPart? {
+    val place by app.prayerPrefs.choices.collectAsStateWithLifecycle(null)
+    val zone = place?.zone ?: return null
+    return next?.let { (prayer, at) -> NextPart(stringResource(nameOf(prayer)), shortTime(at.atZone(zone).toLocalTime())) }
+}
+
+/** What is due of a shared Amal: the part by its name, or how many there are. Null when nothing is due. */
+@Composable
+internal fun partsDue(shared: SharedAmal, now: Instant): String? = when (val open = shared.open(now)) {
+    0 -> null
+    1 -> stringResource(partName(shared.part!!))
+    else -> stringResource(R.string.part_together, localNumber(open))
+}
+
 /** Null while today's goals are not known. */
 @Composable
 internal fun rememberFirstGoals(app: DeenFirstApp, status: LockStatus?): List<FirstGoal>? {
@@ -152,7 +186,7 @@ internal fun rememberFirstGoals(app: DeenFirstApp, status: LockStatus?): List<Fi
     val goal by app.goals.quranGoal.collectAsStateWithLifecycle(QuranGoal.DEFAULT)
     val plan by app.goals.khatmPlan.collectAsStateWithLifecycle(null)
     val amal by app.goals.activeAmal.collectAsStateWithLifecycle(emptyList())
-    val logs by remember(day) { app.goals.amalLogs(day) }.collectAsStateWithLifecycle(emptyMap())
+    val logs by remember(day) { app.goals.amalForLock(day) }.collectAsStateWithLifecycle(emptyMap())
     val makeUps by remember(day) { app.lockLog.makeUps(day) }.collectAsStateWithLifecycle(emptyList())
     return status?.items?.map { firstGoal(it, goal, plan?.unit, placeOf(it, amal, logs, makeUps)) }
 }
@@ -170,6 +204,7 @@ private fun firstGoal(item: LockItem, goal: QuranGoal, planUnit: PlanUnit?, plac
         when {
             item.goal == LockGoal.QURAN -> stringResource(R.string.gate_left, left, unitText(goal.unit))
             item.goal == LockGoal.KHATM -> stringResource(R.string.gate_left, left, stringResource(if (planUnit == PlanUnit.AYAHS) R.string.unit_ayahs else R.string.unit_pages))
+            item.shared != null -> listOfNotNull(partsDue(item.shared, remember(item) { Instant.now() }), stringResource(R.string.hand_left, left)).joinToString(comma())
             place.kind == PlaceKind.COUNT -> stringResource(R.string.gate_left_times, left)
             else -> stringResource(R.string.today_adhkar_open)
         },
@@ -247,7 +282,7 @@ internal fun FocusPicture(modifier: Modifier = Modifier) = DeepPanel(modifier) {
 /** A page with something fixed at its foot. [step] is one of three, or null for a page that only changes something. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun FootPage(title: String?, step: Int?, onBack: (() -> Unit)?, foot: @Composable ColumnScope.() -> Unit, content: @Composable ColumnScope.() -> Unit) = Scaffold(
+internal fun FootPage(title: String?, step: Int?, onBack: (() -> Unit)?, foot: @Composable ColumnScope.() -> Unit, content: @Composable ColumnScope.() -> Unit) = CardPage { Scaffold(
     topBar = {
         if (step != null) Row(
             Modifier.windowInsetsPadding(TopAppBarDefaults.windowInsets).fillMaxWidth().height(64.dp).padding(start = 4.dp, end = 20.dp),
@@ -270,7 +305,7 @@ internal fun FootPage(title: String?, step: Int?, onBack: (() -> Unit)?, foot: @
         Column(Modifier.widthIn(max = Space.maxWidth).fillMaxWidth().padding(horizontal = Space.edge).padding(bottom = 16.dp), content = content)
         if (LocalDensity.current.fontScale > FOOT_FITS) Foot(foot)
     }
-}
+} }
 
 private const val FOOT_FITS = 1.3f
 

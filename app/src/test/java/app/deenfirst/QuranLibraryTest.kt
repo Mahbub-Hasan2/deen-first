@@ -20,6 +20,7 @@ import app.deenfirst.domain.Visit
 import app.deenfirst.domain.moved
 import app.deenfirst.domain.often
 import app.deenfirst.domain.recent
+import app.deenfirst.ui.quran.ayahAt
 import app.deenfirst.ui.quran.copyText
 import app.deenfirst.ui.quran.favoritePassages
 import app.deenfirst.ui.quran.rangeOf
@@ -50,6 +51,18 @@ class QuranLibraryTest {
     private fun at(sura: Int, aya: Int) = index.globalIndex(sura, aya)
     private fun suras(q: String) = search.find(q).suras.map { it.index }
     private fun places(q: String) = search.find(q).ayahs.map { index.suraOf(it.index).index to index.ayaOf(it.index) }
+
+    /** The finder in the search: a chosen sura and a number lead to that ayah, and to nothing when the sura has no such ayah. */
+    @Test fun aSuraAndANumberLeadToTheAyah() {
+        fun at(sura: Int, typed: String) = index.suras[sura - 1].ayahAt(typed)
+        assertEquals(at(2, 255), at(2, "255"))
+        index.suras.forEach { s ->
+            assertEquals(s.start, s.ayahAt("1"))
+            assertEquals(at(s.index, s.ayas), s.ayahAt(s.ayas.toString()))
+            listOf("", "0", "000", (s.ayas + 1).toString(), "999").forEach { assertNull("${s.index}:$it", s.ayahAt(it)) }
+        }
+        assertEquals("a zero in front does not matter", at(18, 10), at(18, "010"))
+    }
 
     @Test fun suggestionsAreTheSurasAndAyahsTheyClaimToBe() {
         assertEquals(
@@ -125,6 +138,17 @@ class QuranLibraryTest {
         assertEquals(listOf(4, 55, 36), recentVisits(index, shelf, all).map { it.sura })
         assertEquals("the same place is there once", listOf(55, 36, 67), recentVisits(index, Shelf(sidePlace = index.globalIndex(55, 1)), all).map { it.sura })
         assertEquals("without a history only the place itself", listOf(4), recentVisits(index, shelf.copy(keepHistory = false), all).map { it.sura })
+    }
+
+    @Test fun aSuraIsOnTheShelfOnlyOnce() {
+        val early = index.globalIndex(18, 10)
+        val late = index.globalIndex(18, 98)
+        val all = listOf(Opened(10, 18, early), Opened(20, 36), Opened(30, 18, late), Opened(40, 67), Opened(50, 36))
+        val shown = recentVisits(index, Shelf(), all)
+        assertEquals("each sura only once, the latest first", listOf(36, 67, 18), shown.map { it.sura })
+        assertEquals("with its latest place", late, shown.last().ayah)
+        assertEquals("the place of this shelf is the latest", listOf(Visit(18, early), Visit(36, null), Visit(67, null)), recentVisits(index, Shelf(sidePlace = early), all))
+        assertTrue("the history itself keeps every place", OpenHistory.recent(all) { null }.map { it.first.ayah }.containsAll(listOf(early, late)))
     }
 
     @Test fun aPlaceIsToldFromWordsThatWereFound() {

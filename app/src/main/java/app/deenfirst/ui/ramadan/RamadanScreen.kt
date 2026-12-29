@@ -95,35 +95,23 @@ private fun words(s: RamadanState): Pair<String, String> = when (s) {
 
 /** On the day before Ramadan: when the first Suhoor would end. */
 @Composable
-private fun firstSuhoor(s: RamadanState, c: PrayerChoices): String? {
+internal fun firstSuhoor(s: RamadanState, c: PrayerChoices): String? {
     if ((s as? RamadanState.Coming)?.days != 1) return null
     val fast = remember(s, c) { c.fastOn(s.first) } ?: return null
     return stringResource(R.string.ramadan_first_suhoor, localTime(fast.suhoorEnds.atZone(c.zone).toLocalTime()))
 }
 
-/** Whether Today speaks of Ramadan: in the ten days before it, during it, and for a few days after. */
-private fun RamadanState.onToday() = this !is RamadanState.Coming || days <= 10
-
-/** Ramadan on Today: one quiet row before and after it, the two times of the fast during it and on the night before. */
+/** While Ramadan lasts, Today shows the two times of the fast; without a place it only names the day. */
 @Composable
-fun RamadanToday(calendar: HijriCalendar, choices: PrayerChoices?, modifier: Modifier, onOpen: () -> Unit) {
-    if (choices == null) return
+fun RamadanToday(state: RamadanState.Running, choices: PrayerChoices, modifier: Modifier, onOpen: () -> Unit) {
     val now = rememberNow()
     val today = now.atZone(choices.zone).toLocalDate()
-    val state = remember(today, calendar) { RamadanState.on(today, calendar) }?.takeIf { it.onToday() } ?: return
     val fast = remember(choices, today) { choices.fastOn(today) }
-    if (state is RamadanState.Running && fast != null) {
-        DeepPanel(modifier) {
-            Column(Modifier.clickable(role = Role.Button, onClick = onOpen).semantics(mergeDescendants = true) {}.padding(horizontal = Space.inside, vertical = 14.dp), Arrangement.spacedBy(8.dp)) {
-                FastPanel(state, now, today, choices, fast)
-            }
+    if (fast != null) DeepPanel(modifier) {
+        Column(Modifier.clickable(role = Role.Button, onClick = onOpen).semantics(mergeDescendants = true) {}.padding(horizontal = Space.inside, vertical = 14.dp), Arrangement.spacedBy(8.dp)) {
+            FastPanel(state, now, today, choices, fast)
         }
-    } else {
-        val (title, full) = words(state)
-        // How it may still change stands on its own page.
-        val text = if (state is RamadanState.Coming) stringResource(R.string.today_ramadan_expected, localDay(state.first)) else full
-        Group(modifier = modifier) { LineItem(title, text = listOfNotNull(firstSuhoor(state, choices), text).joinToString("\n"), icon = R.drawable.ic_calendar, onClick = onOpen) }
-    }
+    } else words(state).let { (title, text) -> Group(modifier = modifier) { LineItem(title, text = text, icon = R.drawable.ic_moon, onClick = onOpen) } }
 }
 
 /** The day of Ramadan, what comes next with the time left, and both times of the day. */
@@ -296,7 +284,7 @@ internal fun RamadanPage(app: DeenFirstApp, calendar: HijriCalendar, c: PrayerCh
         RowLine()
         LineItem(stringResource(R.string.reminders_title), text = stringResource(R.string.ramadan_reminders), icon = R.drawable.ic_bell, onClick = onReminders)
         if (!running) RowLine()
-        if (!running) LineItem(stringResource(R.string.fasting_title), text = stringResource(R.string.fasting_entry), icon = R.drawable.ic_today, onClick = onFasting)
+        if (!running) LineItem(stringResource(R.string.fasting_title), text = stringResource(R.string.fasting_entry), icon = R.drawable.ic_adhkar, onClick = onFasting)
         RowLine()
         LineItem(stringResource(R.string.ramadan_first_day), text = localDay(state.first) + ", " + sourceText(calendar, state.month), icon = R.drawable.ic_calendar, onClick = onCalendar)
     }

@@ -70,7 +70,7 @@ private fun PageChoice(data: QuranData, open: Int, onGo: (Int) -> Unit) {
     Column(Modifier.fillMaxWidth().padding(Space.inside), Arrangement.spacedBy(12.dp), Alignment.CenterHorizontally) {
         Text(suraName(sura), style = MaterialTheme.typography.titleLarge)
         Text(
-            stringResource(R.string.quran_juz_n, localNumber(index.juzOf(index.pageStart(page)))) + ", " + pageSummary(index, page),
+            stringResource(R.string.quran_juz_n, localNumber(index.juzOf(index.pageStart(page)))) + comma() + pageSummary(index, page),
             style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center,
         )
         // The first page is on the right, as in the book.

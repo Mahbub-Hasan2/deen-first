@@ -2,6 +2,8 @@
 package app.deenfirst.ui.components
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
@@ -19,11 +21,11 @@ import app.deenfirst.R
  * It says which app this is. The door says how far today's list is; the two never replace each other.
  */
 @Composable
-fun AppMark(size: Dp, modifier: Modifier = Modifier) {
+fun AppMark(size: Dp, modifier: Modifier = Modifier, corner: Dp = size * 0.22f, ground: Color? = null) {
     // An adaptive icon is drawn on 108 units, of which a phone shows the middle 72.
     val whole = size * 1.5f
-    Box(modifier.size(size).clip(RoundedCornerShape(size * 0.22f)), Alignment.Center) {
-        Image(painterResource(R.drawable.ic_launcher_ground), null, Modifier.requiredSize(whole))
+    Box(modifier.size(size).clip(RoundedCornerShape(corner)).background(ground ?: Color.Transparent), Alignment.Center) {
+        if (ground == null) Image(painterResource(R.drawable.ic_launcher_ground), null, Modifier.requiredSize(whole))
         Image(painterResource(R.drawable.ic_launcher_mark), null, Modifier.requiredSize(whole))
     }
 }

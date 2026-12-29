@@ -18,10 +18,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import app.deenfirst.R
 import app.deenfirst.content.QuranData
@@ -54,6 +54,12 @@ internal fun quranText(ayahs: List<Pair<String, Int>>): AnnotatedString {
 /** True when the app UI is in Arabic: show Arabic sura names instead of transliterations. */
 @Composable
 fun isArabicUi(): Boolean = LocalConfiguration.current.locales[0].language == "ar"
+
+/** What stands between two parts of a line. Arabic has a comma of its own. */
+@Composable
+internal fun comma(): String = commaIn(LocalConfiguration.current.locales[0])
+
+internal fun commaIn(locale: Locale): String = if (locale.language == "ar") "، " else ", "
 
 /** Numbers in the UI language's own digits (e.g. Bengali ১২৩). */
 @Composable

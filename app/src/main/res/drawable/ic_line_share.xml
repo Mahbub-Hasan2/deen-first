@@ -1,0 +1,14 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Drawn for Deen First: design/settings-share/04-share.html -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+  <path
+      android:strokeColor="#FF000000"
+      android:strokeWidth="1.7"
+      android:strokeLineCap="round"
+      android:strokeLineJoin="round"
+      android:pathData="M12 14.500V4M8 7.700L12 3.700l4 4M6.500 11H6a1.800 1.800 0 0 0-1.800 1.800v5.400A1.800 1.800 0 0 0 6 20h12a1.800 1.800 0 0 0 1.800-1.800v-5.400A1.800 1.800 0 0 0 18 11h-.5"/>
+</vector>

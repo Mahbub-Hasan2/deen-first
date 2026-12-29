@@ -103,6 +103,17 @@
                 android:resource="@xml/widget_today" />
         </receiver>
 
+        <!-- Hands the picture for telling friends to the app the user picks: to read, only that one, and nothing else. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.share"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/share_paths" />
+        </provider>
+
         <!-- Stores the chosen app language on Android 8–12 (AppCompat per-app locales). -->
         <service
             android:name="androidx.appcompat.app.AppLocalesMetadataHolderService"

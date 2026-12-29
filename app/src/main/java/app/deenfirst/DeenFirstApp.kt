@@ -8,6 +8,8 @@ import app.deenfirst.content.QuranRepository
 import app.deenfirst.data.BackupRepository
 import app.deenfirst.data.FastingRepository
 import app.deenfirst.data.GoalRepository
+import app.deenfirst.data.HandReader
+import app.deenfirst.data.InOrder
 import app.deenfirst.data.LockLog
 import app.deenfirst.data.LockPrefs
 import app.deenfirst.data.LockStatusSource
@@ -51,7 +53,7 @@ class DeenFirstApp : Application() {
     val prayerPrefs: PrayerPrefs by lazy { PrayerPrefs(this, updates.current) }
     val reminderPrefs: ReminderPrefs by lazy { ReminderPrefs(this) }
     val lockPrefs: LockPrefs by lazy { LockPrefs(this) }
-    val lockStatus: LockStatusSource by lazy { LockStatusSource(goals, quran, lockLog) }
+    val lockStatus: LockStatusSource by lazy { LockStatusSource(goals, quran, lockLog, prayerPrefs.choices.map { it.toSettings() }) }
     val lockLog: LockLog by lazy { LockLog(db, lockPrefs) }
     val openPauses = OpenPauses()
     val rules: RuleChanges by lazy { RuleChanges(lockPrefs, goals, quran, backup, ::dataReplaced) }
@@ -61,6 +63,8 @@ class DeenFirstApp : Application() {
     val widget: TodayWidgetUpdater by lazy { TodayWidgetUpdater(this) }
 
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    val counting = InOrder(scope)
+    val hand: HandReader by lazy { HandReader(this) }
 
     override fun onCreate() {
         super.onCreate()
@@ -70,6 +74,7 @@ class DeenFirstApp : Application() {
         // The calendar is a convenience: a failure here must never stop the app.
         scope.launch { runCatching { lockStatus.recordDays() } }
         scope.launch { runCatching { widget.follow() } }
+        scope.launch { runCatching { hand.follow() } }
         scope.launch { runCatching { combine(updates.state, settings.onboarded) { u, known -> u.on && known }.distinctUntilChanged().collect { UpdateJob.sync(this@DeenFirstApp, it) } } }
     }
 

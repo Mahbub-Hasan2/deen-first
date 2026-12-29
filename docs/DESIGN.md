@@ -6,7 +6,7 @@ Deen First puts the user's own Quran and Amal goals for the day before the apps 
 
 ## The door
 
-The picture inside the app is a door with a pointed arch (`ui/components/Door.kt`). Light rises in it as the goals of the day are done. It appears where the order matters: on Today, on the lock screen, in Deen Focus and in the counter. Where the app shows itself, its icon stands and not a door: on About, on the first page of the welcome and beside the app's name in the steps for Android's settings (`AppMark`).
+The picture inside the app is a door with a pointed arch (`ui/components/Door.kt`). Light rises in it as the goals of the day are done. It appears where the order matters: on the pages of the prayer times and of Ramadan, on the lock screen and in Deen Focus. Where the app shows itself, its icon stands and not a door: on About, on the first page of the welcome and beside the app's name in the steps for Android's settings (`AppMark`).
 
 - It shows how far the user's own list is. It never measures worship, and no text may suggest that it does.
 - It is a shape, not calligraphy. Quran text is never used as decoration.
@@ -15,14 +15,12 @@ The picture inside the app is a door with a pointed arch (`ui/components/Door.kt
 
 The first screen is a companion for the day, not a dashboard. It answers in this order: when is the next prayer, what comes before my apps, and what is left of today's goals. What else the app can do stands at the end. The parts are listed in [HOME_DASHBOARD_REDESIGN.md](HOME_DASHBOARD_REDESIGN.md).
 
-- **The living door** (`ui/today/TodayDoor.kt`, drawn by `SkyDoor`) has the sky of the hour, from the calculated prayer times. Inside stands the next prayer, with its time and the time left. The five prayers stand on the frame, and the light walks along it with the time. That is about the clock.
-- **The marks** on the frame are about the user's own notes, and only about them: an empty ring means that nothing is noted, never that a prayer was missed. The first touch notes "prayed", a second touch or a long press opens the sheet. Whoever does not note prayers sees small dots without ticks. Between midnight and Fajr the times and marks are those of the evening before, and a line says so.
-- On a low or narrow screen and with large letters the prayers stand below the door instead of around it.
-- **The goals** (`ui/today/TodayGoals.kt`) are rings in the user's own order. One bar below shows the chosen goal and its one action. The first choice is the first open goal, with those that the lock asks for before others. Everything else about a goal is behind the button with three dots, and behind a long press on the ring.
-- **The light below the door** grows with the share of the goals that are done.
+- **The sky** (`ui/today/TodaySky.kt`, drawn by `SkyArt.kt`) fills the width up to the top of the phone and has the colours of the hour, from the calculated prayer times. In the arch stand the next prayer, its time and the time left. The drawing is built once for a part of the day; a new minute only writes the words again. While the page moves, its topmost colour lies behind the phone's clock and fades out just below; at rest it is not there.
+- **The five prayers** (`PrayerRow.kt`) stand below the horizon, joined by a line that is golden up to the present. That is about the clock. The marks are about the user's own notes, and only about them: an empty ring means that nothing is noted, never that a prayer was missed. The first touch notes "prayed", a second touch or a long press opens the sheet. Whoever does not note prayers sees small dots. Between midnight and Fajr the times and marks are those of the evening before, and a line says so. With large letters they are a list. Between midnight and Fajr the marks are those of yesterday: the line with the place begins with it, and TalkBack says it with every prayer. The whole sentence stands on the page of the prayers.
+- **The goals** (`TodayGoals.kt`, places in `GoalPlaces.kt`, design/today-goals) are fields that open or mark with one touch. The first open one is large, those that the lock asks for before others; then come the open, the resting or paused and the reached ones. The order is kept from the moment Today is opened or come back to. The three dots and a long press open everything else about a goal and never the goal itself. With large letters fewer stand beside each other. Tested in `TodayGoalsTest` and `GoalTouchTest`.
+- **App lock and Ramadan** (`TodayTiles.kt`) are two equal tiles. The lock says what it does at this moment (`LockWords`) and is never called on while nothing could be held back. Ramadan is there from sixty days before it and on the first two days of Shawwal, by the user's own calendar; its date never stands without "expected". While it lasts, its times stand first on the sheet.
 - **When a goal is reached** its ring closes with a tick, and the words beside the title name it for six seconds, also to TalkBack. With all goals done the title says so, and beside it stands "Alhamdulillah". No points, no confetti.
 - Paused goals and rest days are quiet and do not count.
-- **Deen Focus** (`FocusPanel.kt`) says in one row what the app lock does at this moment and what comes next. It never calls the lock active while nothing could be held back.
 - The page of Deen Focus and the lock screen explain it with one picture: goals on a line, the door, the apps behind it (`ui/lock/`). In these doors the light means how much of the goals is done, or how much of the short pause has passed. The lock screen stays on Deep in both themes.
 - A small lock at a ring or beside a name means that the lock asks for this goal. It is shown only while the lock works.
 
@@ -31,12 +29,19 @@ The first screen is a companion for the day, not a dashboard. It answers in this
 The app icon is a D whose first stroke is lit, on deep green. The files, the sizes and the rules are in [brand/](brand/). Gold is kept for light and is used nowhere as a button.
 
 - Opening the app from its icon shows the same mark on the dark ground; the lit stroke opens and Today appears through it (`ui/components/Opening.kt`). It takes under a second, waits for nothing else, and does not come after a notification or the lock screen.
-- The light on the way of the day walks to its place once. A ring springs a little when its goal is reached. Nothing else moves by itself.
+- When Today is first seen, the line of light in the arch and the golden line of the prayers are drawn once and the rings fill. Nothing else moves by itself, and nothing moves when the phone's animations are off.
 - `ic_splash.xml` and `Opening.kt` must keep the same size and place of the stroke.
 
 ## Settings
 
-Every row says what it is set to now. The language opens a sheet with the choices; the theme is chosen in place. Backup, restoring and privacy open from one row, so that what the app does with data stands beside the backup itself. The things people change most come first: Quran goal, app lock, reminders, prayer times. A setting that also exists elsewhere uses the same editor in both places.
+Built after `design/settings-v3/`. The whole page fits one screen of 360 x 800 dp: the green card of the app lock, then white cards on a quiet ground. Every row says what it is set to now.
+
+- **The lock** (`LockPanel`, `domain/FocusState.kt` `LockCard`): on, off, or not working yet with the reason. There is no switch on the page; the card opens the page of the lock.
+- The theme is chosen in place, the language in a sheet (`ChoiceSheet`, the same everywhere). The switch of the holiday news turns by itself; the words beside it open what is read, from where and when.
+- **Backup and data** (`DataSection.kt`): save, restore, privacy, and at the end "Delete all data" with its question.
+- **The pages behind it** stand on the same ground: `CardScreen` instead of `SubScreen`. Inside it `Group`, the rows and the icons take the look of the cards by themselves (`Cards.kt`, `LocalCards`); `PageCard` is a card without a title. Sheets above it keep the look of all sheets.
+
+`design/settings-share/` adds the switch for the adhan, telling friends and the website. `rememberAdhanSwitch` is the one switch for the adhan: every place that shows it uses it, so that they cannot disagree. When Fajr may sound on a silent phone stands in `AdhanMoment`. The end of the page is one tinted field for telling friends and three fields of 78 dp; with letters larger than 1.3 all four are lines of a card.
 
 ## Icons, sizes and spacing
 
@@ -57,11 +62,13 @@ Nothing may stand between the reader and the text.
 
 ## The Quran tab
 
-- **The open book** stands above everything (`OpenBook.kt`): the two printed pages at the place of the main reading, whole, with exactly the words and lines of the reader. The odd page is on the right in every language. The lines with the reader's ayah have a light ground. It is one picture, drawn beside the main thread and kept; a screen reader hears one sentence and not 200 words. A visit from the shelf, such as Al-Mulk in the evening, never moves it.
-- **Today and the Khatm** stand below it: today's amount, and one bar for each of the 30 parts. Someone who has not begun sees where to begin, and no empty bars.
-- **Common surahs** are tiles with the name and nothing else, all of one size: three beside each other on a phone, more on a tablet, one with very large letters. The order is the user's; "Edit" changes it with arrows, because dragging does not work for everyone.
+- **The green top** (`QuranGreen.kt`, design/quran-v3) fills the width up to the top of the phone and is the same at every hour; the sky belongs to Today. Head and tabs lie over all four pages. While a page is scrolled the head goes away and the tabs stay on a solid green below the phone's clock; the page ends at the lower edge of that green. Everything there is only moved: the green, the arch and the Mushaf are built once.
+- **The open book** stands in the arch of Today (`Arch.kt`, `QuranHero.kt`, `OpenBook.kt`): the two printed pages at the place of the main reading, whole, with exactly the words and lines of the reader. The odd page is on the right in every language. The lines with the reader's ayah have a light ground. It is one picture, drawn beside the main thread and kept; a screen reader hears one sentence and not 200 words. A visit from the shelf, such as Al-Mulk in the evening, never moves it. The name above it is at most 84 dp wide, so that it never touches the line of the arch.
+- **Today and the Khatm** stand in one card on the sheet: today's amount, and one bar for each of the 30 parts. On the first day it shows nothing read, and the button says "Start reading".
+- **Recently opened** shows three suras at most, each once with its latest place. The history keeps every place.
+- **Common surahs** are tiles with the name and nothing else, all of one size: three beside each other on a phone, more on a tablet, fewer with large letters. An empty place in the last line is the way to add one. The order is the user's; "Edit" changes it with arrows, because dragging does not work for everyone.
 - **My daily recitation** is a collection, not a goal: no count, no tick, nothing that can be missed. Its ring shows where a sura is open, not that it was read.
-- **Surahs** are the list of 114. The one being read is framed and says at which ayah.
+- **Surahs** are the list of 114. The one being read has its number on a filled field and says "You are here" with the ayah. The way to the search is in the head of all four pages.
 - **Juz** are 30 doors. The light in a door is the share read in the Khatm. A touch chooses one, and the panel above opens it.
 - **Favorites** are whole suras and single ayahs. Ayahs that follow each other are shown as one passage. An ayah is named by its place and never by a part of its text; a touch shows it whole. Suggested ayahs are small, marked as such and can be hidden.
 - **What you opened** is not what you read. It counts a sura after ten seconds, once per visit, for 90 days, and says so. Reading is counted under Progress only.
@@ -72,9 +79,26 @@ Nothing may stand between the reader and the text.
 - The four pages also change with a swipe.
 - A copied ayah carries its reference, the source of the text and the name of the translator.
 
+## Amal and the counter (`ui/amal`, design/amal-v3 and design/amal-split)
+
+- **The arch of beads** (`BeadArch.kt`, `BeadStage.kt`) has the shape of the arch of Today and stands on the green of the Quran tab. Its 33 beads are only a picture of the share of the goal: one as soon as something is counted, all of them only when the goal is reached. They claim nothing about a number. They begin at the lower start, in Arabic on the right.
+- **Counting** (`Counting.kt`): a touch anywhere in the arch or on the white button counts one when the finger leaves. Each finger counts by itself, one that scrolls never does. What is seen is ahead of the store; everything is written in order by the app, not by the page, so that nothing is lost when the page is left. Tested in `CountingTest`.
+- **What stands in the arch** (`InArch.kt`) is the counter last chosen today, otherwise the first open one. It never changes by itself while the page is open. If it is paused or deleted, the arch says how many are left and no other counter takes its place.
+- While counting, only the number is drawn again, a bead that changes only becomes visible, and the row of this Amal says the new count.
+- The large counter is the same arch; everything below its head counts. "Undo" and "In hand" stand in the head, out of the way of the thumbs. Held in landscape the white button stands beside the arch.
+- **Pulling** (`CounterPull.kt`, design/amal-counter): in the tab one `BeadStage` is both counters, and a finger on the sheet brings it from one to the other; everything between them is only moved and scaled. A quarter of the way or a quick pull is enough. It begins only when the page stands at its top, never counts, and goes back from the lowest 72 dp. Tested in `CounterPullTest`.
+- A name wider than the beginning of the arch stands lower, and the arch grows with it. A count too long for the arch gets smaller digits.
+- **A shared Amal** shows its first unfinished part in the arch, and the 33 beads are about this part. The five marks below (`PartsRow.kt`) are about parts, not about prayers prayed; they do nothing when touched. When a part is finished all beads light up once, then the next part stands there. The list always shows the whole day.
+- **In the hand** (`HandStage.kt`, `HandSheets.kt`): the arch shows the time instead of the count, and nothing in it counts. `data/HandReader.kt` holds the one reading of the whole app; it survives closing the app. The sheet shows what counts for the lock and what goes into the day before anything is added.
+
 ## Progress
 
-The share of the Khatm, then 30 doors with the light of what was read. Khatm and the daily history are two tabs, because they answer two questions: how far the Quran has been read, and what each day held. In the calendar a full circle is a day with all goals done, a pale one a day with some, a ring is today, and days still to come are quiet numbers. An empty day has no mark at all.
+Built after `design/progress-v3/`, in `ui/progress`. Three tabs under the green top: at a glance, Khatm, daily.
+
+- **At a glance** (`GlanceTab.kt`, `domain/Glance.kt`): three arches for prayer, Quran and Amal of today, one sentence about the week, then tiles. An arch is there only for what the user keeps. Every tile opens what it is about.
+- **Khatm**: the 30 juz as beads in an arch, the plan, and each juz as a field. **Daily**: seven days as bars, a touch chooses a day; the month, the totals, and the records of their own.
+- There is no total score, no comparison, no row of days and no word about what is missing. An empty day is only quiet.
+- Everything is worked out from what is stored (`ProgressFacts.kt`), off the main thread, the days in one reading. What is drawn from it is built once; the arches fill and the bars rise once after the app is opened.
 
 ## The short pause
 
@@ -127,7 +151,7 @@ Emerald carries the app, white pages give it room (deep green ones in the dark),
 | Deep | `#0B3B2E` | Lock screen, panels |
 | Emerald | `#0A6B4F` | Actions and progress in the light theme |
 | Mint | `#8FD9BC` | Actions and progress in the dark theme, frame of the door |
-| Glow | `#FFE7B3` | The sun, the light in the door, the next prayer. In the dark theme the light of a count and of a juz is green: `#3A7A63` to `#2B6450`, with white numbers |
+| Glow | `#FFE7B3` | The sun, the light in the door, the next prayer. In the dark theme the light of a juz is green: `#3A7A63` to `#2B6450`, with white numbers |
 | Date | `#7A5420` | Waiting changes, lock goals |
 
 There is no red, also not for errors. A state is always written in words too. `ColorContrastTest` checks every pair for WCAG AA.
@@ -142,11 +166,12 @@ Lines are higher than Material's defaults, because Bengali and Arabic have signs
 
 ## Building a screen
 
-- `SubScreen` for every page behind the tabs, `Group` for things that belong together, `LineItem` / `SwitchRow` / `ChoiceRow` / `ValueRow` / `AdjustRow` for rows, `RowLine` between them.
+- `SubScreen` for the pages behind the tabs and `CardScreen` for those behind the settings, `Group` for things that belong together, `LineItem` / `SwitchRow` / `ChoiceRow` / `ValueRow` / `AdjustRow` for rows, `RowLine` between them.
 - `tight()` between a name and the smaller words under it; the font itself leaves room there.
 - `Tabs` for two or three pages beside each other.
-- Rings (`TodayGoals`) for the goals of today, `Chips` for a few short choices.
-- The tall door (`tallDoor()` in `TallDoor.kt`) for a page about a time of day (prayer times, Ramadan), `CountDoor` for a count, `MonthGrid` for every calendar.
+- Fields with a ring (`TodayGoals`) for the goals of today, `Chips` for a few short choices.
+- A field for touching words is wider than the words: `Modifier.outset(10.dp)` before `clip(...)`, and the same padding inside. Without it the round corners cut the first letter.
+- The tall door (`tallDoor()` in `TallDoor.kt`) for a page about a time of day (prayer times, Ramadan), the arch of beads (`BeadStage`) for a count, `MonthGrid` for every calendar.
 - `FormField` for something to write, `OnOff` for a switch, `LightSlider` for a slider, `ReminderRow` for a switch with a time.
 - `MainButton` for the one main action, `SideButton` and `QuietButton` beside it, `Notice` for something worth knowing now, `EmptyState` for a page without anything yet, `FormSheet` for a form.
 - `Space` has the distances: 20 dp to the edge of the screen, 20 dp inside a surface, 24 dp between groups, at most 640 dp wide.

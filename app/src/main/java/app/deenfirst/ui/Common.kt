@@ -320,6 +320,10 @@ fun hijriMonthName(month: Int): String = stringResource(
     )[month - 1],
 )
 
+/** Day and month, where the year says nothing new. */
+@Composable
+fun hijriDay(h: Hijri): String = localNumber(h.day) + " " + hijriMonthName(h.month)
+
 @Composable
 fun hijriText(h: Hijri): String = stringResource(R.string.hijri_date, localNumber(h.day), hijriMonthName(h.month), localNumber(h.year))
 
