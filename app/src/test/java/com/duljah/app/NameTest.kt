@@ -41,8 +41,8 @@ class NameTest {
 
     @Test fun theOldNameIsNowhereInTheApp() {
         val old = Regex("(?i)deen[ _.-]?first")
-        // The project on GitHub keeps its address until it is renamed. "Deen first, then the phone" is no name.
-        val allowed = Regex("Mahbub-Hasan2/deen-first|Deen first, then the phone")
+        // "Deen first, then the phone" is no name.
+        val allowed = Regex("Deen first, then the phone")
         val left = listOf("src/main", "src/fdroid").flatMap { File(it).walkTopDown().toList() }.filter { it.isFile && it.extension in listOf("kt", "xml") }
             .filter { old.containsMatchIn(it.path) || old.containsMatchIn(it.readText().replace(allowed, "")) }
         assertEquals(emptyList<File>(), left)
