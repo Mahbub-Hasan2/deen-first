@@ -7,7 +7,17 @@
 4. Try the release build on a real phone: the app lock with the screen off for an hour, a reminder, a restart of the phone, the widget, a backup and its restore, TalkBack.
 5. Commit, then tag that commit: `git tag -s v0.1.0`. F-Droid builds from the tag.
 
+## Where 0.1.0 stands
+Done: both release builds and the bundle for Play are built and checked, the texts and pictures of the stores are up to date in three languages, `versionCode` is 1.
+
+Still to do, by the owner:
+- Try the release build on a real phone (step 4 above).
+- Make the signing key (below). A build signed for testing has another key: the published app cannot be installed over it. Make a backup in the app first, remove the test version, install the published one and restore.
+- Tag the commit and send it to the stores.
+
 ## Still open before 1.0
+- A scholar's review of the duas and adhkar; the app says that it is open.
+- An adhan with the words of Fajr whose owner allows its use. The code stands in the commit "Give Fajr an adhan of its own".
 - The Arabic interface needs a review by a native speaker.
 - The 19 district towns with approximate coordinates (see `content/README.md`) need checking.
 - `applicationId` can never change after the first release.

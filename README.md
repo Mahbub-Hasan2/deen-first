@@ -12,7 +12,7 @@ Deen First is a completely free, open-source Android app that helps Muslims read
 - **Honest.** The app never claims you have read or prayed; it trusts you.
 - **Multilingual.** English, বাংলা and العربية (right-to-left) from the start, and built so more languages can be added easily (see [docs/ADDING_A_LANGUAGE.md](docs/ADDING_A_LANGUAGE.md)).
 
-> Status: early development (v0.1). Not yet released.
+> Status: version 0.1.0 is ready for testing. Not yet released.
 
 ## বাংলায় সংক্ষেপে
 Deen First একটি সম্পূর্ণ ফ্রি, ওপেন সোর্স Android অ্যাপ। এটি নিয়মিত কুরআন পড়া, দৈনিক আমল ও যিকির, আর ফোনের সচেতন ব্যবহারে সাহায্য করে। বিজ্ঞাপন, অ্যাকাউন্ট বা ট্র্যাকিং নেই। আপনার সব ডেটা আপনার ফোনেই থাকে।
