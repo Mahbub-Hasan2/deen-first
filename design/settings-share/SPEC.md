@@ -48,7 +48,7 @@ Founder's decision, 27 December 2026. One new switch, **off until the user turns
 
 ## 2. Website
 
-- Field "Website" / "ওয়েবসাইট" at the end, and a line on the page About. Opens `https://deen-first.vercel.app/` in the browser, in Bengali `https://deen-first.vercel.app/bn`. For a missing browser the existing words.
+- Field "Website" / "ওয়েবসাইট" at the end, and a line on the page About. Opens `https://duljah.vercel.app/` in the browser, in Bengali `https://duljah.vercel.app/bn`. For a missing browser the existing words.
 - One constant for the address, in `AppInfo`. `WEBSITE_URL` there is the page of the creator: rename it so that they cannot be mixed up; it stays in About under his name.
 - The app itself connects to nothing new: the browser opens the page. `ManifestPrivacyTest` stays as strict as it is.
 
