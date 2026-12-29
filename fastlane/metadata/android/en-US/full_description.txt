@@ -3,16 +3,19 @@ Deen First helps you read the Quran regularly, keep up your daily Amal, and use 
 Quran
 • Works offline: Arabic text from Tanzil, with English and Bengali translations
 • Reading by ayah or in the lines of the Madinah Mushaf
-• Your own shelf: suras close at hand, favorites, a daily recitation, and search
+• Your own shelf: suras close at hand, favorites, a daily recitation, and search by surah and ayah
 • Khatm plans that tell you how much to read each day
 
 Amal
 • Your own list, with a calm counter you can use without looking
+• Share a large number out over the five prayers, or read with beads and enter the number
+• Duas and adhkar from the Quran and from HadeethEnc.com, with source and grade; a scholar's review is still open
 • Pauses whenever you need them
 
 Prayer times
 • Calculated on your phone, with the usual method of your country already chosen
 • Reminders at the time of prayer, and a few minutes before if you like
+• The adhan, if you turn it on: the one in the app or your own recording; at Fajr only once you choose one for it
 • Sunrise shown apart, as the end of the time of Fajr
 • A private record of your five prayers that only you fill in, without streaks or scores
 • A widget with the next prayer and today's goals

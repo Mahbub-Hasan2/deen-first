@@ -2,7 +2,9 @@
 
 Changes since the audit of December 2026. Earlier history is in the pull requests.
 
-## Unreleased
+## 0.1.0, not yet released
+
+The first version. What still has to be done before it is published stands in [RELEASING.md](RELEASING.md).
 
 - The settings have a switch for the adhan (`design/settings-share/`), the same as the one on its page. It asks for a place and for notifications if they are missing, and a sheet then says what will be heard and lets it be heard.
 - "Sound at Fajr even when silent": off until it is turned on, and only for Fajr. Then the adhan also sounds on a silent phone, in the quiet hours and in a Do Not Disturb that lets alarms through; never in total silence, in a call or too late. At Fajr a volume key stops it. No new permission, and no setting of the phone is changed.
