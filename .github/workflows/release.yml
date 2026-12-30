@@ -78,17 +78,11 @@ jobs:
           jq -n --arg version "$VERSION" --argjson code "$CODE" --arg date "$(date -u +%F)" --argjson size "$(stat -c %s signed/duljah.apk)" --arg sha256 "$sha" \
             '$ARGS.named' > signed/release.json
           cat signed/release.json
-      - name: Keep the bundle for Google Play
-        uses: actions/upload-artifact@v4
-        with:
-          name: duljah-for-google-play
-          path: signed/duljah.aab
-          if-no-files-found: error
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.build.outputs.version }}
           CODE: ${{ needs.build.outputs.code }}
         run: |
-          gh release create "v$VERSION" signed/duljah.apk signed/release.json --target "$GITHUB_SHA" --latest \
+          gh release create "v$VERSION" signed/duljah.apk signed/duljah.aab signed/release.json --target "$GITHUB_SHA" --latest \
             --title "Duljah $VERSION" --notes-file "fastlane/metadata/android/en-US/changelogs/$CODE.txt"

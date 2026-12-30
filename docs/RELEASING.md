@@ -5,12 +5,12 @@
 2. Raise `versionCode` by one and set `versionName` in `app/build.gradle.kts`.
 3. Write `fastlane/metadata/android/<language>/changelogs/<versionCode>.txt` (at most 500 characters).
 4. Try the release build on a real phone: the app lock with the screen off for an hour, a reminder, a restart of the phone, the widget, a backup and its restore, TalkBack.
-5. Merge to `main`, then start Actions > Release. It tests, builds, signs, and publishes `duljah.apk` as the GitHub release `v<versionName>`; F-Droid builds from that tag. The website reads `release.json` of the newest release and offers the file by itself. The bundle for Play is kept with the run as `duljah-for-google-play`.
+5. Merge to `main`, then start Actions > Release. It tests, builds, signs, and publishes `duljah.apk` as the GitHub release `v<versionName>`; F-Droid builds from that tag. The website reads `release.json` of the newest release and offers the file by itself. The bundle for Play, `duljah.aab`, is kept with the release.
 
 ## Where 0.1.0 stands
 Done: the release and the bundle for Play are built and checked, the texts and pictures of the stores are up to date in three languages, `versionCode` is 1. The workflow "Release" signs and publishes.
 
-Still to do, by the owner: make the signing key, put it into the two secrets, start the workflow, then follow [PLAY_STORE.bn.md](PLAY_STORE.bn.md) (in Bengali). A build signed for testing has another key: the published app cannot be installed over it. Make a backup in the app first, remove the test version, install the published one and restore.
+Still to do, by the owner: run `bash tools/first-release.sh`, which makes the signing key, puts it into the two secrets and starts the workflow, then follow [PLAY_STORE.bn.md](PLAY_STORE.bn.md) (in Bengali). A build signed for testing has another key: the published app cannot be installed over it. Make a backup in the app first, remove the test version, install the published one and restore.
 
 ## Still open before 1.0
 - A scholar's review of the duas and adhkar; the app says that it is open.
